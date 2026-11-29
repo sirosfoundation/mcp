@@ -7,16 +7,15 @@ two Fiat–Shamir proofs carried by one prover output: the hypothesis A3b of the
 (`ASSUMPTIONS.md`; the ACL2 predicate `a3b-transcript-pairs-p` in
 `proofs/acl2/a7/envelope/verifier.lisp`, the hypothesis of DR-TOP).
 
-**Status.** Phase 0 (definitions and statements, `…Statement : Prop`) is done; the statements
-were approved by the annex session on Peter's delegation, 2026-11-30, with changes (1)–(3)
-(below, "Approval"). Phase 1 (one wrapped run) is proved: `liftBound`, `advBound`,
-`acceptance` (`acceptanceStatement`) and the facts of one run (`Jx/Run/`). Phase 2 (the first
-fork) is proved: `forkBAccBound`, `fbMonotone`, the top theorem `forkB_bound` and `forkBSound`
-(`Jx/ForkB/`). Phase 3 (the second fork) is proved: `forkBRReachable`, the top theorems
-`forkBR_bound` and `jointExtractor_sound`, and `forkBRSound` (`Jx/Log/`, `Jx/ForkBR/`).
-`check-jx.sh` exits 3 while the main theorem is pending.
+**Status: proved.** The main theorem `Jx.jointExtraction_composed : jointExtractionStatement S`
+and the other three top theorems (`forkB_bound`, `forkBR_bound`, `jointExtractor_sound`) are
+proved; `check-jx.sh` exits 0 (no top theorem pending; axioms only `propext`,
+`Classical.choice`, `Quot.sound`). The statements were approved by the annex session on Peter's
+delegation, 2026-11-30, with changes (1)–(3) (below, "Approval"); they are unchanged since.
+Phases: 0 statements; 1 one wrapped run (`Jx/Run/`); 2 the first fork (`Jx/ForkB/`); 3 the second
+fork (`Jx/Log/`, `Jx/ForkBR/`); 4 assembly (`Jx/Arith/`, `Jx/Main.lean`).
 
-## What it will prove
+## What it proves
 
 For a prover `P` with at most `q` random-oracle queries whose output `o` is accepted (`ok o`, the
 rest of verify_presentation's acceptance and the entry conditions, and both verifiers: BBS
@@ -54,6 +53,8 @@ whole fork at the range verifier query (`forkBR`).
 | `Jx/ForkBR/Prefix.lean` (3.6) | `forkB_log_split`, `forkBR_prefix` (the forked first runs share their live log up to the `R` fork point) |
 | `Jx/ForkBR/TargetEq.lean` (3.7) | `rChal_eq_logged`, `forkBR_target` |
 | `Jx/ForkBR/Sound.lean` (3.8) | `forkBRSound`, `jointExtractor_sound` (top) |
+| `Jx/Arith/Mono.lean` (4.1) | `fb_eq`, `fb_fb_le` (two forks compose) |
+| `Jx/Main.lean` (4.2) | `probEvent_forkBR_le_extractor`, `jointExtraction_composed` (the main theorem) |
 | `scripts/AxiomAudit.lean`, `scripts/tops.txt` | axiom audit; the top theorems |
 | `check-jx.sh` | the gate |
 

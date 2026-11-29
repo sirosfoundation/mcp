@@ -16,7 +16,9 @@ from the statement and the proof (`CompactFS.firstMsg`), runs every check except
 equation (`CompactFS.checks`), and compares the proof's challenge (`CompactFS.chal`) with the hash
 of (statement, first message). The ACL2 hypothesis `a3b-transcript-pairs-p`
 (`a7/envelope/verifier.lisp`) asks for a transcript pair of each proof, relative to the statements
-of one presentation; `A3bPairs` is that hypothesis on the abstract setting.
+of one presentation; `A3bPairs` is that hypothesis on the abstract setting. DR-TOP's other
+hypotheses on the presentation (acceptance by verify_presentation, the conditions on entry `p`)
+are `Setting.ok` together with the two challenge equations (`Setting.accepts`).
 
 Definitions only; no proofs.
 -/
@@ -80,6 +82,11 @@ structure Setting (StmtB ProofB CommitB StmtR ProofR CommitR Chal Out : Type) wh
   stmtR : Out → StmtR
   /-- The range proof of an output. -/
   proofR : Out → ProofR
+  /-- The rest of the verifier's acceptance of an output: every check except the `B` and `R`
+  challenge equations. (Instantiation: every other check of verify_presentation, including the
+  other proofs of the presentation, verified by the wrapped prover against the same oracle and
+  recorded in `o`, and the conditions on entry `p` that DR-TOP assumes.) -/
+  ok : Out → Bool
 
 variable {StmtB ProofB CommitB StmtR ProofR CommitR Chal Out : Type}
 
@@ -95,10 +102,10 @@ def hashB (o : Out) : HashIn StmtB CommitB StmtR CommitR :=
 def hashR (o : Out) : HashIn StmtB CommitB StmtR CommitR :=
   .inr (S.stmtR o, S.fsR.firstMsg (S.stmtR o) (S.proofR o))
 
-/-- Joint acceptance of `o` when the hashes of its `B` and `R` inputs are `ωB` and `ωR`: both
-verifiers accept. -/
+/-- Joint acceptance of `o` when the hashes of its `B` and `R` inputs are `ωB` and `ωR`: the
+rest of the acceptance (`ok`) holds and both verifiers accept. -/
 def accepts [DecidableEq Chal] (o : Out) (ωB ωR : Chal) : Bool :=
-  S.fsB.accepts (S.stmtB o) (S.proofB o) ωB && S.fsR.accepts (S.stmtR o) (S.proofR o) ωR
+  S.ok o && S.fsB.accepts (S.stmtB o) (S.proofB o) ωB && S.fsR.accepts (S.stmtR o) (S.proofR o) ωR
 
 end Setting
 

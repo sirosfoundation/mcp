@@ -7,18 +7,21 @@ two Fiat–Shamir proofs carried by one prover output: the hypothesis A3b of the
 (`ASSUMPTIONS.md`; the ACL2 predicate `a3b-transcript-pairs-p` in
 `proofs/acl2/a7/envelope/verifier.lisp`, the hypothesis of DR-TOP).
 
-**Status: Phase 0.** Definitions and statements only (`…Statement : Prop`, no proof); the
-statements await approval. `check-jx.sh` exits 3 (passes, the four top theorems pending).
+**Status.** Phase 0 (definitions and statements, `…Statement : Prop`) is done; the statements
+were approved by the annex session on Peter's delegation, 2026-11-30, with changes (1)–(3)
+(below, "Approval"). Phase 1 (one wrapped run) is in progress. `check-jx.sh` exits 3 while top
+theorems are pending.
 
 ## What it will prove
 
-For a prover `P` with at most `q` random-oracle queries whose output `o` is accepted by both
-verifiers (BBS `ProofVerify` and `range_proof_verify` of one presentation entry) with probability
-`ε`, with `Q = q + 2`, `h = |Chal|` and `δ = ε (ε/Q − 1/h)`:
+For a prover `P` with at most `q` random-oracle queries whose output `o` is accepted (`ok o`, the
+rest of verify_presentation's acceptance and the entry conditions, and both verifiers: BBS
+`ProofVerify` and `range_proof_verify` of one presentation entry) with probability `ε`, with
+`Q = q + 2`, `h = |Chal|` and `δ = ε (ε/Q − 1/h)`:
 
-    δ (δ/Q − 1/h) ≤ Pr[jointExtractor returns (o, b₂, r₂) with A3bPairs o (proofB o) b₂ (proofR o) r₂]
+    δ (δ/Q − 1/h) ≤ Pr[jointExtractor returns (o, b₂, r₂) with ok o ∧ A3bPairs o (proofB o) b₂ (proofR o) r₂]
 
-and every output of the extractor satisfies `A3bPairs` (`Jx/Statements.lean`:
+and every output of the extractor satisfies `ok o` and `A3bPairs` (`Jx/Statements.lean`:
 `jointExtractionStatement`, `jointExtractorSoundStatement`). The extractor is the *composed*
 variant: a replay fork of the run at the BBS verifier query (`forkB`), then a replay fork of that
 whole fork at the range verifier query (`forkBR`).
@@ -116,6 +119,7 @@ parse_presentation(…)`, `pe = request.plugins[p]`, `k = pe.credential`, `pc = 
 | 8 | `(equal (rp-recompute-a … t1 …) (rp-recompute-a … t2 …))` | second component of the same equation |
 | 9 | `(equal (rp-recompute-b … t1 …) (rp-recompute-b … t2 …))` | third component of the same equation |
 | 10 | `(not (equal (nth 0 t1) (nth 0 t2)))` | `S.fsR.chal (S.stmtR o) r₁ ≠ S.fsR.chal (S.stmtR o) r₂` |
+| — | DR-TOP's other hypotheses on the presentation: `(member-equal *dr-plugin-id* registry)`, `(not (mm-failp (a7-verify-presentation registry issuers request presentation)))`, `(natp p)`, `(< p (len (a7-req-plugins request)))`, `(equal (a7-pe-plugin-id (nth p (a7-req-plugins request))) *dr-plugin-id*)` | `S.ok o = true` (every check of verify_presentation except the `B` and `R` challenge equations, and the entry conditions); with the two challenge equations, `S.accepts o ωB ωR` |
 | — | the `let*` bindings (`parsed`, `pe`, `k`, …, `view`, `setup`, `d`, `c-prime`, `n`, `kk`) | `S.stmtB o`, `S.stmtR o`; `gens`, `y0`, `y1`, `kk`, `t1`, `t2` inside `fsR.firstMsg`, `fsR.chal` |
 
 Representation differences:
@@ -142,9 +146,32 @@ Representation differences:
    presentation and entry `p`), as the ACL2 hypothesis is relative to one presentation; the forked
    runs' statements equal `o`'s because their hash inputs are equal. `b₁`, `r₁` are `o`'s own
    proofs (the ACL2 hypothesis allows any proofs; this is a special case).
-6. **ε.** `ε` is the probability that both proofs of the entry are accepted. Acceptance by
-   `verify_presentation` implies it (CD-7, RP-2), and the bound is monotone in `ε`, so it holds
-   with `Pr[verify_presentation accepts]` in place of `ε`.
+6. **ε and the wrapped prover.** In the instantiation the prover is wrapped: `P′` runs `P`,
+   then verifies every other proof of the presentation (the other credentials' BBS proofs, the
+   other plugin proofs) against the same oracle and records the result in `o`; `ok o` reads that
+   flag, the checks of verify_presentation that query no hash, and the entry conditions
+   (`"date-range/1"` in the registry, `p` in range, entry `p`'s plugin id `"date-range/1"`); `q`
+   counts the wrapper's queries too. So `ε = Pr[verify_presentation accepts and the entry
+   conditions hold]` (with the random oracle in place of `hash_to_scalar`, A3a), and the
+   extractor's `o` meets every hypothesis of DR-TOP: `ok o` and the two transcript pairs.
+7. **Zero challenges.** `hash_to_scalar` can return 0, while a BBS proof's challenge must be
+   nonzero (A.5.3.4.2: `octets_to_proof` rejects a zero scalar). Such an oracle answer only makes
+   acceptance fail (no proof's challenge equals it), so `ε` is unaffected; no statement changes.
+
+## Approval
+
+The Phase-0 statements were approved by the annex session on Peter's delegation, 2026-11-30,
+with changes (1)–(3):
+
+1. `Setting.ok : Out → Bool` (the rest of the acceptance: every check of verify_presentation on
+   `o` except the `B` and `R` challenge equations, including the entry conditions);
+   `Setting.accepts o ωB ωR := S.ok o && fsB.accepts … && fsR.accepts …`; the conclusions of
+   `jointExtractionStatement` and `jointExtractorSoundStatement` are
+   `S.ok o = true ∧ A3bPairs S o (S.proofB o) b₂ (S.proofR o) r₂`; `forkBSoundStatement` also
+   gives `S.ok` of the first trace's output.
+2. `jointVerifyRun` makes the verifier queries in `jointAdv`'s order (`R`, then `B`), so the
+   acceptance statement needs no exchange argument.
+3. The remark on zero challenges (representation difference 7).
 
 ## Licences
 

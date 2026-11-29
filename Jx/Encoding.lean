@@ -14,7 +14,8 @@ verifier input and the `B` verifier input of `o`, and returns `(S.hashB o, (o, �
 
 The wrapped run `runJ` (VCV-io's `runTrace`) records the forgery, the random-oracle cache, the
 live query log and the `verified` flag; `verified` holds exactly when the cached challenge of
-`S.hashB o` and the returned `ωR` make both verifiers accept (`jointSigma.verify`).
+`S.hashB o` and the returned `ωR` make `o` accepted (`Setting.accepts`: `ok` and both
+verifiers; `jointSigma.verify`).
 
 Only `jointSigma.verify` is used: the prover, simulator and extractor fields are placeholders.
 Definitions only; no proofs.
@@ -32,8 +33,9 @@ variable [DecidableEq StmtB] [DecidableEq CommitB] [DecidableEq StmtR] [Decidabl
   [DecidableEq Chal] [Inhabited Out] [Inhabited Chal]
 
 /-- The joint check as a Σ-protocol verifier: commitment `c` (a hash input), challenge `ω`,
-response `(o, ωR)`; it accepts when `c` is the `B` hash input of `o` and both verifiers accept
-`o` with the challenges `ω` (for `B`) and `ωR` (for `R`). Only `verify` is used. -/
+response `(o, ωR)`; it accepts when `c` is the `B` hash input of `o` and `o` is accepted
+(`Setting.accepts`) with the challenges `ω` (for `B`) and `ωR` (for `R`). Only `verify` is
+used. -/
 def jointSigma (S : Setting StmtB ProofB CommitB StmtR ProofR CommitR Chal Out) :
     SigmaProtocol Unit Unit (HashIn StmtB CommitB StmtR CommitR) Unit Chal (Out × Chal)
       (fun _ _ => true) where
@@ -84,7 +86,7 @@ variable [SampleableType Chal]
 
 /-- The wrapped joint run (VCV-io's `runTrace` of `jointAdv`): the prover and the two verifier
 queries against the lazily sampled random oracle, with the cache, the live query log (the cache
-misses, in order) and `verified` (both verifiers accept with the cached `B` challenge). -/
+misses, in order) and `verified` (`o` is accepted with the cached `B` challenge). -/
 noncomputable def runJ (S : Setting StmtB ProofB CommitB StmtR ProofR CommitR Chal Out)
     (P : OracleComp (ProverSpec StmtB CommitB StmtR CommitR Chal) Out) :
     OracleComp (FiatShamir.Fork.wrappedSpec Chal) (JTrace StmtB CommitB StmtR CommitR Chal Out) :=

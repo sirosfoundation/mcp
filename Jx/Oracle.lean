@@ -9,7 +9,8 @@ import VCVio.CryptoFoundations.FiatShamir.Sigma.Fork
 A prover is an `OracleComp` with uniform sampling (`unifSpec`) and one random oracle on tagged
 inputs (`HashIn`), returning an output `o`. The joint acceptance experiment `jointVerifyRun` runs
 the prover against a lazily sampled random oracle (a cache; a fresh uniform challenge on a miss),
-then both verifiers of `o` against the same oracle, and returns whether both accept. Its
+then both verifiers of `o` against the same oracle (`R` first, then `B`, as the adversary
+`jointAdv` of 0.3 queries them), and returns whether `o` is accepted (`Setting.accepts`). Its
 probability of `true` is `ε`, the joint acceptance probability of the statements (0.5).
 
 The oracle implementation is VCV-io's (`FiatShamir.Fork.unifFwd`, `FiatShamir.Fork.roImpl`), which
@@ -53,17 +54,17 @@ variable [DecidableEq StmtB] [DecidableEq CommitB] [DecidableEq StmtR] [Decidabl
 
 /-- **The joint acceptance experiment** (`ε := Pr[= true | jointVerifyRun S P]`). Run the prover
 `P` against a lazily sampled random oracle (starting from the empty cache; on a miss, one fresh
-challenge from the wrapped oracle `Sum.inr ()`, which is uniform), obtaining `o`; then the `B`
-verifier hashes `S.hashB o` and the `R` verifier hashes `S.hashR o` with the same oracle; return
-whether both accept (`S.accepts`). -/
+challenge from the wrapped oracle `Sum.inr ()`, which is uniform), obtaining `o`; then the `R`
+verifier hashes `S.hashR o` and the `B` verifier hashes `S.hashB o` with the same oracle (in the
+order of `jointAdv`); return whether `o` is accepted (`S.accepts`: `ok` and both verifiers). -/
 noncomputable def jointVerifyRun (S : Setting StmtB ProofB CommitB StmtR ProofR CommitR Chal Out)
     (P : OracleComp (ProverSpec StmtB CommitB StmtR CommitR Chal) Out) :
     OracleComp (FiatShamir.Fork.wrappedSpec Chal) Bool :=
   (simulateQ (FiatShamir.Fork.unifFwd Unit (HashIn StmtB CommitB StmtR CommitR) Chal +
       FiatShamir.Fork.roImpl Unit (HashIn StmtB CommitB StmtR CommitR) Chal) (do
     let o ← liftProver P
-    let ωB ← (VSpec StmtB CommitB StmtR CommitR Chal).query (.inr ((), S.hashB o))
     let ωR ← (VSpec StmtB CommitB StmtR CommitR Chal).query (.inr ((), S.hashR o))
+    let ωB ← (VSpec StmtB CommitB StmtR CommitR Chal).query (.inr ((), S.hashB o))
     pure (S.accepts o ωB ωR))).run' (∅, [])
 
 end joint

@@ -9,3 +9,10 @@ Star.starExtractorSound       # starExtractorSoundStatement S (S): soundness (Ph
 Star.annexStarExtraction      # the annex instance (Phase 5)
 # Star.starQueryCost          # optional (Q), deferred
 # Star.annexStarPairsJx       # optional (J), k = 1
+# intermediate statements, proved (Phase 2); listed so that their axioms are printed
+Star.liveRun_isQueryBoundP    # at most q + m challenge queries
+Star.runOut_idx               # idx i = some j < q + m, log[j] = hashOf i o, ω i = c j
+Star.accRun_eq_accepts        # accRun of the positional run = accepts o ω
+Star.posImpl_uniform          # positional answers from a uniform vector =ᵈ uniform answers
+Star.eagerTable_hashOf_eq     # Prefix: same hash input at the shared position j
+Star.eagerTable_stmt_firstMsg_eq  # Prefix + hashIn_inj: same statement and first message

@@ -8,7 +8,9 @@ Branch star builds on VCV-io (https://github.com/Verified-zkEVM/VCVio, branch ma
 VCV-io keep VCV-io's copyright and licence header, carry the note "Modified by The SIROS
 Foundation, 2026: ...", and are listed below.
 
-Adapted files on branch star: none so far. The Star sources reuse VCV-io only by import
+Adapted files on branch star: none so far. Star/PosRun/Uniform.lean proves its lemma by the same
+induction as VCV-io's evalDist_run_randomOracle_eq_tapeList (RandomOracle/Tape.lean) but contains
+no text copied from it. The Star sources reuse VCV-io only by import
 (Rewinding.collectChildren, Rewinding.ResetPolicy.attempt, Rewinding.fixedTape,
 FiatShamir.Fork.unifForward and roImpl, among others). Star/Setting.lean and Star/Oracle.lean copy
 definitions from Jx (this repository, branch main), not from VCV-io. The two files adapted from

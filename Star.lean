@@ -7,3 +7,10 @@ import Star.Table
 import Star.Extractor
 import Star.Statements
 import Star.Instance
+import Star.PosRun.Fused
+import Star.PosRun.Inv
+import Star.PosRun.Bound
+import Star.PosRun.Uniform
+import Star.PosRun.Faithful
+import Star.PosRun.Tape
+import Star.PosRun.Prefix

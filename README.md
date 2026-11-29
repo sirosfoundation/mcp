@@ -15,9 +15,10 @@ deleted from this branch's tree, because Jx's fork modules use VCV-io APIs that 
 The plain definitions B3 needs (`CompactFS`, the setting, the honest experiment) are copied into
 namespace `Star`.
 
-**Status: Phases 0 and 1 done.** The statements type-check against the pin, every definition has
-its body, and `scripts/check-star.sh` exits 3: it passes, and the six top theorems are pending
-(no `sorry`, no `axiom`). Phase 2 (positional run) has not started.
+**Status: Phases 0–2 done.** The statements type-check against the pin, every definition has its
+body, and (F) `posRunFaithful` is proved (Phase 2, with the Prefix lemma for Phase 4).
+`scripts/check-star.sh` exits 3: it passes, and the other five top theorems are pending (no
+`sorry`, no `axiom`). Phase 3 (the table lemma (T)) has not started.
 
 ## What it will prove
 
@@ -40,6 +41,13 @@ For a prover `P` with at most `q` random-oracle queries whose output is accepted
 | `Star/Table.lean` (0.4a) | the star algorithm written once: `LookupSpec`, `untilFail`, `pool`, `look`, `child`, `poolRound`, `roundAt`, `starCore`; `tableStar` |
 | `Star/Extractor.lean` (0.4b) | `starAlg`, `starExtractor`, `expRuns` |
 | `Star/Statements.lean` (0.5) | (T) `starTableStatement`, (F) `posRunFaithfulStatement`, (X) `starExtractionStatement`, (C) `starExtractorCostStatement`, (S) `starExtractorSoundStatement` |
+| `Star/PosRun/Fused.lean` (2.1) | `FState`, `fusedImpl` (roImpl and positional answers as one handler), `posImpl_roImpl_bridge`, `run_posImpl_liveRun`, `posRun_eq` |
+| `Star/PosRun/Inv.lean` (2.2) | `PosInv` (counter = log length; log position `k` cached with `posAnswer c k`; cached ⇒ logged), `fusedImpl_preservesInv`, `cached_persists`, `logPrefix_persists`, `verify_cached`, `proveVerify_facts` |
+| `Star/PosRun/Bound.lean` (2.3) | `proveVerify_isQueryBoundP`, `liveRun_isQueryBoundP` (≤ q + m challenge queries), `fused_log_length_le`, `posIdx_eq_some`, `posIdx_of_mem`, `runOut_idx`, `accRun_eq_accepts` |
+| `Star/PosRun/Uniform.lean` (2.4) | `posImpl_cons_run`, `posImpl_uniform` (positional answers from a uniform vector =ᵈ uniform answers), `uniformSample_evalDistEq_answerTape` |
+| `Star/PosRun/Faithful.lean` (2.5) | **`posRunFaithful`** (F) |
+| `Star/PosRun/Tape.lean` (2.6) | `tapeFusedImpl` (coins on the fixed tape), `tapeFused_compose`, step and invariant lemmas |
+| `Star/PosRun/Prefix.lean` (2.7) | `lockstep`, `eagerTable_run_facts`, `eagerTable_hashOf_eq`, `eagerTable_stmt_firstMsg_eq` (Prefix, for Phase 4's soundness) |
 | `Star/Instance.lean` (0.6) | `HashIn` (copied from Jx), `annexFam`, `AnnexData`, `annexHashIn`, `annexHashIn_inj`, `annexSetting` |
 | `scripts/check-star.sh`, `scripts/AxiomAuditStar.lean`, `scripts/tops-star.txt` | the gate, the axiom audit, the top theorems |
 | `API-CHECK.md` | every VCV-io name the drafts use or the plan reuses, checked against the pin |
@@ -83,6 +91,11 @@ from `lakefile.toml`; all revisions below are VCV-io's own pins (do not run `lak
 
 loom2 is no longer a VCV-io dependency, so Jx's loom2 mirror (`~/mirrors/loom2.git`) is not
 needed on this branch.
+
+Built VCV-io modules: the import closure of `FiatShamir.Sigma.Fork`, `Rewinding.{Eager, FixedTape,
+ThresholdRound}` and `SampleableType` (282 VCV-io, PolyFun and cslib modules, 1023 s one at a
+time), plus `EvalDist.Kernel`, `EvalDist.IndepProductMeasure`, `ProbComp.IndepProductEvents` for
+`answerTape` (Phase 2).
 
 Renamings forced by VCV-io `main` (meaning unchanged; details and file:line in `API-CHECK.md`):
 `FiatShamir.Fork.unifFwd` → `unifForward`; `simSt` → `SimState`; `IsUniformSpec.ofFintypeInhabited`

@@ -1,0 +1,11 @@
+# Copyright (c) 2026 The SIROS Foundation
+# SPDX-License-Identifier: Apache-2.0
+# top theorems (fully qualified); a missing one is reported PENDING (check-star.sh exits 3)
+Star.starTable                # starTableStatement (T): the star lemma on a table (Phase 3)
+Star.posRunFaithful           # posRunFaithfulStatement S (F): positional run = lazy oracle (Phase 2)
+Star.starExtraction           # starExtractionStatement S (X): the main theorem (Phase 4)
+Star.starExtractorCost        # starExtractorCostStatement S (C): expected complete runs (Phase 4)
+Star.starExtractorSound       # starExtractorSoundStatement S (S): soundness (Phase 4)
+Star.annexStarExtraction      # the annex instance (Phase 5)
+# Star.starQueryCost          # optional (Q), deferred
+# Star.annexStarPairsJx       # optional (J), k = 1

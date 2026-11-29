@@ -2,25 +2,26 @@
 # Copyright (c) 2026 The SIROS Foundation
 # SPDX-License-Identifier: Apache-2.0
 #
-# check-jx.sh: the gate of the joint-extraction Lean project (mirrors proofs/check.sh of the ETSI
-# proofs). Exit 0 only when every check passes; 3 when it passes but a listed top theorem is still
-# pending (not yet proved: its Statement exists, the theorem does not); 1 on any failure.
-#   0. headers and size: every .lean file (Jx.lean, Jx/, scripts/) has an SPDX-License-Identifier
-#      line and a Copyright line in its first 10 lines; every Jx source has at most $MAXLINES
-#      lines (default 250);
+# check-star.sh: the gate of the star-extractor (B3) Lean project, adapted from check-jx.sh
+# (branch main). Exit 0 only when every check passes; 3 when it passes but a listed top theorem is
+# still pending (not yet proved: its Statement exists, the theorem does not); 1 on any failure.
+#   0. headers and size: every .lean file (Star.lean, Star/, scripts/) has an
+#      SPDX-License-Identifier line and a Copyright line in its first 10 lines; every Star source
+#      has at most $MAXLINES lines (default 250);
 #   1. scan: no escape hatch in the project's sources (sorry, admit, axiom, native_decide,
 #      implemented_by, extern, unsafe, opaque; comments and strings ignored);
-#   2. per-module build: the modules of lean_lib Jx in import order, one `lake build` each (so at
-#      most one module elaborates at a time), LEAN_NUM_THREADS=2, each under a 90 s hard timeout,
-#      inside the memory cap when $CAP is set; FAIL any module whose own build takes over
+#   2. per-module build: the modules of lean_lib Star in import order, one `lake build` each (so
+#      at most one module elaborates at a time), LEAN_NUM_THREADS=2, each under a 90 s hard
+#      timeout, inside the memory cap when $CAP is set; FAIL any module whose own build takes over
 #      $LIMIT s (default 60). Writes $BUILD/times.tsv (seconds, module, status), slowest first;
-#   3. axiom audit (scripts/AxiomAudit.lean): every declaration of a Jx.* module depends only on
-#      propext, Classical.choice, Quot.sound (sorryAx and every other axiom rejected), and
-#      `#print axioms` of each top theorem of scripts/tops.txt (one name per line) into the log.
+#   3. axiom audit (scripts/AxiomAuditStar.lean): every declaration of a Star.* module depends
+#      only on propext, Classical.choice, Quot.sound (sorryAx and every other axiom rejected), and
+#      `#print axioms` of each top theorem of scripts/tops-star.txt (one name per line) into the
+#      log.
 # Variables: LIMIT (60), MAXLINES (250), CAP (e.g. "$SCRATCH/capped 22"; empty = no cap),
-# FRESH=1 (delete the Jx build outputs first).
+# FRESH=1 (delete the Star build outputs first).
 set -uo pipefail
-ROOT="$(cd "$(dirname "$0")" && pwd)"; cd "$ROOT"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 BUILD="$ROOT/.build"; mkdir -p "$BUILD"
 LIMIT="${LIMIT:-60}"; MAXLINES="${MAXLINES:-250}"; CAP="${CAP:-}"
 export LEAN_NUM_THREADS=2
@@ -31,8 +32,8 @@ echo "== 0. headers and size (max ${MAXLINES} lines)" >&2
 bad=$(python3 -I - "$ROOT" "$MAXLINES" <<'PY'
 import os, pathlib, re, sys
 root, maxl = pathlib.Path(sys.argv[1]), int(sys.argv[2])
-files = [root / 'Jx.lean'] if (root / 'Jx.lean').exists() else []
-for sub in ('Jx', 'scripts'):
+files = [root / 'Star.lean'] if (root / 'Star.lean').exists() else []
+for sub in ('Star', 'scripts'):
     for d, _, fs in os.walk(root / sub):
         files += [pathlib.Path(d, x) for x in sorted(fs) if x.endswith('.lean')]
 for f in files:
@@ -54,8 +55,8 @@ bad=$(python3 -I - "$ROOT" <<'PY'
 import os, pathlib, re, sys
 bad = re.compile(r'\b(sorry|admit|axiom|native_decide|implemented_by|extern|unsafe|opaque)\b')
 root = pathlib.Path(sys.argv[1])
-srcs = [root / 'Jx.lean'] if (root / 'Jx.lean').exists() else []
-for d, dirs, files in os.walk(root / 'Jx'):
+srcs = [root / 'Star.lean'] if (root / 'Star.lean').exists() else []
+for d, dirs, files in os.walk(root / 'Star'):
     srcs += [pathlib.Path(d, x) for x in sorted(files) if x.endswith('.lean')]
 for f in srcs:
     t = f.read_text()
@@ -65,25 +66,25 @@ for f in srcs:
         if bad.search(line.split('--', 1)[0]): print(f"{f.relative_to(root)}:{i}: {line.strip()}")
 PY
 )
-[ -z "$bad" ] || { echo "$bad" >&2; fail "escape hatch in Jx sources"; }
+[ -z "$bad" ] || { echo "$bad" >&2; fail "escape hatch in Star sources"; }
 
 echo "== 2. per-module build (limit ${LIMIT}s, LEAN_NUM_THREADS=2)" >&2
-[ -n "${FRESH:-}" ] && rm -rf .lake/build/lib/lean/Jx .lake/build/ir/Jx
-# import order of the Jx modules (dependencies first), from the sources
+[ -n "${FRESH:-}" ] && rm -rf .lake/build/lib/lean/Star* .lake/build/ir/Star*
+# import order of the Star modules (dependencies first), from the sources
 mapfile -t mods < <(python3 -I - "$ROOT" <<'PY'
 import os, re, sys
 root = sys.argv[1]
 imp = re.compile(r'^\s*(?:public\s+|private\s+)?(?:meta\s+)?import\s+(?:all\s+)?([\w.]+)', re.M)
 mods = {}
-for d, _, files in os.walk(os.path.join(root, 'Jx')):
+for d, _, files in os.walk(os.path.join(root, 'Star')):
     for x in files:
         if x.endswith('.lean'):
             p = os.path.relpath(os.path.join(d, x), root)[:-5].replace(os.sep, '.')
             t = re.sub(r'/-.*?-/', '', open(os.path.join(d, x)).read(), flags=re.S)
-            mods[p] = [m for m in imp.findall(t) if m.startswith('Jx.')]
-if os.path.exists(os.path.join(root, 'Jx.lean')):
-    t = open(os.path.join(root, 'Jx.lean')).read()
-    mods['Jx'] = [m for m in imp.findall(t) if m.startswith('Jx.')]
+            mods[p] = [m for m in imp.findall(t) if m.startswith('Star.')]
+if os.path.exists(os.path.join(root, 'Star.lean')):
+    t = open(os.path.join(root, 'Star.lean')).read()
+    mods['Star'] = [m for m in imp.findall(t) if m.startswith('Star.')]
 done, order = set(), []
 def dfs(m):
     if m in done or m not in mods: return
@@ -123,7 +124,7 @@ echo "   $(wc -l < "$BUILD/times.tsv") modules; slowest: $(head -1 "$BUILD/times
 if [ $rc = 0 ]; then
   echo "== 3. axiom audit" >&2
   # shellcheck disable=SC2086
-  if ! $CAP lake env lean scripts/AxiomAudit.lean > "$BUILD/axioms.log" 2>&1; then
+  if ! $CAP lake env lean scripts/AxiomAuditStar.lean > "$BUILD/axioms.log" 2>&1; then
     tail -30 "$BUILD/axioms.log" >&2; fail "axiom audit (log $BUILD/axioms.log)"
   else
     grep -o 'axiom audit: .*' "$BUILD/axioms.log" | sed 's/^/   /' >&2
@@ -132,5 +133,5 @@ if [ $rc = 0 ]; then
   fi
 fi
 [ $rc = 0 ] && [ $pending = 1 ] && { echo "PARTIAL: passed, top theorems pending" >&2; exit 3; }
-[ $rc = 0 ] && echo "OK: joint-extraction check" >&2
+[ $rc = 0 ] && echo "OK: star-extractor check" >&2
 exit $rc

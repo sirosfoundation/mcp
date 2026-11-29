@@ -1,35 +1,19 @@
-jx-joint-extraction
+jx-joint-extraction, branch star (the star extractor, B3)
 Copyright (c) 2026 The SIROS Foundation
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 
-Files adapted from VCV-io (https://github.com/Verified-zkEVM/VCVio, tag v4.31.0, commit
-cbd4144b51d92da00dd50f05e068b2348fa6e529; Apache License 2.0). Each adapted file keeps VCV-io's
-copyright and licence header and carries the note "Modified by The SIROS Foundation, 2026: ...".
+Branch star builds on VCV-io (https://github.com/Verified-zkEVM/VCVio, branch main, commit
+1527575657c5805f3cbe75c5ebd9e177825f90bb; Apache License 2.0) as a dependency. Files adapted from
+VCV-io keep VCV-io's copyright and licence header, carry the note "Modified by The SIROS
+Foundation, 2026: ...", and are listed below.
 
-  Jx/Run/CacheLog.lean
-    from:      VCVio/CryptoFoundations/FiatShamir/Sigma/Fork.lean (tag v4.31.0, cbd4144b51) and
-               VCVio/CryptoFoundations/FiatShamir/Sigma/KnowledgeExtraction.lean (main, de1c84d6)
-    copyright: Copyright (c) 2024 Devon Tuma. All rights reserved. (Fork.lean; authors Devon
-               Tuma, Quang Dao); Copyright (c) 2026 Devon Tuma. All rights reserved.
-               (KnowledgeExtraction.lean; author Devon Tuma)
-    licence:   Apache-2.0
-    change:    the unifFwd/roImpl step cases of queryLog_length_le_of_nmaHashQueryBound stated as
-               lemmas; the induction of the private cache_mem_log generalized to any invariant
-               that cache misses preserve, on v4.31.0's names.
-
-  Jx/Log/ForkReplay.lean
-    from:      VCVio/CryptoFoundations/FiatShamir/Sigma/Fork.lean (tag v4.31.0, cbd4144b51) and
-               VCVio/CryptoFoundations/ReplayFork.lean (tag v4.31.0, cbd4144b51)
-    copyright: Copyright (c) 2024 Devon Tuma. All rights reserved. (Fork.lean; authors Devon
-               Tuma, Quang Dao); Copyright (c) 2026 Quang Dao. All rights reserved.
-               (ReplayFork.lean; author Quang Dao)
-    licence:   Apache-2.0
-    change:    the log decomposition from the proof of runTrace_target_eq_of_mem_forkReplay
-               stated for any computation on the wrapped oracle (forkReplay_success_split); the
-               case analysis of the private cf_eq_of_mem_support_forkReplay for the first output;
-               the sum rewriting from the proof of replayForkingBound; a new lemma
-               replayFirstRun_forkReplay_prefix.
+Adapted files on branch star: none so far. The Star sources reuse VCV-io only by import
+(Rewinding.collectChildren, Rewinding.ResetPolicy.attempt, Rewinding.fixedTape,
+FiatShamir.Fork.unifForward and roImpl, among others). Star/Setting.lean and Star/Oracle.lean copy
+definitions from Jx (this repository, branch main), not from VCV-io. The two files adapted from
+VCV-io for Jx (Jx/Run/CacheLog.lean, Jx/Log/ForkReplay.lean) are on branch main, with their
+entries in main's NOTICE.
 
 Entry format, one per adapted file:
   <path in this repository>

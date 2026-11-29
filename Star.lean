@@ -22,3 +22,7 @@ import Star.Table.Core
 import Star.Table.Success
 import Star.Table.Cost
 import Star.Table.Star
+import Star.Lift
+import Star.Cost
+import Star.Sound
+import Star.Main

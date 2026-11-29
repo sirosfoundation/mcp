@@ -27,3 +27,9 @@ Star.avg_cost_le              # cost weight per (proof, position) ≤ 1
 Star.tableStar_success        # (T) success
 Star.tableStar_cost           # (T) cost
 Star.tableStar_shape          # (T) shape
+# intermediate statements, proved (Phase 4)
+Star.starExtractor_evalDistEq # the lift: frozen reruns are one random table (attempt_eagerTable)
+Star.run_starCore_shape       # the shape of a table run's output
+Star.eagerTable_entry         # each eager-table entry is a run of posRun
+Star.avg_acc_eq               # average acceptance over eager tables = positional acceptance
+Star.lintegral_sub_le         # ∫(f − b) ≥ ∫f − b

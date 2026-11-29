@@ -15,10 +15,11 @@ deleted from this branch's tree, because Jx's fork modules use VCV-io APIs that 
 The plain definitions B3 needs (`CompactFS`, the setting, the honest experiment) are copied into
 namespace `Star`.
 
-**Status: Phases 0–3 done.** The statements type-check against the pin, every definition has its
-body, (F) `posRunFaithful` is proved (Phase 2, with the Prefix lemma for Phase 4), and (T)
-`starTable` is proved (Phase 3). `scripts/check-star.sh` exits 3: it passes, and the other four
-top theorems are pending (no `sorry`, no `axiom`). Phase 4 (lift and assembly) has not started.
+**Status: Phases 0–4 done.** The statements type-check against the pin and every definition has
+its body. Proved: (F) `posRunFaithful` (Phase 2), (T) `starTable` (Phase 3), and the generic star
+extractor's (X) `starExtraction`, (C) `starExtractorCost` and (S) `starExtractorSound` (Phase 4).
+`scripts/check-star.sh` exits 3: it passes, and only the annex instance `annexStarExtraction`
+(Phase 5) is pending (no `sorry`, no `axiom`).
 
 ## What it will prove
 
@@ -56,6 +57,10 @@ For a prover `P` with at most `q` random-oracle queries whose output is accepted
 | `Star/Table/Success.lean` (3.6) | `tableStar_shape`, `prEvent_tableStar_isSome`, `tableStar_success` |
 | `Star/Table/Cost.lean` (3.7) | `expectedCalls_cont_le`, `tableStar_cost` |
 | `Star/Table/Star.lean` (3.8) | **`starTable`** (T) |
+| `Star/Lift.lean` (4.1) | `verRun`, `tableRun`, `algOut`, `outMap`, `starAlg_run`, `tableStar_eq`, `starExtractor_evalDistEq` (the lift, `attempt_eagerTable`), `accRun_hT`, `accRun_ok`, `run_starCore_shape`, `eagerTable_entry` |
+| `Star/Cost.lean` (4.2) | `expectedCalls_tableRun_le`, **`starExtractorCost`** (C) |
+| `Star/Sound.lean` (4.3) | **`starExtractorSound`** (S) |
+| `Star/Main.lean` (4.4) | `lintegral_sub_le`, `eagerTable_centre_evalDistEq`, `avg_acc_eq`, `tableRun_success`, **`starExtraction`** (X) |
 | `Star/Instance.lean` (0.6) | `HashIn` (copied from Jx), `annexFam`, `AnnexData`, `annexHashIn`, `annexHashIn_inj`, `annexSetting` |
 | `scripts/check-star.sh`, `scripts/AxiomAuditStar.lean`, `scripts/tops-star.txt` | the gate, the axiom audit, the top theorems |
 | `API-CHECK.md` | every VCV-io name the drafts use or the plan reuses, checked against the pin |

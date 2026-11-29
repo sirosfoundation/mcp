@@ -6,7 +6,7 @@ import Jx.Run.Split
 # 1.4 One wrapped run: verified, fork points, acceptance
 
 For every trace `t` of the wrapped run `runJ` of a prover with at most `q` random-oracle queries,
-with `o` its output and `ωR` its `R` challenge (`runJ_facts`):
+with `o` its output and `ωR` its `R` challenge (`runJ_facts`, `runJ_length`):
 
 * the forgery's hash input is `((), S.hashB o)` (VCV-io's `Trace.target`);
 * the cache answers `((), S.hashB o)` with some `ωB` and `((), S.hashR o)` with `ωR`, and
@@ -62,42 +62,50 @@ variable [Inhabited Out] [Inhabited Chal] [SampleableType Chal]
 
 /-- **One wrapped run.** For a prover with at most `q` random-oracle queries, every trace of
 `runJ` has the forgery `((), (S.hashB o, (o, ωR)))`, caches `ωB` at the `B` input and `ωR` at
-the `R` input with `verified = S.accepts o ωB ωR`, has every cached input in its log, and a log
-of at most `q + 2` entries. -/
+the `R` input with `verified = S.accepts o ωB ωR`, and has every cached input in its log (no
+query bound needed). -/
 theorem runJ_facts (S : Setting StmtB ProofB CommitB StmtR ProofR CommitR Chal Out)
-    (P : OracleComp (ProverSpec StmtB CommitB StmtR CommitR Chal) Out) (q : ℕ)
-    (hP : IsQueryBoundP P (· matches .inr _) q)
+    (P : OracleComp (ProverSpec StmtB CommitB StmtR CommitR Chal) Out)
     {t : JTrace StmtB CommitB StmtR CommitR Chal Out} (ht : t ∈ support (runJ S P)) :
     t.forgery = ((), (S.hashB t.forgery.2.2.1, (t.forgery.2.2.1, t.forgery.2.2.2))) ∧
     (∃ ωB, t.roCache ((), S.hashB t.forgery.2.2.1) = some ωB ∧
       t.verified = S.accepts t.forgery.2.2.1 ωB t.forgery.2.2.2) ∧
     t.roCache ((), S.hashR t.forgery.2.2.1) = some t.forgery.2.2.2 ∧
-    (∀ x v, t.roCache x = some v → x ∈ t.queryLog) ∧
-    t.queryLog.length ≤ q + 2 := by
+    (∀ x v, t.roCache x = some v → x ∈ t.queryLog) := by
   rw [runJ_eq, mem_support_bind_iff] at ht
   obtain ⟨z, hz, ht⟩ := ht
   obtain ⟨w, hw, rfl⟩ := mem_support_finishJ S z.1.1 z.1.2 z.2 ht
   obtain ⟨hR, hcl⟩ := preRun_facts S P hz
+  have hstep := RO.roImpl_run_support ((), S.hashB z.1.1) z.2 hw
+  refine ⟨rfl, ⟨w.1, hstep.1, rfl⟩, ?_, ?_⟩
+  · exact RO.roImpl_run_inv (RO.missInv_cached _ _) _ z.2 hR hw
+  · exact RO.roImpl_run_inv RO.missInv_cache_mem_log _ z.2 hcl hw
+
+/-- For a prover with at most `q` random-oracle queries, the live query log of every trace of
+`runJ` has at most `q + 2` entries. -/
+theorem runJ_length (S : Setting StmtB ProofB CommitB StmtR ProofR CommitR Chal Out)
+    (P : OracleComp (ProverSpec StmtB CommitB StmtR CommitR Chal) Out) (q : ℕ)
+    (hP : IsQueryBoundP P (· matches .inr _) q)
+    {t : JTrace StmtB CommitB StmtR CommitR Chal Out} (ht : t ∈ support (runJ S P)) :
+    t.queryLog.length ≤ q + 2 := by
+  rw [runJ_eq, mem_support_bind_iff] at ht
+  obtain ⟨z, hz, ht⟩ := ht
+  obtain ⟨w, hw, rfl⟩ := mem_support_finishJ S z.1.1 z.1.2 z.2 ht
   have hlen : z.2.2.length ≤ q + 1 := by
     simpa using FiatShamir.Fork.queryLog_length_le_of_nmaHashQueryBound
       (M := Unit) (jPre_bound S P q hP) (∅, []) hz
-  have hstep := RO.roImpl_run_support ((), S.hashB z.1.1) z.2 hw
-  refine ⟨rfl, ⟨w.1, hstep.1, rfl⟩, ?_, ?_, ?_⟩
-  · exact RO.roImpl_run_inv (RO.missInv_cached _ _) _ z.2 hR hw
-  · exact RO.roImpl_run_inv RO.missInv_cache_mem_log _ z.2 hcl hw
-  · rcases hstep.2 with ⟨_, h⟩ | ⟨_, h⟩
-    · simp only [h]; omega
-    · simp only [h, List.length_append, List.length_singleton]; omega
+  rcases (RO.roImpl_run_support ((), S.hashB z.1.1) z.2 hw).2 with ⟨_, h⟩ | ⟨_, h⟩
+  · simp only [h]; omega
+  · simp only [h, List.length_append, List.length_singleton]; omega
 
 /-- **Verified** exactly when the output is accepted with the cached challenges. -/
 theorem verified_iff (S : Setting StmtB ProofB CommitB StmtR ProofR CommitR Chal Out)
-    (P : OracleComp (ProverSpec StmtB CommitB StmtR CommitR Chal) Out) (q : ℕ)
-    (hP : IsQueryBoundP P (· matches .inr _) q)
+    (P : OracleComp (ProverSpec StmtB CommitB StmtR CommitR Chal) Out)
     {t : JTrace StmtB CommitB StmtR CommitR Chal Out} (ht : t ∈ support (runJ S P)) :
     t.verified = true ↔ ∃ ωB ωR, t.roCache ((), S.hashB t.forgery.2.2.1) = some ωB ∧
       t.roCache ((), S.hashR t.forgery.2.2.1) = some ωR ∧
       S.accepts t.forgery.2.2.1 ωB ωR = true := by
-  obtain ⟨-, ⟨ωB, hB, hv⟩, hR, -, -⟩ := runJ_facts S P q hP ht
+  obtain ⟨-, ⟨ωB, hB, hv⟩, hR, -⟩ := runJ_facts S P ht
   constructor
   · intro h; exact ⟨ωB, _, hB, hR, hv ▸ h⟩
   · rintro ⟨ωB', ωR', hB', hR', h⟩
@@ -114,7 +122,8 @@ theorem findIdx_lt_of_cached (S : Setting StmtB ProofB CommitB StmtR ProofR Comm
     {x : Unit × HashIn StmtB CommitB StmtR CommitR} {v : Chal} (hx : t.roCache x = some v) :
     x ∈ t.queryLog ∧ ∀ p : Unit × HashIn StmtB CommitB StmtR CommitR → Bool, p x = true →
       t.queryLog.findIdx p < t.queryLog.length ∧ t.queryLog.findIdx p < q + 2 := by
-  obtain ⟨-, -, -, hcl, hlen⟩ := runJ_facts S P q hP ht
+  obtain ⟨-, -, -, hcl⟩ := runJ_facts S P ht
+  have hlen := runJ_length S P q hP ht
   have hmem := hcl x v hx
   refine ⟨hmem, fun p hp => ?_⟩
   have h1 : t.queryLog.findIdx p < t.queryLog.length :=
@@ -130,7 +139,7 @@ theorem hashB_mem_log (S : Setting StmtB ProofB CommitB StmtR ProofR CommitR Cha
       ∀ p : Unit × HashIn StmtB CommitB StmtR CommitR → Bool,
         p ((), S.hashB t.forgery.2.2.1) = true →
         t.queryLog.findIdx p < t.queryLog.length ∧ t.queryLog.findIdx p < q + 2 := by
-  obtain ⟨-, ⟨ωB, hB, -⟩, -, -, -⟩ := runJ_facts S P q hP ht
+  obtain ⟨-, ⟨ωB, hB, -⟩, -, -⟩ := runJ_facts S P ht
   exact findIdx_lt_of_cached S P q hP ht hB
 
 /-- The `R` verifier input is in the log at a position `< q + 2`. -/
@@ -142,7 +151,7 @@ theorem hashR_mem_log (S : Setting StmtB ProofB CommitB StmtR ProofR CommitR Cha
       ∀ p : Unit × HashIn StmtB CommitB StmtR CommitR → Bool,
         p ((), S.hashR t.forgery.2.2.1) = true →
         t.queryLog.findIdx p < t.queryLog.length ∧ t.queryLog.findIdx p < q + 2 := by
-  obtain ⟨-, -, hR, -, -⟩ := runJ_facts S P q hP ht
+  obtain ⟨-, -, hR, -⟩ := runJ_facts S P ht
   exact findIdx_lt_of_cached S P q hP ht hR
 
 /-- **Fork point** defined exactly when verified. -/
@@ -151,7 +160,7 @@ theorem forkPoint_isSome_eq (S : Setting StmtB ProofB CommitB StmtR ProofR Commi
     (hP : IsQueryBoundP P (· matches .inr _) q)
     {t : JTrace StmtB CommitB StmtR CommitR Chal Out} (ht : t ∈ support (runJ S P)) :
     (jForkPoint (q + 1) t).isSome = t.verified := by
-  obtain ⟨hf, -⟩ := runJ_facts S P q hP ht
+  obtain ⟨hf, -⟩ := runJ_facts S P ht
   obtain ⟨hmem, hidx⟩ := hashB_mem_log S P q hP ht
   have htgt : t.target = ((), S.hashB t.forgery.2.2.1) := by
     simp only [FiatShamir.Fork.Trace.target]; rw [hf]

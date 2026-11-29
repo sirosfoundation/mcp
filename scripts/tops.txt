@@ -10,3 +10,7 @@ Jx.forkBR_bound               # second fork: fb Q (1/h) Pr[forkB] ≤ Pr[forkBR 
 Jx.liftBound                  # liftBoundStatement
 Jx.advBound                   # advBoundStatement
 Jx.acceptance                 # acceptanceStatement
+# intermediate statements, proved (Phase 2)
+Jx.fbMonotone                 # fbMonotoneStatement
+Jx.forkBAccBound              # forkBAccBoundStatement
+Jx.forkBSound                 # forkBSoundStatement

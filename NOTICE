@@ -1,0 +1,5 @@
+ACL2 proofs for ETSI TS 119 476-2 Annex A (BBS profile).
+Copyright (c) 2026 The SIROS Foundation.
+
+This product contains no third-party source code. It uses, without copying, ACL2 8.7 and its
+community books, which it includes at build time (include-book :dir :system).

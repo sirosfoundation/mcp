@@ -1,0 +1,6 @@
+.DS_Store
+*.cert
+*.cert.out
+*.fasl
+*.port
+*.out

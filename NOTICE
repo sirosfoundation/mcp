@@ -8,14 +8,23 @@ Branch star builds on VCV-io (https://github.com/Verified-zkEVM/VCVio, branch ma
 VCV-io keep VCV-io's copyright and licence header, carry the note "Modified by The SIROS
 Foundation, 2026: ...", and are listed below.
 
-Adapted files on branch star: none so far. Star/PosRun/Uniform.lean proves its lemma by the same
-induction as VCV-io's evalDist_run_randomOracle_eq_tapeList (RandomOracle/Tape.lean) but contains
-no text copied from it. The Star sources reuse VCV-io only by import
+Adapted files on branch star: Star/Table/Counted.lean (below). Star/PosRun/Uniform.lean proves
+its lemma by the same induction as VCV-io's evalDist_run_randomOracle_eq_tapeList
+(RandomOracle/Tape.lean) but contains no text copied from it. The other Star sources reuse VCV-io
+only by import
 (Rewinding.collectChildren, Rewinding.ResetPolicy.attempt, Rewinding.fixedTape,
 FiatShamir.Fork.unifForward and roImpl, among others). Star/Setting.lean and Star/Oracle.lean copy
 definitions from Jx (this repository, branch main), not from VCV-io. The two files adapted from
 VCV-io for Jx (Jx/Run/CacheLog.lean, Jx/Log/ForkReplay.lean) are on branch main, with their
 entries in main's NOTICE.
+
+  Star/Table/Counted.lean
+    from:      VCVio/CryptoFoundations/Rewinding/ThresholdRound.lean (main, 1527575657)
+    copyright: Copyright (c) 2026 Quang Dao. All rights reserved. (ThresholdRound.lean; author
+               Quang Dao)
+    licence:   Apache-2.0
+    change:    collectChildren_counted generalized from the Boolean acceptanceChild to a child
+               that reruns at a key and keeps an optional witness (collectChildren_counted_table).
 
 Entry format, one per adapted file:
   <path in this repository>

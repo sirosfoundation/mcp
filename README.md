@@ -15,10 +15,10 @@ deleted from this branch's tree, because Jx's fork modules use VCV-io APIs that 
 The plain definitions B3 needs (`CompactFS`, the setting, the honest experiment) are copied into
 namespace `Star`.
 
-**Status: Phases 0–2 done.** The statements type-check against the pin, every definition has its
-body, and (F) `posRunFaithful` is proved (Phase 2, with the Prefix lemma for Phase 4).
-`scripts/check-star.sh` exits 3: it passes, and the other five top theorems are pending (no
-`sorry`, no `axiom`). Phase 3 (the table lemma (T)) has not started.
+**Status: Phases 0–3 done.** The statements type-check against the pin, every definition has its
+body, (F) `posRunFaithful` is proved (Phase 2, with the Prefix lemma for Phase 4), and (T)
+`starTable` is proved (Phase 3). `scripts/check-star.sh` exits 3: it passes, and the other four
+top theorems are pending (no `sorry`, no `axiom`). Phase 4 (lift and assembly) has not started.
 
 ## What it will prove
 
@@ -48,6 +48,14 @@ For a prover `P` with at most `q` random-oracle queries whose output is accepted
 | `Star/PosRun/Faithful.lean` (2.5) | **`posRunFaithful`** (F) |
 | `Star/PosRun/Tape.lean` (2.6) | `tapeFusedImpl` (coins on the fixed tape), `tapeFused_compose`, step and invariant lemmas |
 | `Star/PosRun/Prefix.lean` (2.7) | `lockstep`, `eagerTable_run_facts`, `eagerTable_hashOf_eq`, `eagerTable_stmt_firstMsg_eq` (Prefix, for Phase 4's soundness) |
+| `Star/Table/Counted.lean` (3.1) | `keyChild`, `collectChildren_counted_table` (adapted from VCV-io, `NOTICE`) |
+| `Star/Table/Round.lean` (3.2) | `witness`, `goodX`, `poolRound_counted`, `mem_pool`, `length_pool_add_one`, `countP_pool`, `poolRound_sound`, `poolRound_isSome`, `expectedCalls_poolRound_le` |
+| `Star/Table/Until.lean` (3.3) | `run_untilFail_succ`, `untilFail_sound`, `untilFail_isSome`, `expectedCalls_shift`, `expectedCalls_bind_le`, `expectedCalls_untilFail_le` |
+| `Star/Table/Count.lean` (3.4) | `sum_sum_update` (resampling a coordinate), `sum_fail_le`, `sum_cost_le`, `avg_fail_le`, `avg_cost_le` |
+| `Star/Table/Core.lean` (3.5) | `expRuns_eq_expectedCalls`, `run_starCore`, `roundOk`, `roundAt_isSome`, `roundAt_sound`, `goodSet`, `goodSet_update`, `countP_pool_add_one`, `goodX_centre`, `expectedCalls_roundAt_le` |
+| `Star/Table/Success.lean` (3.6) | `tableStar_shape`, `prEvent_tableStar_isSome`, `tableStar_success` |
+| `Star/Table/Cost.lean` (3.7) | `expectedCalls_cont_le`, `tableStar_cost` |
+| `Star/Table/Star.lean` (3.8) | **`starTable`** (T) |
 | `Star/Instance.lean` (0.6) | `HashIn` (copied from Jx), `annexFam`, `AnnexData`, `annexHashIn`, `annexHashIn_inj`, `annexSetting` |
 | `scripts/check-star.sh`, `scripts/AxiomAuditStar.lean`, `scripts/tops-star.txt` | the gate, the axiom audit, the top theorems |
 | `API-CHECK.md` | every VCV-io name the drafts use or the plan reuses, checked against the pin |
@@ -138,5 +146,5 @@ Dependencies: VCV-io, PolyFun, cslib, Mathlib, batteries, aesop, Qq, plausible, 
 import-graph, LeanSearchClient: Apache-2.0; QuantumFoundations: MIT or Apache-2.0 (dual);
 lean4-cli (Cli): MIT. A
 file copied or adapted from VCV-io keeps its original copyright and Apache-2.0 header, adds the
-note "Modified by The SIROS Foundation, 2026: …", and is listed in `NOTICE` (none on this branch
-so far).
+note "Modified by The SIROS Foundation, 2026: …", and is listed in `NOTICE` (on this branch:
+`Star/Table/Counted.lean`).

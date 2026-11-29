@@ -16,3 +16,14 @@ Star.accRun_eq_accepts        # accRun of the positional run = accepts o ω
 Star.posImpl_uniform          # positional answers from a uniform vector =ᵈ uniform answers
 Star.eagerTable_hashOf_eq     # Prefix: same hash input at the shared position j
 Star.eagerTable_stmt_firstMsg_eq  # Prefix + hashIn_inj: same statement and first message
+# intermediate statements, proved (Phase 3)
+Star.collectChildren_counted_table  # counted law of a without-replacement round on a table
+Star.poolRound_sound          # a returned rerun has x ≠ c j and is good at j
+Star.expectedCalls_poolRound_le  # expected draws ≤ N / (good values in the pool + 1)
+Star.expectedCalls_untilFail_le  # rounds in sequence: expected count ≤ sum
+Star.sum_sum_update           # resampling a coordinate counts each vector N times
+Star.avg_fail_le              # failing centres per (proof, position) weigh ≤ 1/N
+Star.avg_cost_le              # cost weight per (proof, position) ≤ 1
+Star.tableStar_success        # (T) success
+Star.tableStar_cost           # (T) cost
+Star.tableStar_shape          # (T) shape

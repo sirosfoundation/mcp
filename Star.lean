@@ -14,3 +14,11 @@ import Star.PosRun.Uniform
 import Star.PosRun.Faithful
 import Star.PosRun.Tape
 import Star.PosRun.Prefix
+import Star.Table.Counted
+import Star.Table.Round
+import Star.Table.Until
+import Star.Table.Count
+import Star.Table.Core
+import Star.Table.Success
+import Star.Table.Cost
+import Star.Table.Star

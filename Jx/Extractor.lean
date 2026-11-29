@@ -46,15 +46,17 @@ noncomputable def forkB (S : Setting StmtB ProofB CommitB StmtR ProofR CommitR C
   forkReplay (runJ S P) (qb qH) (Sum.inr ()) (jForkPoint qH)
 
 /-- The fork index of the second fork: the position of the `R` verifier input
-`((), S.hashR o)` of the first trace's output `o` in the first trace's live query log, when it
-occurs there at a position `≤ qH`; `none` otherwise (and when the first fork failed). -/
+`((), S.hashR o)` of the first trace's output `o` in the first trace's live query log (its first
+occurrence, found when `findIdx` is below the length), when it occurs there at a position `≤ qH`;
+`none` otherwise (and when the first fork failed). Equality is tested with `decide`, from the
+`DecidableEq` instances. -/
 def rIndex (S : Setting StmtB ProofB CommitB StmtR ProofR CommitR Chal Out) (qH : ℕ)
     (r : Option (JTrace StmtB CommitB StmtR CommitR Chal Out ×
       JTrace StmtB CommitB StmtR CommitR Chal Out)) : Option (Fin (qH + 1)) :=
   r.bind fun p =>
     let tgt : Unit × HashIn StmtB CommitB StmtR CommitR := ((), S.hashR p.1.forgery.2.2.1)
-    if p.1.queryLog.contains tgt then
-      let idx := p.1.queryLog.findIdx (· == tgt)
+    let idx := p.1.queryLog.findIdx (fun y => decide (y = tgt))
+    if idx < p.1.queryLog.length then
       if h : idx < qH + 1 then some ⟨idx, h⟩ else none
     else none
 

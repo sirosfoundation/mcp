@@ -6,3 +6,7 @@ Jx.jointExtractor_sound       # jointExtractorSoundStatement
 Jx.forkB_bound                # first fork:  fb Q (1/h) ε ≤ Pr[forkB succeeds]
 Jx.forkBR_bound               # second fork: fb Q (1/h) Pr[forkB] ≤ Pr[forkBR succeeds]
 # Jx.jointExtraction_parallel # optional (Phase 5)
+# intermediate statements, proved (Phase 1); listed so that their axioms are printed
+Jx.liftBound                  # liftBoundStatement
+Jx.advBound                   # advBoundStatement
+Jx.acceptance                 # acceptanceStatement

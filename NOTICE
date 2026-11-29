@@ -7,8 +7,16 @@ Files adapted from VCV-io (https://github.com/Verified-zkEVM/VCVio, tag v4.31.0,
 cbd4144b51d92da00dd50f05e068b2348fa6e529; Apache License 2.0). Each adapted file keeps VCV-io's
 copyright and licence header and carries the note "Modified by The SIROS Foundation, 2026: ...".
 
-  None yet. (The project uses VCV-io as a dependency; no VCV-io source file has been copied or
-  adapted into this repository.)
+  Jx/Run/CacheLog.lean
+    from:      VCVio/CryptoFoundations/FiatShamir/Sigma/Fork.lean (tag v4.31.0, cbd4144b51) and
+               VCVio/CryptoFoundations/FiatShamir/Sigma/KnowledgeExtraction.lean (main, de1c84d6)
+    copyright: Copyright (c) 2024 Devon Tuma. All rights reserved. (Fork.lean; authors Devon
+               Tuma, Quang Dao); Copyright (c) 2026 Devon Tuma. All rights reserved.
+               (KnowledgeExtraction.lean; author Devon Tuma)
+    licence:   Apache-2.0
+    change:    the unifFwd/roImpl step cases of queryLog_length_le_of_nmaHashQueryBound stated as
+               lemmas; the induction of the private cache_mem_log generalized to any invariant
+               that cache misses preserve, on v4.31.0's names.
 
 Entry format, one per adapted file:
   <path in this repository>

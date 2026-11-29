@@ -9,8 +9,9 @@ two Fiat–Shamir proofs carried by one prover output: the hypothesis A3b of the
 
 **Status.** Phase 0 (definitions and statements, `…Statement : Prop`) is done; the statements
 were approved by the annex session on Peter's delegation, 2026-11-30, with changes (1)–(3)
-(below, "Approval"). Phase 1 (one wrapped run) is in progress. `check-jx.sh` exits 3 while top
-theorems are pending.
+(below, "Approval"). Phase 1 (one wrapped run) is proved: `liftBound`, `advBound`,
+`acceptance` (`acceptanceStatement`) and the facts of one run (`Jx/Run/`). `check-jx.sh` exits 3
+while top theorems are pending.
 
 ## What it will prove
 
@@ -35,6 +36,10 @@ whole fork at the range verifier query (`forkBR`).
 | `Jx/Encoding.lean` (0.3) | `jointSigma`, `unitRel`, `jointAdv`, `qb`, `JTrace`, `jForkPoint`, `runJ` |
 | `Jx/Extractor.lean` (0.4) | `forkB`, `rIndex`, `forkBR`, `jointExtractor` |
 | `Jx/Statements.lean` (0.5) | `fb` and every statement (top and intermediate) |
+| `Jx/Run/LiftBound.lean` (1.1) | `liftBound`, `jPre`, `jPre_bound`, `advBound` |
+| `Jx/Run/CacheLog.lean` (1.2) | the lazily sampled oracle: step lemmas, `MissInv`, `run_inv`, `cache_mem_log` (adapted from VCV-io, `NOTICE`) |
+| `Jx/Run/Split.lean` (1.3) | `preRun`, `finishJ`, `runJ_eq` (the run split at its last query), `jointVerifyRun_eq` |
+| `Jx/Run/Verified.lean` (1.4) | `runJ_facts`, `verified_iff`, `hashB_mem_log`, `hashR_mem_log`, `forkPoint_isSome_eq`, `rIndex_isSome`, `acceptance` |
 | `scripts/AxiomAudit.lean`, `scripts/tops.txt` | axiom audit; the top theorems |
 | `check-jx.sh` | the gate |
 
@@ -182,4 +187,4 @@ file carries `Copyright (c) 2026 The SIROS Foundation` and `SPDX-License-Identif
 Dependencies: VCV-io, loom2, PolyFun, Mathlib, batteries, aesop, Qq, plausible, ProofWidgets4,
 import-graph, LeanSearchClient: Apache-2.0; lean4-cli (Cli): MIT. A file copied or adapted from
 VCV-io keeps its original copyright and Apache-2.0 header, adds the note "Modified by The SIROS
-Foundation, 2026: …", and is listed in `NOTICE` (none yet).
+Foundation, 2026: …", and is listed in `NOTICE` (so far `Jx/Run/CacheLog.lean`).

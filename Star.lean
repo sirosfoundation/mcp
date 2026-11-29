@@ -26,3 +26,5 @@ import Star.Lift
 import Star.Cost
 import Star.Sound
 import Star.Main
+import Star.Instance.Statements
+import Star.Instance.Annex

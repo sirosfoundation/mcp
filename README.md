@@ -15,13 +15,13 @@ deleted from this branch's tree, because Jx's fork modules use VCV-io APIs that 
 The plain definitions B3 needs (`CompactFS`, the setting, the honest experiment) are copied into
 namespace `Star`.
 
-**Status: Phases 0–4 done.** The statements type-check against the pin and every definition has
-its body. Proved: (F) `posRunFaithful` (Phase 2), (T) `starTable` (Phase 3), and the generic star
-extractor's (X) `starExtraction`, (C) `starExtractorCost` and (S) `starExtractorSound` (Phase 4).
-`scripts/check-star.sh` exits 3: it passes, and only the annex instance `annexStarExtraction`
-(Phase 5) is pending (no `sorry`, no `axiom`).
+**Status: proved (Phases 0–5).** Every top theorem is proved: (F) `posRunFaithful`, (T)
+`starTable`, the generic star extractor's (X) `starExtraction`, (C) `starExtractorCost` and (S)
+`starExtractorSound`, and the annex instance `annexStarExtraction` with its corollaries.
+`scripts/check-star.sh` exits 0 (no `sorry`, no `axiom`; axioms only `propext`,
+`Classical.choice`, `Quot.sound`). The optional (Q) is deferred and (J) is skipped.
 
-## What it will prove
+## What it proves
 
 For a prover `P` with at most `q` random-oracle queries whose output is accepted with probability
 `ε` (the honest experiment `starVerifyRun`), with `N = |Chal|` (`Star/Statements.lean`):
@@ -62,6 +62,8 @@ For a prover `P` with at most `q` random-oracle queries whose output is accepted
 | `Star/Sound.lean` (4.3) | **`starExtractorSound`** (S) |
 | `Star/Main.lean` (4.4) | `lintegral_sub_le`, `eagerTable_centre_evalDistEq`, `avg_acc_eq`, `tableRun_success`, **`starExtraction`** (X) |
 | `Star/Instance.lean` (0.6) | `HashIn` (copied from Jx), `annexFam`, `AnnexData`, `annexHashIn`, `annexHashIn_inj`, `annexSetting` |
+| `Star/Instance/Statements.lean` (5.0) | `A3b`, `annexStarPairsIffStatement`, `annexEntryPairsStatement`, `annexValidityPairsStatement`, `annexStarExtractionStatement`, `annexStarExtractorCostStatement`, `annexStarExtractorSoundStatement` |
+| `Star/Instance/Annex.lean` (5.1) | `annexStarPairs_iff`, `annexEntryPairs`, `annexValidityPairs`, **`annexStarExtraction`**, `annexStarExtractorCost`, `annexStarExtractorSound` |
 | `scripts/check-star.sh`, `scripts/AxiomAuditStar.lean`, `scripts/tops-star.txt` | the gate, the axiom audit, the top theorems |
 | `API-CHECK.md` | every VCV-io name the drafts use or the plan reuses, checked against the pin |
 
@@ -76,7 +78,8 @@ For a prover `P` with at most `q` random-oracle queries whose output is accepted
   changes 1–5 (`m'` in (T); the instance section 0.6; `ok` exactly the rest of
   verify_presentation). Their text here differs from the draft only by VCV-io renamings
   (`API-CHECK.md`) and the instance arguments listed under "Pins and API".
-- The optional (Q) (`starQueryCostStatement`) is deferred; (J) is optional, in Phase 5.
+- The optional (Q) (`starQueryCostStatement`) is deferred; (J) (k = 1 is Jx's `A3bPairs`) is
+  skipped.
 - Each Lean file at most 250 lines, elaborating in at most 60 s (`scripts/check-star.sh`).
 - No sorry, admit, axiom, native_decide, implemented_by, extern, unsafe, opaque.
 - Never pushed; local commits only.
@@ -132,15 +135,67 @@ module in import order, each within 60 s; (3) axiom audit: only `propext`, `Clas
 `Quot.sound`, and `#print axioms` of the top theorems of `scripts/tops-star.txt`. Exit 0: all
 proved; 3: passed with top theorems pending; 1: failure.
 
-## Correspondence with the ACL2 hypotheses
+## Final theorems and the correspondence with DR-TOP
 
-As in Jx, the link to ACL2 is by matching statements; the representation differences of Jx's
-README (branch `main`, "Correspondence with the ACL2 hypothesis") apply to each pair. With
-`annexSetting` (`Star/Instance.lean`): the BBS pair is `(proof 0 o, π₂ 0)` and entry `e`'s range
-pair is `(proof (e+1) o, π₂ (e+1))`, all relative to the one output `o`. For `k = 2` these are the
-two `a3b-transcript-pairs-p` hypotheses of `dr-top-validity` (`top.lisp:1915–1916`) with the shared
-BBS pair; for `k` entries, DR-TOP (`top.lisp:809`) applies to each entry. DR-TOP's other
-hypotheses on the request and the registry are hypotheses of the instance theorem (Phase 5).
+All proved on VCV-io main `1527575` (Lean 4.36), with axioms only `propext`, `Classical.choice`,
+`Quot.sound` (`scripts/check-star.sh` exits 0).
+
+**The generic star extractor.** For any `StarSetting S` with `m` proofs over one random oracle, a
+prover `P` with at most `q` random-oracle queries, `N = |Chal|`, and `ε` the probability that the
+honest verifier accepts `P`'s output (`starVerifyRun`):
+- `starExtraction` (X): `ε − m(q+m)/N ≤ Pr[the extractor returns (o, π₂) with ok o and, for every
+  proof i, a transcript pair (proof i o, π₂ i) for stmt i o]`.
+- `starExtractorCost` (C): the extractor's expected number of complete runs (the prover and the
+  `m` verifier queries) is at most `1 + m(q+m)`.
+- `starExtractorSound` (S): for any prover, every output `(o, π₂)` of the extractor has `ok o`
+  and the transcript pairs.
+- `posRunFaithful` (F): answering the fresh random-oracle queries by position from a uniform
+  vector of `q + m` challenges is accepted with probability `ε`.
+- `starTable` (T): the star lemma on a table of run outputs: success at least
+  `Pr[acc] − m'·P/N`, at most `1 + m'·P` look-ups in expectation, and every output has an
+  accepted centre and, per proof, a good rerun at the base position with a new challenge.
+
+**The annex instance** `annexSetting A`: one BBS proof (proof `0`) and `k` range proofs (proof
+`e + 1` for entry `e`), so `m = k + 1`; `ε_A` is the honest acceptance probability.
+- `annexStarExtraction`: `ε_A − (k+1)(q+k+1)/N ≤ Pr[the extractor returns o with ok o, a BBS
+  transcript pair (proofB o, π₂ 0) and, for every entry e, a range transcript pair
+  (proofR e o, π₂ (e+1))]`.
+- `annexStarExtractorCost`: at most `1 + (k+1)(q+k+1)` expected complete runs.
+- `annexStarExtractorSound`: every output has `ok o`, the BBS pair and every range pair.
+- `annexStarPairs_iff`: the star pairs of the annex setting are exactly the BBS pair and every
+  range pair.
+- `annexEntryPairs`: one extraction gives `A3b A o (π₂ 0) e (π₂ (e+1))` for every entry `e`: the
+  BBS pair and entry `e`'s range pair, with the shared BBS pair.
+- `annexValidityPairs` (V, `k = 2`): both A3b hypotheses of `dr-top-validity`.
+
+**Correspondence.** As for Jx, the link to DR-TOP and `dr-top-validity` is by matching
+statements: no mechanized bridge instantiates the Lean setting with the ACL2 functions.
+`A3b A o b₂ e r₂` is `a3b-transcript-pairs-p` (`proofs/acl2/a7/envelope/verifier.lisp`) for entry
+`e` of the presentation `o`, with the conjuncts of Jx's README (branch `main`, "Correspondence with
+the ACL2 hypothesis", rows 1–10), and Jx's representation differences 1–7 apply.
+
+`dr-top-validity` (PT-7, `acl2/a7/date/top.lisp:1849`), hypotheses at `top.lisp:1915–1916`, by
+`annexValidityPairs` (`k = 2`; Lean entries `0` and `1` are the ACL2 entries `p1` and `p2`):
+
+| ACL2 | Lean |
+| --- | --- |
+| `bbs1` | `A.proofB o` |
+| `bbs2` | `π₂ 0` |
+| `rp1` | `A.proofR 0 o` |
+| `rp2` | `π₂ 1` |
+| `rp3` | `A.proofR 1 o` |
+| `rp4` | `π₂ 2` |
+| `(a3b-transcript-pairs-p … p1 bbs1 bbs2 rp1 rp2)` | `A3b A o (π₂ 0) 0 (π₂ 1)` |
+| `(a3b-transcript-pairs-p … p2 bbs1 bbs2 rp3 rp4)` | `A3b A o (π₂ 0) 1 (π₂ 2)` |
+
+For general `k`, DR-TOP (`top.lisp:809`) applies to each entry: entry `e` ↦
+`(A.proofR e o, π₂ e.succ)`, with the shared BBS pair `(A.proofB o, π₂ 0)` (`annexEntryPairs`).
+
+`ok o` is the rest of verify_presentation's acceptance, as Jx's `Setting.ok`. DR-TOP's request,
+registry and issuer conditions (the registry has the date-range plugin; each entry is a
+date-range entry of the request; for the validity period both entries name credential `k₀` with
+encode_date_params params) are not Lean hypotheses: they stay on the ACL2 side, and the Lean
+theorems quantify over every `A`.
 
 ## Licences
 

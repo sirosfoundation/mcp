@@ -6,9 +6,8 @@ Star.posRunFaithful           # posRunFaithfulStatement S (F): positional run = 
 Star.starExtraction           # starExtractionStatement S (X): the main theorem (Phase 4)
 Star.starExtractorCost        # starExtractorCostStatement S (C): expected complete runs (Phase 4)
 Star.starExtractorSound       # starExtractorSoundStatement S (S): soundness (Phase 4)
-Star.annexStarExtraction      # the annex instance (Phase 5)
-# Star.starQueryCost          # optional (Q), deferred
-# Star.annexStarPairsJx       # optional (J), k = 1
+Star.annexStarExtraction      # annexStarExtractionStatement A: the annex instance (Phase 5)
+# optional (Q) starQueryCost: deferred; optional (J): skipped
 # intermediate statements, proved (Phase 2); listed so that their axioms are printed
 Star.liveRun_isQueryBoundP    # at most q + m challenge queries
 Star.runOut_idx               # idx i = some j < q + m, log[j] = hashOf i o, ω i = c j
@@ -33,3 +32,9 @@ Star.run_starCore_shape       # the shape of a table run's output
 Star.eagerTable_entry         # each eager-table entry is a run of posRun
 Star.avg_acc_eq               # average acceptance over eager tables = positional acceptance
 Star.lintegral_sub_le         # ∫(f − b) ≥ ∫f − b
+# the annex instance (Phase 5)
+Star.annexStarPairs_iff       # StarPairs of annexSetting = BBS pair and every range pair
+Star.annexStarExtractorCost   # ≤ 1 + (k+1)(q+k+1) expected runs
+Star.annexStarExtractorSound  # every output: ok, BBS pair, every range pair
+Star.annexEntryPairs          # A3b for every entry, shared BBS pair (DR-TOP per entry)
+Star.annexValidityPairs       # (V) k = 2: both A3b hypotheses of dr-top-validity

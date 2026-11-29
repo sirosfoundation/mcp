@@ -24,12 +24,12 @@ Setting:
 
 DR-TOP's other hypotheses (the registry has the date-range plugin; each entry `p_i` is a
 date-range entry of the request; for the validity period, both entries name credential `k₀`,
-with encode_date_params params) are hypotheses of the instance theorem (Phase 5), not part of
-`ok`.
+with encode_date_params params) are not Lean hypotheses and not part of `ok`: they stay on the
+ACL2 side, and the instance theorems quantify over every `A`.
 
-Targets (Phase 5): the BBS pair is `(proof 0 o, π₂ 0)`; entry `i` gets the range pair
-`(proof i o, π₂ i)`; for `k = 2` one `StarPairs` gives both A3b hypotheses of `dr-top-validity`
-(`acl2/a7/date/top.lisp:1915–1916`).
+Targets (`Star/Instance/Statements.lean`): the BBS pair is `(proof 0 o, π₂ 0)`; entry `e` gets
+the range pair `(proof (e+1) o, π₂ (e+1))`; for `k = 2` one `StarPairs` gives both A3b hypotheses
+of `dr-top-validity` (`acl2/a7/date/top.lisp:1915–1916`).
 
 Definitions only; the one proof is `annexHashIn_inj`, the injectivity field of the setting.
 -/

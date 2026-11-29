@@ -18,6 +18,19 @@ copyright and licence header and carries the note "Modified by The SIROS Foundat
                lemmas; the induction of the private cache_mem_log generalized to any invariant
                that cache misses preserve, on v4.31.0's names.
 
+  Jx/Log/ForkReplay.lean
+    from:      VCVio/CryptoFoundations/FiatShamir/Sigma/Fork.lean (tag v4.31.0, cbd4144b51) and
+               VCVio/CryptoFoundations/ReplayFork.lean (tag v4.31.0, cbd4144b51)
+    copyright: Copyright (c) 2024 Devon Tuma. All rights reserved. (Fork.lean; authors Devon
+               Tuma, Quang Dao); Copyright (c) 2026 Quang Dao. All rights reserved.
+               (ReplayFork.lean; author Quang Dao)
+    licence:   Apache-2.0
+    change:    the log decomposition from the proof of runTrace_target_eq_of_mem_forkReplay
+               stated for any computation on the wrapped oracle (forkReplay_success_split); the
+               case analysis of the private cf_eq_of_mem_support_forkReplay for the first output;
+               the sum rewriting from the proof of replayForkingBound; a new lemma
+               replayFirstRun_forkReplay_prefix.
+
 Entry format, one per adapted file:
   <path in this repository>
     from:      <path in VCV-io>

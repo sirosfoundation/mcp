@@ -12,7 +12,9 @@ were approved by the annex session on Peter's delegation, 2026-11-30, with chang
 (below, "Approval"). Phase 1 (one wrapped run) is proved: `liftBound`, `advBound`,
 `acceptance` (`acceptanceStatement`) and the facts of one run (`Jx/Run/`). Phase 2 (the first
 fork) is proved: `forkBAccBound`, `fbMonotone`, the top theorem `forkB_bound` and `forkBSound`
-(`Jx/ForkB/`). `check-jx.sh` exits 3 while top theorems are pending.
+(`Jx/ForkB/`). Phase 3 (the second fork) is proved: `forkBRReachable`, the top theorems
+`forkBR_bound` and `jointExtractor_sound`, and `forkBRSound` (`Jx/Log/`, `Jx/ForkBR/`).
+`check-jx.sh` exits 3 while the main theorem is pending.
 
 ## What it will prove
 
@@ -44,6 +46,14 @@ whole fork at the range verifier query (`forkBR`).
 | `Jx/ForkB/AccBound.lean` (2.2a) | `forkBAccBound` (VCV-io's `replayForkingBound` at our types) |
 | `Jx/ForkB/Bound.lean` (2.2b) | `fbMonotone`, `forkB_bound` (top) |
 | `Jx/ForkB/Sound.lean` (2.3) | `mem_support_runJ_of_replayFirstRun`, `cached_target_eq_logged`, `forkBSound` |
+| `Jx/Log/Bind.lean` (3.1) | logged runs of a bind (`withQueryLog_bind`, `withQueryLog_self_log_eq`); log helpers |
+| `Jx/Log/ForkReplay.lean` (3.2) | `forkReplay_success_split`, `replayFirstRun_forkReplay_prefix`, `sum_probOutput_some_eq` (adapted from VCV-io, `NOTICE`) |
+| `Jx/ForkBR/Reach.lean` (3.3) | `rIndex_eq_some`, `forkBRReachable`, `forkB_fst_facts` |
+| `Jx/ForkBR/Acc.lean` (3.4) | `probEvent_rIndex_isSome`, `acc_forkBR_eq` |
+| `Jx/ForkBR/Bound.lean` (3.5) | `forkBR_bound` (top) |
+| `Jx/ForkBR/Prefix.lean` (3.6) | `forkB_log_split`, `forkBR_prefix` (the forked first runs share their live log up to the `R` fork point) |
+| `Jx/ForkBR/TargetEq.lean` (3.7) | `rChal_eq_logged`, `forkBR_target` |
+| `Jx/ForkBR/Sound.lean` (3.8) | `forkBRSound`, `jointExtractor_sound` (top) |
 | `scripts/AxiomAudit.lean`, `scripts/tops.txt` | axiom audit; the top theorems |
 | `check-jx.sh` | the gate |
 
@@ -191,4 +201,5 @@ file carries `Copyright (c) 2026 The SIROS Foundation` and `SPDX-License-Identif
 Dependencies: VCV-io, loom2, PolyFun, Mathlib, batteries, aesop, Qq, plausible, ProofWidgets4,
 import-graph, LeanSearchClient: Apache-2.0; lean4-cli (Cli): MIT. A file copied or adapted from
 VCV-io keeps its original copyright and Apache-2.0 header, adds the note "Modified by The SIROS
-Foundation, 2026: …", and is listed in `NOTICE` (so far `Jx/Run/CacheLog.lean`).
+Foundation, 2026: …", and is listed in `NOTICE` (so far `Jx/Run/CacheLog.lean`,
+`Jx/Log/ForkReplay.lean`).

@@ -14,3 +14,6 @@ Jx.acceptance                 # acceptanceStatement
 Jx.fbMonotone                 # fbMonotoneStatement
 Jx.forkBAccBound              # forkBAccBoundStatement
 Jx.forkBSound                 # forkBSoundStatement
+# intermediate statements, proved (Phase 3)
+Jx.forkBRReachable            # forkBRReachableStatement
+Jx.forkBRSound                # forkBRSoundStatement

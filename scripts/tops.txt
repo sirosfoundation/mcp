@@ -1,0 +1,8 @@
+# Copyright (c) 2026 The SIROS Foundation
+# SPDX-License-Identifier: Apache-2.0
+# top theorems (fully qualified); a missing one is reported PENDING (check-jx.sh exits 3)
+Jx.jointExtraction_composed   # jointExtractionStatement (main line)
+Jx.jointExtractor_sound       # jointExtractorSoundStatement
+Jx.forkB_bound                # first fork:  fb Q (1/h) ε ≤ Pr[forkB succeeds]
+Jx.forkBR_bound               # second fork: fb Q (1/h) Pr[forkB] ≤ Pr[forkBR succeeds]
+# Jx.jointExtraction_parallel # optional (Phase 5)

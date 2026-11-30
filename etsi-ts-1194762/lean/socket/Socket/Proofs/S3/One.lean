@@ -1,7 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 import Socket.Proofs.S3.Mix
-import Socket.Statements.S3
+import Socket.Statements.S3Tree
 
 /-!
 # P2.4 (S3) One presentation from any oracle state
@@ -23,22 +23,23 @@ namespace Socket
 
 open Star
 
-variable {m : ℕ} {Stmt Proof Commit : Fin m → Type} {H Chal Out : Type}
-  {S : StarSetting m Stmt Proof Commit H Chal Out}
+variable {m : ℕ} {PStmt PProof : Fin m → Type} {H Chal Out : Type}
 variable [DecidableEq H] [DecidableEq Chal] [SampleableType Chal]
 
 /-- The provers on public data `pb` with witnesses `w`, from cache `σ`. -/
-def proversRun (h : Honest S) (pb : h.Pub) (w : (i : Fin m) → h.Wit i) (σ : Cache H Chal) :
-    ProbComp (((i : Fin m) → Option (Proof i)) × Cache H Chal) :=
-  (simulateQ roImpl (seqDep (β := fun i => Option (Proof i)) fun i =>
+def proversRun (h : HonestT m PStmt PProof H Chal Out) (pb : h.Pub) (w : (i : Fin m) → h.Wit i)
+    (σ : Cache H Chal) :
+    ProbComp (((i : Fin m) → Option (PProof i)) × Cache H Chal) :=
+  (simulateQ roImpl (seqDep (β := fun i => Option (PProof i)) fun i =>
     h.prover i (h.stmt i pb) (w i))).run σ
 
 omit [DecidableEq Chal] in
-theorem present_run (h : Honest S) (req : h.Req) (c : h.Cred) (σ : Cache H Chal) :
+theorem present_run (h : HonestT m PStmt PProof H Chal Out) (req : h.Req) (c : h.Cred)
+    (σ : Cache H Chal) :
     (simulateQ roImpl (h.present req c)).run σ = h.sampleOpn c >>= fun o =>
       (fun z => ((allSome z.1).map (h.assemble (h.pub req c o)), z.2)) <$>
         proversRun h (h.pub req c o) (fun i => h.wit i c o) σ := by
-  simp only [Honest.present, proversRun, simulateQ_bind, simulateQ_pure, StateT.run_bind,
+  simp only [HonestT.present, proversRun, simulateQ_bind, simulateQ_pure, StateT.run_bind,
     StateT.run_pure, roImpl_liftComp, bind_map_left]
   refine bind_congr fun o => ?_
   rw [map_eq_bind_pure_comp]
@@ -62,7 +63,8 @@ theorem priv_step {St Wt Pf : Type} (rel : St → Wt → Prop) (pr : Prover H Ch
 
 omit [DecidableEq Chal] in
 /-- **One presentation from any oracle state.** -/
-theorem onePres (h : Honest S) (Adm : h.Req → h.Cred → h.Cred → Prop) (priv : Fin m → PrivKind)
+theorem onePres (h : HonestT m PStmt PProof H Chal Out)
+    (Adm : h.Req → h.Cred → h.Cred → Prop) (priv : Fin m → PrivKind)
     (Qp : ℕ) (hpriv : ∀ i, (priv i).Holds (h.rel i) (h.prover i))
     (hval : ∀ req c₀ c₁, Adm req c₀ c₁ → h.Valid req c₀ ∧ h.Valid req c₁)
     (hhid : ∀ req c₀ c₁, Adm req c₀ c₁ →
@@ -74,7 +76,7 @@ theorem onePres (h : Honest S) (Adm : h.Req → h.Cred → h.Cred → Prop) (pri
     measureETVDist ((simulateQ roImpl (h.present req c₀)).run σ)
       ((simulateQ roImpl (h.present req c₁)).run σ) ≤ ∑ i, (priv i).bound (n + Qp) := by
   let : MeasurableSpace (Option Out × Cache H Chal) := ⊤
-  let : MeasurableSpace (((i : Fin m) → Option (Proof i)) × Cache H Chal) := ⊤
+  let : MeasurableSpace (((i : Fin m) → Option (PProof i)) × Cache H Chal) := ⊤
   rw [present_run, present_run]
   refine tv_mix _ _ (h.pub req c₀) (h.pub req c₁) (hhid req c₀ c₁ hadm) _ _ _
     fun x hx y hy hxy => ?_

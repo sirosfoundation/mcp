@@ -16,8 +16,7 @@ namespace Socket
 
 open Star
 
-variable {m : ℕ} {Stmt Proof Commit : Fin m → Type} {H Chal Out : Type}
-  {S : StarSetting m Stmt Proof Commit H Chal Out}
+variable {m : ℕ} {PStmt PProof : Fin m → Type} {H Chal Out : Type}
 variable [DecidableEq H] [DecidableEq Chal] [SampleableType Chal]
 
 theorem PrivKind.bound_mono (k : PrivKind) {n N : ℕ} (h : n ≤ N) : k.bound n ≤ k.bound N := by
@@ -33,16 +32,16 @@ theorem CacheSize.mono {σ : Cache H Chal} {n N : ℕ} (hσ : CacheSize σ n) (h
   obtain ⟨l, hl, hm⟩ := hσ
   exact ⟨l, by omega, hm⟩
 
-variable (h : Honest S) (Adm : h.Req → h.Cred → h.Cred → Prop) (pairs : List (h.Cred × h.Cred))
-  (priv : Fin m → PrivKind) (Qp : ℕ)
+variable (h : HonestT m PStmt PProof H Chal Out) (Adm : h.Req → h.Cred → h.Cred → Prop)
+  (pairs : List (h.Cred × h.Cred)) (priv : Fin m → PrivKind) (Qp : ℕ)
 
 omit [DecidableEq Chal] in
 open Classical in
 theorem presImpl_size (hQ : ∀ req cred, IsQueryBoundP (h.present req cred) (· matches .inr _) Qp)
     (b : Bool) (q : h.Req × ℕ) (σ : Cache H Chal) (n : ℕ) (hσ : CacheSize σ n) :
-    ∀ z ∈ support ((presImpl (Out := Out) h Adm pairs b q).run σ), CacheSize z.2 (n + Qp) := by
+    ∀ z ∈ support ((presImplT (Out := Out) h Adm pairs b q).run σ), CacheSize z.2 (n + Qp) := by
   intro z hz
-  simp only [presImpl] at hz
+  simp only [presImplT] at hz
   cases hp : pairs[q.2]? with
   | none =>
     rw [hp] at hz
@@ -66,10 +65,10 @@ theorem presImpl_tv (hpriv : ∀ i, (priv i).Holds (h.rel i) (h.prover i))
     (hQ : ∀ req cred, IsQueryBoundP (h.present req cred) (· matches .inr _) Qp)
     (q : h.Req × ℕ) (σ : Cache H Chal) (n : ℕ) (hσ : CacheSize σ n) :
     letI : MeasurableSpace (Option Out × Cache H Chal) := ⊤
-    measureETVDist ((presImpl h Adm pairs false q).run σ) ((presImpl h Adm pairs true q).run σ) ≤
+    measureETVDist ((presImplT h Adm pairs false q).run σ) ((presImplT h Adm pairs true q).run σ) ≤
       ∑ i, (priv i).bound (n + Qp) := by
   let : MeasurableSpace (Option Out × Cache H Chal) := ⊤
-  simp only [presImpl]
+  simp only [presImplT]
   cases hp : pairs[q.2]? with
   | none => simp
   | some c =>

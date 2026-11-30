@@ -17,41 +17,43 @@ namespace Socket
 
 open Star
 
-variable {m : ℕ} {Stmt Proof Commit : Fin m → Type} {H Chal Out : Type}
-  {S : StarSetting m Stmt Proof Commit H Chal Out}
+variable {m : ℕ} {PStmt PProof : Fin m → Type} {H Chal Out : Type}
 variable [DecidableEq H] [DecidableEq Chal] [SampleableType Chal]
 
 /-- The guess stage's oracles. -/
 abbrev GSpec (H Chal Req Out : Type) := unifSpec + (H →ₒ Chal) + ((Req × ℕ) →ₒ Option Out)
 
 /-- The hybrid: the first `k` presentation queries on the right, the others on the left. -/
-noncomputable def hyb (h : Honest S) (Adm : h.Req → h.Cred → h.Cred → Prop)
+noncomputable def hyb (h : HonestT m PStmt PProof H Chal Out)
+    (Adm : h.Req → h.Cred → h.Cred → Prop)
     (pairs : List (h.Cred × h.Cred)) (k : ℕ) :
     QueryImpl (GSpec H Chal h.Req Out) (StateT (Cache H Chal × ℕ) ProbComp) :=
   fun t => match t with
     | .inl t => StateT.mk fun s => (fun z => (z.1, (z.2, s.2))) <$> (roImpl t).run s.1
     | .inr q => StateT.mk fun s => (fun z => (z.1, (z.2, s.2 + 1))) <$>
-        (presImpl h Adm pairs (decide (s.2 < k)) q).run s.1
+        (presImplT h Adm pairs (decide (s.2 < k)) q).run s.1
 
 omit [DecidableEq Chal] in
-theorem hyb_zero (h : Honest S) (Adm : h.Req → h.Cred → h.Cred → Prop)
+theorem hyb_zero (h : HonestT m PStmt PProof H Chal Out)
+    (Adm : h.Req → h.Cred → h.Cred → Prop)
     (pairs : List (h.Cred × h.Cred)) {α : Type} (oa : OracleComp (GSpec H Chal h.Req Out) α)
     (s : Cache H Chal × ℕ) :
     Prod.map id Prod.fst <$> (simulateQ (hyb h Adm pairs 0) oa).run s =
-      (simulateQ (roImplWith (presImpl h Adm pairs false)) oa).run s.1 := by
+      (simulateQ (roImplWith (presImplT h Adm pairs false)) oa).run s.1 := by
   refine map_run_simulateQ_eq_of_query_map_eq _ _ Prod.fst (fun t s => ?_) oa s
   rcases t with t | q
   · simp [hyb, roImplWith, Functor.map_map]
   · simp [hyb, roImplWith, Functor.map_map]
 
 omit [DecidableEq Chal] in
-theorem hyb_last (h : Honest S) (Adm : h.Req → h.Cred → h.Cred → Prop)
+theorem hyb_last (h : HonestT m PStmt PProof H Chal Out)
+    (Adm : h.Req → h.Cred → h.Cred → Prop)
     (pairs : List (h.Cred × h.Cred)) (qp : ℕ) (pP : (GSpec H Chal h.Req Out).Domain → Prop)
     [DecidablePred pP] (hpP : ∀ t, pP t ↔ t.isRight) {α : Type} :
     ∀ (oa : OracleComp (GSpec H Chal h.Req Out) α) (qq : ℕ) (s : Cache H Chal × ℕ),
       IsQueryBoundP oa pP qq → s.2 + qq ≤ qp →
       Prod.map id Prod.fst <$> (simulateQ (hyb h Adm pairs qp) oa).run s =
-        (simulateQ (roImplWith (presImpl h Adm pairs true)) oa).run s.1 := by
+        (simulateQ (roImplWith (presImplT h Adm pairs true)) oa).run s.1 := by
   intro oa
   induction oa using OracleComp.inductionOn with
   | pure a => intro _ s _ _; simp

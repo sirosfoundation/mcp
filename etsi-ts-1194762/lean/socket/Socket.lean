@@ -23,4 +23,5 @@ import Socket.Statements.UnforgeTree
 import Socket.Statements.S1Tree
 import Socket.Statements.S3Tree
 import Socket.Statements.S3PrimeTree
+import Socket.Statements.TreeOneRound
 import Socket.Instance

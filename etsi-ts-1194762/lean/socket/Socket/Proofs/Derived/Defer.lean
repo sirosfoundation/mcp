@@ -143,4 +143,31 @@ theorem defer (r : Root) {α : Type} : ∀ (oa : OracleComp (TwoSpec H Root I Su
           exact EvalDistEq.bind EvalDistEq.rfl fun v => by
             simpa only [map_bind] using ih v (st.1, Function.update st.2 (r', i) (some v))
 
+/-- **Eager derivations have the output distribution of lazy ones.** -/
+theorem twoImplE_out {α : Type} : ∀ (oa : OracleComp (TwoSpec H Root I SubI) α)
+    (st : Cache H Root × Cache (Root × I) SubI),
+    (Prod.fst <$> (simulateQ twoImplE oa).run st) =ᵈ (Prod.fst <$> (simulateQ twoImpl oa).run st) := by
+  intro oa
+  induction oa using OracleComp.inductionOn with
+  | pure a => intro st; rfl
+  | query_bind t f ih =>
+    intro st
+    simp only [simulateQ_bind, simulateQ_spec_query, StateT.run_bind, map_bind]
+    rcases t with (n | h) | q
+    · exact EvalDistEq.bind EvalDistEq.rfl fun z => ih z.1 z.2
+    · cases hc : st.1 h with
+      | some r =>
+        simp only [twoImplE, StateT.run_mk, hc, pure_bind, twoImpl_run_root,
+          roStep_run_cached _ _ hc]
+        exact ih r st
+      | none =>
+        simp only [twoImplE, StateT.run_mk, hc, bind_assoc, pure_bind, twoImpl_run_root,
+          roStep_run_fresh _ _ hc, bind_map_left]
+        refine EvalDistEq.bind EvalDistEq.rfl fun r => ?_
+        refine (EvalDistEq.bind EvalDistEq.rfl fun d => ih r _).trans ?_
+        have := defer r (f r) (Function.update st.1 h (some r), st.2)
+        simpa only [map_bind] using this
+    · simp only [twoImplE, StateT.run_mk, twoImpl_run_deriv]
+      exact EvalDistEq.bind EvalDistEq.rfl fun z => ih z.1 z.2
+
 end Socket.Derived

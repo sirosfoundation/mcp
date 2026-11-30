@@ -13,10 +13,11 @@ VCV-io's copyright and licence header, carry the note "Modified by The SIROS Fou
 Adapted files in this folder: one, Agm/Proofs/AffDL.lean (P5), listed at the end. Otherwise the
 sources reuse VCV-io only by import: GroupModel.Interaction (explained messages and certified
 algebraic adversaries, `evaluate`), HardnessAssumptions.DiscreteLogRelation (imported; R1 uses
-its own affine form, below), HardnessAssumptions.DiffieHellman (`dlogExperiment`), and the oracle and probability
-infrastructure that ../star already uses. They reuse ../star (StarSetting, CompactFS,
-StarPairs, seqFin, AnnexData, annexSetting, A3b, annexEntryPairs, annexValidityPairs) by import,
-unchanged.
+its own affine form, below), HardnessAssumptions.DiffieHellman (`dlogExperiment`),
+SimSemantics.StateT.StateProjection (state projection of simulations, used by R2's coupling),
+and the oracle and probability infrastructure that ../star already uses. They reuse ../star
+(StarSetting, CompactFS, StarPairs, seqFin, AnnexData, annexSetting, A3b, annexEntryPairs,
+annexValidityPairs) by import, unchanged.
 
 Agm/RelDL.lean's `affExperiment` and `affReduction` are the affine form of Jaeger and Tessaro's
 Lemma 3 (the fixed generator added to the basis). They follow VCV-io's

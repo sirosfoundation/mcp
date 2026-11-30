@@ -83,6 +83,24 @@ Agm.loop_keep                 # the verifier's loop keeps the basis and the envi
 Agm.track_algRunSt            # at the end of a tracked run, the basis is the rows' values
 Agm.rowEval_translate         # the translation's value is the relation's combination
 Agm.relOf_isRelation          # relOf returns explicit relations
+# intermediate statements, proved (P5, R2: Agm/Proofs/{Nest,R2Lift,R2Step,R2Annex,R2Inv,R2Psum,
+# R2Coord,R2Poly,R2Slot,R2Coll,BindBound,R2Proof}.lean)
+Agm.simulateQ_nest            # an outer simulation of a stateful simulation is one simulation
+Agm.loop_sim                  # the verifier's loop under the signing oracle is the plain loop
+Agm.algRunSt_couple           # stepwise coupling (in distribution) gives coupled runs
+Agm.algRunSt_map              # environments related by a state map give the same run
+Agm.Bbs.track_eq              # the tracked honest environment is its transparent copy
+Agm.Bbs.sign_eq               # the reduction's environment is its transparent copy
+Agm.Bbs.env_couple            # one environment step of the honest and the reduction's runs
+Agm.Bbs.annex_couple          # the honest run and the reduction's run agree in distribution
+Agm.Bbs.algRunSt_inv          # the structure of an honest run (rows, issued, slots)
+Agm.Bbs.keyPoly_eval          # keyPoly at x: prod (x + e_j) times the P1 coordinate
+Agm.Bbs.keyPoly_zero          # with distinct e_j, keyPoly = 0 only if all coefficients vanish
+Agm.Bbs.keyrec_alg            # a vanishing translation puts the key among keyPoly's roots
+Agm.Bbs.algRunSt_slot         # the hash-to-curve budget: the next slot is at most n0 + nh
+Agm.Bbs.algRunSt_coll         # colliding issued e: at most qs*qs/N
+Agm.Bbs.keyRec_point          # R2 for one key and one challenge vector
+Agm.prEvent_bind_le_add_const # pointwise bounds with a constant survive a draw
 # definitional glue, proved in Phase 0 (listed so that their axioms are printed)
 Agm.annexGroupsOf_hashIn      # C1 for the tagged hash input (by cases)
 Agm.annexBad_sub              # every proof's bad set is its input's (by cases)

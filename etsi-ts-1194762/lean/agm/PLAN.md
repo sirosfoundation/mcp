@@ -391,3 +391,13 @@ about the same: generic 3–5 days, annex-specific 2.5–4.5 days. The generic f
   events and bounds of every statement are unchanged; `annexKeyRecStatement` and
   `annexConcreteStatement` pass `nh` to `keyRecExperiment` and `annexKeyRecReduction`. The frozen
   set is revision 3 from here.
+- **P5, part 2** (`annexKeyRec`, R2, on revision 3), about 5 h 30 min of agent time:
+  `Agm/Proofs/{Nest,R2Lift,R2Step,R2Annex,R2Poly,R2Inv,R2Psum,R2Coord,R2Slot,R2Coll,BindBound,
+  R2Proof}.lean`. The coupling: the signing oracle's simulation moves inside the reduction's run
+  (`simulateQ_nest`), the frozen environments' runs are those of transparent copies (`track_eq`,
+  `sign_eq`, `algRunSt_map`), and VCV-io's state projection carries one step's correspondence
+  (`env_couple`) to whole runs (`annex_couple`). The algebra: the honest run's structure
+  (`algRunSt_inv`), the hash-to-curve budget (`algRunSt_slot`) and `keyrec_alg` put the key among
+  `keyPoly`'s roots; colliding `e` cost `q_s²/N` (`algRunSt_coll`). Gate exit 3 (52 modules,
+  slowest 3.6 s `Agm.Proofs.BbsLin`; 959 declarations, standard axioms; 1 top pending:
+  `annexConcrete`).

@@ -10,3 +10,4 @@ import Agm.Proofs.Pairs
 import Agm.Proofs.LinkProof
 import Agm.Proofs.AnnexProof
 import Agm.Proofs.RelDLProof
+import Agm.Proofs.R2Proof

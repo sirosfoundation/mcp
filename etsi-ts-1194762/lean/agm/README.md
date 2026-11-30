@@ -50,6 +50,12 @@ the modelling choices and the assumptions are in `PLAN.md`.
 | `Agm/Proofs/AffDL.lean` (P5.2, adapted from VCV-io, see NOTICE) | `aff_programmed_eq`, `affExperiment_le` (Jaeger–Tessaro Lemma 3, affine form) |
 | `Agm/Proofs/Track.lean` (P5.3) | `TrackInv`, `handler_track`, `simulate_track`, `loop_keep`, `track_algRunSt` |
 | `Agm/Proofs/RelDLProof.lean` (P5.4) | `rowEval_translate`, `relOf_isRelation`, **`relDL`**, **`annexRelDL`** |
+| `Agm/Proofs/Nest.lean`, `R2Lift.lean`, `R2Step.lean` (P5.5–P5.7) | nested simulation (`simulateQ_nest`), the loop under the signing oracle (`loop_sim`, `loop_mapEnv`), `algRunSt_couple`, `algRunSt_map` |
+| `Agm/Proofs/R2Annex.lean` (P5.8) | transparent copies `envH`, `envS` (`track_eq`, `sign_eq`), `toRState`, `issuerB_gen`, `env_couple`, `annex_couple` |
+| `Agm/Proofs/R2Poly.lean` (P5.9) | `keyPoly_cons`, `keyPoly_eval`, `keyPoly_zero`, `mem_roots_keyPoly` |
+| `Agm/Proofs/R2Inv.lean`, `R2Psum.lean`, `R2Coord.lean` (P5.10–P5.12) | the honest run's structure (`HInv`, `algRunSt_inv`), positional sums, `issuerB` coefficients, `keyrec_alg` |
+| `Agm/Proofs/R2Slot.lean`, `R2Coll.lean` (P5.13–P5.14) | the hash-to-curve budget (`algRunSt_slot`), colliding `e` (`algRunSt_coll`, `q_s²/N`) |
+| `Agm/Proofs/BindBound.lean`, `R2Proof.lean` (P5.15–P5.16) | integration over a draw; `keyRec_point`, **`annexKeyRec`** (R2) |
 | `scripts/check-agm.sh`, `scripts/AxiomAuditAgm.lean`, `scripts/tops-agm.txt` | the gate, the axiom audit, the top theorems |
 
 ## Pins and build

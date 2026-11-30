@@ -80,11 +80,14 @@ def LayoutProof.Good {Chal Out : Type} (S : StarSetting M Stmt Proof Commit H Ch
   | .tree _ _ ts _ _ _ tf stmtOf proofOf, t =>
       TranscriptTree tf ts (stmtOf o) t ∧ ∃ p, t p = proofOf o
 
-/-- The bounds of one proof: every slot bounded by `ℓ`, every arity at least `1`. -/
+/-- The bounds of one proof: every slot bounded by `ℓ`, every arity at least `1`, and every
+round's compatibility of a tree proof symmetric (a transcript tree needs sibling challenges
+compatible in both orders). -/
 def LayoutProof.Bounded {Chal Out : Type} [Fintype Chal] (ℓ : ℕ) :
     LayoutProof M Chal Out → Prop
   | .pair _ κ => κ.Bound ∧ κ.ell ≤ ℓ
-  | .tree _ _ ts _ _ _ _ _ _ => ∀ r, 1 ≤ ts.arity r ∧ (ts.round r).Bound ∧ (ts.round r).ell ≤ ℓ
+  | .tree _ _ ts _ _ _ _ _ _ => ∀ r, 1 ≤ ts.arity r ∧ (ts.round r).Bound ∧ (ts.round r).ell ≤ ℓ ∧
+      ∀ c c', (ts.round r).compat c c' = (ts.round r).compat c' c
 
 /-- A tree proof is consistent with the star setting: its round `r` is entry `rnd r`, with the
 same checks and challenge, and entry `rnd r`'s hash input determines the statement, the

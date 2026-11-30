@@ -2,9 +2,9 @@
 
 Copyright (c) 2026 The SIROS Foundation. SPDX-License-Identifier: Apache-2.0.
 
-Status: **Phase 0** (plan and statement drafts that type-check; nothing is proved). The
-statements wait for the reviewer's approval. The gate `scripts/check-star-sharp.sh` exits 3 (all
-top theorems PENDING).
+Status: **proved (P0–P6).** The statements were approved as drafted at `12c86bc` (Phase 0) and
+are frozen. P1–P5 proved every top theorem, and P6 added `README.md`. The gate
+`scripts/check-star-sharp.sh` exits 0. The plan below is the Phase 0 plan, kept as approved.
 
 ## 1. The claim
 

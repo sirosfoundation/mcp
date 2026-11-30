@@ -45,6 +45,7 @@ the modelling choices and the assumptions are in `PLAN.md`.
 | `Agm/Proofs/BbsLin.lean`, `BbsIndex.lean`, `BbsRep.lean` (P3.4–P3.5) | the BBS linear form: row sums, `verifier`, `respond`, `rowAssemble`, `groups_getD`, `repSound`, `secondExists`, **`bbsLinForm`** |
 | `Agm/Proofs/BbsMeaning.lean` (P3.6) | `rel_rows`, `bm_split`, `msgs_cidx`, `pair_x`, **`bbsMeaning`** (Lemma L3) |
 | `Agm/Proofs/LinkProof.lean` (P3.7) | **`pedersenBinding`**, **`link`** |
+| `Agm/Proofs/AnnexProof.lean` (P4) | **`annexBadBound`**, `annexInst_sound`, **`annexTheoremB`**, **`annexAgm`**, `annexAgm_ell`, `Bbs.instSound`, `Range.instSound` |
 | `scripts/check-agm.sh`, `scripts/AxiomAuditAgm.lean`, `scripts/tops-agm.txt` | the gate, the axiom audit, the top theorems |
 
 ## Pins and build

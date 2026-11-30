@@ -66,6 +66,11 @@ Agm.Bbs.secondExists          # BBS: a good second challenge for N >= 2^66
 Agm.Bbs.rel_rows              # BBS: the rows of a witness
 Agm.Bbs.bm_split              # BBS: B(m) = Bv + sum over undisclosed indexes
 Agm.Bbs.pair_x                # BBS: W = x BP2 and the pairing check give x Abar = Bbar
+# intermediate statements, proved (P4: Agm/Proofs/AnnexProof.lean)
+Agm.annexInst_sound           # every proof's instance is sound when IB and IR are
+Agm.annexAgm_ell              # l_max = 1 for the BBS and range instances
+Agm.Bbs.instSound             # the BBS instance is sound (N >= 2^66)
+Agm.Range.instSound           # the range instance is sound
 # definitional glue, proved in Phase 0 (listed so that their axioms are printed)
 Agm.annexGroupsOf_hashIn      # C1 for the tagged hash input (by cases)
 Agm.annexBad_sub              # every proof's bad set is its input's (by cases)

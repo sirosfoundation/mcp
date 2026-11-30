@@ -367,3 +367,9 @@ about the same: generic 3–5 days, annex-specific 2.5–4.5 days. The generic f
   `Agm/Proofs/{InstCommon,RangeLin,RangeRep,RangeMeaning,BbsLin,BbsIndex,BbsRep,BbsMeaning,LinkProof}.lean`;
   gate exit 3 (35 modules, slowest 3.3 s `Agm.Proofs.BbsLin`; 749 declarations, standard axioms;
   8 tops pending). Every P3 statement was proved as frozen.
+- **P4** (`annexBadBound`, `annexTheoremB`, `annexAgm`), about 10 minutes of agent time:
+  `Agm/Proofs/AnnexProof.lean`. `annexAgmStatement` keeps the instances' soundness as hypotheses,
+  so `annexAgm` is `annexTheoremB` for the two instances; `Bbs.instSound` (`N ≥ 2^66`),
+  `Range.instSound` and `annexAgm_ell` (`ℓ_max = 1`) discharge them for P6. Gate exit 3
+  (36 modules, slowest 3.5 s `Agm.Proofs.BbsLin`; 757 declarations, standard axioms; 5 tops
+  pending).

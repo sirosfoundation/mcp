@@ -14,6 +14,8 @@ import Socket.Proofs.Derived.Bridge
 import Socket.Proofs.S3.Theorem
 import Socket.Proofs.ZK.Theorem
 import Socket.Proofs.Tree.Joint
+import Socket.Proofs.Tree.PrivPerfect
+import Socket.Proofs.Tree.S1Tree
 import Socket.Statements.S2TreeJoint
 import Socket.Statements.UnforgeTree
 import Socket.Statements.S1Tree

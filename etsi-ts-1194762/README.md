@@ -9,6 +9,8 @@ they are hosted separately.
 |---|---|---|
 | `acl2/` | ACL2 8.7 books for every statement of Table A.9.4.1-1 except JX | `./check.sh` |
 | `lean/star/` | Statement JX: the star extractor, which gives transcript pairs for the BBS proof and every range proof of one accepted presentation in the random-oracle model (Lean 4.36, VCV-io `main` at `1527575`) | `lean/star/scripts/check-star.sh` |
+| `lean/star-sharp/` | The sharper analysis of the same star extractor: loss d(q+m)/N and at most 1 + d(q+m) expected runs, where d is the largest number of proofs sharing a hash input; for the annex (d = 1), loss (q+k+1)/N and at most 1 + q + k + 1 runs. Requires `lean/star` by path | `lean/star-sharp/scripts/check-star-sharp.sh` |
+| `lean/agm/` | Theorem B: straight-line joint extraction in the algebraic group model with random oracles, for the BBS proof and the range proofs over G1, from one run of an algebraic prover, with named reductions to discrete logarithms and to issuer-key recovery. Requires `lean/star` by path | `lean/agm/scripts/check-agm.sh` |
 | `lean/jx/` | The first joint extraction, for one BBS proof and one plugin proof with two forks in sequence (Lean 4.31, VCV-io `v4.31.0`); kept for reference, superseded by `lean/star/` | `lean/jx/check-jx.sh` |
 
 The ACL2 books model the Annex A

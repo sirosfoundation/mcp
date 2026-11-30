@@ -353,3 +353,9 @@ about the same: generic 3–5 days, annex-specific 2.5–4.5 days. The generic f
 - **Revision 1** (review fixes B1–B9): no further VCV-io module needed; the gate exits 3 again
   (81 s, 17 modules, slowest 2.3 s, 552 declarations with the same three axioms, 18 tops
   PENDING).
+- **Revision 2** (m1: the BBS pair as its own conjunct in `annexTheoremBStatement` and
+  `annexConcreteStatement`): gate exit 3. The definition and statement files are frozen from
+  here; each phase diffs them.
+- **P1** (`linFormSound`, Lemma L1–L2), about 20 minutes of agent time: `Agm/Proofs/EvalV.lean`,
+  `Agm/Proofs/LinearSound.lean`; gate exit 3 (19 modules, slowest 2.3 s
+  `Agm.Proofs.LinearSound`; 575 declarations, standard axioms; 17 tops pending).

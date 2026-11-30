@@ -24,6 +24,13 @@ Agm.Bbs.honestEnvFaithful     # honestEnvFaithfulStatement: R1's hypothesis
 Agm.Bbs.annexRelDL            # annexRelDLStatement: R1 for the annex game
 Agm.Bbs.annexKeyRec           # annexKeyRecStatement: R2, key recovery (named reduction)
 Agm.Bbs.annexConcrete         # annexConcreteStatement: Theorem B + R1 + R2 for the annex
+# intermediate statements, proved (P1: Agm/Proofs/EvalV.lean, Agm/Proofs/LinearSound.lean)
+Agm.evaluate_toList           # evaluate of a truncated coefficient function = evalV
+Agm.isRelation_toList         # nonzero below |B| and evaluating to 0: an explicit relation
+Agm.LinForm.badBound          # at most one bad challenge per query
+Agm.LinForm.inSpan_of_two     # the one-bad-value argument (L1)
+Agm.LinForm.extractSound      # L2: witness, or the nonzero residual as a relation
+Agm.LinForm.secondSound       # second transcripts z + (c' - c)·w
 # definitional glue, proved in Phase 0 (listed so that their axioms are printed)
 Agm.annexGroupsOf_hashIn      # C1 for the tagged hash input (by cases)
 Agm.annexBad_sub              # every proof's bad set is its input's (by cases)

@@ -24,7 +24,7 @@ theorem verBody_run (h : H) (s : BState H Root I SubI) :
       (hA (.inl (.inr h))).run s >>= fun y => (simulateQ hA (derivs (H := H) y.1
         Finset.univ.toList)).run y.2 >>= fun w =>
         pure ((y.1, fun i => w.1.getD ((Finset.univ.toList).idxOf i) default), w.2) := by
-  simp [verBody, simulateQ_bind, simulateQ_spec_query, StateT.run_bind]
+  simp [verBody, simulateQ_bind, StateT.run_bind]
 
 theorem verBody_seen (h : H) (s : BState H Root I SubI) (hI : BInv s) :
     ∀ z ∈ support ((simulateQ hA (verBody (I := I) (SubI := SubI) h)).run s),
@@ -67,7 +67,7 @@ theorem badV [Fintype Root] : ∀ (l : List H) (s : BState H Root I SubI), BInv 
       have hIz := binvP (verBody h) s hI hb z hz hzb'
       have hsz := verBody_seen h s hI z hz
       refine le_trans (le_of_eq ?_) ((ih z.2 hIz hzb').trans ?_)
-      · simp [map_bind]
+      · simp
       · refine ENNReal.div_le_div_right ?_ _
         exact_mod_cast Nat.mul_le_mul_left _ (by omega)
     · refine (add_le_add (verBody_bad h s hb) le_rfl).trans ?_

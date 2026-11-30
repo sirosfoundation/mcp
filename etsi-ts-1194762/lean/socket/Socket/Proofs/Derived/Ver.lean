@@ -62,7 +62,7 @@ theorem compImpl_root_run (h : H) (st : Cache Root (I → SubI) × Cache (Root �
       pure (z.1.1, ((Function.update st.1 z.1.1 (some z.1.2), st.2), z.2)) := by
   simp only [compImpl, StateT.run_mk]
   rw [translateImpl_run_root]
-  simp [simulateQ_bind, simulateQ_spec_query, roImpl, map_bind]
+  simp [roImpl]
 
 theorem verBody_comp (h : H) (st : Cache Root (I → SubI) × Cache (Root × I) SubI)
     (T : Cache H (Root × (I → SubI))) :

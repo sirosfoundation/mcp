@@ -50,7 +50,7 @@ theorem hA_proj (t : (TwoSpec H Root I SubI).Domain) (s : BState H Root I SubI) 
       rfl
     | none =>
       simp only [hA, twoImplE, StateT.run_mk, projA, hc, roStep_run_fresh _ _ hc, map_bind,
-        map_pure, bind_map_left, pure_bind]
+        map_pure, bind_map_left]
       rfl
 
 variable [Inhabited SubI]
@@ -68,15 +68,18 @@ theorem compImpl_bridge (t : (TwoSpec H Root I SubI).Domain)
       (fun r => ((r.1, r.2.1), r.2.2)) <$> (compImpl t).run (st, c) := by
   simp [compImpl, Functor.map_map]
 
+omit [DecidableEq H] [SampleableType Root] [Fintype I] in
 theorem translateImpl_run_coin (n : ℕ) (st : Cache Root (I → SubI) × Cache (Root × I) SubI) :
     (translateImpl (H := H) (.inl (.inl n))).run st =
       liftM ((TupleSpec H Root I SubI).query (.inl n)) >>= fun a => pure (a, st) := rfl
 
+omit [DecidableEq H] [SampleableType Root] [Fintype I] in
 theorem translateImpl_run_root (h : H) (st : Cache Root (I → SubI) × Cache (Root × I) SubI) :
     (translateImpl (.inl (.inr h))).run st =
       liftM ((TupleSpec H Root I SubI).query (.inr h)) >>= fun rd =>
         pure (rd.1, (Function.update st.1 rd.1 (some rd.2), st.2)) := rfl
 
+omit [DecidableEq H] [SampleableType Root] [Fintype I] in
 theorem translateImpl_run_deriv (r : Root) (i : I)
     (st : Cache Root (I → SubI) × Cache (Root × I) SubI) :
     (translateImpl (H := H) (.inr (r, i))).run st = match st.1 r with

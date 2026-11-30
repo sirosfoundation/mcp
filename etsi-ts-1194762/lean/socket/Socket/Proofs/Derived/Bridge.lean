@@ -39,7 +39,7 @@ theorem badTotal [Fintype Root] (hs : Out → List H) (P : OracleComp (TwoSpec H
     have hL := seenP P qH qG BState.init hr hd z hz
     simp only [BState.init, List.length_nil, zero_add] at hL
     refine le_trans (le_of_eq ?_) ((badV (hs z.1) z.2 hI hzb').trans ?_)
-    · simp [map_bind]
+    · simp
     · refine ENNReal.div_le_div_right ?_ _
       have := hn z.1
       exact_mod_cast Nat.mul_le_mul this (by omega)

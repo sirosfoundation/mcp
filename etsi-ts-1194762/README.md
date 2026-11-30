@@ -39,7 +39,7 @@ a date-range entry.
 ## Statements
 
 Each identifier is one row of Table A.9.4.1-1. All paths are under `acl2/`, except those of
-JX, which are under `lean/star/`. The comments of the
+JX, which are under `lean/star/` and `lean/star-sharp/`. The comments of the
 books call EV-2 and EV-3 EV-2' and EV-3'; their theorem names begin with `ev-2-` and `ev-3-`.
 
 | Id | Statement | Books | Theorems |
@@ -76,7 +76,7 @@ books call EV-2 and EV-3 EV-2' and EV-3'; their theorem names begin with `ev-2-`
 | EV-3 | Disclosure states and plugin views: a message is COMMIT exactly when a plugin entry names its attribute, DISCLOSE exactly when the request discloses it, and HIDE otherwise; `message_indexes` agrees with `disclosure_indexes`; the view of each entry holds the commitments at its message indexes, the same on the prover's and the verifier's side. | `a7/envelope/views.lisp` | `ev-3-disclosure-state`, `ev-3-indexes-are-disclosure-indexes`, `ev-3-indexes-valid`, `ev-3-plugin-view`, `ev-3-honest-view`, `ev-3-honest-view-is-verifier-view` |
 | EV-C | Envelope completeness: whatever the randomness, whenever `present` returns a presentation (date-range provers), `verify_presentation` accepts it and returns the disclosed values and `params` for every entry. | `a7/envelope/completeness.lisp`, `a7/envelope/present-parse.lisp`, `a7/envelope/honest.lisp` | `ev-c-completeness` (also `ev-c-present-facts`, `ev-parse-encode-presentation`, `ev-bbs-proof-valid`) |
 | DR-TOP | End to end: if `verify_presentation` accepts a presentation with a date-range entry, then, given two BBS proofs and two range proofs as joint extraction would provide (hypothesis A3b), (A) CD-10's alternatives hold (a BBS-15 signature on the extracted messages, e ≡ −x, or a relation among the generators), and (B) the committed date lies in [lo, hi] or a discrete logarithm of Y_0 to the base Y_1 is computed. For a credential from `issue`, the attribute is the ISO text of a real date between `ge` and `le`, or a logarithm is computed. For the two entries of A.7.3.7.6, t lies in the validity period, or a logarithm is computed. | `a7/date/top.lisp`, `cd10/extract.lisp`, `cd10/extraction.lisp`; witnesses `a7/date/top-witness.lisp`, `cd10/witness.lisp`, `a7/date/top-witness-present.lisp` | `dr-top`, `dr-top-calendar`, `dr-top-validity`, `dr-top-validity-calendar` (hypothesis `a3b-transcript-pairs-p`, `a7/envelope/verifier.lisp`; `cd10-alternatives`, `cd10-extraction-alternatives`); witnesses `dr-top-witness-range`, `dr-top-witness-range-setup`, `dr-top-witness-range-k2`, `dr-top-witness-range-k1`, `cd10-witness`, `cd10-rewound-pair`, `cd10-second-challenge-good`, `dr-top-witness-pairs`, `dr-top-witness-present`, `dr-top-witness`, `dr-top-witness-age`, `dr-top-witness-k1` |
-| JX | Joint extraction in the random-oracle model, for the BBS proof and the k range proofs of one presentation (m = 1 + k Fiat–Shamir proofs under one random oracle, a prover with at most q queries, accepted with probability ε, challenge space of size N): with probability at least ε − m(q+m)/N the extractor returns an output that passes the rest of `verify_presentation` with a transcript pair for every proof, and it runs the prover at most 1 + m(q+m) times on average. The pairs are DR-TOP's hypothesis A3b for every entry, with one shared BBS pair; for k = 2 they are both A3b hypotheses of `dr-top-validity`. Linked to the ACL2 statements by matching the statements (`lean/star/README.md`, "Correspondence"). | `Star/Instance/Annex.lean`, `Star/Main.lean`, `Star/Cost.lean`, `Star/Sound.lean`, `Star/Table/Star.lean`, `Star/PosRun/Faithful.lean` | `annexStarExtraction`, `annexStarExtractorCost`, `annexStarExtractorSound`, `annexStarPairs_iff`, `annexEntryPairs`, `annexValidityPairs`; generic `starExtraction`, `starExtractorCost`, `starExtractorSound`, `starTable`, `posRunFaithful` |
+| JX | Joint extraction in the random-oracle model, for the BBS proof and the k range proofs of one presentation (m = 1 + k Fiat–Shamir proofs under one random oracle, a prover with at most q queries, accepted with probability ε, challenge space of size N): with probability at least ε − (q+m)/N the extractor returns an output that passes the rest of `verify_presentation` with a transcript pair for every proof, and it runs the prover at most 1 + q + m times on average. This bound (`lean/star-sharp/`) uses that no two proofs of a presentation share a hash input: the range statement carries its entry (`RangeStmtEntryInj`, matched with RP-7) and the BBS and range inputs are tagged apart (MM-4). The extractor, its soundness and the weaker bound ε − m(q+m)/N with 1 + m(q+m) runs, which needs no such hypothesis, are in `lean/star/`. The pairs are DR-TOP's hypothesis A3b for every entry, with one shared BBS pair; for k = 2 they are both A3b hypotheses of `dr-top-validity`. Linked to the ACL2 statements by matching the statements (`lean/star/README.md`, "Correspondence"). Annex NOTE 3 (the algebraic group model): `lean/agm/`, `annexConcrete`. | `lean/star-sharp/`: `StarSharp/Instance/Annex.lean`, `StarSharp/Main.lean`, `StarSharp/Table.lean`, `StarSharp/Bridge.lean`; `lean/star/`: `Star/Instance/Annex.lean`, `Star/Main.lean`, `Star/Cost.lean`, `Star/Sound.lean`, `Star/Table/Star.lean`, `Star/PosRun/Faithful.lean` | sharp: `annexStarExtractionSharp`, `annexStarExtractorCostSharp`, `annexHashMult`, generic `starExtractionSharp`, `starExtractorCostSharp`, `starTableSharp`; original: `annexStarExtraction`, `annexStarExtractorCost`, `annexStarExtractorSound`, `annexStarPairs_iff`, `annexEntryPairs`, `annexValidityPairs`, generic `starExtraction`, `starExtractorCost`, `starExtractorSound`, `starTable`, `posRunFaithful` |
 
 ## Assumptions
 
@@ -138,8 +138,9 @@ abstract functions (`encapsulate`):
 - BLS12-381 arithmetic and point decoding are abstract: the theorems hold for every
   interpretation of the curve model, BLS12-381 included.
 - Joint extraction of the Fiat–Shamir proofs of one presentation (A3b, DR-TOP's named
-  hypothesis) is proved in Lean (JX, `lean/star/`) on an abstract model, linked to the ACL2
-  statements by matching the statements.
+  hypothesis) is proved in Lean (JX, `lean/star/` and `lean/star-sharp/`) on an abstract model,
+  linked to the ACL2 statements by matching the statements. In the algebraic group model,
+  straight-line extraction for the same proofs is proved in `lean/agm/` (annex NOTE 3).
 - These steps are left on paper:
   - The zero-knowledge part of Fiat–Shamir (the step from the honest-verifier statements to the
     non-interactive proof).
@@ -176,7 +177,8 @@ the temporary directory with its logs; it is also kept when a step fails.
 
 Each Lean folder is its own Lake project with its own pins (`lean-toolchain`,
 `lake-manifest.json`); see its README, section "Build and check". With elan installed, in
-`lean/star/` (likewise `lean/jx/` with `./check-jx.sh`):
+`lean/star/` (likewise `lean/star-sharp/` with `scripts/check-star-sharp.sh`, `lean/agm/` with
+`scripts/check-agm.sh`, both of which require `../star`, and `lean/jx/` with `./check-jx.sh`):
 
     lake exe cache get                          # Mathlib build cache
     FRESH=1 scripts/check-star.sh               # exit 0: every top theorem proved
@@ -187,5 +189,5 @@ checks that every declaration depends only on `propext`, `Classical.choice` and 
 
 ## Licence
 
-Copyright (c) 2026 The SIROS Foundation. Licensed under the Apache License, Version 2.0; see LICENSE and NOTICE. Files adapted from VCV-io are listed in `lean/jx/NOTICE` and
-`lean/star/NOTICE`.
+Copyright (c) 2026 The SIROS Foundation. Licensed under the Apache License, Version 2.0; see LICENSE and NOTICE. Files adapted from VCV-io are listed in `lean/jx/NOTICE`,
+`lean/star/NOTICE`, `lean/star-sharp/NOTICE` and `lean/agm/NOTICE`.

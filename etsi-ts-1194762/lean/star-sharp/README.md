@@ -2,11 +2,21 @@
 
 Copyright (c) 2026 The SIROS Foundation. SPDX-License-Identifier: Apache-2.0.
 
-This is a sharper analysis of the star extractor of `../star`. The extractor, the acceptance
-probability `ε` and the `q + m` positions are `../star`'s, imported unchanged. Only the analysis
-changes: the number of proofs `m` in the loss and in the cost becomes the **hash-input
-multiplicity** `d`. That is the largest number of proofs that can share one hash input, so
-`d ≤ m`. For the annex (one BBS proof and `k` range proofs), `d = 1`.
+This is a sharper analysis of the star extractor of `../star`. The extractor is
+**unchanged**: `starExtractor`, the acceptance probability `ε` and the `q + m` positions are
+`../star`'s, imported as they are. Only the analysis changes: the number of proofs `m` in the
+loss and in the cost becomes the **hash-input multiplicity** `d`. That is the largest number of
+proofs that can share one hash input, so `d ≤ m`.
+
+In plain words:
+
+- **Generic.** With multiplicity `d`, the unchanged extractor succeeds with probability at least
+  `ε − d(q+m)/N`, and its expected number of complete runs is at most `1 + d(q+m)`.
+  `../star` proves `ε − m(q+m)/N` and `1 + m(q+m)`.
+- **Annex.** One BBS proof and `k` range proofs, under the structural hypothesis
+  `RangeStmtEntryInj` (see "New hypotheses"). Then `d = 1`: the loss is `(q+k+1)/N`, and there
+  are at most `1 + q + k + 1` expected complete runs. `../star` proves `(k+1)(q+k+1)/N` and
+  `1 + (k+1)(q+k+1)`.
 
 **Status: proved (P0–P6).** Every top theorem is proved, and `scripts/check-star-sharp.sh` exits
 0:
@@ -55,6 +65,29 @@ their entry: `stmtR e o = stmtR e' o' → e = e'` (RP-7).
   below `j` have the same hash input at `j`, whichever proofs sit there.
 - (B) `eagerTablePosMult`: `HashMult S d` gives `PosMult` for every table in the eager table's
   support.
+
+## New hypotheses
+
+All three are defined in `StarSharp/Defs.lean`. The full list of modelling choices is in
+`PLAN-SHARP.md` §8.
+
+1. **`HashMult S d`: the multiplicity.** It is the hypothesis of (X′) and (C′): for every hash
+   input `h`, `{i | ∃ o, hashOf i o = h}` has at most `d` elements.
+   - It is a property of how the setting encodes hash inputs, not a cryptographic assumption.
+   - It quantifies over all outputs `o`, so it can be checked from the encoding alone.
+   - It always holds for `d = m` (`hashMultCard`), so (X′) and (C′) generalize (X) and (C).
+2. **`PosMult T idx d`: the table form.** It is the hypothesis of (T′) only. The bridge
+   `eagerTablePosMult` derives it from `HashMult` for every table in the eager table's support, so
+   it is not a hypothesis of any top theorem about the extractor.
+3. **`AnnexData.RangeStmtEntryInj A`: new, annex only, STRUCTURAL.** It states
+   `A.stmtR e o = A.stmtR e' o' → e = e'`: two range statements, of any outputs, are equal only
+   for the same entry.
+   - It is a property of the annex encoding, not a cryptographic assumption.
+   - It belongs to the matching-statements link, alongside `hashIn_inj` (CD-6, RP-7).
+   - **Justification (RP-7):** the range statement includes the plugin index, and RP-7 proves
+     the range challenge input injective in it.
+   - A weaker form would suffice: distinct entries never share a range hash input
+     `(stmtR e o, firstMsg …)`. The statement-level form is the one RP-7 gives.
 
 ## How
 
@@ -126,3 +159,16 @@ The gate checks:
   `scripts/tops-star-sharp.txt`.
 
 Exit 0: all proved. Exit 3: passed with tops pending. Exit 1: failure.
+
+Result of one run at the final commit (the module timings vary slightly from run to run):
+
+    == 0. headers and size (max 250 lines)
+    == 1. scan
+    == 2. per-module build (limit 60s, LEAN_NUM_THREADS=2)
+       11 modules; slowest: 2.9 StarSharp.Main ok
+    == 3. axiom audit
+       axiom audit: 37 declarations, none depends on an axiom other than propext, Classical.choice, Quot.sound
+    OK: star-sharp check
+
+Every top theorem of `scripts/tops-star-sharp.txt` prints
+`[propext, Classical.choice, Quot.sound]` in `.build/axioms.log`.

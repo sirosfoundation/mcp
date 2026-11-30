@@ -1,0 +1,40 @@
+# Copyright (c) 2026 The SIROS Foundation
+# SPDX-License-Identifier: Apache-2.0
+# top theorems (fully qualified); a missing one is reported PENDING (check-star.sh exits 3)
+Star.starTable                # starTableStatement (T): the star lemma on a table (Phase 3)
+Star.posRunFaithful           # posRunFaithfulStatement S (F): positional run = lazy oracle (Phase 2)
+Star.starExtraction           # starExtractionStatement S (X): the main theorem (Phase 4)
+Star.starExtractorCost        # starExtractorCostStatement S (C): expected complete runs (Phase 4)
+Star.starExtractorSound       # starExtractorSoundStatement S (S): soundness (Phase 4)
+Star.annexStarExtraction      # annexStarExtractionStatement A: the annex instance (Phase 5)
+# optional (Q) starQueryCost: deferred; optional (J): skipped
+# intermediate statements, proved (Phase 2); listed so that their axioms are printed
+Star.liveRun_isQueryBoundP    # at most q + m challenge queries
+Star.runOut_idx               # idx i = some j < q + m, log[j] = hashOf i o, ω i = c j
+Star.accRun_eq_accepts        # accRun of the positional run = accepts o ω
+Star.posImpl_uniform          # positional answers from a uniform vector =ᵈ uniform answers
+Star.eagerTable_hashOf_eq     # Prefix: same hash input at the shared position j
+Star.eagerTable_stmt_firstMsg_eq  # Prefix + hashIn_inj: same statement and first message
+# intermediate statements, proved (Phase 3)
+Star.collectChildren_counted_table  # counted law of a without-replacement round on a table
+Star.poolRound_sound          # a returned rerun has x ≠ c j and is good at j
+Star.expectedCalls_poolRound_le  # expected draws ≤ N / (good values in the pool + 1)
+Star.expectedCalls_untilFail_le  # rounds in sequence: expected count ≤ sum
+Star.sum_sum_update           # resampling a coordinate counts each vector N times
+Star.avg_fail_le              # failing centres per (proof, position) weigh ≤ 1/N
+Star.avg_cost_le              # cost weight per (proof, position) ≤ 1
+Star.tableStar_success        # (T) success
+Star.tableStar_cost           # (T) cost
+Star.tableStar_shape          # (T) shape
+# intermediate statements, proved (Phase 4)
+Star.starExtractor_evalDistEq # the lift: frozen reruns are one random table (attempt_eagerTable)
+Star.run_starCore_shape       # the shape of a table run's output
+Star.eagerTable_entry         # each eager-table entry is a run of posRun
+Star.avg_acc_eq               # average acceptance over eager tables = positional acceptance
+Star.lintegral_sub_le         # ∫(f − b) ≥ ∫f − b
+# the annex instance (Phase 5)
+Star.annexStarPairs_iff       # StarPairs of annexSetting = BBS pair and every range pair
+Star.annexStarExtractorCost   # ≤ 1 + (k+1)(q+k+1) expected runs
+Star.annexStarExtractorSound  # every output: ok, BBS pair, every range pair
+Star.annexEntryPairs          # A3b for every entry, shared BBS pair (DR-TOP per entry)
+Star.annexValidityPairs       # (V) k = 2: both A3b hypotheses of dr-top-validity

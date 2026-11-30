@@ -1,0 +1,6 @@
+; Copyright (c) 2026 The SIROS Foundation
+; SPDX-License-Identifier: Apache-2.0
+
+; cert.pl's portcullis for every book under acl2/.
+(ld "../package.lsp")
+(in-package "ETSI-CD")

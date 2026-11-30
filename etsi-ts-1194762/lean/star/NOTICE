@@ -1,0 +1,34 @@
+Proofs for ETSI TS 119 476-2 Annex A, folder lean/star (the star extractor, B3)
+Copyright (c) 2026 The SIROS Foundation
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This folder builds on VCV-io (https://github.com/Verified-zkEVM/VCVio, branch main, commit
+1527575657c5805f3cbe75c5ebd9e177825f90bb; Apache License 2.0) as a dependency. Files adapted from
+VCV-io keep VCV-io's copyright and licence header, carry the note "Modified by The SIROS
+Foundation, 2026: ...", and are listed below.
+
+Adapted files in this folder: Star/Table/Counted.lean (below). Star/PosRun/Uniform.lean proves
+its lemma by the same induction as VCV-io's evalDist_run_randomOracle_eq_tapeList
+(RandomOracle/Tape.lean) but contains no text copied from it. The other Star sources reuse VCV-io
+only by import
+(Rewinding.collectChildren, Rewinding.ResetPolicy.attempt, Rewinding.fixedTape,
+FiatShamir.Fork.unifForward and roImpl, among others). Star/Setting.lean and Star/Oracle.lean copy
+definitions from Jx (lean/jx), not from VCV-io. The two files adapted from VCV-io for Jx
+(Jx/Run/CacheLog.lean, Jx/Log/ForkReplay.lean) are in lean/jx, with their entries in
+lean/jx/NOTICE.
+
+  Star/Table/Counted.lean
+    from:      VCVio/CryptoFoundations/Rewinding/ThresholdRound.lean (main, 1527575657)
+    copyright: Copyright (c) 2026 Quang Dao. All rights reserved. (ThresholdRound.lean; author
+               Quang Dao)
+    licence:   Apache-2.0
+    change:    collectChildren_counted generalized from the Boolean acceptanceChild to a child
+               that reruns at a key and keeps an optional witness (collectChildren_counted_table).
+
+Entry format, one per adapted file:
+  <path in this folder>
+    from:      <path in VCV-io>
+    copyright: <VCV-io's copyright line, as in the original header>
+    licence:   Apache-2.0
+    change:    <one line: what was changed>

@@ -1,0 +1,20 @@
+# Copyright (c) 2026 The SIROS Foundation
+# SPDX-License-Identifier: Apache-2.0
+#
+# Star extractor (B3) in Lean 4, on VCV-io main at a fixed commit (Lean 4.36).
+# Pins: lean-toolchain and lake-manifest.json (README.md, "Pins"). Jx is in ../jx.
+name = "star"
+version = "0.1.0"
+defaultTargets = ["Star"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "VCVio"
+git = "https://github.com/Verified-zkEVM/VCVio"
+rev = "1527575657c5805f3cbe75c5ebd9e177825f90bb"
+
+[[lean_lib]]
+name = "Star"

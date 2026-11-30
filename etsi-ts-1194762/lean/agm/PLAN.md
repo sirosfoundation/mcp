@@ -1,10 +1,9 @@
 # lean/agm: plan for Theorem B (AGM+ROM straight-line joint extraction)
 
-Status: **Phase 0**, statements only, 2026-11-30; revision 1 applies the review fixes B1–B9.
-Every statement below is a `…Statement : Prop` with real definitions behind it; it type-checks,
-and no theorem is proved. The gate `scripts/check-agm.sh` exits 3 (passes; top theorems
-pending). Section 4 (modelling choices and assumptions) is approved; no proof work starts before
-the statements are approved.
+Status: **proved (P0–P6)**, 2026-11-30. The statements were approved at revision 2 and revised
+once, for R2, at revision 3 (`5f1d875`); they are frozen there. Every top theorem is proved and
+the gate `scripts/check-agm.sh` exits 0. Section 7 records each phase. Section 4 (modelling
+choices and assumptions) is approved.
 
 ## 1. Goal and scope
 
@@ -401,3 +400,10 @@ about the same: generic 3–5 days, annex-specific 2.5–4.5 days. The generic f
   `keyPoly`'s roots; colliding `e` cost `q_s²/N` (`algRunSt_coll`). Gate exit 3 (52 modules,
   slowest 3.6 s `Agm.Proofs.BbsLin`; 959 declarations, standard axioms; 1 top pending:
   `annexConcrete`).
+- **P6** (`annexConcrete`), about 40 minutes of agent time: `Agm/Proofs/Concrete.lean`. For each
+  key and challenge vector, an accepted run gives the pairs and A3b (`annex_good`), R1's or R2's
+  event, or Theorem B's loss `(q + k + 1)/N` (`run_point`, with `Bbs.instSound` for `N ≥ 2^66`
+  and `ℓ = 1`); integrating over the challenge vector and the key, R1 (`annexRelDL`,
+  `honestEnvFaithful`) and R2 (`annexKeyRec`) give the bound. R1's statement samples the
+  challenge vector with VCV-io's `FinEnum` function instance and the composition with the `Fin`
+  instance; both are uniform (`prEvent_sample_congr`).

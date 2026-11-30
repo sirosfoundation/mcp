@@ -101,6 +101,10 @@ Agm.Bbs.algRunSt_slot         # the hash-to-curve budget: the next slot is at mo
 Agm.Bbs.algRunSt_coll         # colliding issued e: at most qs*qs/N
 Agm.Bbs.keyRec_point          # R2 for one key and one challenge vector
 Agm.prEvent_bind_le_add_const # pointwise bounds with a constant survive a draw
+# intermediate statements, proved (P6: Agm/Proofs/Concrete.lean)
+Agm.annex_good                # witnesses for all proofs: ok, the BBS pair and A3b for every entry
+Agm.Bbs.run_point             # one key and challenge vector: acceptance <= good + R1 + R2 + loss
+Agm.Bbs.prEvent_sample_congr  # two sampling instances of one type give the same probabilities
 # definitional glue, proved in Phase 0 (listed so that their axioms are printed)
 Agm.annexGroupsOf_hashIn      # C1 for the tagged hash input (by cases)
 Agm.annexBad_sub              # every proof's bad set is its input's (by cases)

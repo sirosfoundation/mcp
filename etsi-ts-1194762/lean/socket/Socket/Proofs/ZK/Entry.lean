@@ -83,7 +83,7 @@ theorem isQueryBoundP_liftComp_zero {α : Type} (oa : ProbComp α) :
     rw [isQueryBoundP_query_bind_iff]
     exact ⟨Or.inl (by simp), fun u => by simpa using ih u⟩
 
-omit [SampleableType Chal] in
+omit [DecidableEq H] [SampleableType Chal] in
 theorem isQueryBoundP_fsRun : ∀ n, IsQueryBoundP (ep.fsRun hashIn s w n) (· matches .inr _) n
   | 0 => by simp [EntryProver.fsRun]
   | n + 1 => by

@@ -138,7 +138,7 @@ theorem hF_step (X : H) (t : (unifSpec + (H →ₒ Chal)).Domain) (s : Cache H C
         · simpa [Function.update_of_ne e] using hh
 
 theorem hG_hF_agree (X : H) (c : Chal) (t : (unifSpec + (H →ₒ Chal)).Domain)
-    (s : Cache H Chal × Bool) (hb : ¬ s.2 = true)
+    (s : Cache H Chal × Bool) (_hb : ¬ s.2 = true)
     (p : (unifSpec + (H →ₒ Chal)).Range t × (Cache H Chal × Bool) → Prop) :
     Pr{let z ← (hG X c t).run s}[p z ∧ ¬ z.2.2 = true] =
       Pr{let z ← (hF X t).run s}[p z ∧ ¬ z.2.2 = true] := by

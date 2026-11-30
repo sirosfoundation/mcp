@@ -5,3 +5,6 @@ import StarSharp.Statements
 import StarSharp.Instance.Statements
 import StarSharp.Bridge
 import StarSharp.Count
+import StarSharp.Success
+import StarSharp.Cost
+import StarSharp.Table

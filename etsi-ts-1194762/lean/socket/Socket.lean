@@ -17,4 +17,10 @@ import Socket.Statements.UnforgeGame
 import Socket.Statements.Unforge
 import Socket.Statements.S3
 import Socket.Statements.S3Prime
+import Socket.Statements.S2TreeJoint
+import Socket.Statements.UnforgeTreeGame
+import Socket.Statements.UnforgeTree
+import Socket.Statements.S1Tree
+import Socket.Statements.S3Tree
+import Socket.Statements.S3PrimeTree
 import Socket.Instance

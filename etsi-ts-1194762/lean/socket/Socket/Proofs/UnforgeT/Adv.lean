@@ -21,6 +21,7 @@ variable {F G : Type} [Field F] [AddCommGroup G] [Module F G] {L P M : ℕ}
 variable [DecidableEq H] [DecidableEq Chal] [Fintype Chal] [Inhabited Chal] [SampleableType Chal]
 variable {Msg Nonce : Type} [SampleableType Nonce]
 
+omit [DecidableEq Chal] [Fintype Chal] in
 open Classical in
 /-- **a), forgery half.** -/
 theorem adv_forgeT (X : LayoutSocket F G L P S I) (enc : Msg → F)
@@ -35,6 +36,7 @@ theorem adv_forgeT (X : LayoutSocket F G L P S I) (enc : Msg → F)
   simp only [rForgeT_eq, simulateQ_map, StateT.run_map, fwdExtractT_world, Functor.map_map]
   simp [map_bind]
 
+omit [DecidableEq Chal] [Fintype Chal] in
 /-- **a), key half.** -/
 theorem adv_keyT [DecidableEq F] (X : LayoutSocket F G L P S I) (enc : Msg → F)
     (issOK : (Fin L → Msg) → Prop) (A : UnfAdv H Chal F G Msg Nonce Out I.PK L) {q₂ : ℕ}
@@ -45,6 +47,7 @@ theorem adv_keyT [DecidableEq F] (X : LayoutSocket F G L P S I) (enc : Msg → F
   simp only [rKeyT_eq, simulateQ_map, StateT.run_map, fwdExtractT_world, Functor.map_map]
   simp [map_bind]
 
+omit [DecidableEq Chal] [Fintype Chal] in
 theorem selfExtractT_eq (X : LayoutSocket F G L P S I) (enc : Msg → F)
     (issOK : (Fin L → Msg) → Prop) (A : UnfAdv H Chal F G Msg Nonce Out I.PK L) {q₂ : ℕ}
     (E : LayoutExtractor X q₂) :

@@ -46,6 +46,10 @@ the modelling choices and the assumptions are in `PLAN.md`.
 | `Agm/Proofs/BbsMeaning.lean` (P3.6) | `rel_rows`, `bm_split`, `msgs_cidx`, `pair_x`, **`bbsMeaning`** (Lemma L3) |
 | `Agm/Proofs/LinkProof.lean` (P3.7) | **`pedersenBinding`**, **`link`** |
 | `Agm/Proofs/AnnexProof.lean` (P4) | **`annexBadBound`**, `annexInst_sound`, **`annexTheoremB`**, **`annexAgm`**, `annexAgm_ell`, `Bbs.instSound`, `Range.instSound` |
+| `Agm/Proofs/EnvFaithful.lean` (P5.1) | `rowEvalLin`, `rowEval_unitRow`, `issuerB_map`, `honestEnv_step_rows`, **`honestEnvFaithful`** |
+| `Agm/Proofs/AffDL.lean` (P5.2, adapted from VCV-io, see NOTICE) | `aff_programmed_eq`, `affExperiment_le` (Jaeger–Tessaro Lemma 3, affine form) |
+| `Agm/Proofs/Track.lean` (P5.3) | `TrackInv`, `handler_track`, `simulate_track`, `loop_keep`, `track_algRunSt` |
+| `Agm/Proofs/RelDLProof.lean` (P5.4) | `rowEval_translate`, `relOf_isRelation`, **`relDL`**, **`annexRelDL`** |
 | `scripts/check-agm.sh`, `scripts/AxiomAuditAgm.lean`, `scripts/tops-agm.txt` | the gate, the axiom audit, the top theorems |
 
 ## Pins and build

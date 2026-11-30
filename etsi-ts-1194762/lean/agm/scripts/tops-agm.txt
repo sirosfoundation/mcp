@@ -71,6 +71,18 @@ Agm.annexInst_sound           # every proof's instance is sound when IB and IR a
 Agm.annexAgm_ell              # l_max = 1 for the BBS and range instances
 Agm.Bbs.instSound             # the BBS instance is sound (N >= 2^66)
 Agm.Range.instSound           # the range instance is sound
+# intermediate statements, proved (P5: Agm/Proofs/{EnvFaithful,AffDL,Track,RelDLProof}.lean)
+Agm.Bbs.rowEval_unitRow       # the unit row of slot k evaluates to the k-th challenge element
+Agm.Bbs.issuerB_map           # issuerB commutes with linear maps
+Agm.Bbs.honestEnv_step_rows   # the rows of one honest step's new elements are right
+Agm.aff_programmed_eq         # programmed basis = uniform basis with an independent mask
+Agm.affExperiment_le          # affine rel-DL <= DL(affReduction) + 1/N (JT20 Lemma 3, affine)
+Agm.handler_track             # one handler step keeps TrackInv
+Agm.simulate_track            # a simulated run keeps TrackInv
+Agm.loop_keep                 # the verifier's loop keeps the basis and the environment state
+Agm.track_algRunSt            # at the end of a tracked run, the basis is the rows' values
+Agm.rowEval_translate         # the translation's value is the relation's combination
+Agm.relOf_isRelation          # relOf returns explicit relations
 # definitional glue, proved in Phase 0 (listed so that their axioms are printed)
 Agm.annexGroupsOf_hashIn      # C1 for the tagged hash input (by cases)
 Agm.annexBad_sub              # every proof's bad set is its input's (by cases)

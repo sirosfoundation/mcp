@@ -10,10 +10,10 @@ folder ../star (required by path; it pins the same commit). Files adapted from V
 VCV-io's copyright and licence header, carry the note "Modified by The SIROS Foundation, 2026:
 ...", and are listed below.
 
-Adapted files in this folder: none (Phase 0). The sources reuse VCV-io only by import:
-GroupModel.Interaction (explained messages and certified algebraic adversaries, `evaluate`),
-HardnessAssumptions.DiscreteLogRelation (imported; R1 uses its own affine form, below),
-HardnessAssumptions.DiffieHellman (`dlogExperiment`), and the oracle and probability
+Adapted files in this folder: one, Agm/Proofs/AffDL.lean (P5), listed at the end. Otherwise the
+sources reuse VCV-io only by import: GroupModel.Interaction (explained messages and certified
+algebraic adversaries, `evaluate`), HardnessAssumptions.DiscreteLogRelation (imported; R1 uses
+its own affine form, below), HardnessAssumptions.DiffieHellman (`dlogExperiment`), and the oracle and probability
 infrastructure that ../star already uses. They reuse ../star (StarSetting, CompactFS,
 StarPairs, seqFin, AnnexData, annexSetting, A3b, annexEntryPairs, annexValidityPairs) by import,
 unchanged.
@@ -22,12 +22,11 @@ Agm/RelDL.lean's `affExperiment` and `affReduction` are the affine form of Jaege
 Lemma 3 (the fixed generator added to the basis). They follow VCV-io's
 DiscreteLogRelation.experiment and DiscreteLogRelation.reduction
 (HardnessAssumptions/DiscreteLogRelation.lean, Copyright (c) 2026 Quang Dao) but contain no text
-copied from them.
+copied from them. Their proof (Agm/Proofs/AffDL.lean) is adapted from VCV-io's
+DiscreteLogRelation.experiment_le, with VCV-io's header kept.
 
-Planned (later phases, listed here when made): adaptations of VCV-io's
-Schemes/Schnorr/AGM/{Reduction,Probability,Soundness}.lean (Copyright (c) 2026 zkSecurity;
-authors Kobi Gurkan, Quang Dao) for the single-pass extractor's invariant and the
-exceptional-challenge bound.
+The prover-phase proofs (P2) follow the proof pattern of VCV-io's Schemes/Schnorr/AGM (Copyright
+(c) 2026 zkSecurity; authors Kobi Gurkan, Quang Dao); no file of it was copied or adapted.
 
 Entry format, one per adapted file:
   <path in this folder>
@@ -35,3 +34,12 @@ Entry format, one per adapted file:
     copyright: <VCV-io's copyright line, as in the original header>
     licence:   Apache-2.0
     change:    <one line: what was changed>
+
+Adapted files:
+  Agm/Proofs/AffDL.lean
+    from:      VCVio/CryptoFoundations/HardnessAssumptions/DiscreteLogRelation.lean
+               (experiment_le and its private lemma programmed_eq)
+    copyright: Copyright (c) 2026 Quang Dao. All rights reserved.
+    licence:   Apache-2.0
+    change:    the affine form (the fixed generator in the basis, coefficient `a none`) for
+               Agm/RelDL.lean's affExperiment and affReduction

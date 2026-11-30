@@ -373,3 +373,8 @@ about the same: generic 3–5 days, annex-specific 2.5–4.5 days. The generic f
   `Range.instSound` and `annexAgm_ell` (`ℓ_max = 1`) discharge them for P6. Gate exit 3
   (36 modules, slowest 3.5 s `Agm.Proofs.BbsLin`; 757 declarations, standard axioms; 5 tops
   pending).
+- **P5, part 1** (`honestEnvFaithful`, `relDL`, `annexRelDL`), about 45 minutes of agent time:
+  `Agm/Proofs/{EnvFaithful,AffDL,Track,RelDLProof}.lean`. `AffDL.lean` adapts VCV-io's
+  `DiscreteLogRelation.experiment_le` to the affine form (NOTICE entry, VCV-io header kept).
+  Gate exit 3 (40 modules, slowest 3.4 s `Agm.Proofs.BbsLin`; 792 declarations, standard
+  axioms; 2 tops pending: `annexKeyRec`, `annexConcrete`).

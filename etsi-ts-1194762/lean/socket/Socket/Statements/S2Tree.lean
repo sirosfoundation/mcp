@@ -87,8 +87,9 @@ def LayoutProof.Bounded {Chal Out : Type} [Fintype Chal] (ℓ : ℕ) :
   | .tree _ _ ts _ _ _ _ _ _ => ∀ r, 1 ≤ ts.arity r ∧ (ts.round r).Bound ∧ (ts.round r).ell ≤ ℓ
 
 /-- A tree proof is consistent with the star setting: its round `r` is entry `rnd r`, with the
-same checks and challenge, and entry `rnd r`'s hash input determines the statement and the
-transcript up to round `r` (the per-round injective encoding). -/
+same checks and challenge, and entry `rnd r`'s hash input determines the statement, the
+transcripts up to rounds `r' ≤ r` and the challenges of rounds `r' < r` (the per-round injective
+encoding of the transcript so far). -/
 def LayoutProof.Consistent {Chal Out : Type} (S : StarSetting M Stmt Proof Commit H Chal Out) :
     LayoutProof M Chal Out → Prop
   | .pair _ _ => True
@@ -97,8 +98,9 @@ def LayoutProof.Consistent {Chal Out : Type} (S : StarSetting M Stmt Proof Commi
         tf.checks (stmtOf o) (proofOf o) ∧
       (S.fs (rnd r)).chal (S.stmt (rnd r) o) (S.proof (rnd r) o) =
         tf.chal r (stmtOf o) (proofOf o) ∧
-      ∀ o', S.hashOf (rnd r) o = S.hashOf (rnd r) o' →
-        stmtOf o = stmtOf o' ∧ tf.pre r (stmtOf o) (proofOf o) = tf.pre r (stmtOf o') (proofOf o')
+      ∀ o', S.hashOf (rnd r) o = S.hashOf (rnd r) o' → stmtOf o = stmtOf o' ∧
+        ∀ r' ≤ r, tf.pre r' (stmtOf o) (proofOf o) = tf.pre r' (stmtOf o') (proofOf o') ∧
+          (r' < r → tf.chal r' (stmtOf o) (proofOf o) = tf.chal r' (stmtOf o') (proofOf o'))
 
 variable [DecidableEq H] [DecidableEq Chal] [Fintype Chal] [Inhabited Chal] [SampleableType Chal]
 

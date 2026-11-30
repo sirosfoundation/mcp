@@ -1,0 +1,20 @@
+# Copyright (c) 2026 The SIROS Foundation
+# SPDX-License-Identifier: Apache-2.0
+#
+# The sharper analysis of the star extractor (multiplicity d) in Lean 4. It requires ../star by
+# path, unchanged, and so shares its pins (Lean 4.36, VCV-io main 1527575): lean-toolchain and
+# lake-manifest.json. Plan: PLAN-SHARP.md.
+name = "starSharp"
+version = "0.1.0"
+defaultTargets = ["StarSharp"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "star"
+path = "../star"
+
+[[lean_lib]]
+name = "StarSharp"

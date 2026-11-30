@@ -1,7 +1,7 @@
 # Copyright (c) 2026 The SIROS Foundation
 # SPDX-License-Identifier: Apache-2.0
 # top theorems (fully qualified); a missing one is reported PENDING (check-star-sharp.sh exits 3).
-# Phase 0: statements only (…Statement definitions exist; no theorem is proved yet).
+# All proved (P1–P5); the statements are frozen at 12c86bc (Phase 0).
 # generic (StarSharp/Statements.lean)
 Star.starTableSharp             # starTableSharpStatement (T′): (T) with position multiplicity (P3)
 Star.eagerTablePrefix           # eagerTablePrefixStatement S (P₂): Prefix across proofs (P1)

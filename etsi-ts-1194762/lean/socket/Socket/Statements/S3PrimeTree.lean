@@ -22,8 +22,9 @@ order; a cached point is left as it is); an aborted attempt programs nothing.
 q_p · Σ_t tries_t · (ζ_t + (q + q_p·Q_p)·Σ_r β_{t,r})`, with `ζ_t` proof `t`'s HVZK distance and
 `β_{t,r}` its round-`r` predictability. At `μ_t = 1` for all `t` this is the bound of (S3′).
 
-New hypotheses (flagged): the round inputs are injective (`hin t r s`, the per-round form of
-`hashIn_inj`, which the frozen S3′ takes from the star setting); `RoundPredictable` per round. The
+New hypotheses (flagged): the round inputs are jointly injective (`(r, x) ↦ hin t r s x`:
+distinct rounds never share a hash input; the multi-round form of `hashIn_inj`, which the frozen
+S3′ takes from the star setting); `RoundPredictable` per round. The
 simulator's own predictability, which the frozen S3′ assumes but its proof does not use, is
 omitted.
 
@@ -103,7 +104,8 @@ def s3PrimeTreeStatement (Z : ZKSetupT h) (ζ : Fin n → ℝ≥0∞)
     (β : (t : Fin n) → Fin (Z.μ t) → ℝ≥0∞) (Qp : ℕ) : Prop :=
   (∀ t, h.prover t = (Z.rp t).prove (Z.hin t)) →
   (∀ t s w, h.rel t s w ↔ Z.relB t s w = true) →
-  (∀ t r s, Function.Injective (Z.hin t r s)) →
+  -- distinct rounds never share a hash input
+  (∀ t s, Function.Injective (fun p : (r : Fin (Z.μ t)) × Z.Pre t r => Z.hin t p.1 s p.2)) →
   -- the HVZK simulators, on statements of honestly issued credentials
   (∀ t k d req, Z.Adm req d → ∀ cred ∈ support (Z.issue k d), ∀ o ∈ support (h.sampleOpn cred),
     letI : MeasurableSpace (Option (((r : Fin (Z.μ t)) → Z.Pre t r × Chal) × Z.Resp t)) := ⊤

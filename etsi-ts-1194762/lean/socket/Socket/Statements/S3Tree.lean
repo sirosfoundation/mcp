@@ -16,7 +16,8 @@ import Socket.Statements.S3
 **`privOfChallengeTreeStatement`**: the step from the `μ`-round contract form (`RoundProver`) to
 those per-state forms, as `privOfChallengeStatement`:
 - exact witness indistinguishability for each challenge vector gives `PrivPerfect`;
-- with **injective round inputs** (`hin r s` injective for each round, the per-round form of
+- with **jointly injective round inputs** (`(r, x) ↦ hin r s x` injective: distinct rounds never
+  share a hash input, and each round's input encodes its transcript; the multi-round form of
   `hashIn_inj`), the statistical form `δ` and per-round predictability `β r` give `PrivStat` with
   `tries·δ + tries²·μ·Σ_r β_r` and `tries·Σ_r β_r` (an attempt's round `r` input is fresh unless
   one of the `n + tries·μ` cached points matches it). At `μ = 1` this is the frozen form.
@@ -35,7 +36,8 @@ def privOfChallengeTreeStatement {μ : ℕ} {Stmt Wit Resp Proof : Type} {Pre : 
     (rp : RoundProver μ Stmt Wit Pre Chal Resp Proof) (relB : Stmt → Wit → Bool)
     (hin : (r : Fin μ) → Stmt → Pre r → H) : Prop :=
   (rp.WIPerChallengeT relB → PrivPerfect (fun s w => relB s w = true) (rp.prove hin)) ∧
-  ((∀ r s, Function.Injective (hin r s)) → ∀ (δ : ℝ≥0∞) (β : Fin μ → ℝ≥0∞),
+  ((∀ s, Function.Injective (fun p : (r : Fin μ) × Pre r => hin p.1 s p.2)) →
+    ∀ (δ : ℝ≥0∞) (β : Fin μ → ℝ≥0∞),
     rp.WIPerChallengeStatT relB δ → rp.RoundPredictable relB β →
     PrivStat (fun s w => relB s w = true) (rp.prove hin)
       (rp.tries * δ + rp.tries * rp.tries * μ * ∑ r, β r) (rp.tries * ∑ r, β r))

@@ -80,7 +80,8 @@ theorem starVerifyRun_eq_live [DecidableEq Chal] [Fintype Chal]
     letI : UniformAnswerMeasure ((Unit →ₒ Chal) : OracleSpec _) :=
       UniformAnswerMeasure.ofFiniteNonempty _
     Pr{let b ← starVerifyRun S P}[b = true] =
-      Pr{let z ← (simulateQ liveP (proveVerify S P)).run (∅, [])}[S.accepts z.1.1 z.1.2 = true] := by
+      Pr{let z ← (simulateQ liveP (proveVerify S P)).run (∅, [])}[
+        S.accepts z.1.1 z.1.2 = true] := by
   let : UniformAnswerMeasure ((Unit →ₒ Chal) : OracleSpec _) :=
     UniformAnswerMeasure.ofFiniteNonempty _
   rw [← (wrapImpl_evalDistEq (starVerifyRun S P)).prEvent_eq, starVerifyRun, simulateQ_map,

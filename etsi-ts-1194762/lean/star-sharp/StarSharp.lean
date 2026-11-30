@@ -3,3 +3,4 @@
 import StarSharp.Defs
 import StarSharp.Statements
 import StarSharp.Instance.Statements
+import StarSharp.Bridge

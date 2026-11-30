@@ -43,12 +43,12 @@ theorem fill_self {i : I} (h : c₂ (r, i) = none) : fill c₂ r d (r, i) = some
   simp [fill, h]
 
 omit [DecidableEq H] [SampleableType Root] [SampleableType SubI] [Fintype I] in
-theorem fill_update_ne {r' : Root} (i : I) (v : SubI) (h : r' ≠ r) :
+theorem fill_update_ne (r' : Root) (i : I) (v : SubI) :
     Function.update (fill c₂ r d) (r', i) (some v) =
       fill (Function.update c₂ (r', i) (some v)) r d := by
   funext k
   by_cases e : k = (r', i)
-  · subst e; simp [fill, h]
+  · subst e; simp [fill]
   · rw [Function.update_of_ne e]
     unfold fill
     rw [Function.update_of_ne e]
@@ -73,5 +73,74 @@ theorem fill_update_self (i : I) (v : SubI) (h : c₂ (r, i) = none) (d' : I →
       · simp [er]
 
 end fill
+
+theorem twoImpl_run_coin (n : ℕ) (st : Cache H Root × Cache (Root × I) SubI) :
+    (twoImpl (H := H) (Root := Root) (I := I) (SubI := SubI) (.inl (.inl n))).run st =
+      liftM (unifSpec.query n) >>= fun a => pure (a, st) := rfl
+
+theorem twoImpl_run_root (h : H) (st : Cache H Root × Cache (Root × I) SubI) :
+    (twoImpl (.inl (.inr h))).run st =
+      (roStep h).run st.1 >>= fun z => pure (z.1, (z.2, st.2)) := rfl
+
+theorem twoImpl_run_deriv (q : Root × I) (st : Cache H Root × Cache (Root × I) SubI) :
+    (twoImpl (H := H) (.inr q)).run st =
+      (roStep q).run st.2 >>= fun z => pure (z.1, (st.1, z.2)) := rfl
+
+/-- **Deferred derivations.** -/
+theorem defer (r : Root) {α : Type} : ∀ (oa : OracleComp (TwoSpec H Root I SubI) α)
+    (st : Cache H Root × Cache (Root × I) SubI),
+    (Prod.fst <$> (($ᵗ (I → SubI)) >>= fun d => (simulateQ twoImpl oa).run (st.1, fill st.2 r d)))
+      =ᵈ (Prod.fst <$> (simulateQ twoImpl oa).run st) := by
+  classical
+  have : Fintype SubI := Fintype.ofFinite SubI
+  intro oa
+  induction oa using OracleComp.inductionOn with
+  | pure a =>
+    intro st
+    simp only [simulateQ_pure, StateT.run_pure, map_bind, map_pure]
+    exact evalDistEq_bind_const _ _
+  | query_bind t f ih =>
+    intro st
+    simp only [simulateQ_bind, simulateQ_spec_query, StateT.run_bind, map_bind]
+    rcases t with (n | h) | ⟨r', i⟩
+    · simp only [twoImpl_run_coin, bind_assoc, pure_bind]
+      refine (EvalDistEq.bind_bind_swap _ _ _).trans ?_
+      exact EvalDistEq.bind EvalDistEq.rfl fun a => by
+        simpa only [map_bind] using ih a st
+    · simp only [twoImpl_run_root, bind_assoc, pure_bind]
+      refine (EvalDistEq.bind_bind_swap _ _ _).trans ?_
+      exact EvalDistEq.bind EvalDistEq.rfl fun z => by
+        simpa only [map_bind] using ih z.1 (z.2, st.2)
+    · simp only [twoImpl_run_deriv, bind_assoc, pure_bind]
+      cases hc : st.2 (r', i) with
+      | some v =>
+        simp only [roStep_run_cached _ _ hc, roStep_run_cached _ _ (fill_of_some hc), pure_bind]
+        simpa only [map_bind] using ih v (st.1, st.2)
+      | none =>
+        by_cases er : r' = r
+        · subst er
+          simp only [roStep_run_cached _ _ (fill_self (d := _) hc), pure_bind,
+            roStep_run_fresh _ _ hc, bind_map_left]
+          have key : ∀ v, (Prod.fst <$> (simulateQ twoImpl (f v)).run
+              (st.1, Function.update st.2 (r', i) (some v))) =ᵈ
+              (($ᵗ (I → SubI)) >>= fun d' => Prod.fst <$> (simulateQ twoImpl (f v)).run
+                (st.1, fill st.2 r' (Function.update d' i v))) := by
+            intro v
+            have h := (ih v (st.1, Function.update st.2 (r', i) (some v))).symm
+            simp only [map_bind, fill_update_self i v hc] at h
+            exact h
+          refine EvalDistEq.trans ?_ (EvalDistEq.bind EvalDistEq.rfl fun v => (key v).symm)
+          have h := EvalDistEq.bind (coord_split (SubI := SubI) i)
+            (f := fun p => Prod.fst <$> (simulateQ twoImpl (f p.2)).run (st.1, fill st.2 r' p.1))
+            (g := fun p => Prod.fst <$> (simulateQ twoImpl (f p.2)).run (st.1, fill st.2 r' p.1))
+            fun _ => EvalDistEq.rfl
+          simp only [bind_assoc, pure_bind] at h
+          exact h.symm
+        · have hc' : ∀ d, fill st.2 r d (r', i) = none := fun d => by rw [fill_of_ne er, hc]
+          simp only [roStep_run_fresh _ _ (hc' _), roStep_run_fresh _ _ hc, bind_map_left,
+            fill_update_ne]
+          refine (EvalDistEq.bind_bind_swap _ _ _).trans ?_
+          exact EvalDistEq.bind EvalDistEq.rfl fun v => by
+            simpa only [map_bind] using ih v (st.1, Function.update st.2 (r', i) (some v))
 
 end Socket.Derived

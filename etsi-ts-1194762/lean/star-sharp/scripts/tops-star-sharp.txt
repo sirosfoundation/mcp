@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The SIROS Foundation
+# SPDX-License-Identifier: Apache-2.0
+# top theorems (fully qualified); a missing one is reported PENDING (check-star-sharp.sh exits 3).
+# Phase 0: statements only (…Statement definitions exist; no theorem is proved yet).
+# generic (StarSharp/Statements.lean)
+Star.starTableSharp             # starTableSharpStatement (T′): (T) with position multiplicity (P3)
+Star.eagerTablePrefix           # eagerTablePrefixStatement S (P₂): Prefix across proofs (P1)
+Star.eagerTablePosMult          # eagerTablePosMultStatement S (B): HashMult S d → PosMult F d (P1)
+Star.hashMultCard               # hashMultCardStatement S (M): HashMult S m (P1)
+Star.starExtractionSharp        # starExtractionSharpStatement S d (X′): ε − d(q+m)/N (P4)
+Star.starExtractorCostSharp     # starExtractorCostSharpStatement S d (C′): ≤ 1 + d(q+m) runs (P4)
+# the annex instance (StarSharp/Instance/Statements.lean)
+Star.annexHashMult              # annexHashMultStatement A: RangeStmtEntryInj A → HashMult _ 1 (P5)
+Star.annexStarExtractionSharp   # annexStarExtractionSharpStatement A: loss (q+k+1)/N (P5)
+Star.annexStarExtractorCostSharp  # annexStarExtractorCostSharpStatement A: ≤ 1 + (q+k+1) runs (P5)

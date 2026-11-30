@@ -27,7 +27,8 @@ Fiat–Shamir prover (an attempt queries the oracle at `hashIn s a`, retries on 
   same distribution for any two valid witnesses; `WIPerChallengeStat δ` within `δ`.
 - `CommitPredictable β`: no first message has probability above `β`.
 The step from these to the forms for each oracle state is `privOfChallengeStatement`
-(proved in WP3).
+(proved in WP3). Its statistical half needs an injective encoding of the first message in the hash
+input (`hashIn s` injective), which the contract requires (`hashIn_inj`).
 
 Definitions and statements only; no proofs.
 -/
@@ -128,12 +129,15 @@ def CommitPredictable (ep : EntryProver Stmt Wit Commit St Chal Resp Proof relB)
 /-- **From the contract's form to the forms for each oracle state** (proved in WP3): exact
 witness indistinguishability for each challenge gives `PrivPerfect`; the statistical form with
 predictability `β` gives `PrivStat` with `tries·δ + tries²·β` and `tries·β` (an attempt's hash
-input is fresh unless one of the `n + tries` cached points matches it). -/
+input is fresh unless one of the `n + tries` cached points matches it). The statistical half
+needs an injective encoding of the first message (`hashIn s` injective, as the contract's
+`hashIn_inj`): otherwise cached points can fix challenges that depend on the first message. -/
 def privOfChallengeStatement (ep : EntryProver Stmt Wit Commit St Chal Resp Proof relB)
     (hashIn : Stmt → Commit → H) : Prop :=
   (WIPerChallenge ep → PrivPerfect (fun s w => relB s w = true) (ep.prove hashIn)) ∧
-  ∀ δ β, WIPerChallengeStat ep δ → CommitPredictable ep β →
+  ((∀ s, Function.Injective (hashIn s)) → ∀ δ β, WIPerChallengeStat ep δ →
+    CommitPredictable ep β →
     PrivStat (fun s w => relB s w = true) (ep.prove hashIn)
-      (ep.tries * δ + ep.tries * ep.tries * β) (ep.tries * β)
+      (ep.tries * δ + ep.tries * ep.tries * β) (ep.tries * β))
 
 end Socket

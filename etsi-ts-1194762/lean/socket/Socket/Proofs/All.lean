@@ -4,6 +4,7 @@ import Socket
 import Socket.Proofs.InstanceBasic
 import Socket.Proofs.InstanceExtraction
 import Socket.Proofs.Extraction
+import Socket.Proofs.S2
 
 /-!
 # The proofs

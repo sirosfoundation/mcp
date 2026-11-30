@@ -362,3 +362,8 @@ about the same: generic 3–5 days, annex-specific 2.5–4.5 days. The generic f
 - **P2** (`theoremB`, `witnessPairs`, `theoremBPairs`), about 1 h 15 min of agent time:
   `Agm/Proofs/{GameInv,Handler,Simulate,Verify,RunSound,TheoremB,Pairs}.lean`; gate exit 3
   (26 modules, slowest 2.3 s; 624 declarations, standard axioms; 14 tops pending).
+- **P3** (the instances: `rangeLinForm`, `rangeMeaning` (L4), `bbsLinForm`, `bbsMeaning` (L3),
+  `pedersenBinding`, `link`), about 1 h of agent time:
+  `Agm/Proofs/{InstCommon,RangeLin,RangeRep,RangeMeaning,BbsLin,BbsIndex,BbsRep,BbsMeaning,LinkProof}.lean`;
+  gate exit 3 (35 modules, slowest 3.3 s `Agm.Proofs.BbsLin`; 749 declarations, standard axioms;
+  8 tops pending). Every P3 statement was proved as frozen.

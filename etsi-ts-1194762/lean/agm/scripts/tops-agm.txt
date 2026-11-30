@@ -44,6 +44,28 @@ Agm.extract_ok                # one accepted proof outside the bad events: witne
 Agm.run_sound                 # one run outside the bad events: witnesses or a relation
 Agm.algRun_loss               # Pr[accepted, neither] <= q*l/N + m/N
 Agm.algRun_acc                # an accepted result has ok and passes every proof's checks
+# intermediate statements, proved (P3: Agm/Proofs/{InstCommon,RangeLin,RangeRep,RangeMeaning,
+# BbsLin,BbsIndex,BbsRep,BbsMeaning,LinkProof}.lean)
+Agm.explainsAll_eval          # an explained element: its explanation evaluates to it
+Agm.explainsAll_zero          # explanations vanish beyond the received elements
+Agm.Range.verifier            # range: A_i, B_i are the rows M z - c X
+Agm.Range.respond             # range: respond keeps the D_i, sets c and z
+Agm.Range.rowAssemble         # range: rows read back
+Agm.Range.repSound            # range: explanation vectors of M, X and the rows
+Agm.Range.secondExists        # range: c + 1 is a good second challenge
+Agm.Range.bit_rel             # range: b(1-b)Y0 - (t - (1-b)s)Y1 = 0 for each digit
+Agm.Range.bitRel_some         # range: a digit that is not a bit gives a nonzero relation
+Agm.Range.bases_sum           # range_bases(n) sums to n (n >= 1)
+Agm.Range.bitRel_none_spec    # range: all bits, v <= hi - lo, D = (lo + v)Y0 + s'Y1
+Agm.Bbs.verifier              # BBS: T1, T2, the C~_b are the rows M z - c X
+Agm.Bbs.respond               # BBS: respond sets c and z
+Agm.Bbs.rowAssemble           # BBS: rows read back
+Agm.Bbs.groups_getD           # BBS: positions in the hash input
+Agm.Bbs.repSound              # BBS: explanation vectors of M, X and the rows
+Agm.Bbs.secondExists          # BBS: a good second challenge for N >= 2^66
+Agm.Bbs.rel_rows              # BBS: the rows of a witness
+Agm.Bbs.bm_split              # BBS: B(m) = Bv + sum over undisclosed indexes
+Agm.Bbs.pair_x                # BBS: W = x BP2 and the pairing check give x Abar = Bbar
 # definitional glue, proved in Phase 0 (listed so that their axioms are printed)
 Agm.annexGroupsOf_hashIn      # C1 for the tagged hash input (by cases)
 Agm.annexBad_sub              # every proof's bad set is its input's (by cases)

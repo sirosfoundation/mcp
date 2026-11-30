@@ -39,6 +39,12 @@ the modelling choices and the assumptions are in `PLAN.md`.
 | `Agm/Proofs/Verify.lean` (P2.4) | the verifier's queries: `verifyAt_spec`, `loop_spec`, `loop_bad` (`m/N`) |
 | `Agm/Proofs/RunSound.lean` (P2.5) | `VBad`, `accepts_proof`, `vBad_of_uncached`, `extract_ok`, `run_sound` |
 | `Agm/Proofs/TheoremB.lean`, `Pairs.lean` (P2.6–P2.7) | `algRun_loss`, **`theoremB`**, **`witnessPairs`**, `algRun_acc`, **`theoremBPairs`** |
+| `Agm/Proofs/InstCommon.lean` (P3.0) | list and `Finset` bookkeeping; `explainsAll_eval`, `explainsAll_zero` |
+| `Agm/Proofs/RangeLin.lean`, `RangeRep.lean` (P3.1–P3.2) | the range linear form: `verifier`, `respond`, `rowAssemble`, `repSound`, `secondExists`, **`rangeLinForm`** |
+| `Agm/Proofs/RangeMeaning.lean` (P3.3) | `rel_rows`, `bit_rel`, `bitRel_some`, `bases_sum`, `bitRel_none_spec`, **`rangeMeaning`** (Lemma L4) |
+| `Agm/Proofs/BbsLin.lean`, `BbsIndex.lean`, `BbsRep.lean` (P3.4–P3.5) | the BBS linear form: row sums, `verifier`, `respond`, `rowAssemble`, `groups_getD`, `repSound`, `secondExists`, **`bbsLinForm`** |
+| `Agm/Proofs/BbsMeaning.lean` (P3.6) | `rel_rows`, `bm_split`, `msgs_cidx`, `pair_x`, **`bbsMeaning`** (Lemma L3) |
+| `Agm/Proofs/LinkProof.lean` (P3.7) | **`pedersenBinding`**, **`link`** |
 | `scripts/check-agm.sh`, `scripts/AxiomAuditAgm.lean`, `scripts/tops-agm.txt` | the gate, the axiom audit, the top theorems |
 
 ## Pins and build

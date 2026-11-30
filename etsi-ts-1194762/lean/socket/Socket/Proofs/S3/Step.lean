@@ -27,7 +27,7 @@ theorem PrivKind.bound_mono (k : PrivKind) {n N : ℕ} (h : n ≤ N) : k.bound n
     simp only [PrivKind.bound]
     gcongr
 
-omit [DecidableEq H] [SampleableType Chal] in
+omit [DecidableEq H] [DecidableEq Chal] [SampleableType Chal] in
 theorem CacheSize.mono {σ : Cache H Chal} {n N : ℕ} (hσ : CacheSize σ n) (h : n ≤ N) :
     CacheSize σ N := by
   obtain ⟨l, hl, hm⟩ := hσ
@@ -36,6 +36,7 @@ theorem CacheSize.mono {σ : Cache H Chal} {n N : ℕ} (hσ : CacheSize σ n) (h
 variable (h : Honest S) (Adm : h.Req → h.Cred → h.Cred → Prop) (pairs : List (h.Cred × h.Cred))
   (priv : Fin m → PrivKind) (Qp : ℕ)
 
+omit [DecidableEq Chal] in
 open Classical in
 theorem presImpl_size (hQ : ∀ req cred, IsQueryBoundP (h.present req cred) (· matches .inr _) Qp)
     (b : Bool) (q : h.Req × ℕ) (σ : Cache H Chal) (n : ℕ) (hσ : CacheSize σ n) :
@@ -56,6 +57,7 @@ theorem presImpl_size (hQ : ∀ req cred, IsQueryBoundP (h.present req cred) (·
     · simp only [ha, ↓reduceIte, StateT.run_pure, support_pure, Set.mem_singleton_iff] at hz
       subst hz; exact hσ.mono (by omega)
 
+omit [DecidableEq Chal] in
 open Classical in
 theorem presImpl_tv (hpriv : ∀ i, (priv i).Holds (h.rel i) (h.prover i))
     (hval : ∀ req c₀ c₁, Adm req c₀ c₁ → h.Valid req c₀ ∧ h.Valid req c₁)
@@ -77,6 +79,7 @@ theorem presImpl_tv (hpriv : ∀ i, (priv i).Holds (h.rel i) (h.prover i))
       exact onePres h Adm priv Qp hpriv hval hhid hQ q.1 c₀ c₁ ha σ n hσ
     · simp [ha]
 
+omit [DecidableEq Chal] in
 /-- **One hybrid step.** -/
 theorem tv_hyb_succ (hpriv : ∀ i, (priv i).Holds (h.rel i) (h.prover i))
     (hval : ∀ req c₀ c₁, Adm req c₀ c₁ → h.Valid req c₀ ∧ h.Valid req c₁)
@@ -134,6 +137,7 @@ theorem tv_hyb_succ (hpriv : ∀ i, (priv i).Holds (h.rel i) (h.prover i))
       refine (presImpl_tv h Adm pairs priv Qp hpriv hval hhid hQ q s.1 n hs).trans ?_
       exact Finset.sum_le_sum fun i _ => (priv i).bound_mono hn
 
+omit [DecidableEq Chal] in
 /-- **The chain of hybrids.** -/
 theorem tv_hyb_chain (hpriv : ∀ i, (priv i).Holds (h.rel i) (h.prover i))
     (hval : ∀ req c₀ c₁, Adm req c₀ c₁ → h.Valid req c₀ ∧ h.Valid req c₁)

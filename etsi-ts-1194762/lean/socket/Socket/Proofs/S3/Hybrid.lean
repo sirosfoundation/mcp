@@ -20,6 +20,7 @@ variable {ι : Type} {spec : OracleSpec ι} {S : Type}
   (impl₁ impl₂ : QueryImpl spec (StateT S ProbComp)) (pR pP : ι → Prop) [DecidablePred pR]
   [DecidablePred pP] (cnt : S → ℕ) (k : ℕ)
 
+omit [DecidablePred pP] in
 theorem run_eq_after
     (heq : ∀ t s, ¬ (pP t ∧ cnt s = k) → (impl₁ t).run s = (impl₂ t).run s)
     (hcnt : ∀ t s, ∀ z ∈ support ((impl₂ t).run s), cnt s ≤ cnt z.2) {α : Type} :

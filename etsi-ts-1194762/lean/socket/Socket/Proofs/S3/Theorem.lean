@@ -24,6 +24,7 @@ variable {m : ℕ} {Stmt Proof Commit : Fin m → Type} {H Chal Out : Type}
   {S : StarSetting m Stmt Proof Commit H Chal Out}
 variable [DecidableEq H] [DecidableEq Chal] [SampleableType Chal]
 
+omit [DecidableEq Chal] in
 theorem unlinkExp_eq (h : Honest S) (Adm : h.Req → h.Cred → h.Cred → Prop)
     (A : UnlAdv H Chal h.Req h.Cred Out) (b : Bool) :
     unlinkExp h Adm A b = (simulateQ roImpl A.choose).run (fun _ => none) >>= fun z =>
@@ -46,6 +47,7 @@ theorem absDiff_le_tv (mx my : ProbComp Bool) :
   rw [hb, hb]
   exact measure_absDiff_apply_le_measureETVDist _ _ MeasurableSet.of_discrete
 
+omit [DecidableEq Chal] in
 /-- **(S3) Unlinkability, oracle form.** -/
 theorem s3 (h : Honest S) (Adm : h.Req → h.Cred → h.Cred → Prop) (priv : Fin m → PrivKind)
     (Qp : ℕ) : s3Statement h Adm priv Qp := by

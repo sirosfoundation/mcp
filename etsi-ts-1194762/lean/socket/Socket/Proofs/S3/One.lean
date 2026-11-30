@@ -60,6 +60,7 @@ theorem priv_step {St Wt Pf : Type} (rel : St → Wt → Prop) (pr : Prover H Ch
     rw [measureETVDist_congr e EvalDistEq.rfl, measureETVDist_self]
   | stat δ β => exact hk s w w' hw hw' σ N hσ
 
+omit [DecidableEq Chal] in
 /-- **One presentation from any oracle state.** -/
 theorem onePres (h : Honest S) (Adm : h.Req → h.Cred → h.Cred → Prop) (priv : Fin m → PrivKind)
     (Qp : ℕ) (hpriv : ∀ i, (priv i).Holds (h.rel i) (h.prover i))

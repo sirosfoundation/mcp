@@ -12,6 +12,7 @@ import Socket.Proofs.Toy.Present
 import Socket.Proofs.Priv.Stat
 import Socket.Proofs.Derived.Bridge
 import Socket.Proofs.S3.Theorem
+import Socket.Proofs.ZK.Theorem
 
 /-!
 # The proofs

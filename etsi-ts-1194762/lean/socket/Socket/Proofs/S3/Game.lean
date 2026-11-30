@@ -33,6 +33,7 @@ noncomputable def hyb (h : Honest S) (Adm : h.Req → h.Cred → h.Cred → Prop
     | .inr q => StateT.mk fun s => (fun z => (z.1, (z.2, s.2 + 1))) <$>
         (presImpl h Adm pairs (decide (s.2 < k)) q).run s.1
 
+omit [DecidableEq Chal] in
 theorem hyb_zero (h : Honest S) (Adm : h.Req → h.Cred → h.Cred → Prop)
     (pairs : List (h.Cred × h.Cred)) {α : Type} (oa : OracleComp (GSpec H Chal h.Req Out) α)
     (s : Cache H Chal × ℕ) :
@@ -43,6 +44,7 @@ theorem hyb_zero (h : Honest S) (Adm : h.Req → h.Cred → h.Cred → Prop)
   · simp [hyb, roImplWith, Functor.map_map]
   · simp [hyb, roImplWith, Functor.map_map]
 
+omit [DecidableEq Chal] in
 theorem hyb_last (h : Honest S) (Adm : h.Req → h.Cred → h.Cred → Prop)
     (pairs : List (h.Cred × h.Cred)) (qp : ℕ) (pP : (GSpec H Chal h.Req Out).Domain → Prop)
     [DecidablePred pP] (hpP : ∀ t, pP t ↔ t.isRight) {α : Type} :

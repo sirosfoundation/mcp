@@ -17,8 +17,10 @@ public key (A.6.2.3, a scalar fixed by the key, the generators and the header), 
 **a), forgery half** (`forgeExp`): the adversary gets the public key and the signing oracle; it
 wins with a solution `(m, A, e)` of the **signature equation** (`SigEq`, `e = 0` allowed; review
 round 2, B2) for a vector `m` on which the oracle never returned a signature (a refusal, `none`,
-signs nothing and is not logged, as in the unforgeability game). **a), key half** (`keyExp`): it
-wins when it outputs `x`. Both are chosen-message games against the same signer.
+signs nothing and is not logged, as in the unforgeability game). BBS-15's signer refuses only when
+x + e(M) = 0, which happens with probability at most q_s/r for its deterministic e; a refusal signs
+nothing. **a), key half** (`keyExp`): it wins when it outputs `x`. Both are chosen-message games
+against the same signer.
 
 **b)** (`relExp`): an explicit nonzero relation among the fixed generators
 `P1, Q_1, H_1, …, H_L, Y_0, Y_1` (`IsGenRel`).

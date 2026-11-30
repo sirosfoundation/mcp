@@ -1,6 +1,6 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
-import Socket
+import Socket.Proofs.All
 /-!
 Axiom audit (scripts/check-socket.sh): every declaration in a `Socket.*` module may depend only
 on `propext`, `Classical.choice` and `Quot.sound`; this covers everything it uses from VCV-io,

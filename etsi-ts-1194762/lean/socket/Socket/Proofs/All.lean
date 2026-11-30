@@ -1,0 +1,14 @@
+-- Copyright (c) 2026 The SIROS Foundation
+-- SPDX-License-Identifier: Apache-2.0
+import Socket
+import Socket.Proofs.InstanceBasic
+import Socket.Proofs.InstanceExtraction
+import Socket.Proofs.Extraction
+
+/-!
+# The proofs
+
+Every proof module, for the axiom audit (`scripts/AxiomAuditSocket.lean`). The statement and
+definition files (`Socket.lean` and the modules it imports) are frozen; the proofs live under
+`Socket/Proofs/`.
+-/

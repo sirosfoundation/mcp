@@ -11,7 +11,7 @@ among its received elements, and uniform challenge elements `t = y·g` (generato
 hash-to-curve answers):
 
 `Pr[accepted] − (q + k + 1)/N − Adv_DL(R1) − 1/N − Adv_keyrec(R2) − q_s²/N
-   ≤ Pr[accepted ∧ ok ∧ A3b for every entry, with the shared BBS pair]`,
+   ≤ Pr[accepted ∧ ok ∧ the BBS pair ∧ A3b for every entry, with the shared BBS pair]`,
 
 where `Adv_DL(R1)` is the success of the DL adversary that samples `x` and runs the named
 reduction `affReduction (relFinder …)`, and `Adv_keyrec(R2)` that of the
@@ -63,6 +63,7 @@ def annexConcreteStatement (pair : G →ₗ[F] G2 →ₗ[F] GT) (bp2 : G2) (ip :
          let z ← relRun (annexAt pair bp2 (x • bp2) ao) (honestEnv ip x n0 nh genLbl) P
            (inp (x • bp2)) g (fun i => y i • g)}[z.1.acc = true ∧ ao.ok z.1.out = true ∧
         ∃ π₂ : (i : Fin (k + 1)) → annexFam (Proof F) (Range.Proof F G) i,
+          (fs ⟨pair, bp2, x • bp2⟩).TranscriptPair (ao.stmtB z.1.out) (ao.proofB z.1.out) (π₂ 0) ∧
           ∀ e : Fin k, A3b (annexData ⟨pair, bp2, x • bp2⟩ ao.stmtB ao.proofB ao.stmtR ao.proofR
             ao.ok) z.1.out (π₂ 0) e (π₂ e.succ)]
 

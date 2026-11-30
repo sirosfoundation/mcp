@@ -14,9 +14,10 @@ C1 holds by definition (`annexGroupsOf`).
 * `annexBadOf`, `annexBadBoundStatement`: one bad set per tagged hash input, `ℓ_max = max ℓ_B ℓ_R`.
 * `annexTheoremBStatement A IB IR`: Theorem B for the annex setting, with the conclusion in
   Theorem A's terms: one run gives, with loss `(q·ℓ_max + k + 1)/N`, an accepted output `o` with
-  `ok o` and, for some second proofs `π₂`, the A3b hypothesis of every entry with the shared BBS
-  pair (`A3b`, the hypothesis of DR-TOP, through `StarPairs` and `annexEntryPairs`), or an explicit
-  relation. For `k = 2`, `annexValidityPairs` gives both A3b hypotheses of `dr-top-validity`.
+  `ok o` and, for some second proofs `π₂`, the BBS transcript pair as its own conjunct (as in
+  `annexStarPairs_iff`, so that `k = 0` still gives it) and the A3b hypothesis of every entry with
+  the shared BBS pair (`A3b`, the hypothesis of DR-TOP, through `StarPairs` and
+  `annexEntryPairs`), or an explicit relation. For `k = 2`, `annexValidityPairs` gives both A3b hypotheses of `dr-top-validity`.
 * `annexData pd …`: the annex data whose proof systems are the group-level models of this
   folder (`Bbs.fs pd`, `Range.fs`), and `annexAgmStatement`: the statement above for it, with the
   instances `Bbs.inst pd` and `Range.inst`.
@@ -103,7 +104,8 @@ def annexTheoremBStatement (A : AnnexData k StmtB ProofB CommitB StmtR ProofR Co
         ((q * (annexAlg A IB IR).ell + (k + 1) : ℕ) : ℝ≥0∞) / Fintype.card F ≤
       Pr{let r ← algRun (annexAlg A IB IR) env P inp gens}[r.acc = true ∧ A.ok r.out = true ∧
         ((∃ π₂ : (i : Fin (k + 1)) → annexFam ProofB ProofR i,
-            ∀ e : Fin k, A3b A r.out (π₂ 0) e (π₂ e.succ)) ∨
+            A.fsB.TranscriptPair (A.stmtB r.out) (A.proofB r.out) (π₂ 0) ∧
+              ∀ e : Fin k, A3b A r.out (π₂ 0) e (π₂ e.succ)) ∨
           HasRelation (annexAlg A IB IR) r)]
 
 variable {G2 GT CtxB CtxR : Type} [AddCommGroup G2] [Module F G2] [AddCommGroup GT] [Module F GT]

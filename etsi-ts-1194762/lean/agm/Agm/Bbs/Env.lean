@@ -99,12 +99,14 @@ def genPos [DecidableEq Lbl] (genLbl : List Lbl) (n0 : ℕ) (l : Lbl) : Option �
   | none => none
 
 /-- The honest environment's state: issued `e` per message vector, label positions, the next
-challenge slot, the number of elements added. -/
+challenge slot, the number of elements added, and the issued `(position, e)` (a ghost record for
+R2's proof, as in the reduction's `RState`; no reply reads it). -/
 structure HState (F Lbl : Type) where
   eCache : List F → Option F
   h2c : Lbl → Option ℕ
   slot : ℕ
   count : ℕ
+  issued : List (ℕ × F)
 
 variable [DecidableEq F] [DecidableEq Lbl] [SampleableType F]
 
@@ -112,7 +114,7 @@ variable [DecidableEq F] [DecidableEq Lbl] [SampleableType F]
 noncomputable def honestEnv (ip : IssuerParams F) (x : F) (n0 nh : ℕ) (genLbl : List Lbl) :
     ExplEnv F G (EReq F Lbl) (Fin (n0 + nh)) ERep where
   σ := HState F Lbl
-  init := pure ⟨fun _ => none, genPos genLbl n0, n0, 0⟩
+  init := pure ⟨fun _ => none, genPos genLbl n0, n0, 0, []⟩
   step g t r := by
     cases r with
     | h2c l => exact fun st => match st.h2c l with
@@ -120,17 +122,18 @@ noncomputable def honestEnv (ip : IssuerParams F) (x : F) (n0 nh : ℕ) (genLbl 
         | none =>
             let k := 1 + n0 + st.count
             pure ((k, [(tAt t st.slot, unitRow st.slot)]), ⟨st.eCache,
-              Function.update st.h2c l (some k), st.slot + 1, st.count + 1⟩)
+              Function.update st.h2c l (some k), st.slot + 1, st.count + 1, st.issued⟩)
     | issue msgs => exact fun st => match st.eCache msgs with
         | some e => pure ((if x + e = 0 then none else some e, []), st)
         | none => do
             let e ← $ᵗ F
             let st' : HState F Lbl := ⟨Function.update st.eCache msgs (some e), st.h2c,
-              st.slot, st.count⟩
+              st.slot, st.count, st.issued⟩
             if x + e = 0 then pure ((none, []), st')
             else pure ((some e, [((x + e)⁻¹ • issuerB ip (genVal g t) msgs,
               (x + e)⁻¹ • issuerB ip (fun k => (genRow k : Option (Fin (n0 + nh)) → F)) msgs)]),
-              { st' with count := st'.count + 1 })
+              (⟨st'.eCache, st'.h2c, st'.slot, st'.count + 1,
+                st'.issued ++ [(1 + n0 + st'.count, e)]⟩ : HState F Lbl))
     | coins n => exact fun st => do
         let v ← $ᵗ (Fin (n + 1))
         pure ((v, []), st)

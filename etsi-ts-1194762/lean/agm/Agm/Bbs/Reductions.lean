@@ -64,14 +64,15 @@ def annexRelDLStatement (pair : G →ₗ[F] G2 →ₗ[F] GT) (bp2 : G2) (ip : Is
 
 open Classical in
 /-- **The key-recovery reduction** (see `Agm/Bbs/KeyRec.lean`). It runs the prover on `W` and the
-received elements `g`, then the generators. -/
+received elements `g`, then the generators (the first `n0` of the challenge elements `ts`); the
+hash-to-curve answers are the further `nh` (`signEnv`). -/
 noncomputable def annexKeyRecReduction (pair : G →ₗ[F] G2 →ₗ[F] GT) (bp2 : G2)
-    (ip : IssuerParams F) (n0 : ℕ) (genLbl : List Lbl) (ao : AnnexOut F G CtxB CtxR Out k)
+    (ip : IssuerParams F) (n0 nh : ℕ) (genLbl : List Lbl) (ao : AnnexOut F G CtxB CtxR Out k)
     {Inp : Type} (P : AlgProver F G (AnnexH F G CtxB CtxR) (EReq F Lbl) ERep Inp Out)
     (inp : G2 → Inp) :
-    G → (Fin n0 → G) → G2 → OracleComp (unifSpec + signSpec F G) F := fun g gens W => do
-  let z ← algRunSt (annexAt pair bp2 W ao) (signEnv n0 genLbl g) P (inp W)
-    (g :: List.ofFn gens)
+    G → (Fin (n0 + nh) → G) → G2 → OracleComp (unifSpec + signSpec F G) F := fun g ts W => do
+  let z ← algRunSt (annexAt pair bp2 W ao) (signEnv n0 nh genLbl ts) P (inp W)
+    (g :: List.ofFn fun i : Fin n0 => ts (Fin.castAdd nh i))
   let fromRel : Finset F := match relOf _ z.1 with
     | some v => (keyPoly ip.iP1 v z.2.issued).roots.toFinset
     | none => ∅
@@ -83,7 +84,7 @@ noncomputable def annexKeyRecReduction (pair : G →ₗ[F] G2 →ₗ[F] GT) (bp2
 /-- **R2 for the annex game**: a relation whose translation vanishes, or `x = −e` from the BBS
 witness, gives issuer-key recovery, with the reduction named, up to `q_s²/N` for colliding `e`.
 The prover gets `W = x·BP2`. `q_s` bounds the issuance requests and `nh` the hash-to-curve
-requests (the honest environment's budget of fresh challenge elements); `BP2 ≠ 0` makes the key
+requests (the budget of fresh challenge elements of both environments); `BP2 ≠ 0` makes the key
 check `c·BP2 = W` exact. -/
 def annexKeyRecStatement (pair : G →ₗ[F] G2 →ₗ[F] GT) (bp2 : G2) (ip : IssuerParams F)
     (n0 nh : ℕ) (genLbl : List Lbl) (ao : AnnexOut F G CtxB CtxR Out k) {Inp : Type}
@@ -98,8 +99,8 @@ def annexKeyRecStatement (pair : G →ₗ[F] G2 →ₗ[F] GT) (bp2 : G2) (ip : I
        let z ← relRun (annexAt pair bp2 (x • bp2) ao) (honestEnv ip x n0 nh genLbl) P
          (inp (x • bp2)) g (fun i => y i • g)}[
         (∃ v, relOf _ z.1 = some v ∧ translate v z.2 = 0) ∨ bbsE z.1 = some (-x)] ≤
-      Pr{let b ← keyRecExperiment ip n0 g bp2
-          (annexKeyRecReduction pair bp2 ip n0 genLbl ao P inp)}[b = true] +
+      Pr{let b ← keyRecExperiment ip n0 nh g bp2
+          (annexKeyRecReduction pair bp2 ip n0 nh genLbl ao P inp)}[b = true] +
         ((qs * qs : ℕ) : ℝ≥0∞) / Fintype.card F
 
 end Agm.Bbs

@@ -57,8 +57,8 @@ def annexConcreteStatement (pair : G →ₗ[F] G2 →ₗ[F] GT) (bp2 : G2) (ip :
            let b ← DiffieHellman.dlogExperiment g (affReduction
              (relFinder (annexAt pair bp2 (x • bp2) ao) (honestEnv ip x n0 nh genLbl) P
                (inp (x • bp2))))}[b = true] -
-        Pr{let b ← keyRecExperiment ip n0 g bp2
-            (annexKeyRecReduction pair bp2 ip n0 genLbl ao P inp)}[b = true] ≤
+        Pr{let b ← keyRecExperiment ip n0 nh g bp2
+            (annexKeyRecReduction pair bp2 ip n0 nh genLbl ao P inp)}[b = true] ≤
       Pr{let x ← $ᵗ F; let y ← $ᵗ (Fin (n0 + nh) → F)
          let z ← relRun (annexAt pair bp2 (x • bp2) ao) (honestEnv ip x n0 nh genLbl) P
            (inp (x • bp2)) g (fun i => y i • g)}[z.1.acc = true ∧ ao.ok z.1.out = true ∧

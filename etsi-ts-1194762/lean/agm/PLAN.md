@@ -281,6 +281,12 @@ Each item: what the Lean model assumes, and why.
   state the adversary's resources. This is consistent with the unforgeability games of TZ23
   (Figs. 1 and 6) and CHT26 (Figs. 3 and 4), and a weaker goal than SUF-CMA. Key recovery needs
   no AGM: TZ23's simulation (Fig. 7) reduces it to `q_s`-DL, with an `O(q_s²)` simulation cost.
+  Since revision 3, `keyRecExperiment` hands the adversary `n0 + nh` uniform multiples of the base
+  point (the first `n0` are the generators, from which the signing oracle is built), so that the
+  reduction reads its hash-to-curve answers by slot, as `honestEnv` does. The further `nh` are
+  independent of the key and of the signing oracle: an adversary given only the `n0` generators
+  samples its own multiples and runs the `n0 + nh` version unchanged, so the two experiments are
+  equivalent with no loss.
 - **NEW-3. Type 3** (M2) is a property of BLS12-381 that A.9.3 b) does not state. Precedents for
   the AGM over G1 only: TZ23 §4 and FHLL App. A; FKL18 covers only symmetric pairings.
 
@@ -378,3 +384,10 @@ about the same: generic 3–5 days, annex-specific 2.5–4.5 days. The generic f
   `DiscreteLogRelation.experiment_le` to the affine form (NOTICE entry, VCV-io header kept).
   Gate exit 3 (40 modules, slowest 3.4 s `Agm.Proofs.BbsLin`; 792 declarations, standard
   axioms; 2 tops pending: `annexKeyRec`, `annexConcrete`).
+- **Revision 3** (approved option B for R2; frozen files `Agm/Bbs/{Env,KeyRec,Reductions}.lean`,
+  `Agm/Top.lean`): `keyRecExperiment` gives the adversary `n0 + nh` uniform multiples of `g` and
+  builds the signing oracle from the first `n0`; `signEnv` reads its hash-to-curve answers by slot
+  from them, as `honestEnv` does (`RState.slot`); `HState` has the ghost field `issued`. The
+  events and bounds of every statement are unchanged; `annexKeyRecStatement` and
+  `annexConcreteStatement` pass `nh` to `keyRecExperiment` and `annexKeyRecReduction`. The frozen
+  set is revision 3 from here.

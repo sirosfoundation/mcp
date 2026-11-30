@@ -8,12 +8,14 @@ import Mathlib.Algebra.Polynomial.Roots
 
 **Annex assumption a), key half** (`keyRecExperiment`): no efficient adversary with chosen-message
 issuance recovers the issuer key `x` from `W = x·BP2` (A.9.3 a): "the secret key cannot be
-recovered"). The adversary gets a G1 generator `g`, the generators (uniform multiples of `g`), `W`
-and the signing oracle `signSpec`, which the experiment answers honestly (`signImpl`).
+recovered"). The adversary gets a G1 generator `g`, `n0 + nh` uniform multiples of `g` (the first
+`n0` are the generators), `W` and the signing oracle `signSpec`, which the experiment answers
+honestly (`signImpl`, built from the generators).
 
 The reduction `annexKeyRecReduction` runs the annex game once (`algRunSt`) inside the experiment:
-issuance goes to the signing oracle, hash-to-curve answers are its own uniform multiples of `g`
-(`signEnv`), and it records the position and `e` of each issued `A_j`. Its candidates for `x`:
+issuance goes to the signing oracle, hash-to-curve answers are the further `nh` multiples, read
+by slot as in `honestEnv` (`signEnv`), and it records the position and `e` of each issued
+`A_j`. Its candidates for `x`:
 - `−e` from the BBS witness (Lemma L3's alternative (ii));
 - the roots of `keyPoly`: for a relation `v` whose translation vanishes, the `P1`-coordinate of
   the translation is `v_{P1} + Σ_j v_{A_j}·(x + e_j)⁻¹ = 0`, and `keyPoly` is it times
@@ -47,43 +49,48 @@ noncomputable def signImpl (ip : IssuerParams F) (gv : ℕ → G) (x : F) :
     Function.update cache msgs (some e))
 
 /-- **Annex assumption a), key half: the issuer-key recovery experiment.** The adversary gets the
-G1 base point `g`, the `n0` generators (uniform multiples of `g`, at positions `1, …, n0` after
-`g`), `W = x·BP2` and the signing oracle. -/
+G1 base point `g`, `n0 + nh` uniform multiples of `g` (the first `n0` are the generators, at
+positions `1, …, n0` after `g`; the signing oracle is built from them), `W = x·BP2` and the
+signing oracle. The further `nh` multiples are independent of `x` and of the signing oracle, so an
+adversary given only the `n0` generators can sample its own `y′·g` and run this one unchanged: the
+two experiments are equivalent, with no loss (revision 3). -/
 noncomputable def keyRecExperiment {G2 : Type} [AddCommGroup G2] [Module F G2]
-    (ip : IssuerParams F) (n0 : ℕ) (g : G) (bp2 : G2)
-    (adv : G → (Fin n0 → G) → G2 → OracleComp (unifSpec + signSpec F G) F) : ProbComp Bool := do
-  let y ← $ᵗ (Fin n0 → F)
+    (ip : IssuerParams F) (n0 nh : ℕ) (g : G) (bp2 : G2)
+    (adv : G → (Fin (n0 + nh) → G) → G2 → OracleComp (unifSpec + signSpec F G) F) :
+    ProbComp Bool := do
+  let y ← $ᵗ (Fin (n0 + nh) → F)
   let x ← $ᵗ F
   let x' ← (simulateQ (QueryImpl.ofLift unifSpec (StateT (List F → Option F) ProbComp) +
-      signImpl ip (genVal g fun i => y i • g) x) (adv g (fun i => y i • g) (x • bp2))).run'
-    fun _ => none
+      signImpl ip (genVal g fun i : Fin n0 => y (Fin.castAdd nh i) • g) x)
+      (adv g (fun i => y i • g) (x • bp2))).run' fun _ => none
   pure (decide (x' = x))
 
 /-- The reduction's environment state: `e` per issued vector, label positions, issued
-`(position, e)`, elements added so far. -/
+`(position, e)`, elements added so far, the next challenge slot. -/
 structure RState (F Lbl : Type) where
   eCache : List F → Option F
   h2c : Lbl → Option ℕ
   issued : List (ℕ × F)
   count : ℕ
+  slot : ℕ
 
-/-- The reduction's environment: issuance through the signing oracle, hash-to-curve from its own
-uniform multiples of `g`, the generators' labels registered as in `honestEnv`; `g` and the `n0`
+/-- The reduction's environment: issuance through the signing oracle, hash-to-curve answers read
+by slot from the challenge elements `t` (the `n0` generators, then the further `nh` multiples),
+exactly as in `honestEnv`, the generators' labels registered as in `honestEnv`; `g` and the `n0`
 generators precede the added elements. -/
-noncomputable def signEnv (n0 : ℕ) (genLbl : List Lbl) (g : G) :
+noncomputable def signEnv (n0 nh : ℕ) (genLbl : List Lbl) (t : Fin (n0 + nh) → G) :
     Env (unifSpec + signSpec F G) G (EReq F Lbl) ERep where
   σ := RState F Lbl
-  init := pure ⟨fun _ => none, genPos genLbl n0, [], 0⟩
+  init := pure ⟨fun _ => none, genPos genLbl n0, [], 0, n0⟩
   step r := by
     cases r with
     | h2c l => exact fun st => match st.h2c l with
         | some k => pure ((k, []), st)
-        | none => do
-          let y ← (liftM ($ᵗ F : ProbComp F) : OracleComp (unifSpec + signSpec F G) F)
+        | none =>
           let k := 1 + n0 + st.count
           let st' : RState F Lbl :=
-            ⟨st.eCache, Function.update st.h2c l (some k), st.issued, st.count + 1⟩
-          pure ((k, [y • g]), st')
+            ⟨st.eCache, Function.update st.h2c l (some k), st.issued, st.count + 1, st.slot + 1⟩
+          pure ((k, [tAt t st.slot]), st')
     | issue msgs => exact fun st => match st.eCache msgs with
         | some e => pure ((some e, []), st)
         | none => do
@@ -93,7 +100,7 @@ noncomputable def signEnv (n0 : ℕ) (genLbl : List Lbl) (g : G) :
             | none => pure ((none, []), st)
             | some (a, e) =>
                 let st' : RState F Lbl := ⟨Function.update st.eCache msgs (some e), st.h2c,
-                  st.issued ++ [(1 + n0 + st.count, e)], st.count + 1⟩
+                  st.issued ++ [(1 + n0 + st.count, e)], st.count + 1, st.slot⟩
                 pure ((some e, [a]), st')
     | coins n => exact fun st => do
         let v ← (liftM ($ᵗ (Fin (n + 1)) : ProbComp (Fin (n + 1))) :

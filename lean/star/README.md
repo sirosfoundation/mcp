@@ -197,7 +197,7 @@ theorems quantify over every `A`.
 
 ## Licences
 
-This repository: Apache License 2.0 (`LICENSE`), copyright The SIROS Foundation. Every source
+This folder: Apache License 2.0 (`LICENSE`), copyright The SIROS Foundation. Every source
 file carries `Copyright (c) 2026 The SIROS Foundation` and `SPDX-License-Identifier: Apache-2.0`.
 
 Dependencies: VCV-io, PolyFun, cslib, Mathlib, batteries, aesop, Qq, plausible, ProofWidgets4,

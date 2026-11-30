@@ -1,6 +1,6 @@
 # Proofs for Annex A of ETSI TS 119 476-2
 
-This repository holds the machine-checked proofs for clause A.9 of Annex A ("BBS with
+This folder holds the machine-checked proofs for clause A.9 of Annex A ("BBS with
 Committed Disclosures") of ETSI TS 119 476-2: the ACL2 books and the Lean developments behind
 the statements that Table A.9.4.1-1 cites. The proof artifacts are not part of the document;
 they are hosted separately.

@@ -196,7 +196,7 @@ with changes (1)–(3):
 
 ## Licences
 
-This repository: Apache License 2.0 (`LICENSE`, the text of
+This folder: Apache License 2.0 (`LICENSE`, the text of
 `https://www.apache.org/licenses/LICENSE-2.0.txt`), copyright The SIROS Foundation. Every source
 file carries `Copyright (c) 2026 The SIROS Foundation` and `SPDX-License-Identifier: Apache-2.0`.
 

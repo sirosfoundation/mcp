@@ -22,11 +22,15 @@ Socket.privOfChallenge         # privOfChallengeStatement ep hashIn: per challen
 Socket.s3                      # s3Statement h Adm priv Qp (S3): oracle form, q_p·Σ b_i
 Socket.s3Prime                 # s3PrimeStatement Z ζ β Qp (S3′): simulation, programming term
 # slot 3 (Socket/Statements/S2Tree.lean): M3, WP2c
-Socket.treeExtraction          # treeExtractionStatement S Lay ℓ (XT): black-box tree extractor
+Socket.treeExtraction          # treeExtractionStatement S Lay ℓ (XT): held for Peter: option (a)
 # M3 statement round (drafts): mixed layouts and multi-round provers
 Socket.jointTree               # jointTreeStatement X (J_T): pairs and trees give the joint conclusion
-Socket.s2Tree                  # s2TreeStatement X ℓ (S2_T): (XT) with (J_T), (q+M)·Σκ_t
-Socket.unforgeTree             # unforgeTreeStatement X … (U_T): (U) with (XT), (J_T)
+Socket.s2Tree                  # s2TreeStatement X ℓ (S2_T): held for Peter: option (a) (needs XT)
+Socket.unforgeTree             # unforgeTreeStatement X … (U_T): held for Peter: option (a) (needs XT)
+# option (c): one-round trees (Socket/Statements/TreeOneRound.lean)
+Socket.xtOneRound              # xtOneRoundStatement S Lay ℓ (XT₁): (XT) for one-round trees
+Socket.s2TreeOneRound          # s2TreeOneRoundStatement X ℓ (S2_T₁)
+Socket.unforgeTreeOneRound     # unforgeTreeOneRoundStatement X … (U_T₁)
 Socket.s1Tree                  # s1TreeStatement S Lay h hin δ (S1_T): one prover per proof
 Socket.privOfChallengeTree     # privOfChallengeTreeStatement rp relB hin: μ-round contract form
 Socket.s3Tree                  # s3TreeStatement h Adm priv Qp (S3_T): one prover per proof

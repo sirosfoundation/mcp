@@ -1,4 +1,4 @@
-# jx-joint-extraction, branch `star`: the star extractor (B3)
+# lean/star: the star extractor (B3), statement JX
 
 Copyright (c) 2026 The SIROS Foundation. SPDX-License-Identifier: Apache-2.0.
 
@@ -8,10 +8,9 @@ theorem that extracts, for `m = 1 + k` compact Fiat–Shamir proofs carried by o
 expected-time rewinding. For `k = 2` (the validity period) one extraction gives both A3b
 hypotheses of `dr-top-validity` (PT-7, `acl2/a7/date/top.lisp:1849`).
 
-This branch has its own pin (Lean 4.36, VCV-io `main` at a fixed commit). **Jx**, the proved joint
-extraction of two proofs on VCV-io `v4.31.0`, stays on branch `main` (commit `96fc847`, unchanged);
-its sources (`Jx/`, `Jx.lean`, `check-jx.sh`, `scripts/AxiomAudit.lean`, `scripts/tops.txt`) are
-deleted from this branch's tree, because Jx's fork modules use VCV-io APIs that `main` renamed.
+This folder has its own pin (Lean 4.36, VCV-io `main` at a fixed commit). **Jx**, the proved joint
+extraction of two proofs on VCV-io `v4.31.0`, is in `../jx`, unchanged, with its own pin, because
+Jx's fork modules use VCV-io APIs that `main` renamed.
 The plain definitions B3 needs (`CompactFS`, the setting, the honest experiment) are copied into
 namespace `Star`.
 
@@ -105,7 +104,7 @@ from `lakefile.toml`; all revisions below are VCV-io's own pins (do not run `lak
 | Cli | `50810f72af7618bee62fe9800dc26e806c188703` | `v4.36.0` |
 
 loom2 is no longer a VCV-io dependency, so Jx's loom2 mirror (`~/mirrors/loom2.git`) is not
-needed on this branch.
+needed here.
 
 Built VCV-io modules: the import closure of `FiatShamir.Sigma.Fork`, `Rewinding.{Eager, FixedTape,
 ThresholdRound}` and `SampleableType` (282 VCV-io, PolyFun and cslib modules, 1023 s one at a
@@ -169,8 +168,8 @@ honest verifier accepts `P`'s output (`starVerifyRun`):
 
 **Correspondence.** As for Jx, the link to DR-TOP and `dr-top-validity` is by matching
 statements: no mechanized bridge instantiates the Lean setting with the ACL2 functions.
-`A3b A o b₂ e r₂` is `a3b-transcript-pairs-p` (`proofs/acl2/a7/envelope/verifier.lisp`) for entry
-`e` of the presentation `o`, with the conjuncts of Jx's README (branch `main`, "Correspondence with
+`A3b A o b₂ e r₂` is `a3b-transcript-pairs-p` (`acl2/a7/envelope/verifier.lisp`) for entry
+`e` of the presentation `o`, with the conjuncts of Jx's README (`../jx/README.md`, "Correspondence with
 the ACL2 hypothesis", rows 1–10), and Jx's representation differences 1–7 apply.
 
 `dr-top-validity` (PT-7, `acl2/a7/date/top.lisp:1849`), hypotheses at `top.lisp:1915–1916`, by
@@ -205,5 +204,5 @@ Dependencies: VCV-io, PolyFun, cslib, Mathlib, batteries, aesop, Qq, plausible, 
 import-graph, LeanSearchClient: Apache-2.0; QuantumFoundations: MIT or Apache-2.0 (dual);
 lean4-cli (Cli): MIT. A
 file copied or adapted from VCV-io keeps its original copyright and Apache-2.0 header, adds the
-note "Modified by The SIROS Foundation, 2026: …", and is listed in `NOTICE` (on this branch:
+note "Modified by The SIROS Foundation, 2026: …", and is listed in `NOTICE` (here:
 `Star/Table/Counted.lean`).

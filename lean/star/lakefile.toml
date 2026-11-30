@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Star extractor (B3) in Lean 4, on VCV-io main at a fixed commit (Lean 4.36).
-# Pins: lean-toolchain and lake-manifest.json (README.md, "Pins"). Jx stays on branch main.
+# Pins: lean-toolchain and lake-manifest.json (README.md, "Pins"). Jx is in ../jx.
 name = "star"
 version = "0.1.0"
 defaultTargets = ["Star"]

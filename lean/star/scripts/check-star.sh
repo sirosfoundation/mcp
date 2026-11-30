@@ -2,8 +2,8 @@
 # Copyright (c) 2026 The SIROS Foundation
 # SPDX-License-Identifier: Apache-2.0
 #
-# check-star.sh: the gate of the star-extractor (B3) Lean project, adapted from check-jx.sh
-# (branch main). Exit 0 only when every check passes; 3 when it passes but a listed top theorem is
+# check-star.sh: the gate of the star-extractor (B3) Lean project, adapted from ../jx/check-jx.sh
+# (Jx). Exit 0 only when every check passes; 3 when it passes but a listed top theorem is
 # still pending (not yet proved: its Statement exists, the theorem does not); 1 on any failure.
 #   0. headers and size: every .lean file (Star.lean, Star/, scripts/) has an
 #      SPDX-License-Identifier line and a Copyright line in its first 10 lines; every Star source

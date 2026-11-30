@@ -1,11 +1,13 @@
-# jx-joint-extraction
+# lean/jx: joint extraction of two proofs (Jx)
 
 Copyright (c) 2026 The SIROS Foundation. SPDX-License-Identifier: Apache-2.0.
 
 A Lean 4 proof, on VCV-io's Fiat–Shamir forking infrastructure, of the **joint extraction** of
 two Fiat–Shamir proofs carried by one prover output: the hypothesis A3b of the ETSI proofs
-(`ASSUMPTIONS.md`; the ACL2 predicate `a3b-transcript-pairs-p` in
-`proofs/acl2/a7/envelope/verifier.lisp`, the hypothesis of DR-TOP).
+(the ACL2 predicate `a3b-transcript-pairs-p` in
+`acl2/a7/envelope/verifier.lisp`, the hypothesis of DR-TOP). Statement JX of the annex now
+cites the star extractor in `../star`, which covers the BBS proof and every range proof of one
+presentation with a better bound; Jx is kept as the first, two-proof result.
 
 **Status: proved.** The main theorem `Jx.jointExtraction_composed : jointExtractionStatement S`
 and the other three top theorems (`forkB_bound`, `forkBR_bound`, `jointExtractor_sound`) are

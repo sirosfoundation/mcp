@@ -13,11 +13,17 @@ import Socket.Proofs.Priv.Stat
 import Socket.Proofs.Derived.Bridge
 import Socket.Proofs.S3.Theorem
 import Socket.Proofs.ZK.Theorem
+import Socket.Statements.S2TreeJoint
+import Socket.Statements.UnforgeTree
+import Socket.Statements.S1Tree
+import Socket.Statements.S3Tree
+import Socket.Statements.S3PrimeTree
 
 /-!
 # The proofs
 
 Every proof module, for the axiom audit (`scripts/AxiomAuditSocket.lean`). The statement and
 definition files (`Socket.lean` and the modules it imports) are frozen; the proofs live under
-`Socket/Proofs/`.
+`Socket/Proofs/`. The M3 statement drafts (multi-round and mixed-layout forms, not imported by the
+frozen `Socket.lean`) are imported here so that the audit covers them.
 -/

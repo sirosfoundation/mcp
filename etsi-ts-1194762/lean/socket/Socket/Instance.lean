@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 import Socket.Statements.S2Pair
 import Star.Instance.Statements
+import StarSharp.Instance.Statements
 
 /-!
 # S0.18 The instance BBS plus date range (slot 1)
@@ -16,8 +17,10 @@ Statements:
 - `annexCompatPairsIffStatement`: the socket's compatible pairs are Theorem A's star pairs;
 - `annexExtractorEqStatement`: on this instance the socket extractor **is** Theorem A's star
   extractor (the pool already excludes the centre's answer);
-- `annexSocketExtractionStatement` (top): (X′) for the instance, with `ℓ = 1`; its loss is
-  Theorem A's `(k+1)(q+k+1)/N`.
+- `annexSocketExtractionStatement`: (X′) at `d = m` for the instance, with `ℓ = 1`; its loss is
+  Theorem A's `(k+1)(q+k+1)/N`;
+- `annexSocketExtractionSharpStatement` (top): under `RangeStmtEntryInj` (star-sharp, from RP-7),
+  `ℓ = 1` and `d = 1`: loss `(q+k+1)/N`, as star-sharp's `annexStarExtractionSharp`.
 
 The date-range plugin's own properties, the hypotheses of the socket's other statements, are
 statements RP-3 (completeness), RP-4 (special soundness) and RP-5 (privacy for each challenge) in
@@ -55,9 +58,22 @@ def annexExtractorEqStatement
     socketExtractor (annexSetting A) (fun i => (annexSlots i).compat) P q =
       starExtractor (annexSetting A) P q
 
-/-- **(X′) for the annex instance** (top), `ℓ = 1`. -/
+/-- (X′) at `d = m` for the annex instance, `ℓ = 1`. -/
 def annexSocketExtractionStatement
     (A : AnnexData k StmtB ProofB CommitB StmtR ProofR CommitR Chal Out) : Prop :=
-  socketExtractionStatement (annexSetting A) annexSlots 1
+  socketExtractionCardStatement (annexSetting A) annexSlots 1
+
+/-- **(X′) for the annex instance, sharp** (top): under `RangeStmtEntryInj`, `ℓ = 1`, `d = 1`. -/
+def annexSocketExtractionSharpStatement
+    (A : AnnexData k StmtB ProofB CommitB StmtR ProofR CommitR Chal Out) : Prop :=
+  A.RangeStmtEntryInj →
+  ∀ (P : OracleComp (ProverSpec (HashIn StmtB CommitB StmtR CommitR) Chal) Out) (q : ℕ),
+    IsQueryBoundP P (· matches .inr _) q →
+    letI : UniformAnswerMeasure ((Unit →ₒ Chal) : OracleSpec _) :=
+      UniformAnswerMeasure.ofFiniteNonempty _
+    Pr{let b ← starVerifyRun (annexSetting A) P}[b = true] -
+        ((q + (k + 1)) : ℝ≥0∞) / Fintype.card Chal ≤
+      Pr{let r ← socketExtractor (annexSetting A) (fun i => (annexSlots i).compat) P q}[
+        ∃ o π₂, r.1 = some (o, π₂) ∧ A.ok o = true ∧ CompatPairs (annexSetting A) annexSlots o π₂]
 
 end Socket

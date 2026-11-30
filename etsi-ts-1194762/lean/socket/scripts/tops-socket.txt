@@ -3,12 +3,14 @@
 # top theorems (fully qualified); a missing one is reported PENDING (check-socket.sh exits 3).
 # Phase 0: statements only (…Statement definitions exist; no theorem is proved yet).
 # S2, pair slots (Socket/Statements/S2Pair.lean): M1, WP2a
-Socket.compatTableLemma        # compatTableStatement (T′): the table lemma with compatibility
-Socket.socketExtraction        # socketExtractionStatement S κ ℓ (X′): ε − m(q+m)ℓ/N
-Socket.socketExtractorCost     # socketExtractorCostStatement S κ ℓ (C′): ≤ 1 + m(q+m)ℓ runs
+Socket.compatTableLemma        # compatTableStatement (T′): compatibility and PosMult d
+Socket.socketExtraction        # socketExtractionStatement S κ d ℓ (X′): ε − d(q+m)ℓ/N
+Socket.socketExtractorCost     # socketExtractorCostStatement S κ d ℓ (C′): ≤ 1 + d(q+m)ℓ runs
+Socket.socketExtractionCard    # socketExtractionCardStatement S κ ℓ: (X′) at d = m
+Socket.socketExtractorCostCard # socketExtractorCostCardStatement S κ ℓ: (C′) at d = m
 Socket.socketExtractorSound    # socketExtractorSoundStatement S κ (S′): outputs have the pairs
 Socket.jointMeaning            # jointMeaningStatement X (J): pairs give the joint conclusion
-Socket.s2Pair                  # s2PairStatement X ℓ (S2): the joint extraction (top)
+Socket.s2Pair                  # s2PairStatement X d ℓ (S2): the joint extraction (top)
 # slot 2 (Socket/Slot/Derived.lean): M1, WP2a
 Socket.derivedBridge           # derivedBridgeStatement hs: two oracles vs one answer
 # unforgeability (Socket/Statements/Unforge.lean): M1, WP2d
@@ -25,4 +27,5 @@ Socket.treeExtraction          # treeExtractionStatement S Lay ℓ (XT): black-b
 Socket.annexSlotBound          # annexSlotBoundStatement: ell = 1 holds
 Socket.annexCompatPairsIff     # annexCompatPairsIffStatement A: compatible pairs = star pairs
 Socket.annexExtractorEq        # annexExtractorEqStatement A: socket extractor = star extractor
-Socket.annexSocketExtraction   # annexSocketExtractionStatement A: (X′) with ℓ = 1
+Socket.annexSocketExtraction   # annexSocketExtractionStatement A: (X′) at d = m, ℓ = 1
+Socket.annexSocketExtractionSharp  # annexSocketExtractionSharpStatement A: d = 1, ℓ = 1

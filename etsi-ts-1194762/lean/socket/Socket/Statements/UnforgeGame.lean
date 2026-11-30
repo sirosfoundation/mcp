@@ -13,7 +13,8 @@ model, by `annexConcrete` (`lean/agm`).
 (A.6.1.2), the issuer's acceptance `issOK` of a message vector (the attribute handlers, A.7.1.5)
 and the nonce space `Nonce`:
 1. phase 1: the adversary gets the public key, the random oracle and the issuance oracle; an
-   accepted vector `M` gets `sign k (enc ∘ M)` and is logged;
+   accepted vector `M` (`issOK M`) gets `sign k (enc ∘ M)`; **`M` is logged only when a signature
+   is returned** (a refused vector is not issued);
 2. the challenger draws the nonce `n` uniformly;
 3. phase 2: the adversary gets `n` and the random oracle (continuing the cache) and outputs `o`;
 4. it wins if the verifier accepts `o`, the core's key is `pk k`, every proof's statement binds
@@ -70,14 +71,17 @@ noncomputable def gameIssue (enc : Msg → F) (issOK : (Fin L → Msg) → Prop)
     (M : Fin L → Msg) : Option (G × F) :=
   if issOK M then I.sign k (fun i => enc (M i)) else none
 
-/-- Phase 1 run by the game: the random oracle on the cache, issuance by `issue`, logged. -/
+/-- Phase 1 run by the game: the random oracle on the cache, issuance by `issue`; a vector is
+logged only when a signature is returned. -/
 def phase1Impl (issue : (Fin L → Msg) → Option (G × F)) :
     QueryImpl (Phase1Spec H Chal F G Msg L) (StateT (Cache H Chal × List (Fin L → Msg)) ProbComp) :=
   fun t => match t with
     | .inl t => fun st => do
         let (v, c) ← (roImpl t).run st.1
         pure (v, (c, st.2))
-    | .inr M => fun st => pure (issue M, (st.1, M :: st.2))
+    | .inr M => fun st => match issue M with
+      | some sig => pure (some sig, (st.1, M :: st.2))
+      | none => pure (none, st)
 
 /-- `M` satisfies output `o`'s statement: it has the disclosed messages, and every plugin relation
 holds on openings of the plugin's commitments to `M`'s committed values. -/

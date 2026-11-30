@@ -6,10 +6,10 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 This folder builds on VCV-io (https://github.com/Verified-zkEVM/VCVio, branch main, commit
 1527575657c5805f3cbe75c5ebd9e177825f90bb; Apache License 2.0) as a dependency, through the
-folder ../star (required by path, unchanged; it pins the same commit).
+folders ../star and ../star-sharp (required by path, unchanged; they pin the same commit).
 
 Adapted files in this folder: none. The sources reuse VCV-io only by import (Rewinding.fixedTape,
 Rewinding.collectChildren, Rewinding.coins, Rewinding.counted, IdenSchemeWithAbort,
 measureETVDist, IsQueryBoundP, and the oracle and probability infrastructure that ../star
-already uses), and reuse ../star by import, unchanged. Socket/Extractor.lean follows the
+already uses), and reuse ../star and ../star-sharp by import, unchanged. Socket/Extractor.lean follows the
 structure of ../star's starCore (same copyright holder).

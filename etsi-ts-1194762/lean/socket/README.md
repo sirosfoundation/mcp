@@ -44,8 +44,8 @@ theorem is proved; `scripts/check-socket.sh` exits 3 (all tops pending).
 | Statement | File | In plain words |
 |---|---|---|
 | `s1Statement` (S1) | `Statements/S1.lean` | an honest presentation of a valid credential is accepted with probability at least `1 − Σ δ_i`, for every oracle function |
-| `compatTableStatement` (T′) | `Statements/S2Pair.lean` | the star table lemma with compatibility: loss `m'·P·ℓ/N`, cost `1 + m'·P·ℓ` |
-| `socketExtractionStatement` (X′), `…Cost…` (C′), `…Sound…` (S′) | `Statements/S2Pair.lean` | the socket extractor gives a compatible pair for every proof, with loss `m(q+m)ℓ/N` and `1 + m(q+m)ℓ` expected runs |
+| `compatTableStatement` (T′) | `Statements/S2Pair.lean` | the star table lemma with compatibility and position multiplicity `d`: loss `d·P·ℓ/N`, cost `1 + d·P·ℓ` |
+| `socketExtractionStatement` (X′), `…Cost…` (C′), `…Sound…` (S′) | `Statements/S2Pair.lean` | the socket extractor gives a compatible pair for every proof, with loss `d(q+m)ℓ/N` and `1 + d(q+m)ℓ` expected runs, `d` the hash-input multiplicity of star-sharp; the forms at `d = m` are corollaries |
 | `jointMeaningStatement` (J) | `Statements/S2Pair.lean` | compatible pairs, with the core's and the plugins' soundness and the wiring, give the BBS witness (a solution of the signature equation, `e = 0` allowed) and every plugin witness on the same openings, or an explicit failure event |
 | `s2PairStatement` (S2) | `Statements/S2Pair.lean` | the joint extraction for the pair slots |
 | `derivedBridgeStatement` | `Slot/Derived.lean` | slot 2: two oracles against one answer |
@@ -54,7 +54,7 @@ theorem is proved; `scripts/check-socket.sh` exits 3 (all tops pending).
 | `s3Statement` (S3) | `Statements/S3.lean` | unlinkability against a malicious, colluding issuer, oracle form: `q_p·Σ b_i`, `0` for perfect proofs |
 | `s3PrimeStatement` (S3′) | `Statements/S3Prime.lean` | simulation zero knowledge with an honest issuer and a programmed oracle |
 | `privOfChallengeStatement` | `Prover.lean` | privacy for each challenge gives privacy for each oracle state |
-| `annex…Statement` | `Instance.lean` | BBS plus date range: slot 1, `ℓ = 1`; the socket extractor is Theorem A's |
+| `annex…Statement` | `Instance.lean` | BBS plus date range: slot 1, `ℓ = 1`; the socket extractor is Theorem A's; with `RangeStmtEntryInj`, `d = 1` and the loss `(q+k+1)/N` |
 
 ## Modelling choices and assumptions
 
@@ -74,6 +74,8 @@ theorem is proved; `scripts/check-socket.sh` exits 3 (all tops pending).
 
 ## Reuse
 
+- `../star-sharp` by import, unchanged: `HashMult`, `PosMult`, `hashMultCard`,
+  `AnnexData.RangeStmtEntryInj` and the annex statements.
 - `../star` by import, unchanged: `CompactFS`, `TranscriptPair`, `StarSetting`, `StarPairs`,
   `posRun`, `RunOut`, `accRun`, `starVerifyRun`, `starExtractor`, `LookupSpec`, `look`, `pool`,
   `untilFail`, `seqFin`, `expRuns`, the annex instance (`AnnexData`, `annexSetting`, `HashIn`).
@@ -90,7 +92,7 @@ theorem is proved; `scripts/check-socket.sh` exits 3 (all tops pending).
 
     CAP="<scratchpad>/capped 22" scripts/check-socket.sh    # FRESH=1 to rebuild Socket
 
-`.lake/packages` is a symlink to an existing checkout's packages; `../star/.lake/build` holds
-`../star`'s outputs. `GIT_ALLOW_PROTOCOL=file` keeps Lake offline. The gate checks headers and the
+`.lake/packages` is a symlink to an existing checkout's packages; `../star/.lake/build` and
+`../star-sharp/.lake/build` hold their outputs. `GIT_ALLOW_PROTOCOL=file` keeps Lake offline. The gate checks headers and the
 250-line cap, the escape-hatch scan, one build per module within 60 s, and the axiom audit; exit 0
 all proved, 3 tops pending, 1 failure.

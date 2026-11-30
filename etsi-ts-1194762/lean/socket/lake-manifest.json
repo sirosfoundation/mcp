@@ -12,6 +12,15 @@
    "configFile": "lakefile.toml"
   },
   {
+   "type": "path",
+   "scope": "",
+   "name": "starSharp",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "../star-sharp",
+   "configFile": "lakefile.toml"
+  },
+  {
    "url": "https://github.com/Verified-zkEVM/VCVio",
    "type": "git",
    "subDir": null,

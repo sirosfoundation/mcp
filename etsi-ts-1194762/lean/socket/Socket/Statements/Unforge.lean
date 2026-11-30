@@ -12,21 +12,26 @@ model (`annexConcrete`, `lean/agm`).
 **(U) `unforgeStatement`**, concrete security in the style of `lean/agm`: for every adversary
 with at most `q₁` random-oracle queries in phase 1 and `q₂` in phase 2,
 
-`Pr[win] ≤ q₁·(Σ_i ν_i)/|Nonce| + (P+1)(q₂+P+1)·ℓ/N
+`Pr[win] ≤ q₁·(Σ_i ν_i)/|Nonce| + d(q₂+P+1)·ℓ/N
           + Adv_a,forge(rForge) + Adv_a,key(rKey) + Adv_b(rRel) + Adv_c(rColl)
           + Σ_p Adv_p(rBrk p)`.
 
 - `q₁·(Σ_i ν_i)/|Nonce|`: a phase-1 query that is the challenge input of a final proof (each
   input binds at most `ν_i` nonces; the digest term on the nonce path is `ν_i − 1`);
-- `(P+1)(q₂+P+1)·ℓ/N`: the joint extraction's loss (S2, pair slots), `ℓ` bounding every slot's
-  incompatible answers (for slot 2 this is its stated collision term; its derivation queries are
-  counted separately by `derivedBridgeStatement`);
+- `d(q₂+P+1)·ℓ/N`: the joint extraction's loss (S2, pair slots), `d` the hash-input
+  multiplicity (`Star.HashMult`), `ℓ` bounding every slot's incompatible answers (for slot 2 this
+  is its stated collision term; its derivation queries are counted separately by
+  `derivedBridgeStatement`);
 - one named reduction per assumption: a) forgery and key (with the signing oracle), b) a relation
   among the generators, c) a collision of the message map, and each plugin's stated events.
 
+A vector is issued only when the issuer returns a signature, in the game and in a)'s game alike;
+so a vector that `issOK` accepts but the signer refuses (`x + e(M) = 0`) is fresh for `rForge`,
+and no separate term is needed for it.
+
 Hypotheses (all on the core, the plugins and the envelope's matching statements; none is a
 cryptographic assumption):
-- the slot bounds; `CoreSound` (CD-10); `PlugSound`; `Wired` (EV-3);
+- `HashMult S d`; the slot bounds; `CoreSound` (CD-10); `PlugSound`; `Wired` (EV-3);
 - `DisclosedOK`: on accepted outputs the core's disclosed scalars are `enc` of the disclosed
   messages (A.7.1.8, `disclosed_scalars`); `DomOK`: the core statement's domain is that of its
   public key (A.6.2.3);
@@ -147,15 +152,16 @@ noncomputable def NonceBound [Fintype Nonce] (binds : (i : Fin (P + 1)) → Stmt
 def unforgeStatement [Fintype Nonce] [DecidableEq Msg] [Inhabited Msg] [DecidableEq F]
     (X : PairSocket F G L P S I) (enc : Msg → F) (issOK : (Fin L → Msg) → Prop)
     (binds : (i : Fin (P + 1)) → Stmt i → Nonce → Prop) (ν : Fin (P + 1) → ℕ)
-    (disclosed : Out → List (Fin L × Msg)) (ℓ : ℕ) : Prop :=
-  (∀ i, (X.slot i).Bound ∧ (X.slot i).ell ≤ ℓ) → X.CoreSound → X.PlugSound → X.Wired →
+    (disclosed : Out → List (Fin L × Msg)) (d ℓ : ℕ) : Prop :=
+  HashMult S d → (∀ i, (X.slot i).Bound ∧ (X.slot i).ell ≤ ℓ) → X.CoreSound → X.PlugSound →
+  X.Wired →
   DisclosedOK X enc disclosed → DomOK X → IssLink X enc issOK → NonceBound binds ν →
   ∀ (A : UnfAdv H Chal F G Msg Nonce Out I.PK L) (q₁ q₂ : ℕ),
     (∀ pk, IsQueryBoundP (A.phase1 pk) (· matches .inl (.inr _)) q₁) →
     (∀ st n, IsQueryBoundP (A.phase2 st n) (· matches .inr _) q₂) →
     adv (unforgeExp X enc issOK binds disclosed A) ≤
       (q₁ * ∑ i, ν i : ℝ≥0∞) / Fintype.card Nonce +
-      ((P + 1) * (q₂ + (P + 1)) * ℓ : ℝ≥0∞) / Fintype.card Chal +
+      (d * (q₂ + (P + 1)) * ℓ : ℝ≥0∞) / Fintype.card Chal +
       adv (forgeExp I X.sg (rForge (Nonce := Nonce) X enc issOK A q₂)) +
       adv (keyExp I (rKey (Nonce := Nonce) X enc issOK A q₂)) +
       adv (relExp (allGens X.sg X.pg) (rRel (Nonce := Nonce) X enc issOK A q₂)) +

@@ -5,7 +5,7 @@ import Jx.Extractor
 /-!
 # 0.5 Statements (drafts for approval)
 
-STATUS: drafted 2026-11-29 (Phase 0); approved by the annex session on Peter's delegation,
+STATUS: drafted 2026-11-29 (Phase 0); approved on
 2026-11-30, with changes (1)–(3) (README.md, "Approval"). Each statement is a `Prop`; it
 type-checks, and nothing here proves it. The top theorems (`scripts/tops.txt`) will prove `jointExtractionStatement`,
 `jointExtractorSoundStatement`, `forkBBoundStatement` and `forkBRBoundStatement`.

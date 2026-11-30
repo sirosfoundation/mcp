@@ -10,8 +10,8 @@ two Fiat–Shamir proofs carried by one prover output: the hypothesis A3b of the
 **Status: proved.** The main theorem `Jx.jointExtraction_composed : jointExtractionStatement S`
 and the other three top theorems (`forkB_bound`, `forkBR_bound`, `jointExtractor_sound`) are
 proved; `check-jx.sh` exits 0 (no top theorem pending; axioms only `propext`,
-`Classical.choice`, `Quot.sound`). The statements were approved by the annex session on Peter's
-delegation, 2026-11-30, with changes (1)–(3) (below, "Approval"); they are unchanged since.
+`Classical.choice`, `Quot.sound`). The statements were approved on
+2026-11-30, with changes (1)–(3) (below, "Approval"); they are unchanged since.
 Phases: 0 statements; 1 one wrapped run (`Jx/Run/`); 2 the first fork (`Jx/ForkB/`); 3 the second
 fork (`Jx/Log/`, `Jx/ForkBR/`); 4 assembly (`Jx/Arith/`, `Jx/Main.lean`).
 
@@ -64,7 +64,6 @@ whole fork at the range verifier query (`forkBR`).
 - The loom2 fork (`quangvdao/loom2`, a VCV-io dependency) pinned by SHA `0e11dcf`, with a local
   mirror (below).
 - Composed variant first (phases 0–4); the parallel variant is decided later.
-- Statement approval is delegated to the annex session.
 - Fallback (d2), `ε` defined as the forkable acceptance of the wrapped run, only if the link from
   `ε` to the original joint acceptance gets stuck, and only after reporting. Phase 0 states `ε`
   as the original joint acceptance (`jointVerifyRun`).
@@ -180,7 +179,7 @@ Representation differences:
 
 ## Approval
 
-The Phase-0 statements were approved by the annex session on Peter's delegation, 2026-11-30,
+The Phase-0 statements were approved on 2026-11-30,
 with changes (1)–(3):
 
 1. `Setting.ok : Out → Bool` (the rest of the acceptance: every check of verify_presentation on

@@ -21,8 +21,8 @@ the `H_j`, the `C_b`, `T1`, `T2`, the `C̃_b`. A witness `w` (`M w = X`) means
 `msgs`, `sOpen`).
 
 * `bbsLinFormStatement pd`: the five conditions of `linFormSoundStatement` hold for `lin pd`
-  (the last when `N ≥ 2^66`, more than `cols + 2` under the checks' bounds), so `inst pd` is a
-  sound instance with `ℓ = 1`.
+  (the last when `N ≥ 2^66`, more than `cols + 3` under the checks' bounds: the second challenge
+  avoids `c`, `0` and one root per response), so `inst pd` is a sound instance with `ℓ = 1`.
 * `bbsMeaningStatement pd` (**Lemma L3**): with `W = x·BP2` and a nondegenerate pairing, a
   witness of an accepted-except-challenge proof opens every commitment to the signed message at
   its index, and gives CD-10's alternatives: (i) `(A, e)` with `A = (r3/r1)·Ā ≠ 0` and

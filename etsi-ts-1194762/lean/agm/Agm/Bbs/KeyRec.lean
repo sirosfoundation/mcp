@@ -46,40 +46,44 @@ noncomputable def signImpl (ip : IssuerParams F) (gv : ℕ → G) (x : F) :
   pure (if x + e = 0 then none else some ((x + e)⁻¹ • issuerB ip gv msgs, e),
     Function.update cache msgs (some e))
 
-/-- **Annex assumption a), key half: the issuer-key recovery experiment.** -/
+/-- **Annex assumption a), key half: the issuer-key recovery experiment.** The adversary gets the
+G1 base point `g`, the `n0` generators (uniform multiples of `g`, at positions `1, …, n0` after
+`g`), `W = x·BP2` and the signing oracle. -/
 noncomputable def keyRecExperiment {G2 : Type} [AddCommGroup G2] [Module F G2]
     (ip : IssuerParams F) (n0 : ℕ) (g : G) (bp2 : G2)
     (adv : G → (Fin n0 → G) → G2 → OracleComp (unifSpec + signSpec F G) F) : ProbComp Bool := do
   let y ← $ᵗ (Fin n0 → F)
   let x ← $ᵗ F
   let x' ← (simulateQ (QueryImpl.ofLift unifSpec (StateT (List F → Option F) ProbComp) +
-      signImpl ip (tAt fun i => y i • g) x) (adv g (fun i => y i • g) (x • bp2))).run'
+      signImpl ip (genVal g fun i => y i • g) x) (adv g (fun i => y i • g) (x • bp2))).run'
     fun _ => none
   pure (decide (x' = x))
 
-/-- The reduction's environment state: `e` per issued vector, used labels, issued
+/-- The reduction's environment state: `e` per issued vector, label positions, issued
 `(position, e)`, elements added so far. -/
 structure RState (F Lbl : Type) where
   eCache : List F → Option F
-  h2c : Lbl → Bool
+  h2c : Lbl → Option ℕ
   issued : List (ℕ × F)
   count : ℕ
 
 /-- The reduction's environment: issuance through the signing oracle, hash-to-curve from its own
-uniform multiples of `g`; `n0` generators precede the added elements. -/
-noncomputable def signEnv (n0 : ℕ) (g : G) :
+uniform multiples of `g`, the generators' labels registered as in `honestEnv`; `g` and the `n0`
+generators precede the added elements. -/
+noncomputable def signEnv (n0 : ℕ) (genLbl : List Lbl) (g : G) :
     Env (unifSpec + signSpec F G) G (EReq F Lbl) ERep where
   σ := RState F Lbl
-  init := pure ⟨fun _ => none, fun _ => false, [], 0⟩
+  init := pure ⟨fun _ => none, genPos genLbl n0, [], 0⟩
   step r := by
     cases r with
-    | h2c l => exact fun st =>
-        if st.h2c l then pure (((), []), st)
-        else do
+    | h2c l => exact fun st => match st.h2c l with
+        | some k => pure ((k, []), st)
+        | none => do
           let y ← (liftM ($ᵗ F : ProbComp F) : OracleComp (unifSpec + signSpec F G) F)
+          let k := 1 + n0 + st.count
           let st' : RState F Lbl :=
-            { st with h2c := Function.update st.h2c l true, count := st.count + 1 }
-          pure (((), [y • g]), st')
+            ⟨st.eCache, Function.update st.h2c l (some k), st.issued, st.count + 1⟩
+          pure ((k, [y • g]), st')
     | issue msgs => exact fun st => match st.eCache msgs with
         | some e => pure ((some e, []), st)
         | none => do
@@ -89,7 +93,7 @@ noncomputable def signEnv (n0 : ℕ) (g : G) :
             | none => pure ((none, []), st)
             | some (a, e) =>
                 let st' : RState F Lbl := ⟨Function.update st.eCache msgs (some e), st.h2c,
-                  st.issued ++ [(n0 + st.count, e)], st.count + 1⟩
+                  st.issued ++ [(1 + n0 + st.count, e)], st.count + 1⟩
                 pure ((some e, [a]), st')
     | coins n => exact fun st => do
         let v ← (liftM ($ᵗ (Fin (n + 1)) : ProbComp (Fin (n + 1))) :

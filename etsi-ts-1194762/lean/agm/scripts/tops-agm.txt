@@ -7,7 +7,7 @@ Agm.linFormSound              # linFormSoundStatement L: Lemma L1–L2 for every
 Agm.theoremB                  # theoremBStatement A: Theorem B (one run, loss (q·ℓ + m)/N)
 Agm.witnessPairs              # witnessPairsStatement A: witnesses give StarPairs
 Agm.theoremBPairs             # theoremBPairsStatement A: Theorem B with StarPairs
-Agm.relDL                     # relDLStatement: R1, relation → DL (named reduction)
+Agm.relDL                     # relDLStatement: R1, relation → DL (affReduction, named)
 Agm.pedersenBinding           # pedersenBindingStatement: CD-3's form over G1
 Agm.link                      # linkStatement pd: the shared-commitment link
 # the annex instantiation (Agm/Annex.lean)

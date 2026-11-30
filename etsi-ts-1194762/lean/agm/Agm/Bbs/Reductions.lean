@@ -6,11 +6,12 @@ import Agm.Bbs.KeyRec
 # B0.15 The two reductions for the annex game (Lemma L5)
 
 The annex game for issuer key `x`: the annex setting `annexAt pair bp2 (x·BP2) ao` (the BBS checks
-use `W = x·BP2`), the honest environment `honestEnv ip x n0 nh` over uniform challenge elements
-`t = y·g` (generators and hash-to-curve answers), one run (`relRun`).
+use `W = x·BP2`), the prover on input `inp W` (it gets the issuer key), the honest environment
+`honestEnv ip x n0 nh genLbl` with the G1 base point `g` and uniform challenge elements `t = y·g`
+(generators and hash-to-curve answers), one run (`relRun`).
 
 * `annexRelDLStatement` (**R1**): Lemma L5's first case, `relDLStatement` for this game, with the
-  reduction named: `DiscreteLogRelation.plainReduction (relFinder …)`.
+  reduction named: `affReduction (relFinder …)`.
 * `annexKeyRecStatement` (**R2**): Lemma L5's second case and Lemma L3's (ii), with the reduction
   named: `annexKeyRecReduction`, in the key-recovery experiment of annex assumption a).
 
@@ -53,20 +54,24 @@ noncomputable def bbsE {pair : G →ₗ[F] G2 →ₗ[F] GT} {bp2 W : G2}
   | some (.inl w) => some (getF w 0)
   | _ => none
 
-/-- **R1 for the annex game** (for each issuer key `x`). -/
+/-- **R1 for the annex game** (for each issuer key `x`; the prover gets `W = x·BP2`). -/
 def annexRelDLStatement (pair : G →ₗ[F] G2 →ₗ[F] GT) (bp2 : G2) (ip : IssuerParams F)
-    (n0 nh : ℕ) (ao : AnnexOut F G CtxB CtxR Out k) {Inp : Type}
-    (P : AlgProver F G (AnnexH F G CtxB CtxR) (EReq F Lbl) ERep Inp Out) (inp : Inp)
+    (n0 nh : ℕ) (genLbl : List Lbl) (ao : AnnexOut F G CtxB CtxR Out k) {Inp : Type}
+    (P : AlgProver F G (AnnexH F G CtxB CtxR) (EReq F Lbl) ERep Inp Out) (inp : G2 → Inp)
     (g : G) (x : F) : Prop :=
-  relDLStatement (annexAt pair bp2 (x • bp2) ao) (honestEnv (Lbl := Lbl) ip x n0 nh) P inp g
+  relDLStatement (annexAt pair bp2 (x • bp2) ao) (honestEnv ip x n0 nh genLbl) P
+    (inp (x • bp2)) g
 
 open Classical in
-/-- **The key-recovery reduction** (see `Agm/Bbs/KeyRec.lean`). -/
+/-- **The key-recovery reduction** (see `Agm/Bbs/KeyRec.lean`). It runs the prover on `W` and the
+received elements `g`, then the generators. -/
 noncomputable def annexKeyRecReduction (pair : G →ₗ[F] G2 →ₗ[F] GT) (bp2 : G2)
-    (ip : IssuerParams F) (n0 : ℕ) (ao : AnnexOut F G CtxB CtxR Out k) {Inp : Type}
-    (P : AlgProver F G (AnnexH F G CtxB CtxR) (EReq F Lbl) ERep Inp Out) (inp : Inp) :
+    (ip : IssuerParams F) (n0 : ℕ) (genLbl : List Lbl) (ao : AnnexOut F G CtxB CtxR Out k)
+    {Inp : Type} (P : AlgProver F G (AnnexH F G CtxB CtxR) (EReq F Lbl) ERep Inp Out)
+    (inp : G2 → Inp) :
     G → (Fin n0 → G) → G2 → OracleComp (unifSpec + signSpec F G) F := fun g gens W => do
-  let z ← algRunSt (annexAt pair bp2 W ao) (signEnv (Lbl := Lbl) n0 g) P inp (List.ofFn gens)
+  let z ← algRunSt (annexAt pair bp2 W ao) (signEnv n0 genLbl g) P (inp W)
+    (g :: List.ofFn gens)
   let fromRel : Finset F := match relOf _ z.1 with
     | some v => (keyPoly ip.iP1 v z.2.issued).roots.toFinset
     | none => ∅
@@ -77,24 +82,24 @@ noncomputable def annexKeyRecReduction (pair : G →ₗ[F] G2 →ₗ[F] GT) (bp2
 
 /-- **R2 for the annex game**: a relation whose translation vanishes, or `x = −e` from the BBS
 witness, gives issuer-key recovery, with the reduction named, up to `q_s²/N` for colliding `e`.
-`q_s` bounds the issuance requests and `nh` the hash-to-curve requests (the honest environment's
-budget of fresh challenge elements); `BP2 ≠ 0` makes the key check `c·BP2 = W` exact. -/
+The prover gets `W = x·BP2`. `q_s` bounds the issuance requests and `nh` the hash-to-curve
+requests (the honest environment's budget of fresh challenge elements); `BP2 ≠ 0` makes the key
+check `c·BP2 = W` exact. -/
 def annexKeyRecStatement (pair : G →ₗ[F] G2 →ₗ[F] GT) (bp2 : G2) (ip : IssuerParams F)
-    (n0 nh : ℕ) (ao : AnnexOut F G CtxB CtxR Out k) {Inp : Type}
-    (P : AlgProver F G (AnnexH F G CtxB CtxR) (EReq F Lbl) ERep Inp Out) (inp : Inp)
+    (n0 nh : ℕ) (genLbl : List Lbl) (ao : AnnexOut F G CtxB CtxR Out k) {Inp : Type}
+    (P : AlgProver F G (AnnexH F G CtxB CtxR) (EReq F Lbl) ERep Inp Out) (inp : G2 → Inp)
     (g : G) (qs : ℕ) : Prop :=
   g ≠ 0 → bp2 ≠ 0 → ip.WF n0 →
-    (∀ gens : List G, IsQueryBoundP (P.main ⟨inp, fun _ => gens⟩)
+    (∀ (W : G2) (gens : List G), IsQueryBoundP (P.main ⟨inp W, fun _ => gens⟩)
       (fun x => isIssueReq x.value.data = true) qs) →
-    (∀ gens : List G, IsQueryBoundP (P.main ⟨inp, fun _ => gens⟩)
+    (∀ (W : G2) (gens : List G), IsQueryBoundP (P.main ⟨inp W, fun _ => gens⟩)
       (fun x => isH2cReq x.value.data = true) nh) →
     Pr{let x ← $ᵗ F; let y ← $ᵗ (Fin (n0 + nh) → F)
-       let z ← relRun (annexAt pair bp2 (x • bp2) ao) (honestEnv (Lbl := Lbl) ip x n0 nh) P inp
-         (fun i => y i • g)}[
-        (∃ v, relOf _ z.1 = some v ∧ IsRelation z.1.basis v ∧ translate v z.2 = 0) ∨
-          bbsE z.1 = some (-x)] ≤
+       let z ← relRun (annexAt pair bp2 (x • bp2) ao) (honestEnv ip x n0 nh genLbl) P
+         (inp (x • bp2)) g (fun i => y i • g)}[
+        (∃ v, relOf _ z.1 = some v ∧ translate v z.2 = 0) ∨ bbsE z.1 = some (-x)] ≤
       Pr{let b ← keyRecExperiment ip n0 g bp2
-          (annexKeyRecReduction (Lbl := Lbl) pair bp2 ip n0 ao P inp)}[b = true] +
+          (annexKeyRecReduction pair bp2 ip n0 genLbl ao P inp)}[b = true] +
         ((qs * qs : ℕ) : ℝ≥0∞) / Fintype.card F
 
 end Agm.Bbs

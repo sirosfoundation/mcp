@@ -56,6 +56,10 @@ signatures in `B` it may also expose the issuer key (`Agm/Bbs/KeyRec.lean`,
 def IsRelation (B : List G) (v : List F) : Prop :=
   (∃ a ∈ v, a ≠ 0) ∧ v.length ≤ B.length ∧ evaluate v B = 0
 
+/-- `IsRelation` is decidable (the extractor's `relOf` tests it). -/
+instance [DecidableEq F] [DecidableEq G] (B : List G) (v : List F) : Decidable (IsRelation B v) :=
+  inferInstanceAs (Decidable (_ ∧ _ ∧ _))
+
 end defs
 
 /-- The `k`-th entry of a vector indexed by `Fin n`, `0` beyond `n`. -/

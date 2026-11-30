@@ -10,8 +10,11 @@ The prover is a certified algebraic adversary of VCV-io (`GroupModel.Interaction
 the one sort G1 (`Grp G`). Its requests:
 - `hash h`: the Fiat–Shamir random oracle at the hash input `h`. The request's group arguments
   are the G1 elements of `h` (C1), with their explanations. The oracle is keyed by `h` together
-  with those group arguments: the octets of a real hash input determine its points, so a request
-  whose group arguments are not `groupsOf h` is a different oracle point, which no verifier uses.
+  with those group arguments. This is a modelling rule (C3), not a fact about the real hash: in the
+  real system the octets of `h` alone define the oracle point. A request whose group arguments
+  are not `groupsOf h` gets its own uniform answer at a key that no verifier and no extraction
+  reads, so it only spends the query budget; for well-formed requests the model's oracle is the
+  real one.
 - `env r`: the environment (hash-to-curve, issuance, coins), `Env`. Its replies add G1 elements
   to the received list (the basis). The run takes place in `OracleComp sp`: `sp = unifSpec` in the
   game, and `unifSpec` plus a signing oracle inside the key-recovery reduction (R2), whose
@@ -20,8 +23,8 @@ the one sort G1 (`Grp G`). Its requests:
 `algRunSt` is **one run** (no rewinding):
 1. the prover runs once against the handler: a lazily sampled, **non-programmed** random oracle
    (a uniform challenge at each new point; **annex assumption c)**: `hash_to_scalar` behaves as
-   a random oracle, with outputs uniform in the scalar field, condition C5), which records, at each new well-formed point, the
-   prover's explanations and the length of the basis at that time;
+   a random oracle, with outputs uniform in the scalar field, condition C5), which records, at
+   each new well-formed point, the prover's explanations and the length of the basis at that time;
 2. the verifier makes the `m` hash queries of the output `o` through the same oracle (`seqFin`,
    as Theorem A's `proveVerify`); `acc` is `S.accepts o ω`;
 3. extraction reads, for each proof `i`, the explanations recorded at its hash input and calls
@@ -150,14 +153,17 @@ noncomputable def algRun (A : AlgStarSetting F G m Stmt Proof Commit H Out)
 def AllWitnesses (A : AlgStarSetting F G m Stmt Proof Commit H Out) (r : AlgResult A) : Prop :=
   ∀ i, ∃ w, r.ext i = some (.inl w) ∧ (A.inst i).rel _ (A.S.proof i r.out) w
 
-/-- An explicit relation among the received elements. -/
-def HasRelation (A : AlgStarSetting F G m Stmt Proof Commit H Out) (r : AlgResult A) : Prop :=
-  ∃ i v, r.ext i = some (.inr v) ∧ IsRelation r.basis v
-
-/-- The first relation the extractor returned, if any. -/
+/-- The first **genuine** relation the extractor returned, if any: an `.inr v` with `v` an explicit
+relation among the received elements (an extraction at a bad challenge may return a placeholder,
+which is skipped). -/
 def relOf (A : AlgStarSetting F G m Stmt Proof Commit H Out) (r : AlgResult A) : Option (List F) :=
   (List.finRange m).findSome? fun i => match r.ext i with
-    | some (.inr v) => some v
+    | some (.inr v) => if IsRelation r.basis v then some v else none
     | _ => none
+
+/-- An explicit relation among the received elements, read through `relOf`, so that the
+reductions R1 and R2 (which read `relOf`) cover exactly this event. -/
+def HasRelation (A : AlgStarSetting F G m Stmt Proof Commit H Out) (r : AlgResult A) : Prop :=
+  ∃ v, relOf A r = some v
 
 end Agm

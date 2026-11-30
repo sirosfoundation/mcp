@@ -7,12 +7,13 @@ A Lean 4 development, on VCV-io's algebraic group model (`GroupModel.Interaction
 equations (pairings against fixed G2 elements allowed), an algebraic prover with at most `q`
 hash queries, accepted with probability `ε`, is turned by **one run** (no rewinding) into
 witnesses for all `m` proofs, or an explicit relation among the G1 elements it received, except
-with probability `(q·ℓ + m)/N`. The relation gives a discrete logarithm (rel-DL) or the issuer key.
+with probability `(q·ℓ + m)/N` (`ℓ = 1` for every linear form). The relation gives a discrete
+logarithm (affine rel-DL) or the issuer key.
 The witnesses give Theorem A's `StarPairs`, so the annex corollaries of `../star`
 (`annexEntryPairs`, `annexValidityPairs`) apply unchanged.
 
-**Status: Phase 0 (statements).** Every statement is a `…Statement : Prop` that type-checks; no
-theorem is proved yet. `scripts/check-agm.sh` exits 3 (passes; top theorems pending). The plan,
+**Status: Phase 0 (statements), revision 1 (review fixes).** Every statement is a
+`…Statement : Prop` that type-checks; no theorem is proved yet. `scripts/check-agm.sh` exits 3 (passes; top theorems pending). The plan,
 the modelling choices and the assumptions are in `PLAN.md`.
 
 ## Layout
@@ -24,7 +25,7 @@ the modelling choices and the assumptions are in `PLAN.md`.
 | `Agm/Linear.lean` | `LinForm`: Maurer's linear form with prover-chosen bases; the generic instance `toAlgInst` with `ℓ = 1` |
 | `Agm/Game.lean` | requests, `AlgProver`, `Env`, the non-programmed random oracle with explanation records, `algRunSt`/`algRun` (one run), `AllWitnesses`, `HasRelation` |
 | `Agm/Statements.lean` | Theorem B, Lemma L1–L2 for linear forms, the StarPairs corollary |
-| `Agm/RelDL.lean` | `ExplEnv`, `relFinder`, R1 (relation → DL, reduction named) |
+| `Agm/RelDL.lean` | `ExplEnv` (rows over BP1 and the challenge elements), `relFinder`, the affine rel-DL experiment and `affReduction`, R1 (relation → DL, reduction named) |
 | `Agm/Bbs/Model.lean`, `Agm/Bbs/Lin.lean` | the BBS presentation (Annex A CoreProofVerify) at the group level, its linear form, Lemma L3 |
 | `Agm/Range/Model.lean`, `Agm/Range/Lin.lean` | the range proof (A.7.3) at the group level, its linear form, Lemma L4 |
 | `Agm/Link.lean` | Pedersen binding and the shared-commitment link |

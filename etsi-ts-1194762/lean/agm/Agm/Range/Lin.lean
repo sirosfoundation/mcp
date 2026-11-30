@@ -10,16 +10,19 @@ import Agm.Statements
 `Y_0` at `z_{b,i}` and `Y_1` at `z_{s,i}`, target `D_i`; row `B_i` with **`D_i` (prover-chosen)** at
 `z_{b,i}` and `Y_1` at `z_{t,i}`, target `D_i`. The `D_i` are carried by the proof. A witness `w`
 means `b_i = w_{3i}`, `s_i = w_{3i+1}`, `t_i = w_{3i+2}` (`bit`, `opening`). The bit relation is
-quadratic in the witness, but linear given the explained `D_i`: `M̂ w = X̂` at the representation
-level forces `b_i(1 − b_i) = 0`, so the generic `ℓ = 1` applies.
+quadratic in the witness, but linear given the explained `D_i`, so the generic `ℓ = 1` applies. At
+the representation level, `M̂ w = X̂` forces `b_i(1 − b_i) = 0` when the explanations of `Y_0` and
+`Y_1` are independent; otherwise their dependence is itself an explicit relation.
 
 The G1 elements of the hash input (C1, `groups`): `Y_0, Y_1, D`, the `D_i`, the `A_i`, the `B_i`.
 
 * `rangeLinFormStatement`: the five conditions of `linFormSoundStatement` hold for `lin` (the last
-  when `N ≥ 2^7`, more than `3k + 2` for `k ≤ 32`), so `inst` is a sound instance with `ℓ = 1`.
+  when `N ≥ 2^7`; the range checks constrain neither the responses nor the challenge, so any
+  `c′ ≠ c` works and `N ≥ 2` would suffice), so `inst` is a sound instance with `ℓ = 1`.
 * `rangeMeaningStatement` (**Lemma L4**): a witness of an accepted-except-challenge proof has every
-  `b_i ∈ {0, 1}` and `D = Y_0·(lo + v) + Y_1·s′` with `v = Σ β_i b_i ≤ hi − lo` (no wraparound),
-  or exposes a logarithm `Y_0 = x·Y_1` (RP-4's alternatives).
+  `b_i ∈ {0, 1}` and `D = Y_0·(lo + v) + Y_1·s′` with `v = Σ β_i b_i ≤ hi − lo` (no wraparound)
+  and `s′ = Σ β_i s_i`, or gives the explicit nonzero relation `bitRel` between `Y_0` and `Y_1`
+  (RP-4's alternatives, with the values computed from the witness).
 
 Definitions only; no proofs.
 -/
@@ -73,16 +76,34 @@ def rangeLinFormStatement [Fintype F] : Prop :=
     (lin (F := F) (G := G) (Ctx := Ctx)).RepSound ∧
     (2 ^ 7 ≤ Fintype.card F → (lin (F := F) (G := G) (Ctx := Ctx)).SecondExists)
 
-/-- The digit `b_i` and the opening `s_i` of a witness. -/
+/-- The digit `b_i`, the opening `s_i` and `t_i` of a witness. -/
 def bit (s : Stmt G Ctx) (w : Fin (cols s) → F) (i : ℕ) : F := getF w (3 * i)
 def opening (s : Stmt G Ctx) (w : Fin (cols s) → F) (i : ℕ) : F := getF w (3 * i + 1)
+def tOpen (s : Stmt G Ctx) (w : Fin (cols s) → F) (i : ℕ) : F := getF w (3 * i + 2)
 
-/-- **Lemma L4 (bits and range)**: see the module docstring. -/
+variable [DecidableEq F]
+
+/-- The value `v = Σ_i β_i·[b_i = 1]` (a natural number) and the opening `s′ = Σ_i β_i·s_i`. -/
+def vOf (s : Stmt G Ctx) (w : Fin (cols s) → F) : ℕ :=
+  ((List.range (nK s)).map fun i => if bit s w i = 1 then (bases (s.hi - s.lo)).getD i 0 else 0).sum
+def svOf (s : Stmt G Ctx) (w : Fin (cols s) → F) : F :=
+  ((List.range (nK s)).map fun i => ((bases (s.hi - s.lo)).getD i 0 : F) * opening s w i).sum
+
+/-- The explicit relation of the first digit that is not a bit: `(b(1 − b), −(t − (1 − b)s))`,
+with `b(1 − b)·Y_0 + (−(t − (1 − b)s))·Y_1 = 0`. -/
+def bitRel (s : Stmt G Ctx) (w : Fin (cols s) → F) : Option (F × F) :=
+  (List.range (nK s)).findSome? fun i =>
+    let b := bit s w i
+    if b * (1 - b) ≠ 0 then some (b * (1 - b), -(tOpen s w i - (1 - b) * opening s w i)) else none
+
+/-- **Lemma L4 (bits and range)**, with the values computed from the witness: either every digit
+is a bit, `v ≤ hi − lo` and `D = Y_0·(lo + v) + Y_1·s′`, or `bitRel` is an explicit nonzero
+relation `a·Y_0 + c·Y_1 = 0` (`a ≠ 0`), which R1 bounds. -/
 def rangeMeaningStatement : Prop :=
   ∀ (s : Stmt G Ctx) (π : Proof F G) (w : Fin (cols s) → F),
     (fs (F := F)).checks s π = true → lin.Rel s π w →
-    ((∀ i < nK s, bit s w i = 0 ∨ bit s w i = 1) ∧
-      ∃ v : ℕ, v ≤ s.hi - s.lo ∧ ∃ sv : F, s.D = ((s.lo + v : ℕ) : F) • s.Y0 + sv • s.Y1) ∨
-    ∃ x : F, s.Y0 = x • s.Y1
+    ((∀ i < nK s, bit s w i = 0 ∨ bit s w i = 1) ∧ vOf s w ≤ s.hi - s.lo ∧
+      s.D = ((s.lo + vOf s w : ℕ) : F) • s.Y0 + svOf s w • s.Y1) ∨
+    ∃ a c, bitRel s w = some (a, c) ∧ a ≠ 0 ∧ a • s.Y0 + c • s.Y1 = 0
 
 end Agm.Range

@@ -1,9 +1,10 @@
 # lean/agm: plan for Theorem B (AGM+ROM straight-line joint extraction)
 
-Status: **Phase 0**, statements only, 2026-11-30. Every statement below is a `…Statement : Prop`
-with real definitions behind it; it type-checks, and no theorem is proved. The gate
-`scripts/check-agm.sh` exits 3 (passes; top theorems pending). No proof work starts before the
-statements and Section 4 are approved.
+Status: **Phase 0**, statements only, 2026-11-30; revision 1 applies the review fixes B1–B9.
+Every statement below is a `…Statement : Prop` with real definitions behind it; it type-checks,
+and no theorem is proved. The gate `scripts/check-agm.sh` exits 3 (passes; top theorems
+pending). Section 4 (modelling choices and assumptions) is approved; no proof work starts before
+the statements are approved.
 
 ## 1. Goal and scope
 
@@ -36,9 +37,21 @@ one bad challenge per query, for every linear form (`LinForm.bad`, Lemma L1):
 - if `X̂` is not in the span of the explained columns `M̂`, then at most one `c` puts `T̂ + c·X̂`
   in it;
 - the quadratic bit relation needs no extra challenge: given the explained `D_i`, a solution of
-  `M̂ w = X̂` already forces `b_i(1 − b_i) = 0`.
+  `M̂ w = X̂` forces `b_i(1 − b_i) = 0` when the explanations of `Y_0` and `Y_1` are independent;
+  otherwise their dependence is itself an explicit relation.
 
 So the per-query term is `q/N`, and the bound is `(q + m)/N`.
+
+**Relation to Orrù's Theorem 9.2** (CCS 2025, ePrint 2024/1552, §9). It proves strong
+simulation-extractability in AGM+ROM for linear relations `F·x = X` whose matrix `F` is a fixed
+parameter of the family: `F` is not hashed, and its entries form the AGM basis. It states no
+explicit bound. Our relations have prover-chosen, hashed bases (Ā and D in the BBS proof, the
+`D_i` in the range proof), which lie outside that scope. Definition 9.1 (admissibility) fails for
+them because a malicious prover picks the bases: for example `D := Ā` gives the kernel vector
+`(1, −1)` of the `T1` row. For BBS the honest prover knows no kernel vector: `P1` and `Q_1` sit in
+the target `Bv`, not in `F`. For the range proof even the honest prover knows
+`(b_i, s_i, −1) ∈ ker(Uniq(F))`. Theorem B needs only knowledge soundness, with no simulation, so
+the stacked span argument above suffices.
 
 ## 2. Structure (decision)
 
@@ -79,8 +92,8 @@ note, and get a `NOTICE` entry. None exists yet.
 | `rangeMeaningStatement` | Range/Lin | **Lemma L4.** See below. |
 | `pedersenBindingStatement` | Link | CD-3's form over G1. |
 | `linkStatement pd` | Link | **The link.** See below. |
-| `relDLStatement A X P inp g` | RelDL | **R1 (Lemma L5a).** `Pr[relation whose translation is nonzero] ≤ Pr[dlogExperiment g (DiscreteLogRelation.plainReduction (relFinder A X P inp))] + 1/N`. The reduction is named in the statement. |
-| `annexBadBoundStatement` | Annex | One bad set per tagged hash input, `ℓ = max ℓ_B ℓ_R`. |
+| `relDLStatement A X P inp g` | RelDL | **R1 (Lemma L5a).** `Pr[relation whose translation is nonzero] ≤ Pr[dlogExperiment g (affReduction (relFinder A X P inp))] + 1/N`, with `g` = BP1 first among the received elements. `affReduction` is the affine form of JT20 Lemma 3 (the fixed generator added to VCV-io's `DiscreteLogRelation.reduction`). The reduction is named in the statement. |
+| `annexBadBoundStatement` | Annex | One bad set per tagged hash input, `ℓ = max ℓ_B ℓ_R` (= 1). |
 | `annexTheoremBStatement A IB IR` | Annex | Theorem B on Theorem A's `annexSetting A`, concluding `A3b` for every entry with the shared BBS pair. |
 | `annexAgmStatement` | Annex | The same, with the BBS and range instances of this folder. |
 | `honestEnvFaithfulStatement` | Bbs/Env | The honest environment's rows are right; this is R1's hypothesis. |
@@ -96,15 +109,24 @@ The statements that need more than one line:
   - (ii) `x = −e`;
   - (iii) `B(m) = 0`.
 - **Lemma L4** (`rangeMeaningStatement`). Assume `checks` and `Rel`. Then either every
-  `b_i ∈ {0,1}` and `D = Y_0·(lo + v) + Y_1·s′` with `v ≤ hi − lo`, or `Y_0 = x·Y_1`.
+  `b_i ∈ {0,1}`, `v ≤ hi − lo` and `D = Y_0·(lo + v) + Y_1·s′`, with the values computed from the
+  witness (`v = vOf = Σ β_i·[b_i = 1]`, `s′ = svOf = Σ β_i·s_i`), or `bitRel` is an explicit
+  nonzero relation `a·Y_0 + c·Y_1 = 0` (`a = b(1 − b) ≠ 0`, `c = −(t − (1 − b)s)` for the first
+  digit that is not a bit). No escape clause is an existential that holds in every prime-order
+  group.
+- **Pedersen binding** (`pedersenBindingStatement`): two openings agree, or
+  `(m − m′)·Y_0 + (s − s′)·Y_1 = 0` with `m − m′ ≠ 0`.
 - **The link** (`linkStatement pd`). Take a BBS witness and a range witness, tied by
-  `D = C_b`. Then the signed `m_j` is `lo + v` with `v ≤ hi − lo`, or `Y_0 = x·Y_1`. This is
-  DR-TOP (B) in straight-line form.
+  `D = C_b`, the same `Y_0` and `Y_1`. Then the signed `m_j` is `lo + v` with `v ≤ hi − lo`, or
+  `linkRel` (the range proof's `bitRel`, else the difference of the two openings) is an explicit
+  nonzero relation between `Y_0` and `Y_1`. This is DR-TOP (B) in straight-line form.
 - **R2** (`annexKeyRecStatement`). The bad event is a relation whose translation vanishes, or
   `bbsE = −x`. Its probability is at most `Pr[keyRecExperiment … (annexKeyRecReduction …)] +
-  q_s²/N`. The reduction is named in the statement.
+  q_s²/N`. The reduction is named in the statement; it runs the prover on `W`.
 - **The annex composition** (`annexConcreteStatement`):
   `Pr[acc] − (q + k + 2 + q_s²)/N − Adv_DL(R1) − Adv_keyrec(R2) ≤ Pr[acc ∧ ok ∧ A3b for every entry]`.
+  In every annex statement the prover's plain input is `inp W` with `W = x·BP2` (it knows the
+  issuer key), and its received elements start with BP1.
 
 The statements rest on a few definitions:
 - **The interface `AlgInst`** (one proof type) has:
@@ -121,53 +143,100 @@ The statements rest on a few definitions:
   non-programmed random oracle. The oracle records, at each new well-formed point, the prover's
   explanations and the basis length. The verifier makes its `m` queries through the same oracle,
   and extraction reads the records.
+- **Relations.** `relOf` returns the first **genuine** relation the extractor found (an
+  extraction at a bad challenge may return a placeholder, which it skips), and `HasRelation` is
+  defined through `relOf`. R1 and R2 read `relOf`, so the composition follows from Theorem B,
+  R1 and R2 as black boxes.
 
 ## 4. Modelling choices and assumptions (for Peter)
 
+Approved 2026-11-30 (under Peter's delegation) with text corrections, which this revision applies.
 Each item: what the Lean model assumes, and why.
 
 **Modelling choices**
 - **M1. The explained (algebraic) adversary over G1.** The prover is VCV-io's certified
-  `GroupModel.Interaction.Adversary` with one sort, G1: every G1 element it sends carries
-  coefficients over the G1 elements it has received (`AlgProver`). Why: this is the AGM of
-  Fuchsbauer, Kiltz and Loss, and the source of the tight bound.
-- **M2. Type 3, no ψ.** G2 and GT values (`BP2`, `W`) are plain data. G1 explanations never use
-  them, and the pairing appears only in the verifier's checks (`PairingData`). Why: BLS12-381 has
-  no efficient homomorphism from G2 to G1.
-- **M3. Hash-to-curve outputs are in the basis.** The honest generators are the first `n0`
-  uniform challenge elements. A new hash-to-curve label gets the next fresh uniform element, and
-  a repeated label adds nothing (`honestEnv`). Why: `hash_to_curve_g1` is a random oracle into G1
-  (annex c)).
+  `GroupModel.Interaction.Adversary` with one sort, G1: every G1 element it sends, including those
+  in hash inputs, carries coefficients over the G1 elements it has received (`AlgProver`). Why:
+  the AGM of Fuchsbauer, Kiltz and Loss (FKL18, Def. 2.1), with Fuchsbauer, Plouviez and Seurin's
+  rule for group elements in random-oracle inputs (FPS20, §2); the source of the tight bound.
+  VCV-io requires validity on every reply path (equivalent up to a wrapper) and formalizes no
+  efficiency.
+- **M2. Type 3, no ψ.** G2 and GT values are plain data: the prover gets `W = x·BP2` as plain
+  input (`inp W` in the annex statements), G1 explanations never use G2 elements, and the pairing
+  appears only in the verifier's checks (`PairingData`). Why: BLS12-381 has no efficient
+  homomorphism from G2 to G1. Precedents for an AGM over G1 only with Type 3: TZ23 §4 and FHLL
+  App. A. FKL18 covers only symmetric pairings.
+- **M3. BP1 and hash-to-curve outputs are in the basis.** The received elements start with the
+  fixed G1 base point BP1 (position 0, as in FKL18 and FPS20), then the `n0` honest generators
+  (uniform challenge elements). The generators' hash-to-curve labels are registered: hash-to-curve
+  at such a label returns the generator's position (hash_to_curve is deterministic). A new label
+  gets the next fresh uniform element; a repeated label returns its first position (`honestEnv`).
+  Why: `hash_to_curve_g1` is a random oracle into G1 (annex c)); FKL18 adds random-oracle outputs
+  to the list of received elements.
 - **M4. Issued `A_j` are in the basis, with an honest issuer.** For a requested scalar vector,
   the issuer returns `A = (x + e)⁻¹·B(m)` with `e` uniform per distinct vector. A repeated vector
   returns the same `e` and nothing new. `x + e = 0` gives `none` (`honestEnv`, `signImpl`). Why:
   annex d) (honest issuer), and BBS-15 derives `e` by hashing the key and the messages (annex c)).
+  Differences from CoreSign, all harmless (negligible, or in R1's bucket): the issuer signs any
+  scalar vector (the messages are scalars, not octets; `zip` truncates a longer vector), `x` and
+  `e` range over all of `F` including 0 (the annex requires `[1, r − 1]`), and `B(m) = 0` is
+  signed too.
 - **M5. A non-programmed ROM.** Challenges are lazily sampled and uniform. Explanations are
   recorded at the first well-formed query. The oracle is keyed by the hash input together with
-  its group arguments: the octets of a real input determine its points, so a malformed request is
-  a point no verifier uses. Programming is never needed, since there are no simulated proofs.
+  its group arguments. This is **our modelling rule** (C3), not a fact about the real hash, whose
+  octets alone define the oracle point: a request whose group arguments differ from the input's
+  points gets its own uniform answer at a key that no verifier and no extraction reads. It is
+  harmless, and for well-formed requests the model's oracle is the real one. Programming is never
+  needed, since there are no simulated proofs.
 - **M6. Group-level verifier models.** `Bbs.fs` is Annex A CoreProofVerify after parsing
-  (ProofVerifyInit, the checks, the pairing check). `Range.fs` is range_proof_verify with the
-  instance's bounds. The octet encodings, the challenge inputs and the context binding stay in the
-  ACL2 model (CD-5, CD-6, CD-7, NP-4, RP-7), and enter here only as C2. As for Theorem A, the
-  Lean–ACL2 link is by matching statements.
+  (ProofVerifyInit, the checks of `valid_proof_tuple` including the nonzero challenge, the pairing
+  check). `Range.fs` is range_proof_verify with the instance's bounds. The octet encodings, the
+  challenge inputs and the context binding stay in the ACL2 model (CD-5, CD-6, CD-7, NP-4, RP-7),
+  and enter here only as C2. **Omitted statement-level BBS checks** (carried by the verifier's
+  own data, by `ok`, or by ACL2): `valid_generators` (distinct, not the identity, not `P1`), the
+  validity of `W`, the disclosed-index bookkeeping (`valid_indexes`, `disjoint`), and `domain` as
+  the hash of the public key, the generators and the header (a free scalar here). As for
+  Theorem A, the Lean–ACL2 link is by matching statements.
 - **M7. The statements' generators are the verifier's own.** `ao.stmtB` and `ao.stmtR` give the
-  generators that verify_presentation derives from `api_id`, not values chosen by the prover. This
-  is a property of the output projection, which the annex corollary quantifies over.
+  generators that verify_presentation derives from `api_id`, not values chosen by the prover.
+  **M7 is not a Lean hypothesis:** no statement ties the generators and `domain` of `ao.stmtB` to
+  the game's generators and `ip`. `A3b` does not need the tie; the DR-TOP reading does, so it is a
+  matching obligation.
 
 **The conditions C1–C5**
 - **C1. Strong Fiat–Shamir.** Every G1 element of the statement and of the first message is in
   the hash input: `groups`, `groupsOf`, `groupsOf_hashIn`. For BBS this is `c_arr` and `ctx`
   (A.5.7.5); for the range proof it is `range_challenge` (A.7.3.5). The fixed generators are
   listed too, since the prover can always explain them.
-- **C2. Injective hash inputs** (`StarSetting.hashIn_inj`, Theorem A's): CD-6 and RP-7 (a).
-  Per-input bad sets (`badOf`, `bad_sub`) use the tags, i.e. domain separation (MM-4).
-- **C3. AGM over G1.** This includes the points inside octet hash inputs: the prover cannot
-  sample curve points obliviously.
+- **C2. Injective hash inputs** (`StarSetting.hashIn_inj`, Theorem A's): CD-6 and RP-7 (a). At
+  the octet level this holds up to hash collisions (the generators, the public key and the header
+  reach the challenge input only through `domain`, NP-4): collision resistance is used through C2
+  and discharged in ACL2. Per-input bad sets (`badOf`, `bad_sub`) use the tags, i.e. domain
+  separation (MM-4).
+- **C3. AGM over G1, including the points inside octet hash inputs.** That those points must be
+  explained is **our modelling rule**; no source states it for points encoded in octet strings
+  (FPS20's typed oracle `G × {0,1}*` is the closest).
 - **C4. Honest issuer** (M4). R1's reduction plays the issuer with the key, so it can translate
   the `A_j`. R2's reduction uses the signing oracle.
 - **C5. Uniform challenges on the scalar field** (M5). `hash_to_scalar` is a random oracle onto
   `F`.
+
+**Statement-level hypotheses**
+- **Field size:** `2^66 ≤ |F|` (BBS `SecondExists` and the composition) and `2^7 ≤ |F|` (range
+  `SecondExists`). They follow from b)'s prime order `r ≈ 2^255`.
+- **`ip.WF n0`:** `P1`, `Q_1` and the `H_j` at distinct positions among the `n0` generators (b),
+  NP-6's distinct generators). R2's polynomial argument needs it.
+- **Budgets:** the hash bound `q`; the hash-to-curve budget `nh` (fresh labels; beyond it the
+  model would answer 0, which R2 must exclude); the issuance bound `q_s`, with the birthday term
+  `q_s²/N` for colliding `e`.
+- **The link's ties:** `sR.D = C_b` (`b < N`), the same `Y_0` and `Y_1`. This is DR-TOP's tie
+  (EV-3′), not an annex assumption.
+- **The prover's plain data:** its plain input, its closures and the environment's plain replies
+  carry no G1 elements (VCV-io's caveat, `Interaction.lean`; FKL18 §2.1). `honestEnv` complies;
+  the input type `Inp` is unconstrained, and the AGM reading (NEW-1) assumes it.
+- **Efficiency is not formalized.** The reductions use `Classical.choose`, and running times
+  (tightness) are paper arguments. R2's reduction adds `O(q_s)` group operations (the key checks)
+  and `O(q_s²)` field operations (the roots of `keyPoly`, naively).
 
 **Hypotheses that stand for annex assumptions (A.9.3)**
 - **a) "BBS signatures cannot be forged and the secret key cannot be recovered".** Only the key
@@ -175,9 +244,9 @@ Each item: what the Lean model assumes, and why.
   composition. The forgery half is not used, since witnesses (and `A3b`) are not "issued"
   credentials. It enters downstream, in ACL2 (DR-TOP), as for Theorem A.
 - **b) "discrete logarithms are hard … no relation among the generators … can be found".**
-  - The DL clause: `DiffieHellman.dlogExperiment` on the right of R1, and the term `Adv_DL` of the
-    composition. For uniform generators (M3) the relation clause follows from the DL clause
-    (JT20, Lemma 3).
+  - The DL clause: `DiffieHellman.dlogExperiment` with the fixed base point BP1 on the right of R1,
+    and the term `Adv_DL` of the composition. For uniform generators (M3) the relation clause
+    follows from the DL clause (JT20 Lemma 3, in its affine form with BP1 in the basis).
   - Prime order: `F` is a field and G1 an `F`-module.
   - Bilinear: the type of `pair`.
   - Nondegenerate: L3's hypothesis `∀ a, pair a BP2 = 0 → a = 0`.
@@ -188,17 +257,32 @@ Each item: what the Lean model assumes, and why.
   - Hash-to-curve: uniform challenge elements (M3).
   - The derivation of `e`: uniform per vector (M4).
   - c)'s Fiat–Shamir clause is **not** used: Theorem B replaces it by the AGM argument.
-  - Collision resistance is not used here; it stays in ACL2 (MM-2, NP-4, RP-7).
+  - Collision resistance: used through C2 and discharged in ACL2 (MM-2, NP-4, RP-7).
 - **d) "the issuer is honest"**: M4 and C4.
 
-**New assumptions beyond these (flagged)**
-- **NEW-1. The algebraic group model itself** (M1, C3). Annex A.9.3 has no counterpart. The AGM
-  is an idealization. On elliptic curves an algorithm can sample points obliviously, which the
-  AGM excludes. Theorem A (plain ROM) does not need it.
-- **NEW-2. Reading of a)'s key half.** The key-recovery adversary gets a G1 generator, the
-  generators (uniform multiples of it), `W` and a chosen-message signing oracle. A.9.3 a) does
-  not state the adversary's resources; this is our reading.
-- **NEW-3. Type 3** (M2) is a property of BLS12-381 that A.9.3 b) does not state.
+**New assumptions beyond these (flagged, approved)**
+- **NEW-1. The algebraic group model itself** (M1, C3). Annex A.9.3 has no counterpart; Theorem A
+  (plain ROM) does not need it. FKL18 forbids outputting obliviously sampled elements, but
+  readmits oblivious sampling, without loss of generality, through an oracle whose outputs join
+  the received elements; our hash-to-curve is such an oracle. What the model excludes: G1 points
+  obtained other than through a modelled oracle (e.g. by decoding octets and clearing the
+  cofactor), and unexplained points inside hash inputs (C3, our rule). Caveats:
+  - FKL18 leaves open whether the AGM is instantiable: iO with algebraic non-extractable one-way
+    functions would invalidate it;
+  - the knowledge-of-exponent assumption holds by definition in the AGM, so it is a
+    knowledge-type idealization;
+  - producing explanations has a cost, which matters for reductions that receive many group
+    elements; efficiency is not formalized here;
+  - VCV-io's caveat: games must not hide G1 elements in plain data (see above);
+  - not verified locally ([A]): Lipmaa–Parisella–Siim's AGM with oblivious sampling (TCC 2023),
+    Katz–Zhang–Zhou (ASIACRYPT 2022), Jaeger–Mohan (CRYPTO 2024), ePrint 2026/466.
+- **NEW-2. Reading of a)'s key half.** The key-recovery adversary gets the G1 base point, the
+  generators (uniform multiples of it), `W` and a chosen-message signing oracle. A.9.3 a) does not
+  state the adversary's resources. This is consistent with the unforgeability games of TZ23
+  (Figs. 1 and 6) and CHT26 (Figs. 3 and 4), and a weaker goal than SUF-CMA. Key recovery needs
+  no AGM: TZ23's simulation (Fig. 7) reduces it to `q_s`-DL, with an `O(q_s²)` simulation cost.
+- **NEW-3. Type 3** (M2) is a property of BLS12-381 that A.9.3 b) does not state. Precedents for
+  the AGM over G1 only: TZ23 §4 and FHLL App. A; FKL18 covers only symmetric pairings.
 
 ## 5. Phases, modules and effort
 
@@ -211,8 +295,9 @@ Theorem B's analogue is VCV-io's tight Schnorr AGM reduction (`Schemes/Schnorr/A
 - `Probability`: the exceptional-challenge bound `(qH + 1)/N`;
 - `Soundness`: the induction over certified runs, `simulate_valid`.
 
-VCV-io also has `DiscreteLogRelation.experiment_le` for R1. What is new is mathematics: the span
-argument, the two instances' index bookkeeping, and R2's coupling and polynomial argument.
+VCV-io also has `DiscreteLogRelation.experiment_le` for R1; R1 needs its affine form (BP1 in the
+basis), a small extension of the same proof. What is new is mathematics: the span argument, the
+two instances' index bookkeeping, and R2's coupling and polynomial argument.
 
 | Phase | Work | Reuse | Agent time | Wall clock (with review) |
 | --- | --- | --- | --- | --- |
@@ -221,7 +306,7 @@ argument, the two instances' index bookkeeping, and R2's coupling and polynomial
 | P2 | `theoremB`: handler invariant (explanations valid at the query, first entry kept), bad event `≤ (q·ℓ + m)/N`, acceptance ⇒ cached entry; `witnessPairs`, `theoremBPairs` | adapt `Schnorr/AGM/{Reduction,Probability,Soundness}` (NOTICE entries) | 3–5 h | 1 day |
 | P3 | instances: `bbsLinForm`, `rangeLinForm` (index bookkeeping), `bbsMeaning` (L3), `rangeMeaning` (L4), `pedersenBinding`, `link` | `Star` instance glue | 2–4 h | 0.5–1 day |
 | P4 | annex: `annexBadBound`, `annexTheoremB`, `annexAgm` (through `annexEntryPairs`) | `Star.Instance.Annex` | 1 h | 0.25 day |
-| P5 | reductions: `honestEnvFaithful`, `relDL` (event ⊆ rel-DL experiment, then `experiment_le`), `annexRelDL`, `annexKeyRec` (couple the `honestEnv` run with the `signEnv` run; root of `keyPoly`; collisions of `e`) | `DiscreteLogRelation` | 4–8 h | 1–1.5 days |
+| P5 | reductions: `honestEnvFaithful`, `relDL` (event ⊆ affine rel-DL experiment, then the affine form of `experiment_le`), `annexRelDL`, `annexKeyRec` (couple the `honestEnv` run with the `signEnv` run; root of `keyPoly`; collisions of `e`) | `DiscreteLogRelation` | 4–8 h | 1–1.5 days |
 | P6 | `annexConcrete` (the composition) | — | 1–2 h | 0.25 day |
 
 Total: about 12–22 h of agent time, **3–5 days of wall clock**, about 2,500–3,500 lines of
@@ -265,3 +350,6 @@ about the same: generic 3–5 days, annex-specific 2.5–4.5 days. The generic f
     `Classical.choice`, `Quot.sound`;
   - 18 tops PENDING; the two glue theorems print `[propext, Quot.sound]` and
     `[propext, Classical.choice, Quot.sound]`.
+- **Revision 1** (review fixes B1–B9): no further VCV-io module needed; the gate exits 3 again
+  (81 s, 17 modules, slowest 2.3 s, 552 declarations with the same three axioms, 18 tops
+  PENDING).

@@ -16,10 +16,17 @@ in the ACL2 model: CD-5, CD-6, CD-7, NP-4; they enter here only as C2):
 - `Proof`: `ê`, `r̂1`, `r̂3`, `m̂` (one per undisclosed index), `ŝ` (one per commitment), `c`;
 - `firstMsg`: `T1 = B̄·c + Ā·ê + D·r̂1`, `T2 = Bv·c + D·r̂3 + Σ_k H_{u_k}·m̂_k`,
   `C̃_b = Y_0·m̂_{k_b} + Y_1·ŝ_b − C_b·c`, with `Bv = P1 + Q_1·domain + Σ_disclosed H_j·m_j`;
-- `checks`: the shapes (with CoreProofVerify's bounds `L ≤ 2^64 − 2` and ProofChallengeCalculate's
-  `N ≤ 2^64 − 1`), Ā, B̄, D and every `C_b` not the identity, the responses nonzero (A.5.3.4.2),
-  and the pairing check `e(Ā, W) = e(B̄, BP2)` (`PairingData`: Type 3, a bilinear
-  map with a fixed G2 base point and issuer key).
+- `checks`: the shapes with CoreProofVerify's bound `L ≤ 2^64 − 2` and `valid_proof_tuple`'s
+  `N ≤ 2^64 − 2` and `N ≤ U`; the committed indexes increasing and undisclosed; Ā, B̄, D and every
+  `C_b` not the identity; the responses **and the challenge** nonzero (`valid_proof_tuple`:
+  `disjoint(scalars, (0))`, with the challenge among the scalars; A.5.3.4.2); and the pairing
+  check `e(Ā, W) = e(B̄, BP2)` (`PairingData`: Type 3, a bilinear map with a fixed G2 base point
+  and issuer key).
+
+Not modelled here (statement level, carried by the verifier's own data or by `ok`):
+`valid_generators` (distinct, not the identity, not `P1`), the validity of `W`, the
+disclosed-index bookkeeping (`valid_indexes`, `disjoint`), and `domain` as the hash of the public
+key, the generators and the header.
 
 Definitions only; no proofs.
 -/
@@ -94,7 +101,8 @@ variable [DecidableEq F] [DecidableEq G] [DecidableEq GT]
 
 /-- Every check of CoreProofVerify except the challenge equation (see the module docstring). -/
 def checks (pd : PairingData F G G2 GT) (s : Stmt F G Ctx) (π : Proof F) : Bool :=
-  decide (s.H.length = s.disclosed.length ∧ s.H.length ≤ 2 ^ 64 - 2 ∧ s.C.length ≤ 2 ^ 64 - 1 ∧
+  decide (s.H.length = s.disclosed.length ∧ s.H.length ≤ 2 ^ 64 - 2 ∧ s.C.length ≤ 2 ^ 64 - 2 ∧
+    s.C.length ≤ (undisc s).length ∧ s.cidx.Pairwise (· < ·) ∧ π.c ≠ 0 ∧
     π.mhat.length = (undisc s).length ∧
     s.C.length = s.cidx.length ∧ π.shat.length = s.C.length ∧ (∀ j ∈ s.cidx, j ∈ undisc s) ∧
     s.Abar ≠ 0 ∧ s.Bbar ≠ 0 ∧ s.D ≠ 0 ∧ (∀ x ∈ s.C, x ≠ 0) ∧

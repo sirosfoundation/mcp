@@ -6,7 +6,7 @@ import Star.Statements
 /-!
 # 5.0 The annex instance: statements
 
-Approved by the annex session (Phase 5). For `A : AnnexData k …` (one BBS proof, proof `0`, and
+Approved in Phase 5. For `A : AnnexData k …` (one BBS proof, proof `0`, and
 `k` range proofs, proofs `1, …, k`), `annexSetting A` is a `StarSetting (k + 1)`; `N = |Chal|`.
 
 * `annexStarPairsIffStatement`: the star pairs of the annex setting are a BBS transcript pair and,

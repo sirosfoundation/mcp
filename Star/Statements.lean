@@ -5,7 +5,7 @@ import Star.Extractor
 /-!
 # 0.5 Statements
 
-The approved statement shapes (annex session, 2026-11-30, changes 1–5), on VCV-io main's names:
+The approved statement shapes (2026-11-30, changes 1–5), on VCV-io main's names:
 - `Pr[p | mx]` is written `Pr{let x ← mx}[p x]`, and `Pr[= a | mx]` is `Pr{let x ← mx}[x = a]`
   (VCV-io removed the discrete notation; `docs/agents/probability-migration.md`);
 - `IsUniformSpec.ofFintypeInhabited` is `UniformAnswerMeasure.ofFiniteNonempty`.

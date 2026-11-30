@@ -69,12 +69,11 @@ For a prover `P` with at most `q` random-oracle queries whose output is accepted
 
 ## Decisions
 
-- Plan and phases: `~/jx-star-plan/PLAN.md` (P0 statements, P1 pin and gate, P2 positional run,
-  P3 the table lemma, P4 lift and assembly, P5 instance). Adjustments to the relayed spec (agreed
-  with Peter): no Jx port first; reruns draw without replacement and change only the forked
+- Phases: P0 statements, P1 pin and gate, P2 positional run, P3 the table lemma, P4 lift and
+  assembly, P5 instance. Adjustments to the original plan: no Jx port first; reruns draw without replacement and change only the forked
   position; the bound uses `q + m` positions; the ACL2 validity work is withdrawn
   (`dr-top-validity` exists).
-- The statements were approved by the annex session on Peter's delegation, 2026-11-30, with
+- The statements were approved on 2026-11-30, with
   changes 1–5 (`m'` in (T); the instance section 0.6; `ok` exactly the rest of
   verify_presentation). Their text here differs from the draft only by VCV-io renamings
   (`API-CHECK.md`) and the instance arguments listed under "Pins and API".

@@ -14,7 +14,7 @@ The witnesses give Theorem A's `StarPairs`, so the annex corollaries of `../star
 
 **Status: statements approved (Phase 0, revision 2); P1 proved.** Every statement is a
 `…Statement : Prop` that type-checks. Proved so far: `linFormSound` (Lemma L1–L2 for every
-linear form, P1). `scripts/check-agm.sh` exits 3 (passes; top theorems pending). The plan,
+linear form, P1); `theoremB`, `witnessPairs`, `theoremBPairs` (P2). `scripts/check-agm.sh` exits 3 (passes; top theorems pending). The plan,
 the modelling choices and the assumptions are in `PLAN.md`.
 
 ## Layout
@@ -35,6 +35,10 @@ the modelling choices and the assumptions are in `PLAN.md`.
 | `Agm/Top.lean` | the annex composition: Theorem B, R1 and R2 in one bound |
 | `Agm/Proofs/EvalV.lean` (P1.1) | `evalV` is linear (`evalVLin`), `evalV_congr`, `evaluate_toList`, `isRelation_toList` |
 | `Agm/Proofs/LinearSound.lean` (P1.2) | `badBound`, `inSpan_of_two`, `extractSound`, `secondSound`, **`linFormSound`** (Lemma L1–L2) |
+| `Agm/Proofs/GameInv.lean`, `Handler.lean`, `Simulate.lean` (P2.1–P2.3) | the prover phase: `Inv`, `StBad`, `handler_step`, `handler_bad`, `simulate_inv`, `simulate_bad` (`q·ℓ/N`) |
+| `Agm/Proofs/Verify.lean` (P2.4) | the verifier's queries: `verifyAt_spec`, `loop_spec`, `loop_bad` (`m/N`) |
+| `Agm/Proofs/RunSound.lean` (P2.5) | `VBad`, `accepts_proof`, `vBad_of_uncached`, `extract_ok`, `run_sound` |
+| `Agm/Proofs/TheoremB.lean`, `Pairs.lean` (P2.6–P2.7) | `algRun_loss`, **`theoremB`**, **`witnessPairs`**, `algRun_acc`, **`theoremBPairs`** |
 | `scripts/check-agm.sh`, `scripts/AxiomAuditAgm.lean`, `scripts/tops-agm.txt` | the gate, the axiom audit, the top theorems |
 
 ## Pins and build

@@ -359,3 +359,6 @@ about the same: generic 3–5 days, annex-specific 2.5–4.5 days. The generic f
 - **P1** (`linFormSound`, Lemma L1–L2), about 20 minutes of agent time: `Agm/Proofs/EvalV.lean`,
   `Agm/Proofs/LinearSound.lean`; gate exit 3 (19 modules, slowest 2.3 s
   `Agm.Proofs.LinearSound`; 575 declarations, standard axioms; 17 tops pending).
+- **P2** (`theoremB`, `witnessPairs`, `theoremBPairs`), about 1 h 15 min of agent time:
+  `Agm/Proofs/{GameInv,Handler,Simulate,Verify,RunSound,TheoremB,Pairs}.lean`; gate exit 3
+  (26 modules, slowest 2.3 s; 624 declarations, standard axioms; 14 tops pending).

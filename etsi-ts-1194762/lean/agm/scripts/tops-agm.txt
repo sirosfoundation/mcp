@@ -31,6 +31,19 @@ Agm.LinForm.badBound          # at most one bad challenge per query
 Agm.LinForm.inSpan_of_two     # the one-bad-value argument (L1)
 Agm.LinForm.extractSound      # L2: witness, or the nonzero residual as a relation
 Agm.LinForm.secondSound       # second transcripts z + (c' - c)·w
+# intermediate statements, proved (P2: Agm/Proofs/{GameInv,Handler,Simulate,Verify,RunSound,
+# TheoremB,Pairs}.lean)
+Agm.isRelation_of_take        # a relation among a prefix is a relation among all elements
+Agm.handler_step              # one handler step keeps Inv, appends the reply's elements
+Agm.handler_bad               # one step is bad with probability <= l/N (hash) or 0
+Agm.simulate_inv              # Inv after a certified run
+Agm.simulate_bad              # Pr[StBad] <= q*l/N after the prover phase
+Agm.loop_spec                 # the verifier's loop: basis, entries, cached challenges
+Agm.loop_bad                  # the verifier's fresh-challenge event <= m/N
+Agm.extract_ok                # one accepted proof outside the bad events: witness or relation
+Agm.run_sound                 # one run outside the bad events: witnesses or a relation
+Agm.algRun_loss               # Pr[accepted, neither] <= q*l/N + m/N
+Agm.algRun_acc                # an accepted result has ok and passes every proof's checks
 # definitional glue, proved in Phase 0 (listed so that their axioms are printed)
 Agm.annexGroupsOf_hashIn      # C1 for the tagged hash input (by cases)
 Agm.annexBad_sub              # every proof's bad set is its input's (by cases)

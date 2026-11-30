@@ -84,4 +84,31 @@ theorem isRelation_toList (u : ℕ → F) (B : List G) (hnz : ∃ k < B.length, 
   refine ⟨⟨u k, ?_, hu⟩, by simp [toList], by rw [evaluate_toList, h0]⟩
   exact List.mem_ofFn.mpr ⟨⟨k, hk⟩, rfl⟩
 
+theorem evalV_zero (B : List G) : evalV (0 : ℕ → F) B = 0 := map_zero (evalVLin B)
+
+/-- A coefficient function vanishing from `n` on evaluates the same over `B.take n` and `B`. -/
+theorem evalV_take (u : ℕ → F) (B : List G) (n : ℕ) (h : ∀ k, n ≤ k → u k = 0) :
+    evalV u (B.take n) = evalV u B := by
+  induction B generalizing u n with
+  | nil => simp
+  | cons g B ih =>
+      cases n with
+      | zero =>
+          rw [List.take_zero, evalV_nil, evalV_cons, h 0 le_rfl, zero_smul, zero_add,
+            evalV_congr _ 0 B fun k _ => h (k + 1) (Nat.zero_le _), evalV_zero]
+      | succ n =>
+          rw [List.take_succ_cons, evalV_cons, evalV_cons,
+            ih (fun k => u (k + 1)) n fun k hk => h (k + 1) (by omega)]
+
+/-- A relation among a prefix of the received elements is a relation among all of them. -/
+theorem isRelation_of_take (B : List G) (n : ℕ) (v : List F) (h : IsRelation (B.take n) v) :
+    IsRelation B v := by
+  obtain ⟨hnz, hlen, hev⟩ := h
+  refine ⟨hnz, hlen.trans (List.length_take_le' _ _), ?_⟩
+  rw [evaluate_eq_evalV] at hev ⊢
+  rw [← evalV_take _ B n fun k hk => ?_]
+  · exact hev
+  · have : v.length ≤ k := hlen.trans ((List.length_take_le _ _).trans hk)
+    simp [vecOf, List.getD_eq_getElem?_getD, List.getElem?_eq_none this]
+
 end Agm

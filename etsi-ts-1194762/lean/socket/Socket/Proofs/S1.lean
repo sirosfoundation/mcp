@@ -92,6 +92,7 @@ theorem fnImpl_liftComp (f : H → Chal) {α : Type} (oa : ProbComp α) :
 variable {m : ℕ} {Stmt Proof Commit : Fin m → Type} {Out : Type}
   {S : StarSetting m Stmt Proof Commit H Chal Out}
 
+omit [DecidableEq H] [SampleableType Chal] in
 /-- **(S1) Completeness.** -/
 theorem s1 (h : Honest S) (δ : Fin m → ℝ≥0∞) : s1Statement h δ := by
   intro hc hasm req cred hv f

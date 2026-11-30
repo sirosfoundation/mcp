@@ -6,6 +6,9 @@ import Socket.Proofs.InstanceExtraction
 import Socket.Proofs.Extraction
 import Socket.Proofs.S2
 import Socket.Proofs.Unforge.Theorem
+import Socket.Proofs.S1
+import Socket.Proofs.Toy.Socket
+import Socket.Proofs.Toy.Present
 
 /-!
 # The proofs

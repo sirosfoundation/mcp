@@ -1,0 +1,29 @@
+# Copyright (c) 2026 The SIROS Foundation
+# SPDX-License-Identifier: Apache-2.0
+# top theorems (fully qualified); a missing one is reported PENDING (check-agm.sh exits 3).
+# Phase 0: statements only (…Statement definitions exist; no theorem is proved yet).
+# generic (Agm/Statements.lean, Agm/RelDL.lean, Agm/Link.lean)
+Agm.linFormSound              # linFormSoundStatement L: Lemma L1–L2 for every linear form (ℓ = 1)
+Agm.theoremB                  # theoremBStatement A: Theorem B (one run, loss (q·ℓ + m)/N)
+Agm.witnessPairs              # witnessPairsStatement A: witnesses give StarPairs
+Agm.theoremBPairs             # theoremBPairsStatement A: Theorem B with StarPairs
+Agm.relDL                     # relDLStatement: R1, relation → DL (named reduction)
+Agm.pedersenBinding           # pedersenBindingStatement: CD-3's form over G1
+Agm.link                      # linkStatement pd: the shared-commitment link
+# the annex instantiation (Agm/Annex.lean)
+Agm.annexBadBound             # annexBadBoundStatement: one bad set per tagged input
+Agm.annexTheoremB             # annexTheoremBStatement A IB IR: Theorem B with A3b
+Agm.annexAgm                  # annexAgmStatement: with the BBS and range instances
+# the instances (Agm/Bbs/Lin.lean, Agm/Range/Lin.lean)
+Agm.Bbs.bbsLinForm            # bbsLinFormStatement pd: the BBS linear form is sound
+Agm.Bbs.bbsMeaning            # bbsMeaningStatement pd: Lemma L3 (CD-10's alternatives)
+Agm.Range.rangeLinForm        # rangeLinFormStatement: the range linear form is sound
+Agm.Range.rangeMeaning        # rangeMeaningStatement: Lemma L4 (bits, no wraparound)
+# the reductions and the composition (Agm/Bbs/Env.lean, Reductions.lean, Agm/Top.lean)
+Agm.Bbs.honestEnvFaithful     # honestEnvFaithfulStatement: R1's hypothesis
+Agm.Bbs.annexRelDL            # annexRelDLStatement: R1 for the annex game
+Agm.Bbs.annexKeyRec           # annexKeyRecStatement: R2, key recovery (named reduction)
+Agm.Bbs.annexConcrete         # annexConcreteStatement: Theorem B + R1 + R2 for the annex
+# definitional glue, proved in Phase 0 (listed so that their axioms are printed)
+Agm.annexGroupsOf_hashIn      # C1 for the tagged hash input (by cases)
+Agm.annexBad_sub              # every proof's bad set is its input's (by cases)

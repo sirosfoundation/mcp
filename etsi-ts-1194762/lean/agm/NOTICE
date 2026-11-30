@@ -1,0 +1,31 @@
+Proofs for ETSI TS 119 476-2 Annex A, folder lean/agm (Theorem B, AGM+ROM straight-line
+extraction)
+Copyright (c) 2026 The SIROS Foundation
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This folder builds on VCV-io (https://github.com/Verified-zkEVM/VCVio, branch main, commit
+1527575657c5805f3cbe75c5ebd9e177825f90bb; Apache License 2.0) as a dependency, through the
+folder ../star (required by path; it pins the same commit). Files adapted from VCV-io keep
+VCV-io's copyright and licence header, carry the note "Modified by The SIROS Foundation, 2026:
+...", and are listed below.
+
+Adapted files in this folder: none (Phase 0). The sources reuse VCV-io only by import:
+GroupModel.Interaction (explained messages and certified algebraic adversaries, `evaluate`),
+HardnessAssumptions.DiscreteLogRelation (`DiscreteLogRelation.Adversary`, `plainReduction`),
+HardnessAssumptions.DiffieHellman (`dlogExperiment`), and the oracle and probability
+infrastructure that ../star already uses. They reuse ../star (StarSetting, CompactFS,
+StarPairs, seqFin, AnnexData, annexSetting, A3b, annexEntryPairs, annexValidityPairs) by import,
+unchanged.
+
+Planned (later phases, listed here when made): adaptations of VCV-io's
+Schemes/Schnorr/AGM/{Reduction,Probability,Soundness}.lean (Copyright (c) 2026 zkSecurity;
+authors Kobi Gurkan, Quang Dao) for the single-pass extractor's invariant and the
+exceptional-challenge bound.
+
+Entry format, one per adapted file:
+  <path in this folder>
+    from:      <path in VCV-io>
+    copyright: <VCV-io's copyright line, as in the original header>
+    licence:   Apache-2.0
+    change:    <one line: what was changed>

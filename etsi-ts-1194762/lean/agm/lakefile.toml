@@ -1,0 +1,19 @@
+# Copyright (c) 2026 The SIROS Foundation
+# SPDX-License-Identifier: Apache-2.0
+#
+# Theorem B (AGM+ROM straight-line joint extraction) in Lean 4. It requires ../star by path and
+# so shares its pins (Lean 4.36, VCV-io main 1527575): lean-toolchain and lake-manifest.json.
+name = "agm"
+version = "0.1.0"
+defaultTargets = ["Agm"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "star"
+path = "../star"
+
+[[lean_lib]]
+name = "Agm"

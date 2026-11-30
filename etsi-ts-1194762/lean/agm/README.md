@@ -1,0 +1,41 @@
+# lean/agm: Theorem B, straight-line joint extraction in AGM+ROM
+
+Copyright (c) 2026 The SIROS Foundation. SPDX-License-Identifier: Apache-2.0.
+
+A Lean 4 development, on VCV-io's algebraic group model (`GroupModel.Interaction`), of
+**Theorem B**: for `m` compact Fiat–Shamir proofs of one output whose verifiers are G1 group
+equations (pairings against fixed G2 elements allowed), an algebraic prover with at most `q`
+hash queries, accepted with probability `ε`, is turned by **one run** (no rewinding) into
+witnesses for all `m` proofs, or an explicit relation among the G1 elements it received, except
+with probability `(q·ℓ + m)/N`. The relation gives a discrete logarithm (rel-DL) or the issuer key.
+The witnesses give Theorem A's `StarPairs`, so the annex corollaries of `../star`
+(`annexEntryPairs`, `annexValidityPairs`) apply unchanged.
+
+**Status: Phase 0 (statements).** Every statement is a `…Statement : Prop` that type-checks; no
+theorem is proved yet. `scripts/check-agm.sh` exits 3 (passes; top theorems pending). The plan,
+the modelling choices and the assumptions are in `PLAN.md`.
+
+## Layout
+
+| Module | Contents |
+| --- | --- |
+| `Agm/Basis.lean` | explanations (`ExplainsAll`, VCV-io's validity), `evalV`, explicit relations (`IsRelation`) |
+| `Agm/Interface.lean` | `AlgInst` (one proof type: C1 groups, witnesses, relation, `ℓ`, bad sets, extraction, second proofs; `Sound`), `AlgStarSetting` (Theorem A's `StarSetting` plus one instance per proof, C1, per-input bad sets) |
+| `Agm/Linear.lean` | `LinForm`: Maurer's linear form with prover-chosen bases; the generic instance `toAlgInst` with `ℓ = 1` |
+| `Agm/Game.lean` | requests, `AlgProver`, `Env`, the non-programmed random oracle with explanation records, `algRunSt`/`algRun` (one run), `AllWitnesses`, `HasRelation` |
+| `Agm/Statements.lean` | Theorem B, Lemma L1–L2 for linear forms, the StarPairs corollary |
+| `Agm/RelDL.lean` | `ExplEnv`, `relFinder`, R1 (relation → DL, reduction named) |
+| `Agm/Bbs/Model.lean`, `Agm/Bbs/Lin.lean` | the BBS presentation (Annex A CoreProofVerify) at the group level, its linear form, Lemma L3 |
+| `Agm/Range/Model.lean`, `Agm/Range/Lin.lean` | the range proof (A.7.3) at the group level, its linear form, Lemma L4 |
+| `Agm/Link.lean` | Pedersen binding and the shared-commitment link |
+| `Agm/Annex.lean` | the instances on Theorem A's `annexSetting`; Theorem B with A3b |
+| `Agm/Bbs/Env.lean`, `Agm/Bbs/KeyRec.lean`, `Agm/Bbs/Reductions.lean` | the honest environment, the key-recovery experiment (annex assumption a)), R1 and R2 for the annex game |
+| `Agm/Top.lean` | the annex composition: Theorem B, R1 and R2 in one bound |
+| `scripts/check-agm.sh`, `scripts/AxiomAuditAgm.lean`, `scripts/tops-agm.txt` | the gate, the axiom audit, the top theorems |
+
+## Pins and build
+
+`../star` is required by path; the pins are its own (Lean 4.36, VCV-io `main` at `1527575`), and
+`lake-manifest.json` lists the same package revisions. `.lake/packages` is a local symlink to the
+already-fetched packages folder that `../star` uses; the gate exports `GIT_ALLOW_PROTOCOL=file`,
+so Lake cannot fetch. Run `CAP="<memory cap wrapper>" scripts/check-agm.sh`.

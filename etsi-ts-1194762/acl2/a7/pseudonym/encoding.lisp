@@ -27,8 +27,7 @@
 
 (defun pm-tuple-p (k nym c zm zs)
   (and (natp k)
-       (mm-g1p nym)
-       (not (equal nym (mm-g1-identity)))
+       (pm-nym-point-p nym)
        (mm-canonical-scalar c)
        (true-listp zm)
        (mm-valid-scalars zm)

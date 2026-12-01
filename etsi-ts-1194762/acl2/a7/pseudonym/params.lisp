@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 The SIROS Foundation
 ; SPDX-License-Identifier: Apache-2.0
 
-; PM-1: seed attribute encoding, request parameters, base points and setup of the pseudonym
+; PM-1: seed attribute encoding, request parameters, scope values and setup of the pseudonym
 ; plugin "pseudonym/1" (Annex A clauses A.7.4.2, A.7.4.3 and A.7.4.7; model.lisp).
 ;
 ; Statements:
@@ -12,7 +12,7 @@
 ;      scalar fits in 255 bits (< 2^255 since r < 2^255)
 ;      (pm-1-nym-seed-encode-shape, pm-1-nym-seed-encode-of-octets,
 ;       pm-1-nym-seed-encode-roundtrip, pm-1-nonzero-scalars-fit-255);
-;  (c) pseudonym_bases returns k non-identity points of G1 (pm-1-bases-shape);
+;  (c) pseudonym_scope derives one nonidentity G1 point and one canonical scalar (which may be zero);
 ;  (d) pseudonym_setup and PseudonymCheckRequest characterizations
 ;      (pm-1-setup-shape, pm-1-check-request-exact).
 
@@ -26,16 +26,10 @@
 (local (include-book "std/lists/append" :dir :system))
 (local (include-book "kestrel/bv-lists/unsigned-byte-listp" :dir :system))
 (local (include-book "kestrel/bv/bvchop" :dir :system))
+(local (include-book "kestrel/arithmetic-light/mod" :dir :system))
 
 ;; ---------------------------------------------------------------------------------------------
 ;; Statement helpers
-
-(defun pm-nonid-g1-listp (pts)
-  (if (atom pts)
-      (null pts)
-    (and (mm-g1p (car pts))
-         (not (equal (car pts) (mm-g1-identity)))
-         (pm-nonid-g1-listp (cdr pts)))))
 
 (defun pm-scalars-fit-p (xs bits)
   (if (endp xs)
@@ -254,29 +248,40 @@
   :hints (("Goal" :in-theory (enable pm-nym-seed-encode))))
 
 ;; ---------------------------------------------------------------------------------------------
-;; (c) pseudonym_bases
+;; (c) One scope point and one scope scalar
 
-(local
- (defthm pm-bases-loop-shape
-   (implies (and (natp i) (natp k) (<= i k)
-                 (not (eq (pm-bases-loop params i k) :invalid)))
-            (and (true-listp (pm-bases-loop params i k))
-                 (equal (len (pm-bases-loop params i k)) (- k i))
-                 (pm-nonid-g1-listp (pm-bases-loop params i k))
-                 (mm-in-g1 (pm-bases-loop params i k))))
-   :hints (("Goal" :induct (pm-bases-loop params i k)))))
+(defthm pm-1-scope-shape
+  (implies (not (eq (pm-pseudonym-scope params) :invalid))
+           (let* ((scope (pm-pseudonym-scope params))
+                  (op (car scope))
+                  (z (cadr scope)))
+             (and (equal scope
+                         (list (mm-hash-to-curve-g1 params *pm-nym-api-id*)
+                               (mm-hash-to-scalar params *pm-dst-z*)))
+                  (mm-g1p op)
+                  (not (equal op (mm-g1-identity)))
+                  (mm-canonical-scalar z))))
+  :hints (("Goal" :in-theory (e/d (pm-pseudonym-scope mm-canonical-scalar)
+                                 (mm-hash-to-scalar)))))
 
-(defthm pm-1-bases-shape
-  (implies (not (eq (pm-pseudonym-bases params k) :invalid))
-           (let ((ops (pm-pseudonym-bases params k)))
-             (and (natp k)
-                  (<= 1 k)
-                  (<= k *pm-max-seed-count*)
-                  (true-listp ops)
-                  (equal (len ops) k)
-                  (pm-nonid-g1-listp ops)
-                  (mm-in-g1 ops))))
-  :hints (("Goal" :in-theory (enable pm-pseudonym-bases))))
+(defthm pm-poly-eval-canonical
+  (mm-canonical-scalar (pm-poly-eval xs z))
+  :hints (("Goal" :induct (pm-poly-eval xs z)
+           :in-theory (enable mm-canonical-scalar))))
+
+(defthm pm-poly-eval-is-integer
+  (integerp (pm-poly-eval xs z))
+  :rule-classes :type-prescription
+  :hints (("Goal" :use pm-poly-eval-canonical
+           :in-theory (e/d (mm-canonical-scalar) (pm-poly-eval)))))
+
+(defthm pm-1-poly-eval-at-zero
+  (equal (pm-poly-eval xs 0)
+         (if (endp xs) 0 (mod (ifix (car xs)) *mm-r*)))
+  :hints (("Goal" :expand ((pm-poly-eval xs 0))
+           :in-theory (e/d (mm-canonical-scalar) (pm-poly-eval)))))
+
+(in-theory (disable pm-poly-eval pm-polynomial-point pm-pseudonym-scope))
 
 ;; ---------------------------------------------------------------------------------------------
 ;; (d) pseudonym_setup and PseudonymCheckRequest
@@ -287,7 +292,8 @@
                   (cfg (nth 0 s))
                   (vid (nth 1 s))
                   (k (nth 2 s))
-                  (ops (nth 3 s)))
+                  (op (nth 3 s))
+                  (z (nth 4 s)))
              (and (eq (a7-attr-kind attribute) :scalars)
                   (equal (a7-attr-type-id attribute) *pm-type-nym-seed*)
                   (equal (a7-attr-bits attribute) 255)
@@ -297,12 +303,15 @@
                   (equal k (a7-attr-count attribute))
                   (equal cfg *pm-config-known-offender*)
                   (equal (pm-decode-params params) (list cfg vid))
-                  (equal ops (pm-pseudonym-bases params k))
-                  (pm-nonid-g1-listp ops)
-                  (mm-in-g1 ops)
-                  (equal (len ops) k))))
-  :hints (("Goal" :in-theory (enable pm-pseudonym-setup a7-scalars-spec
-                                     a7-spec-type-id a7-spec-count a7-spec-bits))))
+                  (equal op (car (pm-pseudonym-scope params)))
+                  (equal z (cadr (pm-pseudonym-scope params)))
+                  (mm-g1p op)
+                  (not (equal op (mm-g1-identity)))
+                  (mm-canonical-scalar z))))
+  :hints (("Goal" :use pm-1-scope-shape
+           :in-theory (e/d (pm-pseudonym-setup a7-scalars-spec
+                            a7-spec-type-id a7-spec-count a7-spec-bits)
+                           (pm-pseudonym-scope pm-1-scope-shape)))))
 
 (defthm pm-1-check-request-exact
   (equal (eq (pm-check-request attribute params own-id) :valid)

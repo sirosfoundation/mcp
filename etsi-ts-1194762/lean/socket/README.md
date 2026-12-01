@@ -16,7 +16,7 @@ proved, 4 pending; exit 3.
 
 | Part | Status |
 |---|---|
-| Pair slots (transcript pairs; pairs with derived challenges) | complete, sound, unforgeable, unlinkable, zero knowledge: proved |
+| Pair slots (transcript pairs; pairs with derived challenges, in the model where one oracle answer carries the derived challenges, related to separate oracles by `derivedBridge`) | complete, sound, unforgeable, unlinkable, zero knowledge: proved |
 | One-round trees, any supported arity | complete, sound (named extractor `treeAlg`), unforgeable, unlinkable, zero knowledge: proved |
 | General multi-round trees | complete, unlinkable, zero knowledge: proved; extraction, joint extraction and unforgeability: **pending** (the four declarations above) |
 | ACL2 premises (`../../acl2/a7/socket/`) | proved: the annex's binding rules give the socket's premises (SOCK-P), and EV-C for any plugins |
@@ -43,8 +43,9 @@ assumptions a)–c) enter only as the success probabilities of named reductions.
   only in the algebraic group model (`../agm`).
 - **Privacy.** The games require admissibility of the two credentials, hiding or simulation of the
   public data, and the plugins' privacy hypotheses.
-- **One credential per presentation** (one core). For `K` credentials the joint extraction holds
-  with hash-input multiplicity `d = K` (`socketExtractionStatement` at `d = K`).
+- **One credential per presentation** (one core). For `K` credentials the joint extraction is
+  `socketExtractionStatement` at `d = K`, under `HashMult S K`: at most `K` proofs can share a
+  hash input.
 - **Run counts.** `expRuns` counts complete runs of the prover under the fixed-tape reset policy,
   failures included. It does not count sampling challenges from the finite challenge domain, the
   plugins' local extractors, searches by classical choice in the named reductions, or the issuer.
@@ -103,7 +104,7 @@ one session). The other top theorems (`compatTableLemma`, `socketExtractorCost`,
   for each challenge (exact, or within `δ` with predictability `β`).
 - **Binding:** the injective encoding of each challenge input (`Star.StarSetting.hashIn_inj`;
   for multi-round plugins, distinct rounds never share a hash input), and, for unforgeability,
-  every proof's challenge input determines the request nonce (`binds`, `ν`). The annex supplies
+  every statement of proof `i` binds at most `ν i` request nonces (`binds`, `NonceBound`). The annex supplies
   these up to a collision of SHA-256 or `hash_to_scalar`, which assumption c) excludes.
 
 ## Modelling choices
@@ -134,6 +135,6 @@ one session). The other top theorems (`compatTableLemma`, `socketExtractorCost`,
 
 `.lake/packages` must hold the pinned packages, for example as a symlink to an existing checkout's
 `.lake/packages`; `../star/.lake/build` and `../star-sharp/.lake/build` hold their outputs.
-`GIT_ALLOW_PROTOCOL=file` keeps Lake offline. The gate checks headers and the 250-line cap, scans for escape hatches, builds each module within
-60 s and runs the axiom audit. It exits 0 when every top is proved, 3 when tops are pending, and
+`GIT_ALLOW_PROTOCOL=file` keeps Lake offline. The gate checks headers and the 250-line cap, scans
+for escape hatches, builds each module within 60 s and runs the axiom audit. It exits 0 when every top is proved, 3 when tops are pending, and
 1 on any failure.

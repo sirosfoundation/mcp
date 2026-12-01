@@ -11,6 +11,7 @@ they are hosted separately.
 | `lean/star/` | Statement JX: the star extractor, which gives transcript pairs for the BBS proof and every range proof of one accepted presentation in the random-oracle model (Lean 4.36, VCV-io `main` at `1527575`) | `lean/star/scripts/check-star.sh` |
 | `lean/star-sharp/` | The sharper analysis of the same star extractor: loss d(q+m)/N and at most 1 + d(q+m) expected runs, where d is the largest number of proofs sharing a hash input; for the annex (d = 1), loss (q+k+1)/N and at most 1 + q + k + 1 runs. Requires `lean/star` by path | `lean/star-sharp/scripts/check-star-sharp.sh` |
 | `lean/agm/` | Theorem B: straight-line joint extraction in the algebraic group model with random oracles, for the BBS proof and the range proofs over G1, from one run of an algebraic prover, with named reductions to discrete logarithms and to issuer-key recovery. Requires `lean/star` by path | `lean/agm/scripts/check-agm.sh` |
+| `lean/socket/` | Statements SOCK (clause A.9.4.17): the plugin socket. For a presentation of one credential whose plugins bring their own completeness, soundness and privacy as hypotheses: completeness, joint extraction (transcript pairs and one-round transcript trees), unforgeability with issuance before the request nonce, unlinkability against a colluding issuer, and simulation zero knowledge, as conditional bounds in the random-oracle model. Joint extraction and unforgeability for plugins of several rounds are pending (four tops; see its README). Requires `lean/star` and `lean/star-sharp` by path | `lean/socket/scripts/check-socket.sh` (exit 3 while tops are pending) |
 | `lean/jx/` | The first joint extraction, for one BBS proof and one plugin proof with two forks in sequence (Lean 4.31, VCV-io `v4.31.0`); kept for reference, superseded by `lean/star/` | `lean/jx/check-jx.sh` |
 
 The ACL2 books model the Annex A
@@ -36,10 +37,16 @@ plugin views, and the completeness of the envelope. An end-to-end theorem (DR-TO
 BBS extraction (CD-10) and the range-proof extraction (RP-4) for an accepted presentation with
 a date-range entry.
 
+The books in `a7/socket/` state the binding rules of clause A.7.1.9 for any plugin as
+constrained functions, with the date-range plugin as witness, and prove on the pseudocode the
+premises that the socket statements take (SOCK-P) and the completeness of the envelope for any
+plugins whose provers are complete (EV-C).
+
 ## Statements
 
 Each identifier is one row of Table A.9.4.1-1. All paths are under `acl2/`, except those of
-JX, which are under `lean/star/` and `lean/star-sharp/`. The comments of the
+JX, which are under `lean/star/` and `lean/star-sharp/`, and those of SOCK-1 to SOCK-4,
+SOCK-2T, SOCK-U and SOCK-UT, which are under `lean/socket/` (its README gives the lines). The comments of the
 books call EV-2 and EV-3 EV-2' and EV-3'; their theorem names begin with `ev-2-` and `ev-3-`.
 
 | Id | Statement | Books | Theorems |
@@ -74,9 +81,17 @@ books call EV-2 and EV-3 EV-2' and EV-3'; their theorem names begin with `ev-2-`
 | DR-AGE | Age checks: with le = today minus N years, the committed date is at most hi exactly when the subject is at least N years old; with ge the day after, at least lo exactly when younger; a 29 February birthday falls on 1 March in common years. | `a7/date/age.lisp` | `dr-age-at-least`, `dr-age-younger`, `dr-age-calendar-at-least`, `dr-age-calendar-younger` |
 | EV-2 | Envelope binding: `Tr` and the encodings of the schema, the credential header, the request context, the credential statement and env are injective; the verifier's env with the plugin index fixes the plugin entry, its view (credential, attribute, indexes, commitments) and the bounds; equal range-proof challenge inputs give equal SHA256(env). | `a7/envelope/codec.lisp`, `a7/envelope/injective.lisp`, `a7/envelope/binding.lisp` | `ev-2-tr-injective`, `ev-2-schema`, `ev-2-schema-consequences`, `ev-2-schema-exact`, `ev-2-header`, `ev-2-request-context`, `ev-2-request-context-defined`, `ev-2-env`, `ev-2-cstmt`, `ev-2-verifier-env-binds-entry`, `ev-2-range-env-digest` |
 | EV-3 | Disclosure states and plugin views: a message is COMMIT exactly when a plugin entry names its attribute, DISCLOSE exactly when the request discloses it, and HIDE otherwise; `message_indexes` agrees with `disclosure_indexes`; the view of each entry holds the commitments at its message indexes, the same on the prover's and the verifier's side. | `a7/envelope/views.lisp` | `ev-3-disclosure-state`, `ev-3-indexes-are-disclosure-indexes`, `ev-3-indexes-valid`, `ev-3-plugin-view`, `ev-3-honest-view`, `ev-3-honest-view-is-verifier-view` |
-| EV-C | Envelope completeness: whatever the randomness, whenever `present` returns a presentation (date-range provers), `verify_presentation` accepts it and returns the disclosed values and `params` for every entry. | `a7/envelope/completeness.lisp`, `a7/envelope/present-parse.lisp`, `a7/envelope/honest.lisp` | `ev-c-completeness` (also `ev-c-present-facts`, `ev-parse-encode-presentation`, `ev-bbs-proof-valid`) |
+| EV-C | Envelope completeness: whatever the randomness, whenever `present` returns a presentation (date-range provers), `verify_presentation` accepts it and returns the disclosed values and `params` for every entry. For any plugins whose provers return octet strings that their verifiers accept (`sock-other-complete-p`), whenever `present` returns a presentation, `verify_presentation` accepts it and returns the disclosed values, if the verifier's `check_request` accepts the request and every `plugin_id` is an octet string. | `a7/envelope/completeness.lisp`, `a7/envelope/present-parse.lisp`, `a7/envelope/honest.lisp`, `a7/socket/ev-c-generic.lisp` | `ev-c-completeness` (also `ev-c-present-facts`, `ev-parse-encode-presentation`, `ev-bbs-proof-valid`); `sock-4-ev-c-generic` |
 | DR-TOP | End to end: if `verify_presentation` accepts a presentation with a date-range entry, then, given two BBS proofs and two range proofs as joint extraction would provide (hypothesis A3b), (A) CD-10's alternatives hold (a BBS-15 signature on the extracted messages, e ≡ −x, or a relation among the generators), and (B) the committed date lies in [lo, hi] or a discrete logarithm of Y_0 to the base Y_1 is computed. For a credential from `issue`, the attribute is the ISO text of a real date between `ge` and `le`, or a logarithm is computed. For the two entries of A.7.3.7.6, t lies in the validity period, or a logarithm is computed. | `a7/date/top.lisp`, `cd10/extract.lisp`, `cd10/extraction.lisp`; witnesses `a7/date/top-witness.lisp`, `cd10/witness.lisp`, `a7/date/top-witness-present.lisp` | `dr-top`, `dr-top-calendar`, `dr-top-validity`, `dr-top-validity-calendar` (hypothesis `a3b-transcript-pairs-p`, `a7/envelope/verifier.lisp`; `cd10-alternatives`, `cd10-extraction-alternatives`); witnesses `dr-top-witness-range`, `dr-top-witness-range-setup`, `dr-top-witness-range-k2`, `dr-top-witness-range-k1`, `cd10-witness`, `cd10-rewound-pair`, `cd10-second-challenge-good`, `dr-top-witness-pairs`, `dr-top-witness-present`, `dr-top-witness`, `dr-top-witness-age`, `dr-top-witness-k1` |
 | JX | Joint extraction in the random-oracle model, for the BBS proof and the k range proofs of one presentation (m = 1 + k Fiat–Shamir proofs under one random oracle, a prover with at most q queries, accepted with probability ε, challenge space of size N): with probability at least ε − (q+m)/N the extractor returns an output that passes the rest of `verify_presentation` with a transcript pair for every proof, and it runs the prover at most 1 + q + m times on average. This bound (`lean/star-sharp/`) uses that no two proofs of a presentation share a hash input: the range statement carries its entry (`RangeStmtEntryInj`, matched with RP-7) and the BBS and range inputs are tagged apart (MM-4). The extractor, its soundness and the weaker bound ε − m(q+m)/N with 1 + m(q+m) runs, which needs no such hypothesis, are in `lean/star/`. The pairs are DR-TOP's hypothesis A3b for every entry, with one shared BBS pair; for k = 2 they are both A3b hypotheses of `dr-top-validity`. Linked to the ACL2 statements by matching the statements (`lean/star/README.md`, "Correspondence"). Annex NOTE 3 (the algebraic group model): `lean/agm/`, `annexConcrete`. | `lean/star-sharp/`: `StarSharp/Instance/Annex.lean`, `StarSharp/Main.lean`, `StarSharp/Table.lean`, `StarSharp/Bridge.lean`; `lean/star/`: `Star/Instance/Annex.lean`, `Star/Main.lean`, `Star/Cost.lean`, `Star/Sound.lean`, `Star/Table/Star.lean`, `Star/PosRun/Faithful.lean` | sharp: `annexStarExtractionSharp`, `annexStarExtractorCostSharp`, `annexHashMult`, generic `starExtractionSharp`, `starExtractorCostSharp`, `starTableSharp`; original: `annexStarExtraction`, `annexStarExtractorCost`, `annexStarExtractorSound`, `annexStarPairs_iff`, `annexEntryPairs`, `annexValidityPairs`, generic `starExtraction`, `starExtractorCost`, `starExtractorSound`, `starTable`, `posRunFaithful` |
+| SOCK-1 | Completeness with plugins, conditional: if each proof's prover aborts with probability at most δ_i for every oracle function and the presentation assembles for every tuple of proofs the provers can return, an honest presentation of a valid credential is accepted with probability at least 1 − Σδ_i; also with plugins of several rounds. | `lean/socket/`: `Socket/Proofs/S1.lean`, `Socket/Proofs/Tree/S1Tree.lean` | `s1`, `s1Tree` |
+| SOCK-2 | Joint extraction with pair-slot plugins: ε − d(q+m)ℓ/N, at most 1 + d(q+m)ℓ runs on average, a compatible transcript pair of each proof; with the core's and the plugins' soundness and the wiring, the case split of the joint conclusion. | `lean/socket/`: `Socket/Proofs/Extraction.lean`, `Socket/Proofs/S2.lean` | `socketExtraction`, `s2Pair` |
+| SOCK-2T | As SOCK-2 for plugins whose proofs are one-round transcript trees, with the named extractor `treeAlg`: loss (q+M)Σ_t (k_t−1)ℓ_t/N, at most 1 + (q+M)Σ_t (k_t−1)ℓ_t runs; every output is right. | `lean/socket/`: `Socket/Proofs/Tree1/Theorem.lean`, `Socket/Proofs/Tree1/S2.lean` | `xtOneRound`, `treeAlgSound`, `s2TreeOneRound` |
+| SOCK-U | Unforgeability with issuance before the request nonce, in the two-phase game: q₁Σν_i/\|Nonce\| + d(q₂+m)ℓ/N plus the advantages of the named reductions `rForge`, `rKey`, `rRel`, `rColl` and `rBrk`. | `lean/socket/`: `Socket/Proofs/Unforge/Theorem.lean` | `unforge` |
+| SOCK-UT | As SOCK-U for one-round transcript-tree plugins. | `lean/socket/`: `Socket/Proofs/UnforgeT/Theorem.lean` | `unforgeTreeOneRound` |
+| SOCK-3 | Unlinkability against a malicious, colluding issuer (oracle form): q_p Σ_i b_i(2q + q_p Q_p), given equal public-data distributions for admissible pairs; also with plugins of several rounds. | `lean/socket/`: `Socket/Proofs/S3/Theorem.lean`, `Socket/Proofs/Priv/Stat.lean`, `Socket/Proofs/Tree/StatTree.lean` | `s3`, `s3Tree`, `privOfChallenge`, `privOfChallengeTree` |
+| SOCK-4 | Simulation zero knowledge with an honest issuer and a programmed random oracle, from each proof's HVZK simulator and an exact simulation of the public data; also with plugins of several rounds. | `lean/socket/`: `Socket/Proofs/ZK/Theorem.lean`, `Socket/Proofs/ZKT/Theorem.lean` | `s3Prime`, `s3PrimeTree` |
+| SOCK-P | The premises of the socket statements on the pseudocode, for date range and any plugin that meets the constraints of rules a) to f) of clause A.7.1.9: the nonce binding of the BBS proof, a plugin's challenge input fixing its statement, distinct challenge inputs of the proofs and of the rounds, the disclosed values, the lengths of the domain, and the stored handler output. | `a7/socket/plugin.lisp`, `a7/socket/premises.lisp` | `sock-3-ph-binds-nonce`, `sock-3-core-input-binds-nonce`, `sock-1-plugin-input-binds-statement`, `sock-2-core-plugin-distinct`, `sock-2-plugin-entries-distinct`, `sock-2-date-is-sock-plugin`, `sock-4-disclosed-ok`, `sock-4-dom-ok`, `sock-4-iss-link`, `sock-5-round-inputs-joint-injective` |
 
 ## Assumptions
 
@@ -141,9 +156,13 @@ abstract functions (`encapsulate`):
   hypothesis) is proved in Lean (JX, `lean/star/` and `lean/star-sharp/`) on an abstract model,
   linked to the ACL2 statements by matching the statements. In the algebraic group model,
   straight-line extraction for the same proofs is proved in `lean/agm/` (annex NOTE 3).
+- The socket statements (SOCK, `lean/socket/`) are conditional bounds on an abstract model, for
+  plugins whose properties are hypotheses. Their premises for the profile that are not proved
+  are listed in clause A.9.5 of the annex; joint extraction and unforgeability for plugins of
+  several rounds are pending.
 - These steps are left on paper:
   - The zero-knowledge part of Fiat–Shamir (the step from the honest-verifier statements to the
-    non-interactive proof).
+    non-interactive proof) for the profile; on the abstract model it is SOCK-4.
   - For NP-2, the step "uniform randomness on 𝒰 gives the uniform distribution on S"; for
     RP-5, the same step for the range proof.
 
@@ -178,7 +197,9 @@ the temporary directory with its logs; it is also kept when a step fails.
 Each Lean folder is its own Lake project with its own pins (`lean-toolchain`,
 `lake-manifest.json`); see its README, section "Build and check". With elan installed, in
 `lean/star/` (likewise `lean/star-sharp/` with `scripts/check-star-sharp.sh`, `lean/agm/` with
-`scripts/check-agm.sh`, both of which require `../star`, and `lean/jx/` with `./check-jx.sh`):
+`scripts/check-agm.sh`, both of which require `../star`, `lean/socket/` with
+`scripts/check-socket.sh`, which requires `../star` and `../star-sharp` and exits 3 while tops
+are pending, and `lean/jx/` with `./check-jx.sh`):
 
     lake exe cache get                          # Mathlib build cache
     FRESH=1 scripts/check-star.sh               # exit 0: every top theorem proved

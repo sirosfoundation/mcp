@@ -22,6 +22,7 @@ import Socket.Proofs.Tree1.Theorem
 import Socket.Proofs.Tree1.S2
 import Socket.Proofs.UnforgeT.Theorem
 import Socket.Proofs.Toy.Tree
+import Socket.Proofs.Toy.Rounds2
 import Socket.Statements.S2TreeJoint
 import Socket.Statements.UnforgeTree
 import Socket.Statements.S1Tree

@@ -87,7 +87,7 @@ theorem injective_succ_round {n : ℕ} {β : Fin (n + 1) → Type} {hin : (r : F
 theorem adapt_ro_fresh_eq {S : Type} : ∀ {n : ℕ} {β : Fin n → Type}
     (msg : (r : Fin n) → S → ProbComp (β r × S)) (recv : (r : Fin n) → S → Chal → S)
     (hin : (r : Fin n) → β r → H)
-    (hinj : Function.Injective (fun p : (r : Fin n) × β r => hin p.1 p.2))
+    (_ : Function.Injective (fun p : (r : Fin n) × β r => hin p.1 p.2))
     (st : S) (σ : Cache H Chal) (z : ((r : Fin n) → β r × Chal) × (S × Cache H Chal)),
     (∀ r, σ (hin r (z.1 r).1) = none) →
     Pr{let y ← (adaptRounds msg recv (roSrc hin)).run (st, σ)}[y = z] =

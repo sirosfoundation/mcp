@@ -108,3 +108,10 @@ Agm.Bbs.prEvent_sample_congr  # two sampling instances of one type give the same
 # definitional glue, proved in Phase 0 (listed so that their axioms are printed)
 Agm.annexGroupsOf_hashIn      # C1 for the tagged hash input (by cases)
 Agm.annexBad_sub              # every proof's bad set is its input's (by cases)
+# Full issuance history
+Agm.Bbs.withIssuanceHistory_step
+Agm.Bbs.algRunSt_eraseIssuanceHistory
+Agm.Bbs.signedVectors_recordIssue
+Agm.Bbs.honest_issueHistory
+Agm.Bbs.annexIssuanceGame_signedVectors
+Agm.Bbs.loggedAnnexRun_erase

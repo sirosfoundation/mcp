@@ -34,8 +34,7 @@ In plain words:
 - 53 modules, each built in under 4 s (60 s is the limit).
 
 The definition and statement files were approved at revision 2 (`1c5e33e`) and revised once,
-for R2, at revision 3 (`5f1d875`). They are frozen at revision 3: every `.lean` file outside
-`Agm/Proofs/` is byte-identical to `5f1d875`. Every file of `../star` is byte-identical to
+for R2, at revision 3 (`5f1d875`). The original P0–P6 definitions are frozen at revision 3 (`5f1d875`). Every file of `../star` is byte-identical to
 `a42cb58`.
 
 ## What it proves
@@ -97,6 +96,20 @@ in the statements:
   `Pr[acc] − (q + k + 1 + 1 + q_s²)/N − Adv_DL(R1) − Adv_keyrec(R2) ≤
   Pr[acc ∧ ok ∧ the BBS pair ∧ A3b for every entry]`, given `g ≠ 0`, `BP2 ≠ 0`, well-formed
   issuer parameters, `N ≥ 2^66`, and the hash, issuance and hash-to-curve bounds.
+
+## Full issuance history
+
+`annexIssuanceGame` runs the same prover, verifier and honest environment and records the
+message vector and actual reply to every issuance request throughout the run.
+`signedVectors` retains every successful vector in chronological order, including cached
+successes, and omits failed replies. The list records requests even when their cached reply
+adds no element to the algebraic basis.
+
+`signedVectors_recordIssue` proves the per-request update, and
+`annexIssuanceGame_signedVectors` proves exact membership on the support of the complete game.
+`loggedAnnexRun_erase` proves equality with the original `relRun` after projection.
+This game retains the original issuer's list interface. Its full history is available independently
+of any fixed schema or freshness predicate.
 
 ## Modelling choices and assumptions
 

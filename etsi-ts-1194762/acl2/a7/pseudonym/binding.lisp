@@ -270,6 +270,7 @@
         *a7-dst-ph*
         *a7-dst-cstmt*
         *a7-dst-env*
+        *a7-magic*
         *dr-dst-challenge*
         *dr-dst-challenge-h2s*))
 
@@ -287,17 +288,14 @@
     (and (not (member-equal (car xs) ys))
          (pm-disjoint-lists (cdr xs) ys))))
 
-(defun pm-extract-all-dst-octets (pairs)
-  (if (endp pairs)
-      nil
-    (cons (cadr (car pairs))
-          (pm-extract-all-dst-octets (cdr pairs)))))
-
 (defthm pm-7-dsts-distinct
-  (and (pm-dst-lengths-ok *pm-all-dsts*)
-       (no-duplicatesp-equal *pm-all-dsts*)
-       (pm-disjoint-lists *pm-all-dsts* *pm-other-a7-dsts*)
-       (pm-disjoint-lists *pm-all-dsts* (pm-extract-all-dst-octets *all-dsts*))
-       (not (equal *pm-plugin-id* *a7-plugin-id-device-binding*))
-       (not (equal *pm-plugin-id* *a7-plugin-id-date-range*)))
+  (let ((existing-dsts (strip-cdrs *all-dsts*)))
+    (and (pm-dst-lengths-ok *pm-all-dsts*)
+         (no-duplicatesp-equal *pm-all-dsts*)
+         (equal (len existing-dsts) 53)
+         (pm-dst-lengths-ok existing-dsts)
+         (pm-disjoint-lists *pm-all-dsts* *pm-other-a7-dsts*)
+         (pm-disjoint-lists *pm-all-dsts* existing-dsts)
+         (not (equal *pm-plugin-id* *a7-plugin-id-device-binding*))
+         (not (equal *pm-plugin-id* *a7-plugin-id-date-range*))))
   :rule-classes nil)

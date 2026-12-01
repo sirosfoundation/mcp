@@ -5,11 +5,11 @@
 ; "pseudonym/1" (Annex A clauses A.7.4.6 and A.7.4.7; model.lisp); RP-2 and RP-3 analogue.
 ;
 ; Statements:
-;  - PM-2 (pm-2-verify-accepts): PseudonymVerify accepts a proof iff PseudonymCheckRequest
+;  - PM-2 (pm-2-verify-accepts-iff): PseudonymVerify accepts a proof iff PseudonymCheckRequest
 ;    returns VALID, view.commitments has length k, strict parsing succeeds, commitment_generators
 ;    succeeds, Uv (the recomputed T2) is nonidentity, and pseudonym_challenge on (T1, Uv)
-;    equals c. On acceptance the verifier
-;    returns nym_oct = point_to_octets_E1(nym).
+;    equals c. On acceptance the verifier returns the canonical 48-octet encoding of the
+;    admissible public nym (pm-2-verify-output).
 ;  - PM-3 (pm-3-completeness): for every honest CommittedInput whose k committed messages have
 ;    canonical nonzero seeds m_i, canonical openings s_i and commitments D_i = Y_0 * m_i +
 ;    Y_1 * s_i, and for every randomness stream rng: whenever PseudonymProve returns a proof
@@ -269,6 +269,91 @@
                                        (pm-check-request pm-pseudonym-setup pm-parse-proof
                                                          pm-recompute-t1 pm-recompute-t2
                                                          pm-challenge mm-commitment-generators)))))
+
+(local
+ (defthm pm-2-decoded-nym-shape
+   (let ((nym (mm-decode-g1 octets nil)))
+     (implies (and (not (eq nym :invalid)) (not (equal nym (mm-g1-gen))))
+              (and (pm-nym-point-p nym)
+                   (equal (mm-point-to-octets-e1 nym) octets)
+                   (not (mm-failp octets)))))
+   :hints (("Goal"
+            :in-theory (enable mm-decode-g1 curve-g1-subgroup-check mm-failp mm-octetsp)
+            :use (:instance mm-octetsp-of-point-to-octets-e1
+                            (p (mm-decode-g1 octets nil)))))))
+
+(local
+ (defthm pm-2-parsed-proof-shape
+   (let* ((parsed (pm-parse-proof proof k))
+          (nym-oct (nth 0 parsed))
+          (nym (nth 1 parsed))
+          (c (nth 2 parsed)))
+     (implies (not (eq parsed :invalid))
+              (and (mm-canonical-scalar c)
+                   (pm-nym-point-p nym)
+                   (equal (mm-point-to-octets-e1 nym) nym-oct)
+                   (not (mm-failp nym-oct)))))
+   :hints (("Goal"
+            :use (:instance pm-2-decoded-nym-shape
+                            (octets (mv-nth 0 (a7-read *mm-p-len*
+                                                      (mv-nth 1 (a7-read 4 proof))))))
+            :in-theory (e/d (pm-parse-proof a7-at-end)
+                            (pm-read-scalars a7-read mm-decode-g1 mm-canonical-scalar
+                             pm-nym-point-p mm-failp pm-2-decoded-nym-shape))))))
+
+(defthm pm-2-verify-accepts-iff
+  (let* ((setup (pm-pseudonym-setup (a7-cv-attribute view) params))
+         (k (nth 2 setup))
+         (op (nth 3 setup))
+         (z (nth 4 setup))
+         (ds (a7-cv-commitments view))
+         (parsed (pm-parse-proof proof k))
+         (nym (nth 1 parsed))
+         (c (nth 2 parsed))
+         (zm (nth 3 parsed))
+         (zs (nth 4 parsed))
+         (cg (mm-commitment-generators *mm-api-id*))
+         (t1 (pm-recompute-t1 ds zm zs c (nth 0 cg) (nth 1 cg)))
+         (uv (pm-recompute-t2 op z zm nym c)))
+    (equal (not (mm-failp (pm-verify ec view params proof own-id)))
+           (and (eq (pm-check-request (a7-cv-attribute view) params own-id) :valid)
+                (not (eq setup :invalid))
+                (equal (len ds) k)
+                (not (eq parsed :invalid))
+                (not (mm-failp cg))
+                (not (equal uv (mm-g1-identity)))
+                (equal (pm-challenge ec (a7-attr-name (a7-cv-attribute view))
+                                     params ds nym t1 uv)
+                       c))))
+  :rule-classes nil
+  :hints (("Goal"
+           :use (pm-2-verify-accepts
+                 (:instance pm-2-parsed-proof-shape
+                            (k (nth 2 (pm-pseudonym-setup (a7-cv-attribute view) params)))))
+           :in-theory (e/d (pm-verify mm-failp mm-canonical-scalar)
+                           (pm-2-verify-accepts pm-2-parsed-proof-shape
+                            pm-check-request pm-pseudonym-setup pm-parse-proof
+                            pm-recompute-t1 pm-recompute-t2
+                            pm-challenge mm-commitment-generators)))))
+
+(defthm pm-2-verify-output
+  (let* ((output (pm-verify ec view params proof own-id))
+         (setup (pm-pseudonym-setup (a7-cv-attribute view) params))
+         (parsed (pm-parse-proof proof (nth 2 setup)))
+         (nym (nth 1 parsed)))
+    (implies (not (mm-failp output))
+             (and (mm-octetsp output)
+                  (equal (len output) *mm-p-len*)
+                  (pm-nym-point-p nym)
+                  (equal output (mm-point-to-octets-e1 nym)))))
+  :rule-classes nil
+  :hints (("Goal"
+           :use (pm-2-verify-accepts
+                 (:instance pm-2-parsed-proof-shape
+                            (k (nth 2 (pm-pseudonym-setup (a7-cv-attribute view) params)))))
+           :in-theory (union-theories (theory 'minimal-theory)
+                                      '(mm-octetsp-of-point-to-octets-e1
+                                        mm-len-of-point-to-octets-e1)))))
 
 ;; ---------------------------------------------------------------------------------------------
 

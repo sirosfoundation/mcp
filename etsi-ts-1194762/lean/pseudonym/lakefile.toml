@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The SIROS Foundation
+# SPDX-License-Identifier: Apache-2.0
+name = "pseudonym"
+version = "0.1.0"
+defaultTargets = ["Pseudonym"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "socket"
+path = "../socket"
+
+[[lean_lib]]
+name = "Pseudonym"

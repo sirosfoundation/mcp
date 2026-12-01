@@ -6,3 +6,4 @@ import DeviceBinding.PointAddition
 import DeviceBinding.OnCurve
 import DeviceBinding.ScalarMultiplication
 import DeviceBinding.Batch
+import DeviceBinding.Link

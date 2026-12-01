@@ -3,7 +3,7 @@
 
 ; Annex A of ETSI TS 119 476-2, clause A.7.4 (the pseudonym plugin "pseudonym/1"): Table
 ; A.7.4.1-1, NymSeedEncode (A.7.4.2), encode_pseudonym_params, decode_pseudonym_params,
-; pseudonym_bases, pseudonym_setup, pseudonym_for (A.7.4.3), pseudonym_challenge (A.7.4.4),
+; pseudonym_scope, pseudonym_setup, pseudonym_for (A.7.4.3), pseudonym_challenge (A.7.4.4),
 ; proof encoding (A.7.4.5), PseudonymProve (A.7.4.6), PseudonymCheckRequest and
 ; PseudonymVerify (A.7.4.7). Definitions only.
 ;
@@ -29,7 +29,10 @@
 (defconst *pm-plugin-id* (mm-ascii "pseudonym/1"))
 (defconst *pm-type-nym-seed* (mm-ascii "nym-seed.issuer-known"))
 (defconst *pm-config-known-offender* (mm-ascii "known-offender-matching-ssc"))
-(defconst *pm-dst-op* (mm-ascii "ETSI-TS-119-476-2/BBS-CD/1/pseudonym/op"))
+(defconst *pm-nym-api-id*
+  (append *mm-ciphersuite-id* (mm-ascii "H2G_HM2S_PSEUDONYM_")))
+(defconst *pm-dst-z*
+  (append *pm-nym-api-id* (mm-ascii "VECT_NYM_SECRETS")))
 (defconst *pm-dst-challenge* (mm-ascii "ETSI-TS-119-476-2/BBS-CD/1/pseudonym/challenge"))
 (defconst *pm-dst-challenge-h2s* (mm-ascii "ETSI-TS-119-476-2/BBS-CD/1/pseudonym/challenge-h2s"))
 (defconst *pm-magic* (append (mm-ascii "PSN") (list 1)))
@@ -117,32 +120,33 @@
               (t (list config-id verifier-input)))))))
 
 ;; ---------------------------------------------------------------------------------------------
-;; A.7.4.3 pseudonym_bases(params, k)
-;;
-;;   IF k < 1 OR k > MAX_SEED_COUNT: RETURN INVALID
-;;   OP = ()
-;;   FOR i IN 0 UP TO k - 1
-;;     G = hash_to_curve_g1(params || u16(i), DST_OP)
-;;     IF G == Identity_G1: RETURN INVALID
-;;     OP.append(G)
-;;   RETURN OP
+;; A.7.4.3 pseudonym_scope(params). The context_id of CFRG per-verifier
+;; linkability draft -05 §§7 and 8.3 is the validated, encoded params.
+;; The coefficient count does not enter either hash input.
 
-(defun pm-bases-loop (params i k)
-  (declare (xargs :measure (nfix (- (nfix k) (nfix i)))))
-  (if (or (not (natp i)) (not (natp k)) (>= i k))
-      nil
-    (let ((g (mm-hash-to-curve-g1 (append params (a7-u16 i)) *pm-dst-op*)))
-      (if (equal g (mm-g1-identity))
-          :invalid
-        (let ((more (pm-bases-loop params (+ 1 i) k)))
-          (if (eq more :invalid)
-              :invalid
-            (cons g more)))))))
+(defun pm-pseudonym-scope (params)
+  (let ((op (mm-hash-to-curve-g1 params *pm-nym-api-id*))
+        (z (mm-hash-to-scalar params *pm-dst-z*)))
+    (if (equal op (mm-g1-identity))
+        :invalid
+      (list op z))))
 
-(defun pm-pseudonym-bases (params k)
-  (if (or (not (natp k)) (< k 1) (> k *pm-max-seed-count*))
-      :invalid
-    (pm-bases-loop params 0 k)))
+;; Coefficients are in ascending degree order. Horner evaluation reduces
+;; every step modulo r. The constant term has weight 1 even when z is zero.
+(defun pm-poly-eval (xs z)
+  (if (endp xs)
+      0
+    (mod (+ (ifix (car xs)) (* (ifix z) (pm-poly-eval (cdr xs) z))) *mm-r*)))
+
+(defun pm-polynomial-point (op z xs)
+  (mm-g1-mul op (pm-poly-eval xs z)))
+
+;; The curve model's fixed G1 generator interprets CFRG BP1. The profile's
+;; signature generator P1 (mm-g1-p1) is a separate curve-model constant.
+(defun pm-nym-point-p (nym)
+  (and (mm-g1p nym)
+       (not (equal nym (mm-g1-identity)))
+       (not (equal nym (mm-g1-gen)))))
 
 ;; ---------------------------------------------------------------------------------------------
 ;; A.7.4.3 pseudonym_setup(attribute, params)
@@ -156,9 +160,8 @@
 ;;   IF decoded is INVALID: RETURN INVALID
 ;;   (config_id, verifier_input) = decoded
 ;;   k = spec.count
-;;   OP = pseudonym_bases(params, k)
-;;   IF OP is INVALID: RETURN INVALID
-;;   RETURN (config_id, verifier_input, k, OP)
+;;   (OP, z) = pseudonym_scope(params), or RETURN INVALID
+;;   RETURN (config_id, verifier_input, k, OP, z)
 
 (defun pm-pseudonym-setup (attribute params)
   (if (not (eq (a7-attr-kind attribute) :scalars))
@@ -176,10 +179,10 @@
             (let* ((config-id (nth 0 decoded))
                    (verifier-input (nth 1 decoded))
                    (k (a7-spec-count spec))
-                   (ops (pm-pseudonym-bases params k)))
-              (if (eq ops :invalid)
+                   (scope (pm-pseudonym-scope params)))
+              (if (eq scope :invalid)
                   :invalid
-                (list config-id verifier-input k ops)))))))))
+                (list config-id verifier-input k (car scope) (cadr scope))))))))))
 
 ;; ---------------------------------------------------------------------------------------------
 ;; A.7.4.3 pseudonym_for(seeds, params)
@@ -189,10 +192,9 @@
 ;;   IF decode_pseudonym_params(params) is INVALID: RETURN INVALID
 ;;   FOR i IN 0 UP TO k - 1
 ;;     IF NOT canonical_scalar(seeds[i]) OR seeds[i] == 0: RETURN INVALID
-;;   OP = pseudonym_bases(params, k)
-;;   IF OP is INVALID: RETURN INVALID
-;;   nym = dot(OP, seeds)
-;;   IF nym == Identity_G1: RETURN INVALID
+;;   (OP, z) = pseudonym_scope(params), or RETURN INVALID
+;;   nym = OP * poly_eval(seeds, z)
+;;   IF nym == Identity_G1 OR nym == BP1: RETURN INVALID
 ;;   RETURN point_to_octets_E1(nym)
 
 (defun pm-nonzero-scalars-p (xs)
@@ -209,13 +211,13 @@
             (eq (pm-decode-params params) :invalid)
             (not (pm-nonzero-scalars-p seeds)))
         :invalid
-      (let ((ops (pm-pseudonym-bases params k)))
-        (if (eq ops :invalid)
+      (let ((scope (pm-pseudonym-scope params)))
+        (if (eq scope :invalid)
             :invalid
-          (let ((nym (mm-dot ops seeds)))
-            (if (equal nym (mm-g1-identity))
-                :invalid
-              (mm-point-to-octets-e1 nym))))))))
+          (let ((nym (pm-polynomial-point (car scope) (cadr scope) seeds)))
+            (if (pm-nym-point-p nym)
+                (mm-point-to-octets-e1 nym)
+              :invalid)))))))
 
 ;; ---------------------------------------------------------------------------------------------
 ;; A.7.4.4 pseudonym_challenge(env_context, name, params, D, nym, T1, T2)
@@ -300,7 +302,7 @@
           (if (eq nym-oct :invalid)
               :invalid
             (let ((nym (mm-decode-g1 nym-oct nil)))
-              (if (eq nym :invalid)
+              (if (or (eq nym :invalid) (equal nym (mm-g1-gen)))
                   :invalid
                 (mv-let (c-oct rest3)
                   (a7-read *mm-s-len* rest2)
@@ -356,7 +358,8 @@
         :invalid
       (let ((verifier-input (nth 1 setup))
             (k (nth 2 setup))
-            (ops (nth 3 setup)))
+            (op (nth 3 setup))
+            (z (nth 4 setup)))
         (if (or (not (equal verifier-input verifier-id))
                 (not (equal (len (a7-ci-messages input)) k)))
             :invalid
@@ -366,8 +369,8 @@
               (let* ((ms (nth 0 cms))
                      (ss (nth 1 cms))
                      (ds (nth 2 cms))
-                     (nym (mm-dot ops ms)))
-                (if (equal nym (mm-g1-identity))
+                     (nym (pm-polynomial-point op z ms)))
+                (if (not (pm-nym-point-p nym))
                     :invalid
                   (let ((commitment-gens (mm-commitment-generators *mm-api-id*)))
                     (if (mm-failp commitment-gens)
@@ -377,14 +380,16 @@
                              (as (mm-calculate-random-scalars k rng))
                              (bs (mm-calculate-random-scalars k (nthcdr k rng)))
                              (t1 (pm-commit-masks as bs y0 y1))
-                             (t2 (mm-dot ops as))
-                             (c (pm-challenge ec (a7-attr-name (a7-ci-attribute input))
-                                              params ds nym t1 t2)))
-                        (if (mm-failp c)
-                            c
-                          (let ((zm (pm-responses as c ms))
-                                (zs (pm-responses bs c ss)))
-                            (pm-proof-to-octets nym c zm zs)))))))))))))))
+                             (t2 (pm-polynomial-point op z as)))
+                        (if (equal t2 (mm-g1-identity))
+                            :invalid
+                          (let ((c (pm-challenge ec (a7-attr-name (a7-ci-attribute input))
+                                                 params ds nym t1 t2)))
+                            (if (mm-failp c)
+                                c
+                              (let ((zm (pm-responses as c ms))
+                                    (zs (pm-responses bs c ss)))
+                                (pm-proof-to-octets nym c zm zs)))))))))))))))))
 
 ;; ---------------------------------------------------------------------------------------------
 ;; A.7.4.7 PseudonymCheckRequest(attribute, params) [with own_id]
@@ -409,8 +414,8 @@
                      (mm-g1-mul (car ds) c))
           (pm-recompute-t1 (cdr ds) (cdr zm) (cdr zs) c y0 y1))))
 
-(defun pm-recompute-t2 (ops zm nym c)
-  (mm-g1-sub (mm-dot ops zm) (mm-g1-mul nym c)))
+(defun pm-recompute-t2 (op z zm nym c)
+  (mm-g1-sub (pm-polynomial-point op z zm) (mm-g1-mul nym c)))
 
 (defun pm-verify (ec view params proof own-id)
   (if (not (eq (pm-check-request (a7-cv-attribute view) params own-id) :valid))
@@ -419,7 +424,8 @@
       (if (eq setup :invalid)
           :invalid
         (let ((k (nth 2 setup))
-              (ops (nth 3 setup))
+              (op (nth 3 setup))
+              (z (nth 4 setup))
               (ds (a7-cv-commitments view)))
           (if (not (equal (len ds) k))
               :invalid
@@ -437,9 +443,11 @@
                     (let* ((y0 (nth 0 commitment-gens))
                            (y1 (nth 1 commitment-gens))
                            (t1 (pm-recompute-t1 ds zm zs c y0 y1))
-                           (t2 (pm-recompute-t2 ops zm nym c))
-                           (c2 (pm-challenge ec (a7-attr-name (a7-cv-attribute view))
-                                             params ds nym t1 t2)))
-                      (cond ((mm-failp c2) c2)
-                            ((not (equal c2 c)) :invalid)
-                            (t nym-oct)))))))))))))
+                           (t2 (pm-recompute-t2 op z zm nym c)))
+                      (if (equal t2 (mm-g1-identity))
+                          :invalid
+                        (let ((c2 (pm-challenge ec (a7-attr-name (a7-cv-attribute view))
+                                                params ds nym t1 t2)))
+                          (cond ((mm-failp c2) c2)
+                                ((not (equal c2 c)) :invalid)
+                                (t nym-oct)))))))))))))))

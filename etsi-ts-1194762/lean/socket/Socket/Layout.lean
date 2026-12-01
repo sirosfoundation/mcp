@@ -4,7 +4,7 @@ import Socket.Statements.S2Tree
 import Socket.Honest
 
 /-!
-# T0.1 A layout's proofs: types, completeness, plugin soundness (draft, M3 statement round)
+# T0.1 A layout's proofs: types, completeness, plugin soundness
 
 For a layout (`TreeLayout`, `Socket/Statements/S2Tree.lean`), per proof `lp`:
 - `StmtT`, `ProofT`: its statement and proof types (`Stmt i`, `Proof i` for a pair proof at entry

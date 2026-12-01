@@ -23,9 +23,11 @@ positional run of `lean/star` answers it unchanged.
 `k_r` and, per round, a compatibility relation with its bound `ell_r` (as `PairSlot`). A
 transcript tree (`TranscriptTree`) is a family of proofs indexed by paths
 `p : (r : Fin μ) → Fin (k r)` such that every proof passes `checks`, two proofs whose paths agree
-below round `r` have the same transcript up to round `r`, and two such proofs whose paths differ
-at round `r` have compatible round-`r` challenges. A tree gives a result that holds
-(`Meaning.Holds`, `Socket/Contract.lean`).
+below round `r` have the same transcript up to round `r`, two proofs whose paths agree through
+round `r` have the same round-`r` challenge (edge coherence: the challenge labels the edge), and
+two proofs whose paths agree below round `r` and differ at round `r` have compatible round-`r`
+challenges. This is the tree of Attema, Fehr and Klooß (edges labelled with challenges, pairwise
+compatible siblings). A tree gives a result that holds (`Meaning.Holds`, `Socket/Contract.lean`).
 
 `treeKappa`: the knowledge error of the interactive protocol,
 `1 − Π_r (1 − (k_r − 1)·ell_r / N)`; `treeSize`: `K = Π_r k_r`. Both enter the slot-3
@@ -66,13 +68,15 @@ structure TreeSlot (μ : ℕ) (Chal : Type) where
   round : Fin μ → PairSlot Chal
 
 /-- **A transcript tree** for statement `s`: proofs indexed by paths, sharing their transcript up
-to round `r` when their paths agree below `r`, with compatible round-`r` challenges when their
-paths differ at `r`. -/
+to round `r` when their paths agree below `r`, sharing their round-`r` challenge when their paths
+agree through `r`, with compatible round-`r` challenges when their paths agree below `r` and
+differ at `r`. -/
 def TranscriptTree {μ : ℕ} {Stmt Proof Chal : Type} {Pre : Fin μ → Type}
     (tf : TreeFS μ Stmt Proof Chal Pre) (ts : TreeSlot μ Chal) (s : Stmt)
     (t : ((r : Fin μ) → Fin (ts.arity r)) → Proof) : Prop :=
   (∀ p, tf.checks s (t p) = true) ∧
   (∀ p p' (r : Fin μ), (∀ r' < r, p r' = p' r') → tf.pre r s (t p) = tf.pre r s (t p')) ∧
+  (∀ p p' (r : Fin μ), (∀ r' ≤ r, p r' = p' r') → tf.chal r s (t p) = tf.chal r s (t p')) ∧
   (∀ p p' (r : Fin μ), (∀ r' < r, p r' = p' r') → p r ≠ p' r →
     (ts.round r).compat (tf.chal r s (t p)) (tf.chal r s (t p')) = true)
 

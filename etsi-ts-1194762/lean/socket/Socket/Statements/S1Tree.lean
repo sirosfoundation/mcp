@@ -4,7 +4,7 @@ import Socket.Layout
 import Socket.HonestTree
 
 /-!
-# T0.8 S1 for a mixed layout: statement (draft, M3 statement round)
+# T0.8 S1 for a mixed layout: statement
 
 The honest presentation for a layout `Lay` (`HonestL S Lay`): one prover per proof of the layout,
 with its types (`LayoutProof.StmtT`, `ProofT`); a tree proof's prover makes its `μ` round
@@ -51,7 +51,7 @@ def HonestL.AssembleOK {S : StarSetting M Stmt Proof Commit H Chal Out}
           h.stmt t (h.pub req cred o) ∧
         (Lay.proof t).proofAt S (h.assemble (h.pub req cred o) πs) = πs t
 
-/-- **(S1_T) Completeness for a mixed layout** (top; draft; see the module docstring). -/
+/-- **(S1_T) Completeness for a mixed layout** (top; see the module docstring). -/
 def s1TreeStatement (S : StarSetting M Stmt Proof Commit H Chal Out)
     (Lay : TreeLayout M Chal Out n) (h : HonestL S Lay) (hin : (t : Fin n) → (Lay.proof t).Hin H)
     (δ : Fin n → ℝ≥0∞) : Prop :=

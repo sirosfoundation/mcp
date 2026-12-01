@@ -4,7 +4,7 @@ import Socket.Statements.S2TreeJoint
 import Socket.Statements.UnforgeGame
 
 /-!
-# T0.4 The unforgeability game for a mixed layout (draft, M3 statement round)
+# T0.4 The unforgeability game for a mixed layout
 
 The two-phase game of `Socket/Statements/UnforgeGame.lean` (issuance before the request nonce, in
 the random-oracle model), for a socket with tree plugins (`LayoutSocket`):

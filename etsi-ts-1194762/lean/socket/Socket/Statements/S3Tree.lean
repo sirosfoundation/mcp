@@ -5,7 +5,7 @@ import Socket.RoundProver
 import Socket.Statements.S3
 
 /-!
-# T0.9 S3 with multi-round provers: statements (draft, M3 statement round)
+# T0.9 S3 with multi-round provers: statements
 
 **(S3_T) `s3TreeStatement`** (top): (S3) for an honest presentation with one prover per proof
 (`HonestT`, `Socket/HonestTree.lean`), so a tree plugin's `μ`-round prover is one proof. The game
@@ -31,7 +31,7 @@ namespace Socket
 
 variable {H Chal : Type} [DecidableEq H] [SampleableType Chal]
 
-/-- **From the `μ`-round contract form to the forms for each oracle state** (draft). -/
+/-- **From the `μ`-round contract form to the forms for each oracle state**. -/
 def privOfChallengeTreeStatement {μ : ℕ} {Stmt Wit Resp Proof : Type} {Pre : Fin μ → Type}
     (rp : RoundProver μ Stmt Wit Pre Chal Resp Proof) (relB : Stmt → Wit → Bool)
     (hin : (r : Fin μ) → Stmt → Pre r → H) : Prop :=
@@ -70,7 +70,7 @@ noncomputable def unlinkAdvT (h : HonestT n PStmt PProof H Chal Out)
       Pr{let b ← unlinkExpT h Adm A true}[b = true]) +
   (Pr{let b ← unlinkExpT h Adm A true}[b = true] - Pr{let b ← unlinkExpT h Adm A false}[b = true])
 
-/-- **(S3_T) Unlinkability, oracle form, one prover per proof** (top; draft). -/
+/-- **(S3_T) Unlinkability, oracle form, one prover per proof** (top). -/
 def s3TreeStatement (h : HonestT n PStmt PProof H Chal Out)
     (Adm : h.Req → h.Cred → h.Cred → Prop) (priv : Fin n → PrivKind) (Qp : ℕ) : Prop :=
   (∀ t, (priv t).Holds (h.rel t) (h.prover t)) →

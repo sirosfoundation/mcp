@@ -3,7 +3,7 @@
 import Socket.Honest
 
 /-!
-# T0.7 The honest presentation, one prover per proof (draft, M3 statement round)
+# T0.7 The honest presentation, one prover per proof
 
 `Honest S` (`Socket/Honest.lean`) has one prover per **entry** of the star setting, with the
 entry's types. A tree plugin is **one** prover that fills `μ` entries. `HonestT n PStmt PProof`

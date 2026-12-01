@@ -1,7 +1,7 @@
 # Copyright (c) 2026 The SIROS Foundation
 # SPDX-License-Identifier: Apache-2.0
 # top theorems (fully qualified); a missing one is reported PENDING (check-socket.sh exits 3).
-# Phase 0: statements only (…Statement definitions exist; no theorem is proved yet).
+# The statements are in Socket.lean and Socket/ (Statements/), the theorems in Socket/Proofs/.
 # S2, pair slots (Socket/Statements/S2Pair.lean): M1, WP2a
 Socket.compatTableLemma        # compatTableStatement (T′): compatibility and PosMult d
 Socket.socketExtraction        # socketExtractionStatement S κ d ℓ (X′): ε − d(q+m)ℓ/N
@@ -23,16 +23,18 @@ Socket.s3                      # s3Statement h Adm priv Qp (S3): oracle form, q_
 Socket.s3Prime                 # s3PrimeStatement Z ζ β Qp (S3′): simulation, programming term
 # slot 3 (Socket/Statements/S2Tree.lean): M3, WP2c
 # Socket.treeExtraction        # superseded (cost mis-specified), see Socket.treeExtractionK'
-# M3 statement round (drafts): mixed layouts and multi-round provers
+# M3: mixed layouts and multi-round provers
 Socket.jointTree               # jointTreeStatement X (J_T): pairs and trees give the joint conclusion
-Socket.s2Tree                  # s2TreeStatement X ℓ (S2_T): option (a)
+Socket.s2Tree                  # s2TreeStatement X ℓ (S2_T): option (a), with treeExtractor
 # the cost in K′ (Socket/Statements/TreeK.lean): supersede XT and U_T
-Socket.treeExtractionK'        # treeExtractionStatementK' S Lay ℓ (XT′)
-Socket.unforgeTreeK'           # unforgeTreeStatementK' X … (U_T′)
+Socket.treeExtractionK'        # treeExtractionStatementK' S Lay ℓ (XT′): treeExtractor
+Socket.treeExtractorSound      # treeExtractorSoundStatement S Lay ℓ (S′_T): outputs are right
+Socket.unforgeTreeK'           # unforgeTreeStatementK' X … (U_T′): reductions on treeExtractor
 # Socket.unforgeTree          # superseded (cost mis-specified), see Socket.unforgeTreeK'
 # option (c): one-round trees (Socket/Statements/TreeOneRound.lean)
-Socket.xtOneRound              # xtOneRoundStatement S Lay ℓ (XT₁): (XT) for one-round trees
-Socket.s2TreeOneRound          # s2TreeOneRoundStatement X ℓ (S2_T₁)
+Socket.xtOneRound              # xtOneRoundStatement S Lay ℓ (XT₁): (XT′) for treeAlg, one round
+Socket.treeAlgSound            # treeAlgSoundStatement S Lay ℓ (S′_T₁): outputs of treeAlg are right
+Socket.s2TreeOneRound          # s2TreeOneRoundStatement X ℓ (S2_T₁): (S2_T) for treeAlg
 Socket.unforgeTreeOneRound     # unforgeTreeOneRoundStatement X … (U_T₁)
 Socket.s1Tree                  # s1TreeStatement S Lay h hin δ (S1_T): one prover per proof
 Socket.privOfChallengeTree     # privOfChallengeTreeStatement rp relB hin: μ-round contract form

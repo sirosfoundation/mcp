@@ -4,7 +4,7 @@ import Socket.Statements.S2Pair
 import Socket.Slot.Tree
 
 /-!
-# S0.11 S2 for the tree slot (slot 3): statements (draft; proved in M3)
+# S0.11 S2 for the tree slot (slot 3): statements
 
 **Layout.** The proofs of a presentation are entries of Theorem A's star setting
 `S : StarSetting M …`, one entry per hash query: a pair-slot proof is one entry, a slot-3 proof
@@ -12,10 +12,11 @@ with `μ` rounds is `μ` entries (`TreeFS.round`, `Socket/Slot/Tree.lean`). `Tre
 `n` proofs: proof `t` is either `.pair i` (entry `i`, with its pair slot) or `.tree μ rnd ts`
 (rounds at entries `rnd r`, with the arities and per-round compatibilities `ts`).
 
-**The extractor.** For the tree slot the extractor is stated **black-box**: a rerun algorithm
-`E` over Theorem A's positional reruns, fixed before the prover (`∃ E, ∀ P`), run under the
-fixed-tape reset policy. M3 gives it concretely (a star of transcript trees, in the manner of
-Attema, Fehr and Klooß's multi-round Fiat–Shamir extractor); the statement does not change.
+**The extractor.** (XT) states the extractor **black-box**: a rerun algorithm `E` over
+Theorem A's positional reruns, fixed before the prover (`∃ E, ∀ P`), run under the fixed-tape
+reset policy. (XT) is superseded by (XT′) (`Socket/Statements/TreeK.lean`), which names the
+extractor (`treeExtractor`, `Socket/TreeExtractor.lean`: a star of transcript trees, in the
+manner of Attema, Fehr and Klooß's multi-round Fiat–Shamir extractor) and corrects the cost.
 
 **(XT) `treeExtractionStatement`**, for a layout with `M` entries, a prover with at most `q` hash
 queries and `N = |Chal|`:
@@ -108,7 +109,7 @@ def LayoutProof.Consistent {Chal Out : Type} (S : StarSetting M Stmt Proof Commi
 
 variable [DecidableEq H] [DecidableEq Chal] [Fintype Chal] [Inhabited Chal] [SampleableType Chal]
 
-/-- **(XT) The joint extraction with transcript trees** (draft; proved in M3). For every `q`
+/-- **(XT) The joint extraction with transcript trees**. For every `q`
 there is one black-box rerun algorithm `E`, fixed before the prover, such that for every prover
 with at most `q` hash queries, under the fixed-tape reset policy:
 - `ε − (q + M)·Σ_t κ_t ≤ Pr[E returns o and witnesses with ok o and every proof's witnesses

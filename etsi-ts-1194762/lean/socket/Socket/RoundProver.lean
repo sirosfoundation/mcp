@@ -3,7 +3,7 @@
 import Socket.Honest
 
 /-!
-# T0.6 The contract's form for multi-round provers (draft, M3 statement round)
+# T0.6 The contract's form for multi-round provers
 
 `EntryProver` (`Socket/Prover.lean`) is one round: commit, one challenge, respond or abort. A tree
 plugin's prover has `μ` rounds, one hash query each. **`RoundProver`** is its contract form:

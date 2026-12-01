@@ -4,7 +4,7 @@ import Socket.Statements.S3Tree
 import Socket.Statements.S3Prime
 
 /-!
-# T0.10 S3′ with multi-round provers: statement (draft, M3 statement round)
+# T0.10 S3′ with multi-round provers: statement
 
 As (S3′) (`Socket/Statements/S3Prime.lean`), for an honest presentation with one prover per proof
 (`HonestT`). **Setup** (`ZKSetupT h`): as `ZKSetup`, and per proof `t`:
@@ -99,7 +99,7 @@ noncomputable def ZKSetupT.zkExp (Z : ZKSetupT h) (A : ZKAdv H Chal Z.PK h.Req Z
   let (b', _) ← (simulateQ (roImplWith (Z.zkImpl k b)) (A.run (Z.pk k))).run (fun _ => none)
   pure b'
 
-/-- **(S3′_T) Simulation zero knowledge with multi-round provers** (top; draft). -/
+/-- **(S3′_T) Simulation zero knowledge with multi-round provers** (top). -/
 def s3PrimeTreeStatement (Z : ZKSetupT h) (ζ : Fin n → ℝ≥0∞)
     (β : (t : Fin n) → Fin (Z.μ t) → ℝ≥0∞) (Qp : ℕ) : Prop :=
   (∀ t, h.prover t = (Z.rp t).prove (Z.hin t)) →

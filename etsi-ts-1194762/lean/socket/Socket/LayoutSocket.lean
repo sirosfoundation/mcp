@@ -4,7 +4,7 @@ import Socket.Layout
 import Socket.Setting
 
 /-!
-# T0.2 The socket of a presentation with a mixed layout (draft, M3 statement round)
+# T0.2 The socket of a presentation with a mixed layout
 
 `LayoutSocket`: as `PairSocket` (`Socket/Setting.lean`), but each of the `P` plugins is a proof of
 a layout (`plug p : LayoutProof`): a pair proof at an entry, or a tree proof whose rounds are

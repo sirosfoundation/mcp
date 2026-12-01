@@ -13,6 +13,8 @@ import Socket.Slot.Tree
 import Socket.Statements.S1
 import Socket.Statements.S2Pair
 import Socket.Statements.S2Tree
+import Socket.TreeAlg
+import Socket.TreeExtractor
 import Socket.Statements.UnforgeGame
 import Socket.Statements.Unforge
 import Socket.Statements.S3

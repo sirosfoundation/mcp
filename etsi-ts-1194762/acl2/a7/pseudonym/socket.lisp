@@ -42,6 +42,7 @@
          (not (mm-failp (mm-commitment-generators *mm-api-id*)))
          (mm-octetsp proof)
          (not (eq pr :invalid))
+         (not (equal (nth 2 fm) (mm-g1-identity)))
          (pm-binding-ok ec (a7-attr-name (a7-cv-attribute view)) params ds
                         (nth 0 fm) (nth 1 fm) (nth 2 fm)))))
 

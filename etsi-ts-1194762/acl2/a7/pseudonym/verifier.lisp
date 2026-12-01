@@ -13,7 +13,8 @@
 ;; The first message recomputed by PseudonymVerify: nym, T1, and T2.
 (defun pm-first-message (view params parsed)
   (let* ((setup (pm-pseudonym-setup (a7-cv-attribute view) params))
-         (ops (nth 3 setup))
+         (op (nth 3 setup))
+         (z (nth 4 setup))
          (gens (mm-commitment-generators *mm-api-id*))
          (nym (nth 1 parsed))
          (c (nth 2 parsed))
@@ -21,7 +22,7 @@
          (zs (nth 4 parsed)))
     (list nym
           (pm-recompute-t1 (a7-cv-commitments view) zm zs c (nth 0 gens) (nth 1 gens))
-          (pm-recompute-t2 ops zm nym c))))
+          (pm-recompute-t2 op z zm nym c))))
 
 (defun pm-envelope-check-request (pid attr params own-id)
   (if (equal pid *pm-plugin-id*)

@@ -6,8 +6,9 @@
 ; checks and first-message conditions of CD-10 and PM-4 respectively. These
 ; are the joint-extraction premise. Both first proofs are the presentation's.
 ; The result includes CD-10's three alternatives and either agreement between
-; the accepted nym and the signature extraction at the schema-designated
-; positions, or an explicit CD-3 discrete logarithm of Y_0 to base Y_1.
+; the accepted nym and the polynomial of the signature extraction at the
+; schema-designated positions, together with equality of every extracted
+; coefficient, or an explicit CD-3 discrete logarithm of Y_0 to base Y_1.
 ; No issuance record or seed-encoding validity is inferred from an arbitrary
 ; proof: PM-4 only requires the extracted seeds to be canonical scalars.
 
@@ -27,7 +28,7 @@
                            mm-disclosure-indexes mm-commitment-generators (:e mm-commitment-generators)
                            mm-octets-to-pubkey cd10-checks-and-pairing cd10-init-res octets-to-proof
                            cd10-extract-m cd10-extract-s cd10-full-scalars cd3-extract
-                           cd10-alternatives mm-messages-to-scalars mm-dot
+                           cd10-alternatives mm-messages-to-scalars pm-polynomial-point-cons
                            pm-verify pm-check-request pm-pseudonym-setup pm-parse-proof
                            pm-challenge pm-commitments-match-p pm-recompute-t1 pm-recompute-t2
                            pm-extract-scalars pm-tuple-p pm-1-setup-shape pm-6-encode-parse
@@ -40,13 +41,15 @@
   (let* ((setup (pm-pseudonym-setup (a7-cv-attribute view) params))
          (k (nth 2 setup))
          (pr (pm-parse-proof proof k))
-         (pr2 (pm-parse-proof proof2 k)))
+         (pr2 (pm-parse-proof proof2 k))
+         (fm (pm-first-message view params pr)))
     (and (not (eq setup :invalid))
          (equal (len (a7-cv-commitments view)) k)
          (not (mm-failp (mm-commitment-generators *mm-api-id*)))
          (mm-octetsp proof) (mm-octetsp proof2)
          (not (eq pr :invalid)) (not (eq pr2 :invalid))
-         (equal (pm-first-message view params pr) (pm-first-message view params pr2))
+         (not (equal (nth 2 fm) (mm-g1-identity)))
+         (equal fm (pm-first-message view params pr2))
          (not (equal (nth 2 pr) (nth 2 pr2))))))
 
 (defun pm-bbs-pair-p (pk proof proof2 header ph values cms types states)
@@ -63,11 +66,12 @@
     (cd10-full-scalars ds d-idx (cd10-extract-m (octets-to-proof proof)
                                               (octets-to-proof proof2)) l)))
 
+(defun pm-pair-extracted-seeds (pr pr2)
+  (pm-extract-scalars (nth 3 pr) (nth 3 pr2) (nth 2 pr) (nth 2 pr2)))
+
 (defun pm-opening-dlog (pr pr2 ms-bbs ss-bbs)
-  (let* ((c (nth 2 pr))
-         (c2 (nth 2 pr2))
-         (ms (pm-extract-scalars (nth 3 pr) (nth 3 pr2) c c2))
-         (ss (pm-extract-scalars (nth 4 pr) (nth 4 pr2) c c2)))
+  (let ((ms (pm-pair-extracted-seeds pr pr2))
+        (ss (pm-extract-scalars (nth 4 pr) (nth 4 pr2) (nth 2 pr) (nth 2 pr2))))
     (cd3-extract ms ss ms-bbs ss-bbs)))
 
 ;; Collect the BBS openings at position(c_idx, j), in the view's order.
@@ -135,7 +139,8 @@
  (defthm pm-view-opening-agreement
    (let* ((setup (pm-pseudonym-setup (a7-cv-attribute view) params))
           (k (nth 2 setup))
-          (ops (nth 3 setup))
+          (op (nth 3 setup))
+          (z (nth 4 setup))
           (gens (mm-commitment-generators *mm-api-id*))
           (y0 (nth 0 gens))
           (y1 (nth 1 gens))
@@ -148,7 +153,8 @@
                    (mm-valid-scalars ms-bbs) (mm-valid-scalars ss-bbs)
                    (pm-commitments-match-p ds ms-bbs ss-bbs y0 y1))
               (or (equal (mm-g1-mul y1 (pm-opening-dlog pr pr2 ms-bbs ss-bbs)) y0)
-                  (equal (mm-dot ops ms-bbs) (nth 1 pr)))))
+                  (and (equal (pm-pair-extracted-seeds pr pr2) ms-bbs)
+                       (equal (pm-polynomial-point op z ms-bbs) (nth 1 pr))))))
    :rule-classes nil
    :hints (("Goal"
             :use ((:instance pm-1-setup-shape (attribute (a7-cv-attribute view)))
@@ -161,7 +167,8 @@
                              (y0 (nth 0 (mm-commitment-generators *mm-api-id*)))
                              (y1 (nth 1 (mm-commitment-generators *mm-api-id*)))
                              (ds (a7-cv-commitments view))
-                             (ops (nth 3 (pm-pseudonym-setup (a7-cv-attribute view) params)))
+                             (op (nth 3 (pm-pseudonym-setup (a7-cv-attribute view) params)))
+                             (z (nth 4 (pm-pseudonym-setup (a7-cv-attribute view) params)))
                              (nym (nth 1 (pm-parse-proof proof
                                         (nth 2 (pm-pseudonym-setup (a7-cv-attribute view) params)))))
                              (c (nth 2 (pm-parse-proof proof
@@ -176,18 +183,22 @@
                                          (nth 2 (pm-pseudonym-setup (a7-cv-attribute view) params)))))
                              (zs2 (nth 4 (pm-parse-proof proof2
                                           (nth 2 (pm-pseudonym-setup (a7-cv-attribute view) params)))))))
-            :in-theory (e/d (pm-proof-pair-p pm-first-message pm-opening-dlog pm-tuple-p)
+            :in-theory (e/d (pm-proof-pair-p pm-first-message pm-opening-dlog
+                             pm-pair-extracted-seeds pm-tuple-p pm-nym-point-p
+                             mm-canonical-scalar)
                             (mm-octetsp))))))
 
 (local
  (in-theory (disable pm-proof-pair-p pm-bbs-pair-p pm-first-message
-                     pm-extracted-bbs-messages pm-opening-dlog ev-at-positions mm-select)))
+                     pm-extracted-bbs-messages pm-pair-extracted-seeds pm-opening-dlog
+                     ev-at-positions mm-select)))
 
 (local
  (defthm pm-top-core
    (let* ((setup (pm-pseudonym-setup (a7-cv-attribute view) params))
           (k (nth 2 setup))
-          (ops (nth 3 setup))
+          (op (nth 3 setup))
+          (z (nth 4 setup))
           (gens (mm-commitment-generators *mm-api-id*))
           (pr (pm-parse-proof pp k))
           (pr2 (pm-parse-proof pp2 k))
@@ -204,7 +215,8 @@
                                       (dlog2 (mm-octets-to-pubkey pk)))
                    (or (equal (mm-g1-mul (nth 1 gens) (pm-opening-dlog pr pr2 ms-bbs ss-bbs))
                               (nth 0 gens))
-                       (equal (mm-dot ops ms-bbs) (nth 1 pr))))))
+                       (and (equal (pm-pair-extracted-seeds pr pr2) ms-bbs)
+                            (equal (pm-polynomial-point op z ms-bbs) (nth 1 pr)))))))
    :rule-classes nil
    :hints (("Goal"
             :use (dt-bbs-alternatives pm-bbs-view-openings
@@ -324,8 +336,10 @@
                                       (dlog2 (mm-octets-to-pubkey pk)))
                    (or (equal (mm-g1-mul (nth 1 gens) (pm-opening-dlog pr pr2 ms-bbs ss-bbs))
                               (nth 0 gens))
-                       (equal (pm-verify ec view params pp own-id)
-                              (mm-point-to-octets-e1 (mm-dot (nth 3 setup) ms-bbs)))))))
+                       (and (equal (pm-pair-extracted-seeds pr pr2) ms-bbs)
+                            (equal (pm-verify ec view params pp own-id)
+                                   (mm-point-to-octets-e1
+                                    (pm-polynomial-point (nth 3 setup) (nth 4 setup) ms-bbs))))))))
    :rule-classes nil
    :hints (("Goal" :use (pm-top-core (:instance pm-accepted-encoding (proof pp)))
             :in-theory (union-theories (theory 'minimal-theory) '(pm-proof-pair-p))))))
@@ -384,8 +398,10 @@
                                       (dlog2 (mm-octets-to-pubkey pk)))
                    (or (equal (mm-g1-mul (nth 1 gens) (pm-opening-dlog pr pr2 ms-bbs ss-bbs))
                               (nth 0 gens))
-                       (equal (nth p (nth 1 answer))
-                              (mm-point-to-octets-e1 (mm-dot (nth 3 setup) ms-bbs))))))))
+                       (and (equal (pm-pair-extracted-seeds pr pr2) ms-bbs)
+                            (equal (nth p (nth 1 answer))
+                                   (mm-point-to-octets-e1
+                                    (pm-polynomial-point (nth 3 setup) (nth 4 setup) ms-bbs)))))))))
   :rule-classes nil
   :hints (("Goal"
            :use (pm-presentation-acceptance pm-presentation-pseudonym-output

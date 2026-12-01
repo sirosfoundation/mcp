@@ -13,6 +13,7 @@ import Socket.Proofs.Priv.Stat
 import Socket.Proofs.Derived.Bridge
 import Socket.Proofs.S3.Theorem
 import Socket.Proofs.ZK.Theorem
+import Socket.Proofs.ZKT.Theorem
 import Socket.Proofs.Tree.Joint
 import Socket.Proofs.Tree.PrivPerfect
 import Socket.Proofs.Tree.StatTree

@@ -13,10 +13,13 @@ import Mathlib.Tactic.Ring
 /-!
 # Pseudonym observations after discrete logarithms
 
-The scalar model starts with logged pseudonyms and bases whose discrete logarithms to
+The polynomial profile uses the rank and fiber lemmas here through `Pseudonym.PolynomialThreshold`.
+The independent-row probabilities describe the earlier indexed-base construction.
+
+That scalar model starts with logged pseudonyms and bases whose discrete logarithms to
 one generator are known. An observation is a row of base logarithms and its dot product
 with the seed. A fresh ideal row is uniform on the full product of field elements, so
-its coordinates are independent. The profile admits only rows with nonzero coordinates
+its coordinates are independent. The indexed-base profile admits only rows with nonzero coordinates
 and nonzero true pseudonym logarithm, and only seeds with nonzero coordinates.
 
 The probability results fix the two seeds before drawing the fresh row. Conditioning

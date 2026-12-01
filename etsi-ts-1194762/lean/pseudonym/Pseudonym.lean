@@ -5,3 +5,4 @@ import Pseudonym.UnlinkabilityDDH
 import Pseudonym.SocketInstantiation
 import Pseudonym.ThresholdBounds
 import Pseudonym.PolynomialThreshold
+import Pseudonym.PolynomialAgreement

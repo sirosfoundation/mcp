@@ -84,6 +84,13 @@ private def requiredTheorems : List (Name × List Name) :=
       `Pseudonym.UnlinkabilityDDH.Polynomial.pm_ddh_users,
       `Pseudonym.UnlinkabilityDDH.Polynomial.pm_ddh_users_accepted,
       `Pseudonym.UnlinkabilityDDH.Polynomial.pm_ddh_users_bound]),
+   (`Pseudonym.PolynomialAgreement, [
+      `Pseudonym.polynomialValue_eq_eval,
+      `Pseudonym.Statement.output_eq_eval_smul,
+      `Pseudonym.Statement.normalized_output_log_iff,
+      `Pseudonym.normalized_nym_log_iff,
+      `Pseudonym.ddh_seedValue_eq_eval,
+      `Pseudonym.ddh_realView_pseudonym_eq_eval_smul]),
    (`Pseudonym.SocketInstantiation, [
       `Pseudonym.scopedPairSound,
       `Pseudonym.signedNym_of_pairs,
@@ -155,3 +162,6 @@ private def ownerModule (env : Environment) (decl : Name) : Option Name := do
 
 #print axioms Pseudonym.UnlinkabilityDDH.Polynomial.pm_ddh_accepted
 #print axioms Pseudonym.UnlinkabilityDDH.Polynomial.pm_ddh_users_bound
+
+#print axioms Pseudonym.normalized_nym_log_iff
+#print axioms Pseudonym.ddh_realView_pseudonym_eq_eval_smul

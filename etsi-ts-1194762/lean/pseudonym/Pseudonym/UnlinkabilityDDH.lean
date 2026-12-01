@@ -13,10 +13,13 @@ import Mathlib.Tactic.Ring
 /-!
 # PM-DDH: classical unlinkability of pseudonym outputs
 
-One honestly sampled, hidden seed vector is shared across a finite, fixed set of distinct
+The current polynomial proof is in the `Polynomial` namespace below. It reuses the
+two-mask DDH argument developed for the indexed-base construction in the first part of this file.
+
+In the indexed-base model, one honestly sampled, hidden seed vector is shared across a finite, fixed set of distinct
 verifier scopes. A public random-oracle table has one row per scope and one entry per seed
 coordinate. Table indices stand for the distinct domain-separated inputs
-`(DST_OP, params ++ u16(i))` of A.7.4.3. Repeated reads of a scope use the same row
+`(DST_OP, params ++ u16(i))` of the earlier A.7.4.3 proposal. Repeated reads of a scope use the same row
 and the same output. A distinguisher can choose its reads adaptively within that fixed
 table. The theorem concerns this table and the pseudonym outputs only. Concrete
 hash-to-curve behavior, seed sampling bias, runtime bounds and presentation transcripts

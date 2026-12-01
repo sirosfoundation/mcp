@@ -1,30 +1,22 @@
 ; Copyright (c) 2026 The SIROS Foundation
 ; SPDX-License-Identifier: Apache-2.0
 
-; PM-5: fixed-challenge honest-verifier zero knowledge (bijection) of the pseudonym plugin
-; "pseudonym/1" (Annex A clauses A.7.4.6, A.7.4.7 and A.7.4.8.1; model.lisp); RP-5 and NP-2
-; analogue.
+; PM-5: fixed-challenge honest-verifier zero knowledge conditioned on accepted
+; masks for pseudonym/1 (Annex A clauses A.7.4.6 to A.7.4.8.1).
 ;
-; Statement:
-;  Fix k >= 1, generators Y_0, Y_1 in G1, bases OP_0..OP_(k-1) in G1, canonical seed vector
-;  ms = (m_0..m_(k-1)), canonical openings ss = (s_0..s_(k-1)), commitments
-;  D_i = Y_0 * m_i + Y_1 * s_i, pseudonym nym = dot(OP, ms), and a canonical challenge c.
-;  Define:
-;    - pm-phi(as, bs, ms, ss, c) = (pm-responses(as, c, ms), pm-responses(bs, c, ss))
-;    - pm-psi(zm, zs, ms, ss, c) = (pm-unmask(zm, c, ms), pm-unmask(zs, c, ss))
-;  where pm-unmask computes (z_i - c * x_i) mod r.
-;  Then:
-;   (a) pm-phi and pm-psi are mutual inverses between Z_r^k x Z_r^k and Z_r^k x Z_r^k
-;       (pm-5-bijection);
-;   (b) for every (zm, zs) in Z_r^k x Z_r^k, letting (as, bs) = pm-psi(zm, zs, ms, ss, c),
-;       the verifier-recomputed first messages equal the prover first messages for (as, bs):
-;         pm-recompute-t1(ds, zm, zs, c, Y_0, Y_1) = pm-commit-masks(as, bs, Y_0, Y_1)
-;         pm-recompute-t2(ops, zm, nym, c)         = dot(ops, as)
-;       (pm-5-sim-transcript).
+; Fix the ordered commitments D_i = Y_0 * m_i + Y_1 * s_i, one scope point
+; OP, the scalar evaluation point z, the admissible nym = OP * poly_eval(m,z)
+; and a canonical challenge c. Accepted masks have a nonidentity
+; Ut = OP * poly_eval(a,z). Accepted responses have a nonidentity
+; Uv = OP * poly_eval(z_m,z) - nym*c. The response filter uses public data.
 ;
-; Scope: ideal uniform masks (a, b) in Z_r^k x Z_r^k for fixed challenge c; the modulo-r
-; reduction statistical distance of calculate_random_scalars (~2^-131.2 per scalar) and the
-; Fiat-Shamir step are handled separately (clause A.9.5 and lean/pseudonym).
+; The affine response map and its inverse give a bijection between these
+; two domains (pm-5-bijection). On accepted responses the verifier
+; recomputes the prover's first messages (pm-5-sim-transcript).
+;
+; The bijection concerns ideal uniform masks, conditioned on passing the
+; mask check at fixed c. The sampler's modulo-r bias and the Fiat-Shamir
+; step are treated separately (clause A.9.5 and lean/pseudonym).
 
 (in-package "ETSI-CD")
 
@@ -57,6 +49,14 @@
        (true-listp (nth 1 pair))
        (mm-valid-scalars (nth 1 pair))
        (equal (len (nth 1 pair)) k)))
+
+(defun pm-accepted-mask-p (k op z pair)
+  (and (pm-rand-pair-p k pair)
+       (not (equal (pm-polynomial-point op z (nth 0 pair)) (mm-g1-identity)))))
+
+(defun pm-accepted-response-p (k op z nym c pair)
+  (and (pm-rand-pair-p k pair)
+       (not (equal (pm-recompute-t2 op z (nth 0 pair) nym c) (mm-g1-identity)))))
 
 ;; ---------------------------------------------------------------------------------------------
 ;; Modular scalar inverse identities
@@ -119,9 +119,10 @@
    :hints (("Goal" :induct (pm-unmask zs c xs)))))
 
 ;; ---------------------------------------------------------------------------------------------
-;; PM-5 (a): Exact bijection on Z_r^k x Z_r^k
+;; The affine scalar inverse on the ambient domain.
 
-(defthm pm-5-bijection
+(local
+ (defthm pm-mask-response-affine-inverse
   (implies (and (natp k)
                 (true-listp ms) (mm-valid-scalars ms) (equal (len ms) k)
                 (true-listp ss) (mm-valid-scalars ss) (equal (len ss) k)
@@ -138,7 +139,48 @@
                                              (nth 1 (pm-psi (nth 0 z) (nth 1 z) ms ss c))
                                              ms ss c)
                                      z)))))
-  :hints (("Goal" :in-theory (enable pm-phi pm-psi pm-rand-pair-p mm-canonical-scalar))))
+  :hints (("Goal" :in-theory (enable pm-phi pm-psi pm-rand-pair-p mm-canonical-scalar)))))
+
+(local
+ (defthm pm-sim-recompute-t2
+   (implies (and (mm-g1p op) (integerp z)
+                 (true-listp zm) (mm-valid-scalars zm)
+                 (integer-listp ms)
+                 (integerp c)
+                 (equal (len zm) (len ms)))
+            (equal (pm-recompute-t2 op z zm (pm-polynomial-point op z ms) c)
+                   (pm-polynomial-point op z (pm-unmask zm c ms))))
+   :hints (("Goal" :use ((:instance pm-recompute-t2-of-honest (as (pm-unmask zm c ms))))
+            :in-theory (disable pm-recompute-t2-of-honest pm-recompute-t2 pm-unmask
+                                pm-polynomial-point-cons)))))
+
+;; PM-5 (a): The response maps preserve the nonidentity first-message domains.
+(defthm pm-5-bijection
+  (let* ((nym (pm-polynomial-point op z ms))
+         (phi (pm-phi (nth 0 u) (nth 1 u) ms ss c))
+         (psi (pm-psi (nth 0 responses) (nth 1 responses) ms ss c)))
+    (implies (and (natp k)
+                  (mm-g1p op) (mm-canonical-scalar z)
+                  (true-listp ms) (mm-valid-scalars ms) (equal (len ms) k)
+                  (true-listp ss) (mm-valid-scalars ss) (equal (len ss) k)
+                  (mm-canonical-scalar c)
+                  (pm-nym-point-p nym))
+             (and (implies (pm-accepted-mask-p k op z u)
+                           (and (pm-accepted-response-p k op z nym c phi)
+                                (equal (pm-psi (nth 0 phi) (nth 1 phi) ms ss c) u)))
+                  (implies (pm-accepted-response-p k op z nym c responses)
+                           (and (pm-accepted-mask-p k op z psi)
+                                (equal (pm-phi (nth 0 psi) (nth 1 psi) ms ss c)
+                                       responses))))))
+  :hints (("Goal"
+           :use ((:instance pm-mask-response-affine-inverse (z responses))
+                 (:instance pm-recompute-t2-of-honest (as (nth 0 u)))
+                 (:instance pm-sim-recompute-t2 (zm (nth 0 responses))))
+           :in-theory (e/d (pm-accepted-mask-p pm-accepted-response-p pm-rand-pair-p
+                            pm-phi pm-psi mm-canonical-scalar)
+                           (pm-recompute-t2 pm-recompute-t2-of-honest pm-sim-recompute-t2
+                            pm-mask-response-affine-inverse pm-responses pm-unmask
+                            pm-polynomial-point-cons)))))
 
 ;; ---------------------------------------------------------------------------------------------
 ;; PM-5 (b): Verifier recomputation on (zm, zs) equals prover first messages on psi(zm, zs)
@@ -175,59 +217,27 @@
             :use ((:instance pm-sim-t1-single
                              (zm (car zm)) (zs (car zs)) (m (car ms)) (s (car ss)) (c c)))))))
 
-(local
- (defun pm-sim-dot-ind (ops zm ms)
-   (if (endp ops)
-       (list zm ms)
-     (pm-sim-dot-ind (cdr ops) (cdr zm) (cdr ms)))))
-
-(defthm-m-lincomb pm-sim-dot-step
-  :instance g1
-  :hyps ((mm-g1p p) (mm-g1p rz) (mm-g1p rm)
-         (integerp z) (integerp m) (integerp c))
-  :given (((mm-g1-identity) (mm-g1-identity) 0))
-  :concl ((mm-g1-add (mm-g1-mul p (- z (* c m)))
-                     (mm-g1-sub rz (mm-g1-mul rm c)))
-          (mm-g1-sub (mm-g1-add (mm-g1-mul p z) rz)
-                     (mm-g1-mul (mm-g1-add (mm-g1-mul p m) rm) c))))
-
-(local
- (defthm pm-sim-recompute-t2
-   (implies (and (mm-in-g1 ops)
-                 (integer-listp zm) (integer-listp ms)
-                 (integerp c)
-                 (equal (len zm) (len ops))
-                 (equal (len ms) (len ops)))
-            (equal (mm-dot ops (pm-unmask zm c ms))
-                   (pm-recompute-t2 ops zm (mm-dot ops ms) c)))
-   :hints (("Goal" :induct (pm-sim-dot-ind ops zm ms)
-            :in-theory (e/d (pm-recompute-t2) (mm-dot)))
-           ("Subgoal *1/2"
-            :use ((:instance pm-sim-dot-step
-                             (p (car ops))
-                             (rz (mm-dot (cdr ops) (cdr zm)))
-                             (rm (mm-dot (cdr ops) (cdr ms)))
-                             (z (car zm)) (m (car ms)) (c c)))))))
-
 (defthm pm-5-sim-transcript
   (implies (and (natp k)
                 (mm-g1p y0) (mm-g1p y1)
-                (mm-in-g1 ops) (equal (len ops) k)
+                (mm-g1p op) (mm-canonical-scalar z)
                 (true-listp ms) (mm-valid-scalars ms) (equal (len ms) k)
                 (true-listp ss) (mm-valid-scalars ss) (equal (len ss) k)
                 (true-listp ds) (equal (len ds) k)
                 (pm-commitments-match-p ds ms ss y0 y1)
-                (true-listp zm) (mm-valid-scalars zm) (equal (len zm) k)
-                (true-listp zs) (mm-valid-scalars zs) (equal (len zs) k)
-                (mm-canonical-scalar c))
+                (mm-canonical-scalar c)
+                (pm-nym-point-p (pm-polynomial-point op z ms))
+                (pm-accepted-response-p k op z (pm-polynomial-point op z ms) c (list zm zs)))
            (let ((as (pm-unmask zm c ms))
                  (bs (pm-unmask zs c ss)))
              (and (equal (pm-recompute-t1 ds zm zs c y0 y1)
                          (pm-commit-masks as bs y0 y1))
-                  (equal (pm-recompute-t2 ops zm (mm-dot ops ms) c)
-                         (mm-dot ops as)))))
+                  (equal (pm-recompute-t2 op z zm (pm-polynomial-point op z ms) c)
+                         (pm-polynomial-point op z as))
+                  (not (equal (pm-polynomial-point op z as) (mm-g1-identity))))))
   :hints (("Goal"
            :use (pm-sim-recompute-t1 pm-sim-recompute-t2)
-           :in-theory (disable pm-sim-recompute-t1 pm-sim-recompute-t2
-                               pm-recompute-t1 pm-recompute-t2 pm-commit-masks
-                               pm-unmask pm-commitments-match-p))))
+           :in-theory (e/d (pm-accepted-response-p pm-rand-pair-p mm-canonical-scalar)
+                           (pm-sim-recompute-t1 pm-sim-recompute-t2
+                            pm-recompute-t1 pm-recompute-t2 pm-commit-masks
+                            pm-polynomial-point-cons pm-unmask pm-commitments-match-p)))))

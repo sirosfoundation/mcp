@@ -8,8 +8,8 @@
 ;  (a) pm-7-transcript-injective: on valid challenge inputs (pm-binding-ok), equal challenge
 ;      transcripts pm-challenge-input imply equal (plugin_index, name, params, SHA256(env),
 ;      nonce, D, nym, T1, T2);
-;  (b) pm-7-dsts-distinct: DST_OP, DST_CHALLENGE and DST_CHALLENGE_H2S have lengths in
-;      [1, 255], are pairwise distinct, and are disjoint from every DST of BBS-15, Annex A
+;  (b) pm-7-dsts-distinct: the OP and z derivation DSTs and the two challenge DSTs have
+;      lengths in [1, 255], are pairwise distinct, and are disjoint from every DST of BBS-15, Annex A
 ;      core, the presentation envelope (Table A.7.1.3-1), device binding and date-range.
 
 (in-package "ETSI-CD")
@@ -260,7 +260,7 @@
 ;; device-binding and date-range DSTs)
 
 (defconst *pm-all-dsts*
-  (list *pm-dst-op* *pm-dst-challenge* *pm-dst-challenge-h2s*))
+  (list *pm-nym-api-id* *pm-dst-z* *pm-dst-challenge* *pm-dst-challenge-h2s*))
 
 (defconst *pm-other-a7-dsts*
   (list *a7-framework-id*

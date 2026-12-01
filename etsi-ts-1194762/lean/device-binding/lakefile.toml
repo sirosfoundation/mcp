@@ -1,0 +1,17 @@
+# Copyright (c) 2026 The SIROS Foundation
+# SPDX-License-Identifier: Apache-2.0
+name = "deviceBinding"
+version = "0.1.0"
+defaultTargets = ["DeviceBinding"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+warningAsError = true
+
+[[require]]
+name = "socket"
+path = "../socket"
+
+[[lean_lib]]
+name = "DeviceBinding"

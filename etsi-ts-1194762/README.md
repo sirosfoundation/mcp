@@ -7,11 +7,12 @@ they are hosted separately.
 
 | Folder | Content | Check |
 |---|---|---|
-| `acl2/` | ACL2 8.7 books for every statement of Table A.9.4.1-1 except JX | `./check.sh` |
+| `acl2/` | ACL2 8.7 books for the pseudocode, including the pseudonym verifier and its envelope and socket premises | `./check.sh` |
 | `lean/star/` | Statement JX: the star extractor, which gives transcript pairs for the BBS proof and every range proof of one accepted presentation in the random-oracle model (Lean 4.36, VCV-io `main` at `1527575`) | `lean/star/scripts/check-star.sh` |
 | `lean/star-sharp/` | The sharper analysis of the same star extractor: loss d(q+m)/N and at most 1 + d(q+m) expected runs, where d is the largest number of proofs sharing a hash input; for the annex (d = 1), loss (q+k+1)/N and at most 1 + q + k + 1 runs. Requires `lean/star` by path | `lean/star-sharp/scripts/check-star-sharp.sh` |
 | `lean/agm/` | Theorem B: straight-line joint extraction in the algebraic group model with random oracles, for the BBS proof and the range proofs over G1, from one run of an algebraic prover, with named reductions to discrete logarithms and to issuer-key recovery. Requires `lean/star` by path | `lean/agm/scripts/check-agm.sh` |
 | `lean/socket/` | Statements SOCK (clause A.9.4.17): the plugin socket. For a presentation of one credential whose plugins bring their own completeness, soundness and privacy as hypotheses: completeness, joint extraction (transcript pairs and one-round or multi-round transcript trees), unforgeability with issuance before the request nonce, unlinkability against a colluding issuer, and simulation zero knowledge for an honest issuer, as conditional bounds in the random-oracle model. The socket README maps the general multi-round results to their Lean declarations. Requires `lean/star` and `lean/star-sharp` by path | `lean/socket/scripts/check-socket.sh` (32 of 32 top theorems proved, exit 0) |
+| [`lean/pseudonym/`](lean/pseudonym) | Pseudonym pair-slot composition (PM-SOCK), static DDH output reduction (PM-DDH), and linear observations after discrete logarithms (PM-PQ). The package README identifies the theorems, ACL2 counterparts and remaining premises. | `lake build` and `lake env lean scripts/AxiomAuditPseudonym.lean` in that directory |
 | `lean/jx/` | The first joint extraction, for one BBS proof and one plugin proof with two forks in sequence (Lean 4.31, VCV-io `v4.31.0`); kept for reference, superseded by `lean/star/` | `lean/jx/check-jx.sh` |
 
 The ACL2 books model the Annex A
@@ -46,7 +47,8 @@ plugins whose provers are complete (EV-C).
 
 Each identifier is one row of Table A.9.4.1-1. All paths are under `acl2/`, except those of
 JX, which are under `lean/star/` and `lean/star-sharp/`, and those of SOCK-1 to SOCK-4,
-SOCK-2T, SOCK-U and SOCK-UT, which are under `lean/socket/` (its README gives the lines). The comments of the
+SOCK-2T, SOCK-U and SOCK-UT, which are under `lean/socket/` (its README gives the lines).
+The [pseudonym statement index](lean/pseudonym) covers PM-1 through PM-7, PM-TOP, PM-SOCK, PM-DDH and PM-PQ. The comments of the
 books call EV-2 and EV-3 EV-2' and EV-3'; their theorem names begin with `ev-2-` and `ev-3-`.
 
 | Id | Statement | Books | Theorems |
@@ -143,9 +145,9 @@ abstract functions (`encapsulate`):
   (ProofGen's success depends on hash values of abstract point encodings and on the abstract
   pairing, which the curve model cannot decide). So DR-TOP's hypotheses are jointly
   satisfiable whenever the honest BBS prover succeeds once.
-- Device binding (A.7.2) and pseudonyms (A.7.4) are not modelled: the plugins other than
-  `date-range/1` and the attribute handlers other than `date-packed` are unconstrained
-  functions, so the theorems hold whatever they compute.
+- The date-range books model `date-range/1` and `date-packed`. The pseudonym books extend the
+  verifier with the `pseudonym/1` entry and give its separate extraction result, `pm-top`.
+  The device-binding verifier of A.7.2 remains outside these instances.
 
 ## Scope
 

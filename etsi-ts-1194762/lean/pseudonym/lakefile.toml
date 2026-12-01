@@ -6,6 +6,8 @@ defaultTargets = ["Pseudonym"]
 
 [leanOptions]
 autoImplicit = false
+relaxedAutoImplicit = false
+warningAsError = true
 
 [[require]]
 name = "socket"

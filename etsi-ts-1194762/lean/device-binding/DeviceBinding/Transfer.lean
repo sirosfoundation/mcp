@@ -1,7 +1,9 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
-import Mathlib.Algebra.Module.Basic
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Mathlib.Algebra.Module.Basic
+public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
@@ -14,6 +16,8 @@ canonical opening scalars. The groups are additive modules over their scalar rin
 accepted responses give both Pedersen openings by differences in the respective scalar rings.
 If the BLS value is in limb range, the verifier's integer bounds make the two values agree.
 -/
+
+@[expose] public section
 
 namespace DeviceBinding
 
@@ -81,15 +85,15 @@ structure TransferVerify (cfg : TransferConfig) (Y0 Y1 : G1) (GT HT : Tom)
   tomCheck : (response.z : TomScalar) • GT + response.s2 • HT =
     stm.K2 + (response.c : TomScalar) • stm.T
 
-private def openingQuotient {q : ℕ} (a b : ℕ) (x y : ZMod q) : ZMod q :=
+def transferOpeningQuotient {q : ℕ} (a b : ℕ) (x y : ZMod q) : ZMod q :=
   ((b : ZMod q) - (a : ZMod q))⁻¹ * (y - x)
 
 /-- Both proposed openings are computed from the two local responses. -/
 def extractTransfer (a b : TransferResponse) : TransferOpenings where
-  blsMessage := openingQuotient a.c b.c (a.z : BLSScalar) (b.z : BLSScalar)
-  blsOpening := openingQuotient a.c b.c a.s1 b.s1
-  tomMessage := openingQuotient a.c b.c (a.z : TomScalar) (b.z : TomScalar)
-  tomOpening := openingQuotient a.c b.c a.s2 b.s2
+  blsMessage := transferOpeningQuotient a.c b.c (a.z : BLSScalar) (b.z : BLSScalar)
+  blsOpening := transferOpeningQuotient a.c b.c a.s1 b.s1
+  tomMessage := transferOpeningQuotient a.c b.c (a.z : TomScalar) (b.z : TomScalar)
+  tomOpening := transferOpeningQuotient a.c b.c a.s2 b.s2
 
 private theorem blsOrder_gt : 2 ^ 254 < blsOrder := by norm_num [blsOrder]
 private theorem tomOrder_gt : blsOrder < tomOrder := by norm_num [blsOrder, tomOrder]
@@ -126,7 +130,7 @@ private theorem extractOpening {q a b : ℕ} {P : Type*} [AddCommGroup P] [Modul
     (ha : za • g + sa • h = K + (a : ZMod q) • C)
     (hb : zb • g + sb • h = K + (b : ZMod q) • C)
     (hu : IsUnit ((b : ZMod q) - (a : ZMod q))) :
-    C = openingQuotient a b za zb • g + openingQuotient a b sa sb • h := by
+    C = transferOpeningQuotient a b za zb • g + transferOpeningQuotient a b sa sb • h := by
   have hdiff : (zb - za) • g + (sb - sa) • h = ((b : ZMod q) - (a : ZMod q)) • C := by
     calc
       (zb - za) • g + (sb - sa) • h = (zb • g + sb • h) - (za • g + sa • h) := by
@@ -136,7 +140,7 @@ private theorem extractOpening {q a b : ℕ} {P : Type*} [AddCommGroup P] [Modul
         rw [hb, ha, sub_smul]
         abel
   symm
-  simp only [openingQuotient]
+  simp only [transferOpeningQuotient]
   rw [mul_smul, mul_smul, ← smul_add, hdiff, ← mul_smul,
     ZMod.inv_mul_of_unit _ hu, one_smul]
 
@@ -177,15 +181,15 @@ private theorem natOffset_cast (q z c m : ℕ) (h : c * m ≤ z) :
 
 private theorem quotient_eq_of_offset_eq {q a b : ℕ} {za zb m : ZMod q}
     (hu : IsUnit ((b : ZMod q) - (a : ZMod q))) :
-    openingQuotient a b za zb = m ↔ zb - (b : ZMod q) * m = za - (a : ZMod q) * m := by
+    transferOpeningQuotient a b za zb = m ↔ zb - (b : ZMod q) * m = za - (a : ZMod q) * m := by
   constructor
   · intro hm
     have h := congrArg (fun x => ((b : ZMod q) - (a : ZMod q)) * x) hm
-    simp only [openingQuotient, ← mul_assoc, ZMod.mul_inv_of_unit _ hu, one_mul] at h
+    simp only [transferOpeningQuotient, ← mul_assoc, ZMod.mul_inv_of_unit _ hu, one_mul] at h
     linear_combination h
   · intro h
     have hprod : zb - za = ((b : ZMod q) - (a : ZMod q)) * m := by linear_combination h
-    rw [openingQuotient, hprod, ← mul_assoc, ZMod.inv_mul_of_unit _ hu, one_mul]
+    rw [transferOpeningQuotient, hprod, ← mul_assoc, ZMod.inv_mul_of_unit _ hu, one_mul]
 
 /-- Under the limb bound, the extracted Tom-256 value is the cast of the canonical BLS scalar.
 Each accepted response fixes a nonnegative offset `z - c * m` below the BLS order. The BLS

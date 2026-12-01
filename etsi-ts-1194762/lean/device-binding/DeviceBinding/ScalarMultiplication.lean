@@ -1,6 +1,9 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
-import DeviceBinding.PointAddition
+module
+
+public import DeviceBinding.PointAddition
+import Mathlib.Tactic.Abel
 
 /-! # Scalar-multiplication round extraction (A.7.2.7.4)
 
@@ -9,6 +12,8 @@ give a chord and an opening of the round's commitment to W, or a Pedersen bindin
 collision. An independently established finite P-256 point W anchors the chord on the
 curve. The resulting group equation gives the difference of the revealed multipliers.
 -/
+
+@[expose] public section
 
 namespace DeviceBinding
 

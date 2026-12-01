@@ -1,8 +1,10 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
-import Mathlib.Algebra.Field.Basic
-import Mathlib.Algebra.Module.LinearMap.Basic
-import Mathlib.Algebra.Module.Prod
+module
+
+public import Mathlib.Algebra.Field.Basic
+public import Mathlib.Algebra.Module.LinearMap.Basic
+public import Mathlib.Algebra.Module.Prod
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 
@@ -13,6 +15,8 @@ extracted scalars. An independently supplied opening of C[1] then determines all
 coordinate openings. These give the chord equations or a concrete pair of different
 values opening U1 to the same point.
 -/
+
+@[expose] public section
 
 namespace DeviceBinding
 
@@ -95,7 +99,7 @@ structure PAVerify (GT HT : Tom) (C : PACommitments Tom) (ann : PAAnnouncement T
   checkU3 : z.v3 • GT = ann.U3 + e • ann.U1
   checkU2 : z.v1 • C.f1 + z.v2 • HT = ann.U2 + e • ann.U1
 
-private def paDelta (e0 e1 a b : F) : F := (e1 - e0)⁻¹ * (b - a)
+def paDelta (e0 e1 a b : F) : F := (e1 - e0)⁻¹ * (b - a)
 
 def paExtract (e0 e1 : F) (a b : PAResponse F) : PAResponse F where
   t := paDelta e0 e1 a.t b.t

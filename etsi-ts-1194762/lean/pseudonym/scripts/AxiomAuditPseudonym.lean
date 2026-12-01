@@ -92,6 +92,7 @@ private def requiredTheorems : List (Name × List Name) :=
       `Pseudonym.ddh_seedValue_eq_eval,
       `Pseudonym.ddh_realView_pseudonym_eq_eval_smul]),
    (`Pseudonym.SocketInstantiation, [
+      `Pseudonym.ScopedStatement.challengeFields_injective,
       `Pseudonym.scopedPairSound,
       `Pseudonym.signedNym_of_pairs,
       `Pseudonym.nonceBound,
@@ -103,7 +104,14 @@ private def requiredTheorems : List (Name × List Name) :=
       `Pseudonym.pmUnforge,
       `Pseudonym.pmS1,
       `Pseudonym.pmS3,
-      `Pseudonym.pmS3Prime])]
+      `Pseudonym.pmS3Prime]),
+   (`Pseudonym.ScopedLayout, [
+      `Pseudonym.bbsPseudonymSetting_hashIn_bbs,
+      `Pseudonym.bbsPseudonymSetting_hashIn_pm,
+      `Pseudonym.bbsPseudonymSetting_entryIndex,
+      `Pseudonym.bbsPseudonymHashOf_ne,
+      `Pseudonym.bbsPseudonymHashMultOne,
+      `Pseudonym.bbsPseudonymS2SignedNym])]
 
 private def ownerModule (env : Environment) (decl : Name) : Option Name := do
   let idx ← env.getModuleIdxFor? decl
@@ -149,6 +157,9 @@ private def ownerModule (env : Environment) (decl : Name) : Option Name := do
 #print axioms Pseudonym.pmS1
 #print axioms Pseudonym.pmS2Pair
 #print axioms Pseudonym.pmS2SignedNym
+#print axioms Pseudonym.ScopedStatement.challengeFields_injective
+#print axioms Pseudonym.bbsPseudonymHashMultOne
+#print axioms Pseudonym.bbsPseudonymS2SignedNym
 #print axioms Pseudonym.pmUnforge
 #print axioms Pseudonym.pmS3
 #print axioms Pseudonym.pmS3Prime

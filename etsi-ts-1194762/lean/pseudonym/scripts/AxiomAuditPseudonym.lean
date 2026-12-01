@@ -42,6 +42,23 @@ private def requiredTheorems : List (Name × List Name) :=
       `Pseudonym.nonzero_seed_total_variation,
       `Pseudonym.accepted_false_grouping_profile_distance,
       `Pseudonym.exists_other_profile_seed_of_rank_lt]),
+   (`Pseudonym.PolynomialThreshold, [
+      `Pseudonym.polynomial_observations_apply,
+      `Pseudonym.seedPolynomial_eval_zero,
+      `Pseudonym.polynomialObservationMatrix_rank,
+      `Pseudonym.polynomial_seedFiber_card,
+      `Pseudonym.polynomial_exists_other_profile_seed,
+      `Pseudonym.polynomial_existsUnique_seed_of_known_origin,
+      `Pseudonym.polynomial_additional_observation_consistent_iff,
+      `Pseudonym.polynomial_next_observation_conditional_uniform,
+      `Pseudonym.polynomial_false_grouping_on_probability_le,
+      `Pseudonym.polynomial_false_grouping_probability_le,
+      `Pseudonym.polynomial_acceptedPointSupport_card_lower,
+      `Pseudonym.polynomial_accepted_false_grouping_probability_le,
+      `Pseudonym.polynomial_profile_false_grouping_probability_le,
+      `Pseudonym.polynomial_ro_collision_probability_le,
+      `Pseudonym.polynomial_ro_zero_probability_le,
+      `Pseudonym.polynomial_ro_collision_or_zero_probability_le]),
    (`Pseudonym.ThresholdBounds, [
       `Pseudonym.ideal_row_rank_failure_le_rows_div,
       `Pseudonym.ideal_square_full_rank_gt,
@@ -116,6 +133,9 @@ private def ownerModule (env : Environment) (decl : Name) : Option Name := do
 #print axioms Pseudonym.pmUnforge
 #print axioms Pseudonym.pmS3
 #print axioms Pseudonym.pmS3Prime
+#print axioms Pseudonym.polynomialObservationMatrix_rank
+#print axioms Pseudonym.polynomial_profile_false_grouping_probability_le
+#print axioms Pseudonym.polynomial_ro_collision_probability_le
 #print axioms Pseudonym.ideal_full_row_rank_probability
 #print axioms Pseudonym.accepted_false_grouping_profile_distance
 #print axioms Pseudonym.UnlinkabilityDDH.pm_ddh_accepted

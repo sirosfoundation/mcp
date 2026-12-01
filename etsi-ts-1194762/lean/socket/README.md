@@ -32,10 +32,12 @@ assumptions a)–c) enter only as the success probabilities of named reductions.
   `Socket/TreeExtractor.lean:127`) return witnesses for the same accepted base output. For the
   general extractor, success is at least ε − (q + M) Σₜ κₜ and expected complete prover runs
   are at most 1 + (q + M) Σₜ (K′ₜ − 1). Each plugin supplies a sound extractor and a defined
-  failure event.
-- **Unforgeability** is a reduction for one fixed issuer environment and arity, with successful
-  issuances logged before an independently sampled request nonce. Concurrent issuance is covered
-  only in the algebraic group model (`../agm`).
+  failure event. For one BBS proof and its date-range proofs, the [AGM result](../agm/README.md)
+  gives a lower bound on the probability of extracting all transcript pairs in a single run,
+  with issuance allowed throughout that run.
+- **Presentation unforgeability** is proved for one fixed issuer environment and arity. The
+  issuance phase ends before the verifier samples an independent request nonce. The reduction
+  uses the log of successful issuances from that phase.
 - **Privacy.** The games require admissibility of the two credentials, hiding or simulation of the
   public data, and the plugins' privacy hypotheses.
 - **One credential per presentation** (one core). For `K` credentials the joint extraction is

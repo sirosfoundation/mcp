@@ -107,7 +107,8 @@ private theorem natCast_eq_of_lt {q a b : ℕ} (ha : a < q) (hb : b < q)
     (h : (a : ZMod q) = (b : ZMod q)) : a = b := by
   simpa only [ZMod.val_natCast_of_lt ha, ZMod.val_natCast_of_lt hb] using congrArg ZMod.val h
 
-private theorem challengeDiff_isUnit {q a b : ℕ} (prime : q.Prime)
+/-- Different canonical integers have invertible difference modulo the prime order. -/
+theorem challengeDiff_isUnit {q a b : ℕ} (prime : q.Prime)
     (ha : a < q) (hb : b < q) (hne : a ≠ b) : IsUnit ((b : ZMod q) - (a : ZMod q)) := by
   let _ : NeZero q := ⟨prime.ne_zero⟩
   have hdiff : (b : ZMod q) - (a : ZMod q) ≠ 0 := by

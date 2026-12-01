@@ -5,3 +5,4 @@ import DeviceBinding.Transfer
 import DeviceBinding.PointAddition
 import DeviceBinding.OnCurve
 import DeviceBinding.ScalarMultiplication
+import DeviceBinding.Batch

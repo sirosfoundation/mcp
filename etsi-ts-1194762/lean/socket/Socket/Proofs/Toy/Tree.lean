@@ -73,7 +73,7 @@ theorem toyTree_sound (g : G) (pg : PedGens G) :
       (toyTreeExt g) := by
   intro s t ht
   refine ⟨List.Forall₂.nil, fun _ => ?_⟩
-  obtain ⟨-, hpre, hcomp⟩ := ht
+  obtain ⟨-, hpre, -, hcomp⟩ := ht
   have hfm := hpre (fun _ => ⟨0, by simp [toyTS]⟩) (fun _ => ⟨1, by simp [toyTS]⟩) 0
     (fun r' h => absurd h (Fin.not_lt_zero _))
   have hne := hcomp (fun _ => ⟨0, by simp [toyTS]⟩) (fun _ => ⟨1, by simp [toyTS]⟩) 0

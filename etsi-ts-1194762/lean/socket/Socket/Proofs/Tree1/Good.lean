@@ -15,7 +15,8 @@ with a valid selection at the position `j` of its entry `i` (`treeCore_shape`), 
 * a one-round tree: the leaves are the base and the selected reruns (`leaves`); they share the
   entry's hash input (`eagerTable_hashOf_eq`), so, by `Consistent`, the tree's statement and
   transcript `pre 0`; each passes the tree's `checks` and carries its value as challenge; the
-  values are pairwise compatible (the greedy selection, and symmetry).
+  values are pairwise compatible (the greedy selection, and symmetry); with one round, leaves
+  whose paths agree through round `0` are the same leaf (edge coherence).
 -/
 
 open OracleComp OracleSpec Rewinding ENNReal
@@ -143,13 +144,19 @@ theorem good_of_sel {ℓ : ℕ} {c : Fin (q + M) → Chal} (hacc : accRun S c (F
       fun p => ⟨by rw [hL]; exact (p r0).isLt, List.getD_eq_getElem _ _ _⟩
     have hmem : ∀ p : (r : Fin 1) → Fin (ts.arity r), L.getD ((p r0 : ℕ)) (c j, F c) ∈ L :=
       fun p => by obtain ⟨h, e⟩ := hget p; rw [e]; exact List.getElem_mem h
-    refine ⟨⟨fun p => ?_, fun p p' r _ => ?_, fun p p' r _ hne => ?_⟩, fun r => ⟨0, by
-      obtain rfl : r = r0 := Subsingleton.elim _ _
-      omega⟩, ?_⟩
+    refine ⟨⟨fun p => ?_, fun p p' r _ => ?_, fun p p' r hle => ?_, fun p p' r _ hne => ?_⟩,
+      fun r => ⟨0, by
+        obtain rfl : r = r0 := Subsingleton.elim _ _
+        omega⟩, ?_⟩
     · rw [hw p]; exact (hleaf _ (hmem p)).1
     · obtain rfl : r = r0 := Subsingleton.elim _ _
       rw [hw p, hw p']
       exact (hleaf _ (hmem p)).2.2.trans (hleaf _ (hmem p')).2.2.symm
+    · -- one round: agreeing through round `0` is the same path
+      have hpp : p = p' := funext fun r' => by
+        obtain rfl : r' = r := Subsingleton.elim _ _
+        exact hle r' le_rfl
+      rw [hpp]
     · obtain rfl : r = r0 := Subsingleton.elim _ _
       rw [hw p, hw p', (hleaf _ (hmem p)).2.1, (hleaf _ (hmem p')).2.1]
       obtain ⟨h1, e1⟩ := hget p

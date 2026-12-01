@@ -41,14 +41,14 @@ theorem smMultiplier_ne_zero {K W : P} {alpha₀ alpha₁ : F}
   rw [h, zero_smul] at heq
   exact hW heq.symm
 
-/-- The signature scalar is the difference of the two SM openings times r.
-The link proof gives Q + (h/r)G = W. These premises are point equations,
-not an ECDSA signing oracle or a signature-validation assumption. -/
-theorem recoveredSignatureValid (xModOrder : P → F) {G Q K W : P} {h alpha₀ alpha₁ : F}
-    (hK : K ≠ 0) (hW : W ≠ 0) (hr : xModOrder K ≠ 0)
+/-- The ECDSA verification point for the returned signature equals the public point K. -/
+theorem recoveredSignaturePoint (xModOrder : P → F) {G Q K W : P} {h alpha₀ alpha₁ : F}
+    (hW : W ≠ 0) (hr : xModOrder K ≠ 0)
     (link : Q + (h / xModOrder K) • G = W)
     (sm : W + alpha₁ • K = alpha₀ • K) :
-    SignatureValid xModOrder G Q h (xModOrder K) ((alpha₀ - alpha₁) * xModOrder K) := by
+    let r := xModOrder K
+    let s := (alpha₀ - alpha₁) * r
+    (h/s) • G + (r/s) • Q = K := by
   let z := alpha₀ - alpha₁
   let r := xModOrder K
   have hz : z ≠ 0 := smMultiplier_ne_zero sm hW
@@ -56,10 +56,18 @@ theorem recoveredSignatureValid (xModOrder : P → F) {G Q K W : P} {h alpha₀ 
   have h1 : h / (z * r) = z⁻¹ * (h / r) := by field_simp
   have h2 : r / (z * r) = z⁻¹ := by field_simp
   have extract : z • K = W := smMultiplier sm
-  have point : (h / (z*r)) • G + (r / (z*r)) • Q = K := by
-    rw [h1, h2, mul_smul, ← smul_add, add_comm, link, ← extract,
-      ← mul_smul, inv_mul_cancel₀ hz, one_smul]
-  refine ⟨hr, mul_ne_zero hz hr', ?_, ?_⟩
+  change (h / (z*r)) • G + (r / (z*r)) • Q = K
+  rw [h1, h2, mul_smul, ← smul_add, add_comm, link, ← extract,
+    ← mul_smul, inv_mul_cancel₀ hz, one_smul]
+
+/-- ECDSA verification of the signature from the link and SM point equations. -/
+theorem recoveredSignatureValid (xModOrder : P → F) {G Q K W : P} {h alpha₀ alpha₁ : F}
+    (hK : K ≠ 0) (hW : W ≠ 0) (hr : xModOrder K ≠ 0)
+    (link : Q + (h / xModOrder K) • G = W)
+    (sm : W + alpha₁ • K = alpha₀ • K) :
+    SignatureValid xModOrder G Q h (xModOrder K) ((alpha₀ - alpha₁) * xModOrder K) := by
+  have point := recoveredSignaturePoint xModOrder hW hr link sm
+  refine ⟨hr, mul_ne_zero (smMultiplier_ne_zero sm hW) hr, ?_, ?_⟩
   · exact fun h0 => hK (point.symm.trans h0)
   · exact congrArg xModOrder point
 

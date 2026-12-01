@@ -1,16 +1,19 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
-import Socket.Proofs.Tree1.Parts
+import Socket.Proofs.Tree1.CostK
 
 /-!
 # P4.9 (XT₁) Tree extraction for one-round trees: the theorem
 
-**`xtOneRound : xtOneRoundStatement S Lay ℓ`**, with the extractor `treeAlg S Lay q` (lift,
-outputs and cost in `Socket/Proofs/Tree1/Parts.lean`). Success, as (X′): `ε` is the average over
-the eager tables of the accepted centres (Theorem A's `avg_acc_eq`, `posRunFaithful`); on each
-table the loss is at most `(q + M)·Σ_t need_t/N` (`treeTable_success`), which is at most
-`(q + M)·Σ_t κ_t` unless some `κ_t = 1` (`need_div_le_kappa`); every output has `ok` and right
-witnesses (`treeAlg_good`).
+**`xtOneRound : xtOneRoundStatement S Lay ℓ`**, for the extractor `treeAlg S Lay q` (lift and
+outputs in `Socket/Proofs/Tree1/Parts.lean`, cost in `Socket/Proofs/Tree1/CostK.lean`). Success,
+as (X′): `ε` is the average over the eager tables of the accepted centres (Theorem A's
+`avg_acc_eq`, `posRunFaithful`); on each table the loss is at most `(q + M)·Σ_t need_t/N`
+(`treeTable_success`), which is at most `(q + M)·Σ_t κ_t` unless some `κ_t = 1`
+(`need_div_le_kappa`); every output has `ok` and right witnesses (`treeAlg_good`). Cost:
+`1 + (q + M)·Σ_t (K′_t − 1)` (`treeAlg_costK'`).
+
+**`treeAlgSound : treeAlgSoundStatement S Lay ℓ`**: `treeAlg_good`.
 -/
 
 open OracleComp OracleSpec Rewinding ENNReal MeasureTheory
@@ -25,10 +28,10 @@ variable [DecidableEq H] [DecidableEq Chal] [Fintype Chal] [Inhabited Chal] [Sam
 /-- **(XT₁) Tree extraction for one-round trees.** -/
 theorem xtOneRound (S : StarSetting M Stmt Proof Commit H Chal Out) {n : ℕ}
     (Lay : TreeLayout M Chal Out n) (ℓ : ℕ) : xtOneRoundStatement S Lay ℓ := by
-  intro hone hcons hbnd q
+  intro hone hcons hbnd q Pv hPv
   choose e he using fun t => (Lay.proof t).entry_exists (hbnd t)
   choose ell hneed hself hcard hellℓ using fun t => (Lay.proof t).slot_facts (hbnd t)
-  refine ⟨treeAlg S Lay q, fun Pv hPv => ⟨?_, ?_⟩⟩
+  refine ⟨?_, ?_⟩
   · let : MeasurableSpace ((Fin (q + M) → Chal) → RunOut M q Out) := ⊤
     let : UniformAnswerMeasure ((Unit →ₒ Chal) : OracleSpec _) :=
       UniformAnswerMeasure.ofFiniteNonempty _
@@ -81,6 +84,11 @@ theorem xtOneRound (S : StarSetting M Stmt Proof Commit H Chal Out) {n : ℕ}
             gcongr
             exact Finset.single_le_sum (f := fun t => (Lay.proof t).kappa N)
               (fun _ _ => zero_le) (Finset.mem_univ t)
-  · exact treeAlg_cost S Lay hone hbnd Pv q
+  · exact treeAlg_costK' S Lay hone hbnd Pv q
+
+/-- **(S′_T₁) Soundness of the outputs for one-round trees.** -/
+theorem treeAlgSound (S : StarSetting M Stmt Proof Commit H Chal Out) {n : ℕ}
+    (Lay : TreeLayout M Chal Out n) (ℓ : ℕ) : treeAlgSoundStatement S Lay ℓ :=
+  fun hone hcons hbnd q Pv _ _ _ hr => treeAlg_good S Lay hone hcons hbnd Pv q hr rfl
 
 end Socket

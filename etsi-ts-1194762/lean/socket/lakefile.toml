@@ -1,0 +1,24 @@
+# Copyright (c) 2026 The SIROS Foundation
+# SPDX-License-Identifier: Apache-2.0
+#
+# The socket theorem for Annex A (plugins with hypotheses) in Lean 4. It requires ../star and
+# ../star-sharp by path and so shares their pins (Lean 4.36, VCV-io main 1527575):
+# lean-toolchain and lake-manifest.json.
+name = "socket"
+version = "0.1.0"
+defaultTargets = ["Socket"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "star"
+path = "../star"
+
+[[require]]
+name = "starSharp"
+path = "../star-sharp"
+
+[[lean_lib]]
+name = "Socket"

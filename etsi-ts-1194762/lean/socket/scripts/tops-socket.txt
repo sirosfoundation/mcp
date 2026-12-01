@@ -1,0 +1,48 @@
+# Copyright (c) 2026 The SIROS Foundation
+# SPDX-License-Identifier: Apache-2.0
+# top theorems (fully qualified); a missing one is reported PENDING (check-socket.sh exits 3).
+# The statements are in Socket.lean and Socket/ (Statements/), the theorems in Socket/Proofs/.
+# S2, pair slots (Socket/Statements/S2Pair.lean): M1, WP2a
+Socket.compatTableLemma        # compatTableStatement (T′): compatibility and PosMult d
+Socket.socketExtraction        # socketExtractionStatement S κ d ℓ (X′): ε − d(q+m)ℓ/N
+Socket.socketExtractorCost     # socketExtractorCostStatement S κ d ℓ (C′): ≤ 1 + d(q+m)ℓ runs
+Socket.socketExtractionCard    # socketExtractionCardStatement S κ ℓ: (X′) at d = m
+Socket.socketExtractorCostCard # socketExtractorCostCardStatement S κ ℓ: (C′) at d = m
+Socket.socketExtractorSound    # socketExtractorSoundStatement S κ (S′): outputs have the pairs
+Socket.jointMeaning            # jointMeaningStatement X (J): pairs give the joint conclusion
+Socket.s2Pair                  # s2PairStatement X d ℓ (S2): the joint extraction (top)
+# slot 2 (Socket/Slot/Derived.lean): M1, WP2a
+Socket.derivedBridge           # derivedBridgeStatement hs: two oracles vs one answer
+# unforgeability (Socket/Statements/Unforge.lean): M1, WP2d
+Socket.unforge                 # unforgeStatement X … (U): ends at a)–c), named reductions
+# S1 (Socket/Statements/S1.lean): M1, WP1
+Socket.s1                      # s1Statement h δ (S1): ≥ 1 − Σ δ_i, every oracle function
+# S3, S3′ (Socket/Prover.lean, Socket/Statements/S3.lean, S3Prime.lean): M2, WP3, WP3′
+Socket.privOfChallenge         # privOfChallengeStatement ep hashIn: per challenge → per state
+Socket.s3                      # s3Statement h Adm priv Qp (S3): oracle form, q_p·Σ b_i
+Socket.s3Prime                 # s3PrimeStatement Z ζ β Qp (S3′): simulation, programming term
+# slot 3 (Socket/Statements/S2Tree.lean): M3, WP2c
+# Socket.treeExtraction        # superseded (cost mis-specified), see Socket.treeExtractionK'
+# M3: mixed layouts and multi-round provers
+Socket.jointTree               # jointTreeStatement X (J_T): pairs and trees give the joint conclusion
+Socket.s2Tree                  # s2TreeStatement X ℓ (S2_T): option (a), with treeExtractor
+# the cost in K′ (Socket/Statements/TreeK.lean): supersede XT and U_T
+Socket.treeExtractionK'        # treeExtractionStatementK' S Lay ℓ (XT′): treeExtractor
+Socket.treeExtractorSound      # treeExtractorSoundStatement S Lay ℓ (S′_T): outputs are right
+Socket.unforgeTreeK'           # unforgeTreeStatementK' X … (U_T′): reductions on treeExtractor
+# Socket.unforgeTree          # superseded (cost mis-specified), see Socket.unforgeTreeK'
+# option (c): one-round trees (Socket/Statements/TreeOneRound.lean)
+Socket.xtOneRound              # xtOneRoundStatement S Lay ℓ (XT₁): (XT′) for treeAlg, one round
+Socket.treeAlgSound            # treeAlgSoundStatement S Lay ℓ (S′_T₁): outputs of treeAlg are right
+Socket.s2TreeOneRound          # s2TreeOneRoundStatement X ℓ (S2_T₁): (S2_T) for treeAlg
+Socket.unforgeTreeOneRound     # unforgeTreeOneRoundStatement X … (U_T₁)
+Socket.s1Tree                  # s1TreeStatement S Lay h hin δ (S1_T): one prover per proof
+Socket.privOfChallengeTree     # privOfChallengeTreeStatement rp relB hin: μ-round contract form
+Socket.s3Tree                  # s3TreeStatement h Adm priv Qp (S3_T): one prover per proof
+Socket.s3PrimeTree             # s3PrimeTreeStatement Z ζ β Qp (S3′_T): μ-round simulators
+# the instance BBS plus date range (Socket/Instance.lean)
+Socket.annexSlotBound          # annexSlotBoundStatement: ell = 1 holds
+Socket.annexCompatPairsIff     # annexCompatPairsIffStatement A: compatible pairs = star pairs
+Socket.annexExtractorEq        # annexExtractorEqStatement A: socket extractor = star extractor
+Socket.annexSocketExtraction   # annexSocketExtractionStatement A: (X′) at d = m, ℓ = 1
+Socket.annexSocketExtractionSharp  # annexSocketExtractionSharpStatement A: d = 1, ℓ = 1

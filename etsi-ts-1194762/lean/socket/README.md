@@ -1,0 +1,139 @@
+# lean/socket: the socket theorem for Annex A
+
+Copyright (c) 2026 The SIROS Foundation. SPDX-License-Identifier: Apache-2.0.
+
+**Status: 28 of 32 top theorems proved; 4 pending.** `scripts/check-socket.sh` exits 3
+("PARTIAL: passed, top theorems pending"): every module builds, the axiom audit passes (only
+`propext`, `Classical.choice` and `Quot.sound`), and the four pending declarations are the
+statements for general multi-round trees:
+
+- `Socket.s2Tree`, `Socket.treeExtractionK'`, `Socket.treeExtractorSound`, `Socket.unforgeTreeK'`.
+
+Their statements exist (`…Statement`, see below); the theorems do not yet. The gate was run from
+fresh at revision 6cd9049 twice, by the proofs' author and independently: 140 modules, each built
+within the limit; 1771 declarations in the axiom audit, standard axioms only; 28 of 32 tops
+proved, 4 pending; exit 3.
+
+| Part | Status |
+|---|---|
+| Pair slots (transcript pairs; pairs with derived challenges) | complete, sound, unforgeable, unlinkable, zero knowledge: proved |
+| One-round trees, any supported arity | complete, sound (named extractor `treeAlg`), unforgeable, unlinkable, zero knowledge: proved |
+| General multi-round trees | complete, unlinkable, zero knowledge: proved; extraction, joint extraction and unforgeability: **pending** (the four declarations above) |
+| ACL2 premises (`../../acl2/a7/socket/`) | proved: the annex's binding rules give the socket's premises (SOCK-P), and EV-C for any plugins |
+
+## Two import paths
+
+- `import Socket`: the definitions and the **statements** (`…Statement`, `Prop`s).
+- `import Socket.Proofs.All`: every **proof**; this is what the axiom audit
+  (`scripts/AxiomAuditSocket.lean`) imports. A top theorem is the declaration named in
+  `scripts/tops-socket.txt`; its statement is the `…Statement` it proves.
+
+## Scope
+
+These are **conditional results in the classical random-oracle model**. Each plugin's
+completeness, soundness and privacy are hypotheses in the form of one of the socket's slots, and
+assumptions a)–c) enter only as the success probabilities of named reductions. In particular:
+
+- **Extraction.** The pair algorithm (`socketExtractor`, `Socket/Extractor.lean:96`) returns a
+  common base run with compatible local transcript pairs; the one-round tree algorithm (`treeAlg`,
+  `Socket/TreeAlg.lean:109`) returns a common base with transcript trees. Each plugin supplies a
+  sound extractor and a defined failure event (its slot hypothesis).
+- **Unforgeability** is a reduction for one fixed issuer environment and arity, with successful
+  issuances logged before an independently sampled request nonce. Concurrent issuance is covered
+  only in the algebraic group model (`../agm`).
+- **Privacy.** The games require admissibility of the two credentials, hiding or simulation of the
+  public data, and the plugins' privacy hypotheses.
+- **One credential per presentation** (one core). For `K` credentials the joint extraction holds
+  with hash-input multiplicity `d = K` (`socketExtractionStatement` at `d = K`).
+- **Run counts.** `expRuns` counts complete runs of the prover under the fixed-tape reset policy,
+  failures included. It does not count sampling challenges from the finite challenge domain, the
+  plugins' local extractors, searches by classical choice in the named reductions, or the issuer.
+  A running-time or hardness corollary would need those costs too.
+- **BBS plus date range** (`Socket/Instance.lean`) is a specialization of the abstract pair
+  extraction: with slot 1 and `ℓ = 1` the socket extractor is Theorem A's star extractor
+  (`annexExtractorEq`), and with `RangeStmtEntryInj` the loss is `(q+k+1)/N`. Claims about the
+  concrete verifier and about hardness are reserved for instantiations that supply the missing
+  premises.
+
+## Annex statement ids
+
+The annex (clause A.9) cites these ids. Statements are in `Socket/`, proofs in `Socket/Proofs/`.
+
+| Annex id | Top theorem | Statement | Proof |
+|---|---|---|---|
+| SOCK-1 completeness | `s1` | `Statements/S1.lean:36` | `Proofs/S1.lean:97` |
+| | `s1Tree` | `Statements/S1Tree.lean:55` | `Proofs/Tree/S1Tree.lean:63` |
+| SOCK-2 joint extraction, pair slots | `socketExtraction` | `Statements/S2Pair.lean:85` | `Proofs/Extraction.lean:111` |
+| | `s2Pair` | `Statements/S2Pair.lean:144` | `Proofs/S2.lean:26` |
+| SOCK-2T one-round trees | `xtOneRound` | `Statements/TreeOneRound.lean:47` | `Proofs/Tree1/Theorem.lean:29` |
+| | `treeAlgSound` | `Statements/TreeOneRound.lean:54` | `Proofs/Tree1/Theorem.lean:90` |
+| | `s2TreeOneRound` | `Statements/TreeOneRound.lean:67` | `Proofs/Tree1/S2.lean:26` |
+| SOCK-U unforgeability | `unforge` | `Statements/Unforge.lean:152` | `Proofs/Unforge/Theorem.lean:69` |
+| SOCK-UT one-round trees | `unforgeTreeOneRound` | `Statements/TreeOneRound.lean:71` | `Proofs/UnforgeT/Theorem.lean:69` |
+| SOCK-3 unlinkability | `s3` | `Statements/S3.lean:96` | `Proofs/S3/Theorem.lean:115` |
+| | `s3Tree` | `Statements/S3Tree.lean:74` | `Proofs/S3/Theorem.lean:56` |
+| | `privOfChallenge` | `Prover.lean:135` | `Proofs/Priv/Stat.lean:131` |
+| | `privOfChallengeTree` | `Statements/S3Tree.lean:35` | `Proofs/Tree/StatTree.lean:109` |
+| SOCK-4 simulation zero knowledge | `s3Prime` | `Statements/S3Prime.lean:107` | `Proofs/ZK/Theorem.lean:38` |
+| | `s3PrimeTree` | `Statements/S3PrimeTree.lean:103` | `Proofs/ZKT/Theorem.lean:37` |
+| SOCK-P premises (ACL2) | `sock-1-…` to `sock-5-…` | `../../acl2/a7/socket/premises.lisp` | same file |
+| EV-C for any plugins (ACL2) | `sock-4-ev-c-generic` | `../../acl2/a7/socket/ev-c-generic.lisp:1173` | same file |
+| pending, not cited | `s2Tree`, `treeExtractionK'`, `treeExtractorSound`, `unforgeTreeK'` | `Statements/S2TreeJoint.lean:69`, `Statements/TreeK.lean:84,91,107` | — |
+
+The ACL2 books are checked by `../../check.sh` (every book certified from source and loaded in
+one session). The other top theorems (`compatTableLemma`, `socketExtractorCost`,
+`socketExtractorSound`, the `…Card` forms, `jointMeaning`, `jointTree`, `derivedBridge` and the
+`annex…` instance theorems) support these; `scripts/tops-socket.txt` lists all 32.
+
+## The contract (hypotheses on each plugin and on the core)
+
+- **Meaning** (`Socket/Contract.lean`): the commitments of the plugin's view, an issuance
+  predicate on the committed messages, the plugin's witness and relation over the openings, and
+  its stated failure events.
+- **Soundness, one of three slots:**
+  - slot 1, transcript pair: two accepted transcripts with the same first message and compatible
+    challenges give a witness;
+  - slot 2, pair with derived challenges (`Socket/Slot/Derived.lean`): one hash query whose answer
+    carries the derived sub-challenges; `derivedBridge` relates this to separate oracles;
+  - slot 3, transcript tree (`Socket/Slot/Tree.lean:74`): each round a hash query on the transcript
+    so far; special soundness on trees whose edges are labelled by challenges (leaves that share a
+    path through round `r` share the round-`r` challenge; siblings are pairwise compatible).
+- **Abort semantics, completeness, privacy** (`Socket/Prover.lean`, `Socket/RoundProver.lean`):
+  a prover returns `none` after its own retries; completeness with a stated abort bound; privacy
+  for each challenge (exact, or within `δ` with predictability `β`).
+- **Binding:** the injective encoding of each challenge input (`Star.StarSetting.hashIn_inj`;
+  for multi-round plugins, distinct rounds never share a hash input), and, for unforgeability,
+  every proof's challenge input determines the request nonce (`binds`, `ν`). The annex supplies
+  these up to a collision of SHA-256 or `hash_to_scalar`, which assumption c) excludes.
+
+## Modelling choices
+
+- Assumptions a)–c) as named reductions (`Socket/Games.lean`): a) the forgery game for the
+  signature equation and the key-recovery game, b) a relation among the fixed generators, c) a
+  collision of the message map. No statement assumes that an assumption holds; there is no q-SDH
+  proof.
+- Group level: `F` a field, `G` an `F`-module, the issuer key as a scalar; the pairing stays in the
+  core's hypotheses.
+- The superseded statements `treeExtractionStatement` and `unforgeTreeStatement`
+  (`Statements/S2Tree.lean`, `Statements/UnforgeTree.lean`) stay in the source, marked
+  superseded: their cost bound is mis-specified for trees with two or more rounds with `ell ≥ 2`.
+  `treeExtractionStatementK'` and `unforgeTreeStatementK'` (`Statements/TreeK.lean`) replace them
+  and name the extractor (`treeExtractor`, `Socket/TreeExtractor.lean:127`).
+
+## Reuse
+
+- `../star` and `../star-sharp` by import, unchanged (the star extractor, `StarSetting`, `posRun`,
+  `expRuns`, `HashMult`, the annex instance).
+- VCV-io `1527575` by import (`Rewinding.fixedTape`, `Rewinding.collectChildren`,
+  `IdenSchemeWithAbort`, `measureETVDist`, `IsQueryBoundP`, `UniformAnswerMeasure`).
+- `../agm` is not imported; its group-level BBS vocabulary is restated in `Socket/Group.lean`.
+
+## Build and check
+
+    CAP="<memory-cap wrapper> 14" FRESH=1 scripts/check-socket.sh
+
+`.lake/packages` must hold the pinned packages, for example as a symlink to an existing checkout's
+`.lake/packages`; `../star/.lake/build` and `../star-sharp/.lake/build` hold their outputs.
+`GIT_ALLOW_PROTOCOL=file` keeps Lake offline. The gate checks headers and the 250-line cap, scans for escape hatches, builds each module within
+60 s and runs the axiom audit. It exits 0 when every top is proved, 3 when tops are pending, and
+1 on any failure.

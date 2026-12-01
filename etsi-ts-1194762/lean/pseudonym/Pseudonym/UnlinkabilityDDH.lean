@@ -405,16 +405,16 @@ theorem ddhReal_reduction (g : G) (hg : Function.Injective fun a : F => a • g)
     ddhReal F g (reduction F g score) = realGame F g score := by
   simpa [ddhReal] using reduced_offset_law g hg score (0 : F)
 
-/-- The random DDH branch is the ideal game except on its single degenerate
-offset `z - x*y = 0`, when it has the real game law. -/
-theorem ddhRandom_reduction (g : G) (hg : Function.Injective fun a : F => a • g)
-    (score : OutputView Scope G k → ℝ) :
-    ddhRandom F g (reduction F g score) =
-      (realGame F g score + (Fintype.card (Nonzero F) : ℝ) * idealGame F g score) /
-        (Fintype.card F : ℝ) := by
+omit [DecidableEq G] [Fintype Scope] [DecidableEq Scope] in
+private theorem ddhRandom_of_offsets (g : G) (score : G → G → G → ℝ)
+    (real ideal : ℝ) (hoffset : ∀ d : F,
+      (average F fun x => average F fun y => score (x • g) (y • g) ((x * y + d) • g)) =
+        if d = 0 then real else ideal) :
+    ddhRandom F g score =
+      (real + (Fintype.card (Nonzero F) : ℝ) * ideal) / (Fintype.card F : ℝ) := by
   calc
     _ = average F (fun x => average F fun y => average F fun d =>
-        reduction F g score (x • g) (y • g) ((x * y + d) • g)) := by
+        score (x • g) (y • g) ((x * y + d) • g)) := by
       unfold ddhRandom
       apply average_congr
       intro x
@@ -422,23 +422,32 @@ theorem ddhRandom_reduction (g : G) (hg : Function.Injective fun a : F => a • 
       intro y
       let e : F ≃ F :=
         ⟨fun d => x * y + d, fun z => z - x * y, by intro a; ring, by intro a; ring⟩
-      exact (average_equiv e (fun z => reduction F g score (x • g) (y • g) (z • g))).symm
+      exact (average_equiv e (fun z => score (x • g) (y • g) (z • g))).symm
     _ = average F (fun d => average F fun x => average F fun y =>
-        reduction F g score (x • g) (y • g) ((x * y + d) • g)) := by
-      let f (x y d : F) := reduction F g score (x • g) (y • g) ((x * y + d) • g)
+        score (x • g) (y • g) ((x * y + d) • g)) := by
+      let f (x y d : F) := score (x • g) (y • g) ((x * y + d) • g)
       change (average F fun x => average F fun y => average F (f x y)) = _
       calc
         _ = average F (fun x => average F fun d => average F fun y => f x y d) :=
           average_congr fun x => average_comm (f x)
         _ = _ := average_comm (fun x d => average F fun y => f x y d)
     _ = _ := by
-      simp_rw [reduced_offset_law g hg score]
+      simp_rw [hoffset]
       rw [average_zero_split]
       have : Nonempty (Nonzero F) := ⟨⟨1, one_ne_zero⟩⟩
       have h (a : Nonzero F) :
-          (if (a : F) = 0 then realGame F g score else idealGame F g score) =
-            idealGame F g score := ite_eq_right a.property
+          (if (a : F) = 0 then real else ideal) =
+            ideal := ite_eq_right a.property
       simp_rw [h, ite_true, average_const]
+
+/-- The random DDH branch is the ideal game except on its single degenerate
+    offset `z - x*y = 0`, when it has the real game law. -/
+theorem ddhRandom_reduction (g : G) (hg : Function.Injective fun a : F => a • g)
+    (score : OutputView Scope G k → ℝ) :
+    ddhRandom F g (reduction F g score) =
+      (realGame F g score + (Fintype.card (Nonzero F) : ℝ) * idealGame F g score) /
+        (Fintype.card F : ℝ) :=
+  ddhRandom_of_offsets g _ _ _ (reduced_offset_law g hg score)
 
 omit [DecidableEq G] [Fintype Scope] [DecidableEq Scope] in
 private theorem scaled_abs_diff (real ideal : ℝ) :
@@ -812,6 +821,572 @@ theorem pm_ddh_users_accepted {Octets : Type*} (g : G) (hg : Function.Bijective 
   exact pm_ddh_users g hg _
 
 end MultipleUsers
+
+/-!
+## PM-DDH for polynomial evaluation
+
+Each row stands for a distinct, fixed canonical `params` input under one ciphersuite.
+The base oracle receives that input with the domain `nym_api_id`, the ciphersuite ID
+followed by `H2G_HM2S_PSEUDONYM_`. The scalar oracle receives the same input with
+`nym_api_id` followed by `VECT_NYM_SECRETS` as its domain. The admissible public
+setup models these oracles by an independent uniform nonidentity base and an
+independent uniform field element at each row. Repeated reads reuse the same row
+and pseudonym. The score can implement adaptive reads within this fixed table.
+
+The real user keeps one seed of `k + 1` independently sampled nonzero coefficients,
+shared across the rows. The ideal user's output points are independently uniform in the
+whole group before applying the public acceptance rule. A visible rejection is a
+result of this adapter, and the games take expectations without conditioning on it.
+The theorem's view consists of the public scope table and outputs. Presentation
+transcripts, proof mask checks and concrete oracle implementations require their
+own models.
+-/
+
+namespace Polynomial
+
+/-- The constant coefficient and the remaining coefficients in increasing order. -/
+abbrev Seed (F : Type*) [Zero F] (k : ℕ) := Nonzero F × (Fin k → Nonzero F)
+
+/-- The terms of positive degree in the seed polynomial. -/
+def tailValue (tail : Fin k → Nonzero F) (z : F) : F :=
+  ∑ i : Fin k, (tail i : F) * z ^ (i.val + 1)
+
+/-- Evaluate the user's polynomial at the scope's public field element. -/
+def seedValue (seed : Seed F k) (z : F) : F :=
+  (seed.1 : F) + tailValue seed.2 z
+
+omit [Fintype F] [DecidableEq F] in
+/-- The split seed representation evaluates the full coefficient vector. -/
+theorem seedValue_eq_sum (seed : Seed F k) (z : F) :
+    seedValue seed z =
+      ∑ i : Fin (k + 1), ((Fin.cons (α := fun _ => Nonzero F) seed.1 seed.2 i) : F) * z ^ i.val := by
+  rw [Fin.sum_univ_succ]
+  simp [seedValue, tailValue]
+
+/-- The public oracle values at each scope. Zero is a valid evaluation scalar. -/
+structure PublicTable (F G Scope : Type*) where
+  base : Scope → G
+  evaluation : Scope → F
+
+/-- The public table and one user's stable candidate output per scope. -/
+structure OutputView (F G Scope : Type*) where
+  table : PublicTable F G Scope
+  pseudonym : Scope → G
+
+/-- The output map exposes a rejection for an identity base, identity nym, or nym
+    equal to the designated nonzero profile base point `bp1`. -/
+def accepted (bp1 : G) (table : PublicTable F G Scope) (output : Scope → G)
+    (scope : Scope) : Option G :=
+  if table.base scope ≠ 0 ∧ output scope ≠ 0 ∧ output scope ≠ bp1
+  then some (output scope) else none
+
+omit [Field F] [Fintype F] [DecidableEq F] [Module F G] [Fintype Scope] [DecidableEq Scope] in
+/-- The acceptance adapter reports precisely the public rejection events. -/
+theorem accepted_eq_none_iff (bp1 : G) (table : PublicTable F G Scope)
+    (output : Scope → G) (scope : Scope) :
+    accepted bp1 table output scope = none ↔
+      table.base scope = 0 ∨ output scope = 0 ∨ output scope = bp1 := by
+  simp [accepted, ite_eq_right_iff]
+  tauto
+
+/-- List queries read the same public table and observe the same result on repeats. -/
+def readAccepted {Octets : Type*} (bp1 : G) (encode : G → Octets)
+    (view : OutputView F G Scope) (requests : List Scope) : List (Option Octets) :=
+  requests.map fun scope => (accepted bp1 view.table view.pseudonym scope).map encode
+
+/-- Expose the public table and the per-scope encoded result, with rejections visible. -/
+def scoreAccepted {Octets : Type*} (bp1 : G) (encode : G → Octets)
+    (score : PublicTable F G Scope → (Scope → Option Octets) → ℝ)
+    (view : OutputView F G Scope) : ℝ :=
+  score view.table fun scope => (accepted bp1 view.table view.pseudonym scope).map encode
+
+/-- The base exponent sampler is carried to the nonidentity points by a bijection. -/
+def nonzeroBaseEquiv (g : G) (hg : Function.Bijective fun a : F => a • g) :
+    Nonzero F ≃ Nonzero G :=
+  (Equiv.ofBijective (fun a : F => a • g) hg).subtypeEquiv fun a => by
+    change a ≠ 0 ↔ a • g ≠ 0
+    have hz : a • g = 0 ↔ a = 0 := by
+      simpa only [zero_smul] using (hg.injective.eq_iff (a := a) (b := 0))
+    exact (not_congr hz).symm
+
+private def publicTable (g : G) (evaluation : Scope → F) (bases : Scope → Nonzero F) :
+    PublicTable F G Scope :=
+  ⟨fun scope => (bases scope : F) • g, evaluation⟩
+
+/-- The candidate output scales the public base by the seed's value at that scope. -/
+def realView (g : G) (seed : Seed F k) (evaluation : Scope → F)
+    (bases : Scope → Nonzero F) : OutputView F G Scope where
+  table := publicTable g evaluation bases
+  pseudonym scope := seedValue seed (evaluation scope) • ((bases scope : F) • g)
+
+omit [Fintype F] [DecidableEq F] [DecidableEq G] [Fintype Scope] [DecidableEq Scope] in
+/-- The public row supplies both inputs to the real pseudonym calculation. -/
+theorem realView_pseudonym_eq (g : G) (seed : Seed F k) (evaluation : Scope → F)
+    (bases : Scope → Nonzero F) (scope : Scope) :
+    let view := realView g seed evaluation bases
+    view.pseudonym scope = seedValue seed (view.table.evaluation scope) • view.table.base scope :=
+  rfl
+
+private def idealView (g : G) (evaluation : Scope → F) (bases : Scope → Nonzero F)
+    (outputs : Scope → F) : OutputView F G Scope :=
+  ⟨publicTable g evaluation bases, fun scope => outputs scope • g⟩
+
+/-- Uniform nonzero base exponents give a uniform nonidentity public base for every
+    scope when scalar multiplication by `g` is bijective. Each evaluation scalar is
+    sampled independently from the whole field. -/
+def realGame (g : G) (k : ℕ) (score : OutputView F G Scope → ℝ) : ℝ :=
+  average (Seed F k) fun seed =>
+    average (Scope → F) fun evaluation =>
+      average (Scope → Nonzero F) fun bases => score (realView g seed evaluation bases)
+
+/-- The same public table sampling with an independent uniform output per scope. -/
+def idealGame (g : G) (score : OutputView F G Scope → ℝ) : ℝ :=
+  average (Scope → F) fun evaluation =>
+    average (Scope → Nonzero F) fun bases =>
+      average (Scope → F) fun outputs => score (idealView g evaluation bases outputs)
+
+private abbrev ScopeCoins (F : Type*) [Zero F] := (F × F) × Nonzero F
+
+private def challengeView (g X Y T : G) (tail : Fin k → Nonzero F)
+    (evaluation : Scope → F) (coins : Scope → ScopeCoins F) : OutputView F G Scope :=
+  let rawBase scope := (coins scope).1.1 • Y + (coins scope).1.2 • g
+  let base scope := if rawBase scope = 0 then ((coins scope).2 : F) • g else rawBase scope
+  ⟨⟨base, evaluation⟩, fun scope =>
+    let rawOutput := (coins scope).1.1 • T + (coins scope).1.2 • X
+    let constant := if rawBase scope = 0 then rawOutput + ((coins scope).2 : F) • X
+      else rawOutput
+    constant + tailValue tail (evaluation scope) • base scope⟩
+
+/-- Apply the usual two-mask DDH step to the constant term at every scope. The zero
+    challenge secret is repaired as in the multi-base reduction. If the two masks
+    produce an identity base, replace its exponent with a fresh nonzero coin and
+    add the corresponding multiple of the challenge secret to the output. -/
+def reduction (g : G) (k : ℕ) (score : OutputView F G Scope → ℝ) (X Y T : G) : ℝ :=
+  average (Nonzero F) fun replacement =>
+    let X' := if X = 0 then (replacement : F) • g else X
+    let T' := if X = 0 then T + (replacement : F) • Y else T
+    average (Fin k → Nonzero F) fun tail =>
+      average (Scope → F) fun evaluation =>
+        average (Scope → ScopeCoins F) fun coins =>
+          score (challengeView g X' Y T' tail evaluation coins)
+
+private def repairCoin : (F × Nonzero F) ≃ (F × Nonzero F) := by
+  let swap (p : F × Nonzero F) : F × Nonzero F :=
+    if ha : p.1 = 0 then p else (p.2, ⟨p.1, ha⟩)
+  have hs : Function.Involutive swap := by
+    rintro ⟨a, b⟩
+    by_cases ha : a = 0
+    · simp [swap, ha]
+    · simp [swap, ha, b.property]
+  exact ⟨swap, swap, hs, hs⟩
+
+omit [Fintype F] in
+private theorem repairCoin_snd (p : F × Nonzero F) :
+    (repairCoin p).2 = repairedSeed p.1 p.2 := by
+  by_cases hp : p.1 = 0 <;> simp [repairCoin, repairedSeed, hp]
+
+private theorem average_repaired_rows (score : (Scope → Nonzero F) → ℝ) :
+    average (Scope → F × Nonzero F)
+        (fun coins => score fun scope => repairedSeed (coins scope).1 (coins scope).2) =
+      average (Scope → Nonzero F) score := by
+  let e : (Scope → F × Nonzero F) ≃ (Scope → F × Nonzero F) :=
+    Equiv.piCongrRight fun _ => repairCoin
+  calc
+    _ = average (Scope → F × Nonzero F) (fun coins => score fun scope => (e coins scope).2) :=
+      average_congr fun coins => congrArg score (funext fun scope => (repairCoin_snd (coins scope)).symm)
+    _ = average (Scope → F × Nonzero F) (fun coins => score fun scope => (coins scope).2) :=
+      average_equiv e (fun coins => score fun scope => (coins scope).2)
+    _ = _ := by
+      rw [average_function_pair]
+      simp only [average_const]
+
+private def repairShift (x : F) (tail : Fin k → Nonzero F) (z : F)
+    (p : F × Nonzero F) : F :=
+  (if p.1 = 0 then (p.2 : F) * x else 0) + tailValue tail z * (repairedSeed p.1 p.2 : F)
+
+omit [Fintype F] [Fintype Scope] [DecidableEq Scope] in
+private theorem challengeView_exponents (g : G) (hg : Function.Injective fun a : F => a • g)
+    (x y d : F) (tail : Fin k → Nonzero F) (evaluation : Scope → F)
+    (coins : Scope → ScopeCoins F) :
+    let base scope := (coins scope).1.1 * y + (coins scope).1.2
+    let repaired scope := repairedSeed (base scope) (coins scope).2
+    let output scope := x * base scope + (coins scope).1.1 * d +
+      repairShift x tail (evaluation scope) (base scope, (coins scope).2)
+    challengeView g (x • g) (y • g) ((x * y + d) • g) tail evaluation coins =
+      idealView g evaluation repaired output := by
+  dsimp only
+  have hbase (scope : Scope) :
+      (coins scope).1.1 • (y • g) + (coins scope).1.2 • g =
+        ((coins scope).1.1 * y + (coins scope).1.2) • g := by
+    rw [add_smul, mul_smul]
+  have houtput (scope : Scope) :
+      (coins scope).1.1 • ((x * y + d) • g) + (coins scope).1.2 • (x • g) =
+        (x * ((coins scope).1.1 * y + (coins scope).1.2) + (coins scope).1.1 * d) • g := by
+    simp only [← mul_smul, ← add_smul]
+    congr 1
+    ring
+  have hzero (a : F) : a • g = 0 ↔ a = 0 := by
+    simpa only [zero_smul] using (hg.eq_iff (a := a) (b := 0))
+  unfold challengeView idealView publicTable
+  simp only [hbase, houtput, hzero]
+  congr 2
+  · funext scope
+    by_cases h : (coins scope).1.1 * y + (coins scope).1.2 = 0 <;> simp [repairedSeed, h]
+  · funext scope
+    by_cases h : (coins scope).1.1 * y + (coins scope).1.2 = 0 <;>
+      simp [repairedSeed, repairShift, h, ← mul_smul, ← add_smul, add_assoc]
+
+private def realScopeCoins (y : F) : ScopeCoins F ≃ (F × Nonzero F) × F where
+  toFun p := (((realCoins y p.1).1, p.2), (realCoins y p.1).2)
+  invFun p := ((realCoins y).symm (p.1.1, p.2), p.1.2)
+  left_inv p := by simp
+  right_inv p := by simp
+
+omit [Fintype F] in
+private theorem repairShift_real (x : F) (tail : Fin k → Nonzero F) (z : F)
+    (a : F) (b : Nonzero F) :
+    x * a + repairShift x tail z (a, b) =
+      (x + tailValue tail z) * (repairedSeed a b : F) := by
+  by_cases h : a = 0 <;> simp [repairShift, repairedSeed, h] <;> ring
+
+private theorem real_coins_law (g : G) (hg : Function.Injective fun a : F => a • g)
+    (x : Nonzero F) (y : F) (tail : Fin k → Nonzero F) (evaluation : Scope → F)
+    (score : OutputView F G Scope → ℝ) :
+    average (Scope → ScopeCoins F) (fun coins =>
+      score (challengeView g ((x : F) • g) (y • g)
+        (((x : F) * y + 0) • g) tail evaluation coins)) =
+    average (Scope → Nonzero F) (fun bases => score (realView g (x, tail) evaluation bases)) := by
+  let e : (Scope → ScopeCoins F) ≃ (Scope → (F × Nonzero F) × F) :=
+    Equiv.piCongrRight fun _ => realScopeCoins y
+  let f (coins : Scope → F × Nonzero F) :=
+    score (realView g (x, tail) evaluation fun scope => repairedSeed (coins scope).1 (coins scope).2)
+  calc
+    _ = average (Scope → ScopeCoins F) (fun coins => f fun scope => (e coins scope).1) := by
+      apply average_congr
+      intro coins
+      rw [challengeView_exponents g hg]
+      simp only [f, e, Equiv.piCongrRight_apply, realScopeCoins, realCoins, mul_zero, add_zero,
+        repairShift_real, realView, idealView, seedValue, mul_smul, Pi.map_apply]
+      rfl
+    _ = average (Scope → (F × Nonzero F) × F) (fun coins => f fun scope => (coins scope).1) :=
+      average_equiv e (fun coins => f fun scope => (coins scope).1)
+    _ = _ := by
+      rw [average_function_pair]
+      simp only [average_const]
+      exact average_repaired_rows (fun bases => score (realView g (x, tail) evaluation bases))
+
+omit [Fintype F] in
+private def translateScopeCoins (x : F) (tail : Fin k → Nonzero F) (z : F) :
+    ScopeCoins F ≃ (F × Nonzero F) × F where
+  toFun p := ((p.1.1, p.2), p.1.2 + repairShift x tail z (p.1.1, p.2))
+  invFun p := ((p.1.1, p.2 - repairShift x tail z p.1), p.1.2)
+  left_inv p := by simp
+  right_inv p := by simp
+
+private theorem random_coins_law (g : G) (hg : Function.Injective fun a : F => a • g)
+    (x : Nonzero F) (y d : F) (hd : d ≠ 0) (tail : Fin k → Nonzero F)
+    (evaluation : Scope → F) (score : OutputView F G Scope → ℝ) :
+    average (Scope → ScopeCoins F) (fun coins =>
+      score (challengeView g ((x : F) • g) (y • g)
+        (((x : F) * y + d) • g) tail evaluation coins)) =
+    average (Scope → Nonzero F) (fun bases =>
+      average (Scope → F) fun outputs => score (idealView g evaluation bases outputs)) := by
+  let e : (Scope → ScopeCoins F) ≃ (Scope → (F × Nonzero F) × F) :=
+    Equiv.piCongrRight fun scope =>
+      ((randomCoins (x : F) y d 0 hd).prodCongr (Equiv.refl (Nonzero F))).trans
+        (translateScopeCoins x tail (evaluation scope))
+  let f (coins : Scope → (F × Nonzero F) × F) :=
+    score (idealView g evaluation (fun scope => repairedSeed (coins scope).1.1 (coins scope).1.2)
+      (fun scope => (coins scope).2))
+  calc
+    _ = average (Scope → ScopeCoins F) (fun coins => f (e coins)) := by
+      apply average_congr
+      intro coins
+      rw [challengeView_exponents g hg]
+      simp only [f, e, Equiv.piCongrRight_apply, Pi.map_apply, Equiv.trans_apply,
+        Equiv.prodCongr_apply, randomCoins, translateScopeCoins, add_zero]
+      rfl
+    _ = average (Scope → (F × Nonzero F) × F) f := average_equiv e _
+    _ = _ := by
+      rw [average_function_pair]
+      exact average_repaired_rows (fun bases =>
+        average (Scope → F) fun outputs => score (idealView g evaluation bases outputs))
+
+private def realWithHead (g : G) (score : OutputView F G Scope → ℝ)
+    (x : Nonzero F) (k : ℕ) : ℝ :=
+  average (Fin k → Nonzero F) fun tail =>
+    average (Scope → F) fun evaluation =>
+      average (Scope → Nonzero F) fun bases => score (realView g (x, tail) evaluation bases)
+
+private theorem reduced_fixed_offset (g : G) (hg : Function.Injective fun a : F => a • g)
+    (k : ℕ) (score : OutputView F G Scope → ℝ) (x y d : F) :
+    reduction g k score (x • g) (y • g) ((x * y + d) • g) =
+      if d = 0 then average (Nonzero F) (fun h => realWithHead g score (repairedSeed x h) k)
+      else idealGame g score := by
+  have : Nonempty (Nonzero F) := ⟨⟨1, one_ne_zero⟩⟩
+  unfold reduction
+  simp only
+  by_cases hd : d = 0
+  · subst d
+    rw [ite_eq_left rfl]
+    apply average_congr
+    intro replacement
+    obtain ⟨hX, hT⟩ := adjustChallenge_eq g hg x y 0 replacement
+    rw [hX, hT]
+    unfold realWithHead
+    apply average_congr
+    intro tail
+    exact average_congr fun evaluation => real_coins_law g hg _ y tail evaluation score
+  · rw [ite_eq_right hd, ← average_const (α := Nonzero F) (idealGame g score)]
+    apply average_congr
+    intro replacement
+    obtain ⟨hX, hT⟩ := adjustChallenge_eq g hg x y d replacement
+    rw [hX, hT, ← average_const (α := Fin k → Nonzero F) (idealGame g score)]
+    apply average_congr
+    intro tail
+    exact average_congr fun evaluation => random_coins_law g hg _ y d hd tail evaluation score
+
+private theorem reduced_offset_law (g : G) (hg : Function.Injective fun a : F => a • g)
+    (k : ℕ) (score : OutputView F G Scope → ℝ) (d : F) :
+    (average F fun x => average F fun y =>
+      reduction g k score (x • g) (y • g) ((x * y + d) • g)) =
+      if d = 0 then realGame g k score else idealGame g score := by
+  simp_rw [reduced_fixed_offset g hg k score, average_const]
+  by_cases hd : d = 0
+  · simp only [ite_eq_left hd]
+    rw [realGame, average_prod]
+    exact repairedSeed_law (fun x => realWithHead g score x k)
+  · simp only [ite_eq_right hd, average_const]
+
+/-- The reduction's real DDH branch has exactly the real polynomial-output law. -/
+theorem ddhReal_reduction (g : G) (hg : Function.Injective fun a : F => a • g)
+    (k : ℕ) (score : OutputView F G Scope → ℝ) :
+    ddhReal F g (reduction g k score) = realGame g k score := by
+  simpa [ddhReal] using reduced_offset_law g hg k score (0 : F)
+
+/-- The random DDH branch has the ideal law at each nonzero offset and the real law
+    at the zero offset. -/
+theorem ddhRandom_reduction (g : G) (hg : Function.Injective fun a : F => a • g)
+    (k : ℕ) (score : OutputView F G Scope → ℝ) :
+    ddhRandom F g (reduction g k score) =
+      (realGame g k score + (Fintype.card (Nonzero F) : ℝ) * idealGame g score) /
+        (Fintype.card F : ℝ) :=
+  ddhRandom_of_offsets g _ _ _ (reduced_offset_law g hg k score)
+
+/-- Polynomial PM-DDH for the public table and candidate outputs. The factor is the
+    nonzero-offset probability of one static challenge and is independent of the
+    scope count and coefficient count. -/
+theorem pm_ddh (g : G) (hg : Function.Bijective fun a : F => a • g)
+    (k : ℕ) (score : OutputView F G Scope → ℝ) :
+    |ddhReal F g (reduction g k score) - ddhRandom F g (reduction g k score)| =
+      (1 - 1 / (Fintype.card F : ℝ)) * |realGame g k score - idealGame g score| := by
+  rw [ddhReal_reduction g hg.injective, ddhRandom_reduction g hg.injective,
+    ← nonzeroFraction_eq (F := F)]
+  exact scaled_abs_diff (F := F) _ _
+
+/-- The same exact advantage relation holds after applying the public acceptance and
+    encoding rules, allowing the score to observe every rejection. -/
+theorem pm_ddh_accepted {Octets : Type*} (g : G) (hg : Function.Bijective fun a : F => a • g)
+    (k : ℕ) (bp1 : G) (encode : G → Octets)
+    (score : PublicTable F G Scope → (Scope → Option Octets) → ℝ) :
+    let A := scoreAccepted bp1 encode score
+    |ddhReal F g (reduction g k A) - ddhRandom F g (reduction g k A)| =
+      (1 - 1 / (Fintype.card F : ℝ)) * |realGame g k A - idealGame g A| :=
+  pm_ddh g hg k _
+
+section MultipleUsers
+
+variable {users : ℕ}
+
+/-- A score may jointly inspect all users' outputs under the same public table. -/
+abbrev UsersScore (F G Scope : Type*) (users : ℕ) :=
+  PublicTable F G Scope → (Fin users → Scope → G) → ℝ
+
+private def userOutputs (g : G) (cut : ℕ) (env : UserEnvironment F Scope k users)
+    (table : PublicTable F G Scope) : Fin users → Scope → G :=
+  fun u scope => if (u : ℕ) < cut then env.2 u scope • g else
+    seedValue (env.1 u) (table.evaluation scope) • table.base scope
+
+/-- Users below `cut` have independent uniform output points per scope and user.
+    Other users share the same public table and each evaluate their own seed. -/
+def usersGame (g : G) (k cut : ℕ) (score : UsersScore F G Scope users) : ℝ :=
+  average (UserEnvironment F Scope k users) fun env =>
+    average (Scope → F) fun evaluation =>
+      average (Scope → Nonzero F) fun bases =>
+        let table := publicTable g evaluation bases
+        score table (userOutputs g cut env table)
+
+private def oneUserScore (g : G) (target : Fin users) (env : UserEnvironment F Scope k users)
+    (score : UsersScore F G Scope users) (view : OutputView F G Scope) : ℝ :=
+  score view.table
+    (Function.update (userOutputs g target.val env view.table) target view.pseudonym)
+
+/-- One static challenge switches the target user's whole output row. Every other
+    real user evaluates its polynomial on the challenge's public table directly. -/
+def usersReduction (g : G) (k : ℕ) (target : Fin users) (score : UsersScore F G Scope users)
+    (X Y T : G) : ℝ :=
+  average (UserEnvironment F Scope k users) fun env =>
+    reduction g k (oneUserScore g target env score) X Y T
+
+omit [Fintype F] [DecidableEq F] [DecidableEq G] [Fintype Scope] [DecidableEq Scope] in
+private theorem oneUserScore_real (g : G) (target : Fin users)
+    (env : UserEnvironment F Scope k users) (score : UsersScore F G Scope users)
+    (seed : Seed F k) (evaluation : Scope → F) (bases : Scope → Nonzero F) :
+    oneUserScore g target env score (realView g seed evaluation bases) =
+      score (publicTable g evaluation bases)
+        (userOutputs g target.val (Function.update env.1 target seed, env.2)
+          (publicTable g evaluation bases)) := by
+  unfold oneUserScore
+  change score (publicTable g evaluation bases) _ = _
+  congr 1
+  funext u scope
+  by_cases hu : u = target
+  · subst u
+    simp [userOutputs, realView, publicTable]
+  · simp only [Function.update_of_ne hu, userOutputs]
+    rfl
+
+omit [Fintype F] [DecidableEq F] [DecidableEq G] [Fintype Scope] [DecidableEq Scope] in
+private theorem oneUserScore_ideal (g : G) (target : Fin users)
+    (env : UserEnvironment F Scope k users) (score : UsersScore F G Scope users)
+    (evaluation : Scope → F) (bases : Scope → Nonzero F) (outputRow : Scope → F) :
+    oneUserScore g target env score (idealView g evaluation bases outputRow) =
+      score (publicTable g evaluation bases)
+        (userOutputs g (target.val + 1) (env.1, Function.update env.2 target outputRow)
+          (publicTable g evaluation bases)) := by
+  unfold oneUserScore
+  change score (publicTable g evaluation bases) _ = _
+  congr 1
+  funext u scope
+  by_cases hu : u = target
+  · subst u
+    simp [userOutputs, idealView]
+  · have hn : u.val ≠ target.val := fun h => hu (Fin.ext h)
+    have hcut : u.val < target.val + 1 ↔ u.val < target.val := by omega
+    simp only [Function.update_of_ne hu, userOutputs, hcut]
+    rfl
+
+omit [DecidableEq G] in
+private theorem usersGame_real_replacement (g : G) (k : ℕ) (target : Fin users)
+    (score : UsersScore F G Scope users) :
+    average (UserEnvironment F Scope k users) (fun env => realGame g k (oneUserScore g target env score)) =
+      usersGame g k target.val score := by
+  let f (env : UserEnvironment F Scope k users) :=
+    average (Scope → F) fun evaluation => average (Scope → Nonzero F) fun bases =>
+      let table := publicTable g evaluation bases
+      score table (userOutputs g target.val env table)
+  calc
+    _ = average (UserEnvironment F Scope k users) (fun env =>
+        average (Seed F k) fun seed => f (Function.update env.1 target seed, env.2)) := by
+      simp only [realGame, oneUserScore_real, f]
+    _ = _ := average_update_fst target f
+
+omit [DecidableEq G] in
+private theorem usersGame_ideal_replacement (g : G) (k : ℕ) (target : Fin users)
+    (score : UsersScore F G Scope users) :
+    average (UserEnvironment F Scope k users) (fun env => idealGame g (oneUserScore g target env score)) =
+      usersGame g k (target.val + 1) score := by
+  let f (env : UserEnvironment F Scope k users) (evaluation : Scope → F)
+      (bases : Scope → Nonzero F) :=
+    let table := publicTable g evaluation bases
+    score table (userOutputs g (target.val + 1) env table)
+  calc
+    _ = average (UserEnvironment F Scope k users) (fun env =>
+        average (Scope → F) fun outputRow => average (Scope → F) fun evaluation =>
+          average (Scope → Nonzero F) fun bases => f (env.1, Function.update env.2 target outputRow)
+            evaluation bases) := by
+      apply average_congr
+      intro env
+      simp only [idealGame, oneUserScore_ideal]
+      let h (evaluation : Scope → F) (bases : Scope → Nonzero F) (outputRow : Scope → F) :=
+        f (env.1, Function.update env.2 target outputRow) evaluation bases
+      change (average _ fun evaluation => average _ fun bases => average _ (h evaluation bases)) = _
+      calc
+        _ = average (Scope → F) (fun evaluation => average (Scope → F) fun outputRow =>
+            average (Scope → Nonzero F) fun bases => h evaluation bases outputRow) :=
+          average_congr fun evaluation => average_comm (h evaluation)
+        _ = _ := average_comm _
+    _ = _ := average_update_snd target (fun env =>
+      average (Scope → F) fun evaluation =>
+        average (Scope → Nonzero F) fun bases => f env evaluation bases)
+
+/-- The real DDH branch starts the adjacent hybrid at the target user. -/
+theorem usersDDHReal (g : G) (hg : Function.Injective fun a : F => a • g)
+    (k : ℕ) (target : Fin users) (score : UsersScore F G Scope users) :
+    ddhReal F g (usersReduction g k target score) = usersGame g k target.val score := by
+  unfold usersReduction
+  rw [ddhReal_average]
+  simp_rw [ddhReal_reduction g hg]
+  exact usersGame_real_replacement g k target score
+
+/-- The nonzero offsets have the next hybrid's law. On a zero offset the law is the
+    same as in the real DDH branch. -/
+theorem usersDDHRandom (g : G) (hg : Function.Injective fun a : F => a • g)
+    (k : ℕ) (target : Fin users) (score : UsersScore F G Scope users) :
+    ddhRandom F g (usersReduction g k target score) =
+      (usersGame g k target.val score +
+        (Fintype.card (Nonzero F) : ℝ) * usersGame g k (target.val + 1) score) /
+        (Fintype.card F : ℝ) := by
+  unfold usersReduction
+  rw [ddhRandom_average]
+  simp_rw [ddhRandom_reduction g hg]
+  rw [average_affine, usersGame_real_replacement, usersGame_ideal_replacement]
+
+private theorem adjacent_advantage (g : G) (hg : Function.Injective fun a : F => a • g)
+    (k : ℕ) (target : Fin users) (score : UsersScore F G Scope users) :
+    |ddhReal F g (usersReduction g k target score) -
+        ddhRandom F g (usersReduction g k target score)| =
+      ((Fintype.card (Nonzero F) : ℝ) / (Fintype.card F : ℝ)) *
+        |usersGame g k target.val score - usersGame g k (target.val + 1) score| := by
+  rw [usersDDHReal g hg, usersDDHRandom g hg]
+  exact scaled_abs_diff (F := F) _ _
+
+/-- The multi-user polynomial hybrid uses one static DDH reduction per user and
+    incurs no scope-count factor. The public table stays shared in every hybrid. -/
+theorem pm_ddh_users (g : G) (hg : Function.Bijective fun a : F => a • g)
+    (k : ℕ) (score : UsersScore F G Scope users) :
+    (1 - 1 / (Fintype.card F : ℝ)) * |usersGame g k 0 score - usersGame g k users score| ≤
+      ∑ j : Fin users, |ddhReal F g (usersReduction g k j score) -
+        ddhRandom F g (usersReduction g k j score)| := by
+  rw [← nonzeroFraction_eq (F := F)]
+  simp_rw [adjacent_advantage g hg.injective]
+  rw [← Finset.mul_sum, Fin.sum_univ_eq_sum_range fun j =>
+    |usersGame g k j score - usersGame g k (j + 1) score|]
+  apply mul_le_mul_of_nonneg_left (abs_le_adjacent_sum (fun j => usersGame g k j score) users)
+  exact div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+
+/-- If every target reduction has advantage bounded by `ε`, the sum is at most
+    `users * ε`. -/
+theorem pm_ddh_users_bound (g : G) (hg : Function.Bijective fun a : F => a • g)
+    (k : ℕ) (score : UsersScore F G Scope users) (ε : ℝ)
+    (h : ∀ j : Fin users, |ddhReal F g (usersReduction g k j score) -
+      ddhRandom F g (usersReduction g k j score)| ≤ ε) :
+    (1 - 1 / (Fintype.card F : ℝ)) * |usersGame g k 0 score - usersGame g k users score| ≤
+      (users : ℝ) * ε := by
+  apply (pm_ddh_users g hg k score).trans
+  calc
+    _ ≤ ∑ _j : Fin users, ε := Finset.sum_le_sum fun j _ => h j
+    _ = _ := by simp [nsmul_eq_mul]
+
+/-- Expose each user's encoded result with the profile's rejections visible. -/
+def scoreUsersAccepted {Octets : Type*} (bp1 : G) (encode : G → Octets)
+    (score : PublicTable F G Scope → (Fin users → Scope → Option Octets) → ℝ) :
+    UsersScore F G Scope users :=
+  fun table outputs => score table fun u scope => (accepted bp1 table (outputs u) scope).map encode
+
+/-- Multi-user unlinkability for public outputs after the profile's rejection checks. -/
+theorem pm_ddh_users_accepted {Octets : Type*} (g : G) (hg : Function.Bijective fun a : F => a • g)
+    (k : ℕ) (bp1 : G) (encode : G → Octets)
+    (score : PublicTable F G Scope → (Fin users → Scope → Option Octets) → ℝ) :
+    let A := scoreUsersAccepted bp1 encode score
+    (1 - 1 / (Fintype.card F : ℝ)) * |usersGame g k 0 A - usersGame g k users A| ≤
+      ∑ j : Fin users, |ddhReal F g (usersReduction g k j A) -
+        ddhRandom F g (usersReduction g k j A)| :=
+  pm_ddh_users g hg k _
+
+end MultipleUsers
+
+end Polynomial
 
 end
 

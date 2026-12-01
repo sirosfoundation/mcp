@@ -71,7 +71,19 @@ private def requiredTheorems : List (Name × List Name) :=
       `Pseudonym.UnlinkabilityDDH.pm_ddh_accepted,
       `Pseudonym.UnlinkabilityDDH.pm_ddh_users,
       `Pseudonym.UnlinkabilityDDH.pm_ddh_users_bound,
-      `Pseudonym.UnlinkabilityDDH.pm_ddh_users_accepted]),
+      `Pseudonym.UnlinkabilityDDH.pm_ddh_users_accepted,
+      `Pseudonym.UnlinkabilityDDH.Polynomial.accepted_eq_none_iff,
+      `Pseudonym.UnlinkabilityDDH.Polynomial.seedValue_eq_sum,
+      `Pseudonym.UnlinkabilityDDH.Polynomial.realView_pseudonym_eq,
+      `Pseudonym.UnlinkabilityDDH.Polynomial.ddhReal_reduction,
+      `Pseudonym.UnlinkabilityDDH.Polynomial.ddhRandom_reduction,
+      `Pseudonym.UnlinkabilityDDH.Polynomial.usersDDHReal,
+      `Pseudonym.UnlinkabilityDDH.Polynomial.usersDDHRandom,
+      `Pseudonym.UnlinkabilityDDH.Polynomial.pm_ddh,
+      `Pseudonym.UnlinkabilityDDH.Polynomial.pm_ddh_accepted,
+      `Pseudonym.UnlinkabilityDDH.Polynomial.pm_ddh_users,
+      `Pseudonym.UnlinkabilityDDH.Polynomial.pm_ddh_users_accepted,
+      `Pseudonym.UnlinkabilityDDH.Polynomial.pm_ddh_users_bound]),
    (`Pseudonym.SocketInstantiation, [
       `Pseudonym.scopedPairSound,
       `Pseudonym.signedNym_of_pairs,
@@ -140,3 +152,6 @@ private def ownerModule (env : Environment) (decl : Name) : Option Name := do
 #print axioms Pseudonym.accepted_false_grouping_profile_distance
 #print axioms Pseudonym.UnlinkabilityDDH.pm_ddh_accepted
 #print axioms Pseudonym.UnlinkabilityDDH.pm_ddh_users_accepted
+
+#print axioms Pseudonym.UnlinkabilityDDH.Polynomial.pm_ddh_accepted
+#print axioms Pseudonym.UnlinkabilityDDH.Polynomial.pm_ddh_users_bound

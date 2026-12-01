@@ -2,23 +2,15 @@
 
 Copyright (c) 2026 The SIROS Foundation. SPDX-License-Identifier: Apache-2.0.
 
-**Status: 28 of 32 top theorems proved; 4 pending.** `scripts/check-socket.sh` exits 3
-("PARTIAL: passed, top theorems pending"): every module builds, the axiom audit passes (only
-`propext`, `Classical.choice` and `Quot.sound`), and the four pending declarations are the
-statements for general multi-round trees:
-
-- `Socket.s2Tree`, `Socket.treeExtractionK'`, `Socket.treeExtractorSound`, `Socket.unforgeTreeK'`.
-
-Their statements exist (`…Statement`, see below); the theorems do not yet. The gate was run from
-fresh at revision 6cd9049 twice, by the proofs' author and independently: 140 modules, each built
-within the limit; 1771 declarations in the axiom audit, standard axioms only; 28 of 32 tops
-proved, 4 pending; exit 3.
+**All 32 top theorems are proved.** At `e149ae5`, a fresh run of
+`scripts/check-socket.sh` rebuilt all 168 modules and exited 0. The axiom audit checked
+1,911 declarations using only `propext`, `Classical.choice` and `Quot.sound`.
 
 | Part | Status |
 |---|---|
 | Pair slots (transcript pairs; pairs with derived challenges, in the model where one oracle answer carries the derived challenges, related to separate oracles by `derivedBridge`) | complete, sound, unforgeable, unlinkable, zero knowledge: proved |
 | One-round trees, any supported arity | complete, sound (named extractor `treeAlg`), unforgeable, unlinkable, zero knowledge: proved |
-| General multi-round trees | complete, unlinkable, zero knowledge: proved; extraction, joint extraction and unforgeability: **pending** (the four declarations above) |
+| General multi-round trees | Completeness, output soundness, joint extraction, unforgeability, unlinkability and zero knowledge are proved under the socket hypotheses. |
 | ACL2 premises (`../../acl2/a7/socket/`) | proved: the annex's binding rules give the socket's premises (SOCK-P), and EV-C for any plugins |
 
 ## Two import paths
@@ -35,9 +27,12 @@ completeness, soundness and privacy are hypotheses in the form of one of the soc
 assumptions a)–c) enter only as the success probabilities of named reductions. In particular:
 
 - **Extraction.** The pair algorithm (`socketExtractor`, `Socket/Extractor.lean:96`) returns a
-  common base run with compatible local transcript pairs; the one-round tree algorithm (`treeAlg`,
-  `Socket/TreeAlg.lean:109`) returns a common base with transcript trees. Each plugin supplies a
-  sound extractor and a defined failure event (its slot hypothesis).
+  common base run with compatible local transcript pairs. The one-round extractor (`treeAlg`,
+  `Socket/TreeAlg.lean:109`) and general multi-round extractor (`treeExtractor`,
+  `Socket/TreeExtractor.lean:127`) return witnesses for the same accepted base output. For the
+  general extractor, success is at least ε − (q + M) Σₜ κₜ and expected complete prover runs
+  are at most 1 + (q + M) Σₜ (K′ₜ − 1). Each plugin supplies a sound extractor and a defined
+  failure event.
 - **Unforgeability** is a reduction for one fixed issuer environment and arity, with successful
   issuances logged before an independently sampled request nonce. Concurrent issuance is covered
   only in the algebraic group model (`../agm`).
@@ -79,7 +74,15 @@ The annex (clause A.9) cites these ids. Statements are in `Socket/`, proofs in `
 | | `s3PrimeTree` | `Statements/S3PrimeTree.lean:103` | `Proofs/ZKT/Theorem.lean:37` |
 | SOCK-P premises (ACL2) | `sock-1-…` to `sock-5-…` | `../../acl2/a7/socket/premises.lisp` | same file |
 | EV-C for any plugins (ACL2) | `sock-4-ev-c-generic` | `../../acl2/a7/socket/ev-c-generic.lisp:1173` | same file |
-| pending, not cited | `s2Tree`, `treeExtractionK'`, `treeExtractorSound`, `unforgeTreeK'` | `Statements/S2TreeJoint.lean:69`, `Statements/TreeK.lean:84,91,107` | — |
+
+The following general multi-round results extend the one-round tree claims cited by the annex draft.
+
+| Result | Top theorem | Statement | Proof |
+|---|---|---|---|
+| Joint extraction and meaning | `s2Tree` | `Statements/S2TreeJoint.lean:69` | `Proofs/TreeM/Joint.lean:20` |
+| Extraction success and expected cost | `treeExtractionK'` | `Statements/TreeK.lean:84` | `Proofs/TreeM/Full.lean:34` |
+| Soundness of every extractor output | `treeExtractorSound` | `Statements/TreeK.lean:91` | `Proofs/TreeM/Outputs.lean:110` |
+| Unforgeability for issuance before the nonce | `unforgeTreeK'` | `Statements/TreeK.lean:107` | `Proofs/TreeM/Unforge.lean:23` |
 
 The ACL2 books are checked by `../../check.sh` (every book certified from source and loaded in
 one session). The other top theorems (`compatTableLemma`, `socketExtractorCost`,

@@ -9,10 +9,9 @@
 ; attribute handler". The model takes HANDLERS as the list of the type_ids the table maps
 ; ("handlers[type_id] is NONE" is non-membership) and fixes the handler of each type: the
 ; handler of TYPE_DATE = "date-packed" is DatePackedEncode (A.7.3.7.2, ../date/encode.lisp),
-; as Table A.7.1.9-3 registers it; the handler of every other type_id is
-; a7-other-handler-encode, an unconstrained function (the device binding and pseudonym types of
-; A.7.2 and A.7.4 are not modelled here), so a theorem about issue holds whatever those
-; handlers compute.
+; as Table A.7.1.9-3 registers it. The device-key type uses IssueDeviceKey (A.7.2.4,
+; ../device-binding/issuance.lisp). The handler of every other type_id is the
+; unconstrained a7-other-handler-encode.
 ;
 ; Sign and Verify are the profile's (A.5.5.2, A.5.5.3; ../../mm/interface.lisp).
 ; Representation: a credential is (issuer_params signature messages) (A.7.1:
@@ -21,13 +20,14 @@
 (in-package "ETSI-CD")
 
 (include-book "../date/encode")
+(include-book "../device-binding/issuance")
 (include-book "../../mm/interface")
 
 (defun a7-cred-issuer-params (credential) (nth 0 credential))
 (defun a7-cred-signature (credential) (nth 1 credential))
 (defun a7-cred-messages (credential) (nth 2 credential))
 
-;; The handlers of the type_ids other than TYPE_DATE: unconstrained.
+;; The handlers of types without a concrete instance are unconstrained.
 (encapsulate
   (((a7-other-handler-encode * * *) => *))
   (local (defun a7-other-handler-encode (type-id spec input)
@@ -36,9 +36,9 @@
 
 ;; handlers[type_id].encode(spec, input) (Table A.7.1.9-2).
 (defun a7-handler-encode (type-id spec input)
-  (if (equal type-id *dr-type-date*)
-      (dr-date-packed-encode spec input)
-    (a7-other-handler-encode type-id spec input)))
+  (cond ((equal type-id *dr-type-date*) (dr-date-packed-encode spec input))
+        ((equal type-id *ep-device-type-id*) (ep-issue-device-key spec input))
+        (t (a7-other-handler-encode type-id spec input))))
 
 ;; ---------------------------------------------------------------------------------------------
 ;; A.7.1.5 issue(SK, issuer_params, values)

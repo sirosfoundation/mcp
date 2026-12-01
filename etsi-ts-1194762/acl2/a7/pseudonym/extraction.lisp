@@ -6,18 +6,18 @@
 ;
 ; Statement:
 ;  - Given two parsed tuples (nym, c, zm, zs) and (nym, c2, zm2, zs2) for the same commitments
-;    D_0..D_(k-1) and bases OP_0..OP_(k-1), with canonical challenges c != c2 and equal
+;    D_0..D_(k-1), scope point OP and evaluation point z, with distinct canonical challenges and equal
 ;    recomputed first messages T1 = T1_2 and T2 = T2_2, the extractor
 ;      m_i = (zm_i - zm2_i) * (c - c2)^-1 mod r
 ;      s_i = (zs_i - zs2_i) * (c - c2)^-1 mod r
 ;    produces canonical scalars m, s of length k such that:
 ;      (i)  D_i = Y_0 * m_i + Y_1 * s_i for every 0 <= i < k;
-;      (ii) nym = dot(OP, m).
+;      (ii) nym = OP * poly_eval(m, z).
 ;    (pm-4-extract-core).
 ;  - Binding corollary (pm-4-opening-agreement): if D_i also has openings (ms_bbs, ss_bbs)
 ;    (from the BBS proof, statement CD-10) and (m, s) != (ms_bbs, ss_bbs) at some coordinate,
 ;    then CD-3 gives an explicit discrete logarithm x with Y_1 * x = Y_0; otherwise m = ms_bbs
-;    and nym = dot(OP, ms_bbs).
+;    and nym = OP * poly_eval(ms_bbs, z).
 
 (in-package "ETSI-CD")
 
@@ -97,14 +97,8 @@
                              (s-hat (car zs)) (s-hat2 (car zs2))
                              (c c) (c2 c2)))))))
 
-;; dot(ops, pm-extract-scalars(zm, zm2, c, c2)) = (dot(ops, zm) - dot(ops, zm2)) * (c - c2)^-1.
-(local
- (defun pm-dot-ext-ind (ops xs xs2)
-   (if (endp ops)
-       (list xs xs2)
-     (pm-dot-ext-ind (cdr ops) (cdr xs) (cdr xs2)))))
-
-(defthm-m-lincomb pm-dot-ext-step
+;; Evaluate coordinate-wise extraction in the same polynomial as the nym.
+(defthm-m-lincomb pm-polynomial-extract-step
   :instance g1
   :hyps ((mm-g1p p) (mm-g1p r1) (mm-g1p r2)
          (integerp x1) (integerp x2) (integerp inv))
@@ -115,30 +109,27 @@
                                 (mm-g1-add (mm-g1-mul p x2) r2))
                      inv)))
 
-(local (in-theory (disable mm-dot)))
-
 (local
- (defthm pm-dot-of-extract-scalars
-   (implies (and (mm-in-g1 ops)
+ (defthm pm-polynomial-point-of-extract-scalars
+   (implies (and (mm-g1p op) (integerp z)
                  (integer-listp xs) (integer-listp xs2)
-                 (equal (len xs) (len ops))
-                 (equal (len xs2) (len ops))
+                 (equal (len xs) (len xs2))
                  (integerp c) (integerp c2))
-            (equal (mm-dot ops (pm-extract-scalars xs xs2 c c2))
-                   (mm-g1-mul (mm-g1-sub (mm-dot ops xs) (mm-dot ops xs2))
+            (equal (pm-polynomial-point op z (pm-extract-scalars xs xs2 c c2))
+                   (mm-g1-mul (mm-g1-sub (pm-polynomial-point op z xs)
+                                         (pm-polynomial-point op z xs2))
                               (mm-inverse (- c c2)))))
-   :hints (("Goal" :induct (pm-dot-ext-ind ops xs xs2)
-            :in-theory (enable cd10-extract-scalar))
+   :hints (("Goal" :induct (pm-polynomial-zip-ind op z xs xs2)
+            :in-theory (enable cd10-extract-scalar g1-smul-mod))
            ("Subgoal *1/2"
-            :use ((:instance pm-dot-ext-step
-                             (p (car ops))
-                             (r1 (mm-dot (cdr ops) (cdr xs)))
-                             (r2 (mm-dot (cdr ops) (cdr xs2)))
+            :use ((:instance pm-polynomial-extract-step
+                             (p op)
+                             (r1 (pm-polynomial-point (mm-g1-mul op z) z (cdr xs)))
+                             (r2 (pm-polynomial-point (mm-g1-mul op z) z (cdr xs2)))
                              (x1 (car xs)) (x2 (car xs2))
-                             (inv (mm-inverse (- c c2)))))
-            ))))
+                             (inv (mm-inverse (- c c2)))))))))
 
-;; T2 extraction: dot(OP, zm) - nym*c = dot(OP, zm2) - nym*c2 => nym*(c - c2) = dot(OP, zm) - dot(OP, zm2).
+;; Equal recomputations imply nym * (c - c2) = OP * (poly(zm,z) - poly(zm2,z)).
 (defthm-m-lincomb pm-t2-difference
   :instance g1
   :hyps ((mm-g1p nym) (mm-g1p x1) (mm-g1p x2) (integerp c) (integerp c2))
@@ -150,37 +141,35 @@
 
 (local
  (defthm pm-extract-t2-nym
-   (implies (and (mm-in-g1 ops)
+   (implies (and (mm-g1p op) (integerp z)
                  (mm-g1p nym)
                  (integer-listp zm) (integer-listp zm2)
-                 (equal (len zm) (len ops))
-                 (equal (len zm2) (len ops))
+                 (equal (len zm) (len zm2))
                  (integerp c) (integerp c2)
                  (not (equal (mod (- c c2) *mm-r*) 0))
-                 (equal (pm-recompute-t2 ops zm nym c)
-                        (pm-recompute-t2 ops zm2 nym c2)))
-            (equal (mm-dot ops (pm-extract-scalars zm zm2 c c2))
+                 (equal (pm-recompute-t2 op z zm nym c)
+                        (pm-recompute-t2 op z zm2 nym c2)))
+            (equal (pm-polynomial-point op z (pm-extract-scalars zm zm2 c c2))
                    nym))
    :hints (("Goal"
-            :use ((:instance pm-dot-of-extract-scalars (xs zm) (xs2 zm2))
+            :use ((:instance pm-polynomial-point-of-extract-scalars (xs zm) (xs2 zm2))
                   (:instance pm-t2-difference
-                             (x1 (mm-dot ops zm))
-                             (x2 (mm-dot ops zm2))
+                             (x1 (pm-polynomial-point op z zm))
+                             (x2 (pm-polynomial-point op z zm2))
                              (nym nym) (c c) (c2 c2))
                   (:instance g1-solve-smul
                              (p nym)
                              (d (- c c2))
-                             (q (mm-g1-sub (mm-dot ops zm) (mm-dot ops zm2)))))
+                             (q (mm-g1-sub (pm-polynomial-point op z zm) (pm-polynomial-point op z zm2)))))
             :in-theory (e/d (pm-recompute-t2 mm-inverse-is-zr-inv)
-                            (g1-algebra-rules pm-extract-scalars pm-dot-of-extract-scalars))))))
+                            (g1-algebra-rules pm-extract-scalars pm-polynomial-point-of-extract-scalars))))))
 
 ;; ---------------------------------------------------------------------------------------------
 ;; PM-4: Main special-soundness theorems
 
 (defthm pm-4-extract-core
   (implies (and (mm-g1p y0) (mm-g1p y1)
-                (mm-in-g1 ds) (mm-in-g1 ops) (mm-g1p nym)
-                (equal (len ops) (len ds))
+                (mm-in-g1 ds) (mm-g1p op) (integerp z) (mm-g1p nym)
                 (true-listp zm) (true-listp zm2) (true-listp zs) (true-listp zs2)
                 (mm-valid-scalars zm) (mm-valid-scalars zm2)
                 (mm-valid-scalars zs) (mm-valid-scalars zs2)
@@ -190,15 +179,15 @@
                 (not (equal c c2))
                 (equal (pm-recompute-t1 ds zm zs c y0 y1)
                        (pm-recompute-t1 ds zm2 zs2 c2 y0 y1))
-                (equal (pm-recompute-t2 ops zm nym c)
-                       (pm-recompute-t2 ops zm2 nym c2)))
+                (equal (pm-recompute-t2 op z zm nym c)
+                       (pm-recompute-t2 op z zm2 nym c2)))
            (let ((ms (pm-extract-scalars zm zm2 c c2))
                  (ss (pm-extract-scalars zs zs2 c c2)))
              (and (true-listp ms) (true-listp ss)
                   (equal (len ms) (len ds)) (equal (len ss) (len ds))
                   (mm-valid-scalars ms) (mm-valid-scalars ss)
                   (pm-commitments-match-p ds ms ss y0 y1)
-                  (equal (mm-dot ops ms) nym))))
+                  (equal (pm-polynomial-point op z ms) nym))))
   :hints (("Goal" :use pm-extract-t2-nym :in-theory (disable pm-extract-t2-nym pm-recompute-t1 pm-recompute-t2 pm-extract-scalars))))
 
 ;; Opening agreement with BBS commitments (CD-3 binding).
@@ -230,8 +219,7 @@
 (defthm pm-4-opening-agreement
   (implies (and (mm-g1p y0) (mm-g1p y1)
                 (not (equal y1 (mm-g1-identity)))
-                (mm-in-g1 ds) (mm-in-g1 ops) (mm-g1p nym)
-                (equal (len ops) (len ds))
+                (mm-in-g1 ds) (mm-g1p op) (integerp z) (mm-g1p nym)
                 (true-listp ms-bbs) (true-listp ss-bbs)
                 (mm-valid-scalars ms-bbs) (mm-valid-scalars ss-bbs)
                 (pm-commitments-match-p ds ms-bbs ss-bbs y0 y1)
@@ -244,14 +232,14 @@
                 (not (equal c c2))
                 (equal (pm-recompute-t1 ds zm zs c y0 y1)
                        (pm-recompute-t1 ds zm2 zs2 c2 y0 y1))
-                (equal (pm-recompute-t2 ops zm nym c)
-                       (pm-recompute-t2 ops zm2 nym c2)))
+                (equal (pm-recompute-t2 op z zm nym c)
+                       (pm-recompute-t2 op z zm2 nym c2)))
            (let ((ms (pm-extract-scalars zm zm2 c c2))
                  (ss (pm-extract-scalars zs zs2 c c2)))
              (or (equal (mm-g1-mul y1 (cd3-extract ms ss ms-bbs ss-bbs)) y0)
                  (and (equal ms ms-bbs)
                       (equal ss ss-bbs)
-                      (equal (mm-dot ops ms-bbs) nym)))))
+                      (equal (pm-polynomial-point op z ms-bbs) nym)))))
   :rule-classes nil
   :hints (("Goal"
            :use (pm-4-extract-core

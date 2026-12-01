@@ -7,13 +7,14 @@
 ; Statements:
 ;  - PM-2 (pm-2-verify-accepts): PseudonymVerify accepts a proof iff PseudonymCheckRequest
 ;    returns VALID, view.commitments has length k, strict parsing succeeds, commitment_generators
-;    succeeds, and pseudonym_challenge on the recomputed (T1, T2) equals c; when accepted it
+;    succeeds, Uv (the recomputed T2) is nonidentity, and pseudonym_challenge on (T1, Uv)
+;    equals c. On acceptance the verifier
 ;    returns nym_oct = point_to_octets_E1(nym).
 ;  - PM-3 (pm-3-completeness): for every honest CommittedInput whose k committed messages have
 ;    canonical nonzero seeds m_i, canonical openings s_i and commitments D_i = Y_0 * m_i +
 ;    Y_1 * s_i, and for every randomness stream rng: whenever PseudonymProve returns a proof
-;    (i.e. valid setup, verifier_input = verifier_id, nym != Identity_G1, and challenge does
-;    not abort), the proof has length 84 + 64k and PseudonymVerify on view(input) (with own_id
+;    (valid setup and verifier ID, admissible nym, nonidentity Ut, valid challenge),
+;    the proof has length 84 + 64k and PseudonymVerify on view(input) (with own_id
 ;    = NONE or own_id = verifier_id) returns point_to_octets_E1(nym) = pseudonym_for(m, params).
 
 (in-package "ETSI-CD")
@@ -87,46 +88,44 @@
                              (a (car as)) (b (car bs)) (m (car ms)) (s (car ss)) (c c)))))))
 
 
-;; dot(ops, a + c*m mod r) = dot(ops, a) + dot(ops, m) * c.
-(local
- (defun pm-dot3-ind (ops as ms)
-   (if (endp ops)
-       (list as ms)
-     (pm-dot3-ind (cdr ops) (cdr as) (cdr ms)))))
+;; Horner evaluation in G1. The tail has the same coefficients as Horner
+;; evaluation at z, with its point multiplied by z. In particular a zero z
+;; changes the tail point to the identity.
+(defthm pm-polynomial-point-g1p
+  (mm-g1p (pm-polynomial-point op z xs))
+  :hints (("Goal" :in-theory (enable pm-polynomial-point))))
+
+(defthm pm-polynomial-point-when-endp
+  (implies (and (mm-g1p op) (endp xs))
+           (equal (pm-polynomial-point op z xs) (mm-g1-identity)))
+  :hints (("Goal" :in-theory (enable pm-polynomial-point pm-poly-eval g1-smul-zero))))
 
 (local
- (defthm pm-mm-dot-acc-is-g1p
-   (implies (and (mm-g1p acc) (mm-in-g1 ops) (integer-listp xs) (equal (len ops) (len xs)))
-            (mm-g1p (mm-dot-acc acc ops xs)))
-   :hints (("Goal" :induct (mm-dot-acc acc ops xs)))))
+ (defthm-m-lincomb pm-polynomial-point-step
+   :instance g1
+   :hyps ((mm-g1p op) (integerp x) (integerp z) (integerp tail))
+   :given (((mm-g1-identity) (mm-g1-identity) 0))
+   :concl ((mm-g1-mul op (+ x (* z tail)))
+           (mm-g1-add (mm-g1-mul op x)
+                      (mm-g1-mul (mm-g1-mul op z) tail)))))
 
-(defthm pm-mm-dot-is-g1p
-  (implies (and (mm-in-g1 ops) (integer-listp xs) (equal (len ops) (len xs)))
-           (mm-g1p (mm-dot ops xs)))
-  :hints (("Goal" )))
+(defthm pm-polynomial-point-cons
+  (implies (and (mm-g1p op) (integerp z) (consp xs))
+           (equal (pm-polynomial-point op z xs)
+                  (mm-g1-add (mm-g1-mul op (ifix (car xs)))
+                             (pm-polynomial-point (mm-g1-mul op z) z (cdr xs)))))
+  :hints (("Goal" :expand ((pm-poly-eval xs z))
+           :use ((:instance pm-polynomial-point-step
+                            (x (ifix (car xs))) (tail (pm-poly-eval (cdr xs) z))))
+           :in-theory (e/d (pm-polynomial-point mm-canonical-scalar g1-smul-mod)
+                           (pm-poly-eval)))))
 
-(local
- (defthm pm-dot-acc-shift
-   (implies (and (mm-g1p a) (mm-g1p b) (mm-in-g1 ops) (integer-listp xs) (equal (len ops) (len xs)))
-            (equal (mm-dot-acc (mm-g1-add a b) ops xs)
-                   (mm-g1-add a (mm-dot-acc b ops xs))))
-   :hints (("Goal" :induct (mm-dot-acc b ops xs)))))
+(defun pm-polynomial-zip-ind (op z xs ys)
+  (if (endp xs)
+      (list op z ys)
+    (pm-polynomial-zip-ind (mm-g1-mul op z) z (cdr xs) (cdr ys))))
 
-(defthm pm-dot-cons
-  (implies (and (mm-g1p p) (integerp x) (mm-in-g1 ops) (integer-listp xs) (equal (len ops) (len xs)))
-           (equal (mm-dot (cons p ops) (cons x xs))
-                  (mm-g1-add (mm-g1-mul p x) (mm-dot ops xs))))
-  :hints (("Goal" :in-theory (enable mm-dot)
-           :cases ((consp ops)))
-          ("Subgoal 1"
-           :use ((:instance pm-dot-acc-shift
-                            (a (mm-g1-mul p x))
-                            (b (mm-g1-mul (car ops) (car xs)))
-                            (ops (cdr ops)) (xs (cdr xs)))))))
-
-(local (in-theory (disable mm-dot)))
-
-(defthm-m-lincomb pm-dot-step-lincomb
+(defthm-m-lincomb pm-polynomial-response-step
   :instance g1
   :hyps ((mm-g1p p) (mm-g1p ra) (mm-g1p rm)
          (integerp a) (integerp m) (integerp c))
@@ -137,24 +136,22 @@
                      (mm-g1-mul (mm-g1-add (mm-g1-mul p m) rm) c))))
 
 (local
- (defthm pm-dot-of-responses
-   (implies (and (mm-in-g1 ops)
+ (defthm pm-polynomial-point-of-responses
+   (implies (and (mm-g1p op) (integerp z)
                  (integer-listp as) (integer-listp ms)
                  (integerp c)
-                 (equal (len as) (len ops))
-                 (equal (len ms) (len ops)))
-            (equal (mm-dot ops (pm-responses as c ms))
-                   (mm-g1-add (mm-dot ops as)
-                              (mm-g1-mul (mm-dot ops ms) c))))
-   :hints (("Goal" :induct (pm-dot3-ind ops as ms)
-            )
+                 (equal (len as) (len ms)))
+            (equal (pm-polynomial-point op z (pm-responses as c ms))
+                   (mm-g1-add (pm-polynomial-point op z as)
+                              (mm-g1-mul (pm-polynomial-point op z ms) c))))
+   :hints (("Goal" :induct (pm-polynomial-zip-ind op z as ms)
+            :in-theory (enable g1-smul-mod))
            ("Subgoal *1/2"
-            :use ((:instance pm-dot-step-lincomb
-                             (p (car ops))
-                             (ra (mm-dot (cdr ops) (cdr as)))
-                             (rm (mm-dot (cdr ops) (cdr ms)))
-                             (a (car as)) (m (car ms)) (c c)))
-            ))))
+            :use ((:instance pm-polynomial-response-step
+                             (p op)
+                             (ra (pm-polynomial-point (mm-g1-mul op z) z (cdr as)))
+                             (rm (pm-polynomial-point (mm-g1-mul op z) z (cdr ms)))
+                             (a (car as)) (m (car ms)) (c c)))))))
 
 (defthm-m-lincomb pm-t2-cancel
   :instance g1
@@ -163,21 +160,20 @@
   :concl ((mm-g1-sub (mm-g1-add t2 (mm-g1-mul nym c)) (mm-g1-mul nym c))
           t2))
 
-(local
- (defthm pm-recompute-t2-of-honest
-   (implies (and (mm-in-g1 ops)
-                 (integer-listp as) (integer-listp ms)
-                 (integerp c)
-                 (equal (len as) (len ops))
-                 (equal (len ms) (len ops)))
-            (equal (pm-recompute-t2 ops (pm-responses as c ms) (mm-dot ops ms) c)
-                   (mm-dot ops as)))
-   :hints (("Goal" :in-theory (enable pm-recompute-t2)
-            :use (pm-dot-of-responses
-                  (:instance pm-t2-cancel
-                             (t2 (mm-dot ops as))
-                             (nym (mm-dot ops ms))
-                             (c c)))))))
+(defthm pm-recompute-t2-of-honest
+  (implies (and (mm-g1p op) (integerp z)
+                (integer-listp as) (integer-listp ms)
+                (integerp c)
+                (equal (len as) (len ms)))
+           (equal (pm-recompute-t2 op z (pm-responses as c ms)
+                                   (pm-polynomial-point op z ms) c)
+                  (pm-polynomial-point op z as)))
+  :hints (("Goal" :in-theory (enable pm-recompute-t2)
+           :use (pm-polynomial-point-of-responses
+                 (:instance pm-t2-cancel
+                            (t2 (pm-polynomial-point op z as))
+                            (nym (pm-polynomial-point op z ms))
+                            (c c))))))
 
 ;; ---------------------------------------------------------------------------------------------
 ;; Shape helpers for pm-extract-cms, pm-responses, calculate_random_scalars, challenge
@@ -245,7 +241,8 @@
   (implies (not (mm-failp (pm-verify ec view params proof own-id)))
            (let* ((setup (pm-pseudonym-setup (a7-cv-attribute view) params))
                   (k (nth 2 setup))
-                  (ops (nth 3 setup))
+                  (op (nth 3 setup))
+                  (z (nth 4 setup))
                   (ds (a7-cv-commitments view))
                   (parsed (pm-parse-proof proof k))
                   (nym-oct (nth 0 parsed))
@@ -257,12 +254,13 @@
                   (y0 (nth 0 cg))
                   (y1 (nth 1 cg))
                   (t1 (pm-recompute-t1 ds zm zs c y0 y1))
-                  (t2 (pm-recompute-t2 ops zm nym c)))
+                  (t2 (pm-recompute-t2 op z zm nym c)))
              (and (eq (pm-check-request (a7-cv-attribute view) params own-id) :valid)
                   (not (eq setup :invalid))
                   (equal (len ds) k)
                   (not (eq parsed :invalid))
                   (not (mm-failp cg))
+                  (not (equal t2 (mm-g1-identity)))
                   (equal (pm-challenge ec (a7-attr-name (a7-cv-attribute view))
                                        params ds nym t1 t2)
                          c)
@@ -278,42 +276,44 @@
 
 (local
  (defthm pm-3-abstract
-   (let* ((nym (mm-dot ops ms))
+   (let* ((nym (pm-polynomial-point op z ms))
           (t1 (pm-commit-masks as bs y0 y1))
-          (t2 (mm-dot ops as))
+          (t2 (pm-polynomial-point op z as))
           (zm (pm-responses as c ms))
           (zs (pm-responses bs c ss))
           (proof (pm-proof-to-octets nym c zm zs)))
      (implies (and (natp k)
                    (mm-g1p y0) (mm-g1p y1)
-                   (mm-in-g1 ops) (equal (len ops) k)
+                   (mm-g1p op) (mm-canonical-scalar z)
                    (true-listp ms) (mm-valid-scalars ms) (equal (len ms) k)
                    (true-listp ss) (mm-valid-scalars ss) (equal (len ss) k)
                    (true-listp ds) (equal (len ds) k)
                    (pm-commitments-match-p ds ms ss y0 y1)
                    (true-listp as) (mm-valid-scalars as) (equal (len as) k)
                    (true-listp bs) (mm-valid-scalars bs) (equal (len bs) k)
-                   (not (equal nym (mm-g1-identity)))
+                   (pm-nym-point-p nym)
+                   (not (equal t2 (mm-g1-identity)))
                    (mm-canonical-scalar c))
               (and (equal (len proof) (pm-proof-length k))
                    (equal (pm-parse-proof proof k)
                           (list (mm-point-to-octets-e1 nym) nym c zm zs))
                    (equal (pm-recompute-t1 ds zm zs c y0 y1) t1)
-                   (equal (pm-recompute-t2 ops zm nym c) t2))))
+                   (equal (pm-recompute-t2 op z zm nym c) t2))))
    :hints (("Goal"
             :use ((:instance pm-6-proof-length
-                             (k k) (nym (mm-dot ops ms)) (c c)
+                             (k k) (nym (pm-polynomial-point op z ms)) (c c)
                              (zm (pm-responses as c ms)) (zs (pm-responses bs c ss)))
                   (:instance pm-6-parse-encode
-                             (k k) (nym (mm-dot ops ms)) (c c)
+                             (k k) (nym (pm-polynomial-point op z ms)) (c c)
                              (zm (pm-responses as c ms)) (zs (pm-responses bs c ss)))
                   (:instance pm-recompute-t1-of-honest (c c))
                   (:instance pm-recompute-t2-of-honest (c c)))
-            :in-theory (disable pm-6-proof-length pm-6-parse-encode
+            :in-theory (e/d (mm-canonical-scalar)
+                            (pm-6-proof-length pm-6-parse-encode
                                 pm-recompute-t1-of-honest pm-recompute-t2-of-honest
                                 pm-proof-to-octets pm-parse-proof
                                 pm-commit-masks pm-recompute-t1 pm-recompute-t2
-                                pm-responses pm-commitments-match-p)))))
+                             pm-responses pm-commitments-match-p))))))
 
 (defthm pm-3-completeness
   (let* ((cg (mm-commitment-generators *mm-api-id*))
@@ -341,7 +341,8 @@
                             (k (nth 2 (pm-pseudonym-setup (a7-ci-attribute input) params)))
                             (y0 (nth 0 (mm-commitment-generators *mm-api-id*)))
                             (y1 (nth 1 (mm-commitment-generators *mm-api-id*)))
-                            (ops (nth 3 (pm-pseudonym-setup (a7-ci-attribute input) params)))
+                            (op (nth 3 (pm-pseudonym-setup (a7-ci-attribute input) params)))
+                            (z (nth 4 (pm-pseudonym-setup (a7-ci-attribute input) params)))
                             (ms (nth 0 (pm-extract-cms (a7-ci-messages input))))
                             (ss (nth 1 (pm-extract-cms (a7-ci-messages input))))
                             (ds (nth 2 (pm-extract-cms (a7-ci-messages input))))
@@ -353,8 +354,10 @@
                             (c (pm-challenge
                                 ec (a7-attr-name (a7-ci-attribute input)) params
                                 (nth 2 (pm-extract-cms (a7-ci-messages input)))
-                                (mm-dot (nth 3 (pm-pseudonym-setup (a7-ci-attribute input) params))
-                                        (nth 0 (pm-extract-cms (a7-ci-messages input))))
+                                (pm-polynomial-point
+                                 (nth 3 (pm-pseudonym-setup (a7-ci-attribute input) params))
+                                 (nth 4 (pm-pseudonym-setup (a7-ci-attribute input) params))
+                                 (nth 0 (pm-extract-cms (a7-ci-messages input))))
                                 (pm-commit-masks
                                  (mm-calculate-random-scalars
                                   (nth 2 (pm-pseudonym-setup (a7-ci-attribute input) params)) rng)
@@ -363,14 +366,17 @@
                                   (nthcdr (nth 2 (pm-pseudonym-setup (a7-ci-attribute input) params)) rng))
                                  (nth 0 (mm-commitment-generators *mm-api-id*))
                                  (nth 1 (mm-commitment-generators *mm-api-id*)))
-                                (mm-dot (nth 3 (pm-pseudonym-setup (a7-ci-attribute input) params))
-                                        (mm-calculate-random-scalars
+                                (pm-polynomial-point
+                                 (nth 3 (pm-pseudonym-setup (a7-ci-attribute input) params))
+                                 (nth 4 (pm-pseudonym-setup (a7-ci-attribute input) params))
+                                 (mm-calculate-random-scalars
                                          (nth 2 (pm-pseudonym-setup (a7-ci-attribute input) params)) rng))))))
            :in-theory (e/d (pm-prove pm-verify pm-check-request pm-pseudonym-for
                                      a7-view a7-cv-attribute a7-cv-commitments)
                            (pm-3-abstract pm-1-setup-shape pm-extract-cms-of-honest
                                           pm-commitment-generators-g1p
-                                          pm-honest-cms-p pm-pseudonym-setup pm-pseudonym-bases
+                                          pm-recompute-t2-of-honest pm-polynomial-point-cons
+                                          pm-honest-cms-p pm-pseudonym-setup pm-pseudonym-scope
                                           pm-decode-params pm-extract-cms pm-parse-proof
                                           pm-proof-to-octets pm-challenge
                                           pm-commit-masks pm-recompute-t1

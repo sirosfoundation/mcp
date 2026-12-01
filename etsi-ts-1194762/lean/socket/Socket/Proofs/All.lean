@@ -15,6 +15,7 @@ import Socket.Proofs.S3.Theorem
 import Socket.Proofs.ZK.Theorem
 import Socket.Proofs.Tree.Joint
 import Socket.Proofs.Tree.PrivPerfect
+import Socket.Proofs.Tree.StatTree
 import Socket.Proofs.Tree.S1Tree
 import Socket.Proofs.Tree1.Theorem
 import Socket.Proofs.Tree1.S2

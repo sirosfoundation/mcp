@@ -11,7 +11,7 @@ they are hosted separately.
 | `lean/star/` | Statement JX: the star extractor, which gives transcript pairs for the BBS proof and every range proof of one accepted presentation in the random-oracle model (Lean 4.36, VCV-io `main` at `1527575`) | `lean/star/scripts/check-star.sh` |
 | `lean/star-sharp/` | The sharper analysis of the same star extractor: loss d(q+m)/N and at most 1 + d(q+m) expected runs, where d is the largest number of proofs sharing a hash input; for the annex (d = 1), loss (q+k+1)/N and at most 1 + q + k + 1 runs. Requires `lean/star` by path | `lean/star-sharp/scripts/check-star-sharp.sh` |
 | `lean/agm/` | Theorem B: straight-line joint extraction in the algebraic group model with random oracles, for the BBS proof and the range proofs over G1, from one run of an algebraic prover, with named reductions to discrete logarithms and to issuer-key recovery. Requires `lean/star` by path | `lean/agm/scripts/check-agm.sh` |
-| `lean/socket/` | Statements SOCK (clause A.9.4.17): the plugin socket. For a presentation of one credential whose plugins bring their own completeness, soundness and privacy as hypotheses: completeness, joint extraction (transcript pairs and one-round transcript trees), unforgeability with issuance before the request nonce, unlinkability against a colluding issuer, and simulation zero knowledge, as conditional bounds in the random-oracle model. Joint extraction and unforgeability for plugins of several rounds are pending (four tops; see its README). Requires `lean/star` and `lean/star-sharp` by path | `lean/socket/scripts/check-socket.sh` (exit 3 while tops are pending) |
+| `lean/socket/` | Statements SOCK (clause A.9.4.17): the plugin socket. For a presentation of one credential whose plugins bring their own completeness, soundness and privacy as hypotheses: completeness, joint extraction (transcript pairs and one-round or multi-round transcript trees), unforgeability with issuance before the request nonce, unlinkability against a colluding issuer, and simulation zero knowledge for an honest issuer, as conditional bounds in the random-oracle model. The socket README maps the general multi-round results to their Lean declarations. Requires `lean/star` and `lean/star-sharp` by path | `lean/socket/scripts/check-socket.sh` (32 of 32 top theorems proved, exit 0) |
 | `lean/jx/` | The first joint extraction, for one BBS proof and one plugin proof with two forks in sequence (Lean 4.31, VCV-io `v4.31.0`); kept for reference, superseded by `lean/star/` | `lean/jx/check-jx.sh` |
 
 The ACL2 books model the Annex A
@@ -158,8 +158,8 @@ abstract functions (`encapsulate`):
   straight-line extraction for the same proofs is proved in `lean/agm/` (annex NOTE 3).
 - The socket statements (SOCK, `lean/socket/`) are conditional bounds on an abstract model, for
   plugins whose properties are hypotheses. Their premises for the profile that are not proved
-  are listed in clause A.9.5 of the annex; joint extraction and unforgeability for plugins of
-  several rounds are pending.
+  are listed in clause A.9.5 of the annex. The general multi-round extraction and unforgeability
+  proofs are included in this release.
 - These steps are left on paper:
   - The zero-knowledge part of Fiat–Shamir (the step from the honest-verifier statements to the
     non-interactive proof) for the profile; on the abstract model it is SOCK-4.
@@ -198,8 +198,7 @@ Each Lean folder is its own Lake project with its own pins (`lean-toolchain`,
 `lake-manifest.json`); see its README, section "Build and check". With elan installed, in
 `lean/star/` (likewise `lean/star-sharp/` with `scripts/check-star-sharp.sh`, `lean/agm/` with
 `scripts/check-agm.sh`, both of which require `../star`, `lean/socket/` with
-`scripts/check-socket.sh`, which requires `../star` and `../star-sharp` and exits 3 while tops
-are pending, and `lean/jx/` with `./check-jx.sh`):
+`scripts/check-socket.sh`, which requires `../star` and `../star-sharp`, and `lean/jx/` with `./check-jx.sh`):
 
     lake exe cache get                          # Mathlib build cache
     FRESH=1 scripts/check-star.sh               # exit 0: every top theorem proved

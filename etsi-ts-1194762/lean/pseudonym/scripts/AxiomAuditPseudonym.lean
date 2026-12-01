@@ -12,7 +12,9 @@ axioms are allowed, including for dependencies reached through a pseudonym decla
 open Lean Elab Command
 
 private def requiredTheorems : List (Name × List Name) :=
-  [(`Pseudonym.Protocol, [
+  [(`Pseudonym.UniformFiber, [`Pseudonym.uniform_linear_fiber_le]),
+   (`Pseudonym.Protocol, [
+      `Pseudonym.weighted_sum_eq_polynomial,
       `Pseudonym.recompute_honest,
       `Pseudonym.extracted_image,
       `Pseudonym.pairSound]),

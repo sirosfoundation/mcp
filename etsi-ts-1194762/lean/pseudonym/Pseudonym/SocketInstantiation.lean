@@ -28,8 +28,8 @@ variable {F G : Type} [Field F] [AddCommGroup G] [Module F G] {k : ℕ}
 /-- The extra statement fields passed to the challenge-input encoding. `view`
     supplies the decoded bases, commitments, and public nym. `envDigest` records
     the public digest field. PM-7 gives the alternative for colliding envelopes. -/
-structure ScopedStatement (G : Type) (k : ℕ) (Nonce : Type) where
-  view : Statement G k
+structure ScopedStatement (F G : Type) (k : ℕ) (Nonce : Type) where
+  view : Statement F G k
   nonce : Nonce
   index : ℕ
   attributeName : List UInt8
@@ -44,17 +44,17 @@ variable {Nonce : Type}
 abbrev ChallengeFields (G : Type) (k : ℕ) (Nonce : Type) :=
   ℕ × List UInt8 × List UInt8 × List UInt8 × Nonce × (Fin k → G) × G × First G k
 
-def ScopedStatement.challengeFields (s : ScopedStatement G k Nonce) (a : First G k) :
+def ScopedStatement.challengeFields (s : ScopedStatement F G k Nonce) (a : First G k) :
     ChallengeFields G k Nonce :=
   (s.index, s.attributeName, s.params, s.envDigest, s.nonce, s.view.commits, s.view.nym, a)
 
 noncomputable def scopedFS (pg : PedGens G) :
-    CompactFS (ScopedStatement G k Nonce) (Proof F k) (First G k) F where
+    CompactFS (ScopedStatement F G k Nonce) (Proof F k) (First G k) F where
   checks s := (fs pg).checks s.view
   firstMsg s := (fs pg).firstMsg s.view
   chal s := (fs pg).chal s.view
 
-def scopedMeaning : Meaning F G (ScopedStatement G k Nonce) where
+def scopedMeaning : Meaning F G (ScopedStatement F G k Nonce) where
   commits s := (meaning (F := F)).commits s.view
   iss s := (meaning (F := F)).iss s.view
   Wit := Openings F k
@@ -62,7 +62,7 @@ def scopedMeaning : Meaning F G (ScopedStatement G k Nonce) where
   Brk := Empty
   breaks _ b := b.elim
 
-def scopedExtractor (s : ScopedStatement G k Nonce) (p q : Proof F k) :
+def scopedExtractor (s : ScopedStatement F G k Nonce) (p q : Proof F k) :
     (scopedMeaning (F := F) (G := G) (k := k) (Nonce := Nonce)).Result :=
   extractor s.view p q
 
@@ -95,7 +95,7 @@ section pair
 
 variable {L n : ℕ} {StB PfB CmB : Type} {StR PfR CmR : Fin n → Type} {H Out : Type}
   {S : StarSetting (n + 1 + 1)
-    (WithPseudonym StB (ScopedStatement G k Nonce) StR)
+    (WithPseudonym StB (ScopedStatement F G k Nonce) StR)
     (WithPseudonym PfB (Proof F k) PfR)
     (WithPseudonym CmB (First G k) CmR) H F Out}
   {I : Issuer F G L}
@@ -211,6 +211,12 @@ structure EncodedWiring (X : PairSocket F G L (n + 1) S I) where
   messageIndex : Out → Fin k → Fin L
   nymOctets : Out → List UInt8
   pointOctets : G → List UInt8
+  scopePoint : List UInt8 → G
+  scopeScalar : List UInt8 → F
+  basePoint : G
+  scopeMatches : ∀ o, S.ok o = true →
+    let s := S.stmt (pmIndex n) o
+    s.view.op = scopePoint s.params ∧ s.view.z = scopeScalar s.params ∧ s.view.bp1 = basePoint
   nymMatches : ∀ o, S.ok o = true →
     nymOctets o = pointOctets (S.stmt (pmIndex n) o).view.nym
   positions : ∀ o, X.wire 0 o = List.ofFn (position o)
@@ -227,7 +233,8 @@ def SignedNym (X : PairSocket F G L (n + 1) S I) (W : EncodedWiring X) (o : Out)
     let s := (S.stmt (pmIndex n) o).view
     let ops := List.ofFn (extract (S.proof (pmIndex n) o) (π₂ (pmIndex n)))
     (∃ a b, (a, b) ∈ ops.zip ((X.wire 0 o).map fun j => opsC.getD j (0, 0)) ∧ PedRel X.pg a b) ∨
-    let nym := ∑ i, m (W.messageIndex o i) • s.bases i
+    let params := (S.stmt (pmIndex n) o).params
+    let nym := polynomialValue (W.scopeScalar params) (fun i => m (W.messageIndex o i)) • W.scopePoint params
     s.nym = nym ∧ W.nymOctets o = W.pointOctets nym
 
 omit [DecidableEq F] [Fintype F] [SampleableType F] [Inhabited F] in
@@ -295,7 +302,13 @@ theorem signedNym_of_pairs (X : PairSocket F G L (n + 1) S I) (h : PairMatch X)
       intro i _
       rw [heq']
       exact congrArg (fun a : F => a • s.view.bases i) (coreMessageAt hfst (W.indexAt o i))
-    exact ⟨hsigned, (W.nymMatches o hok).trans (congrArg W.pointOctets hsigned)⟩
+    have hpoly := hsigned.trans (weighted_sum_eq_polynomial s.view _)
+    obtain ⟨hop, hz, _⟩ := W.scopeMatches o hok
+    unfold Statement.output at hpoly
+    change s.view.op = W.scopePoint s.params at hop
+    change s.view.z = W.scopeScalar s.params at hz
+    rw [hop, hz] at hpoly
+    exact ⟨hpoly, (W.nymMatches o hok).trans (congrArg W.pointOctets hpoly)⟩
 
 /-- The S2 extraction loss with the PM-TOP projection in the successful event. -/
 theorem pmS2SignedNym (X : PairSocket F G L (n + 1) S I) (h : PairMatch X)
@@ -320,13 +333,13 @@ theorem pmS2SignedNym (X : PairSocket F G L (n + 1) S I) (h : PairMatch X)
     signedNym_of_pairs X h W hcore hwired key o π₂ hok hpk hpairs⟩⟩
 
 open Classical in
-omit [AddCommGroup G] in
+omit [AddCommGroup G] [Field F] [DecidableEq F] [Fintype F] [SampleableType F] [Inhabited F] in
 /-- The nonce component of `EnvContext` is transmitted directly by PM-7.
     A concrete verifier matches its predicate at the pseudonym slot to that
     component. The pseudonym slot contributes just one candidate nonce. -/
 theorem nonceBound [Fintype Nonce]
     (binds : (i : Fin (n + 1 + 1)) →
-      WithPseudonym StB (ScopedStatement G k Nonce) StR i → Nonce → Prop)
+      WithPseudonym StB (ScopedStatement F G k Nonce) StR i → Nonce → Prop)
     (ν : Fin (n + 1 + 1) → ℕ) (hone : 1 ≤ ν (pmIndex n))
     (hpm : ∀ s nonce, binds (pmIndex n) s nonce ↔ s.nonce = nonce)
     (hrest : ∀ i, i ≠ pmIndex n → ∀ s,
@@ -407,7 +420,7 @@ theorem pmUnforge [Fintype Nonce] [DecidableEq Msg] [Inhabited Msg]
     (X : PairSocket F G L (n + 1) S I) (h : PairMatch X)
     (enc : Msg → F) (issOK : (Fin L → Msg) → Prop)
     (binds : (i : Fin (n + 1 + 1)) →
-      WithPseudonym StB (ScopedStatement G k Nonce) StR i → Nonce → Prop)
+      WithPseudonym StB (ScopedStatement F G k Nonce) StR i → Nonce → Prop)
     (ν : Fin (n + 1 + 1) → ℕ) (disclosed : Out → List (Fin L × Msg)) (d ell : ℕ)
     (hell : 1 ≤ ell)
     (hslot : ∀ i, i ≠ pmIndex n → (X.slot i).Bound ∧ (X.slot i).ell ≤ ell)
@@ -448,11 +461,11 @@ section honest
 variable [SampleableType (Openings F k)] [DecidableEq F] [SampleableType F]
 variable {H : Type} [DecidableEq H]
 
-noncomputable def scopedValidB (pg : PedGens G) (s : ScopedStatement G k Nonce) (w : Openings F k) : Bool :=
+noncomputable def scopedValidB (pg : PedGens G) (s : ScopedStatement F G k Nonce) (w : Openings F k) : Bool :=
   validB pg s.view w
 
 noncomputable def scopedEntry (pg : PedGens G) :
-    EntryProver (ScopedStatement G k Nonce) (Openings F k) (First G k) (Openings F k)
+    EntryProver (ScopedStatement F G k Nonce) (Openings F k) (First G k) (Openings F k)
       F (Openings F k) (Proof F k) (scopedValidB pg) where
   ids := {
     commit := fun s => (entry pg).ids.commit s.view
@@ -462,19 +475,19 @@ noncomputable def scopedEntry (pg : PedGens G) :
   toProof := (entry (F := F) (k := k) pg).toProof
 
 omit [DecidableEq F] [SampleableType F] [DecidableEq H] in
-private theorem scopedProve_eq (pg : PedGens G) (hashIn : ScopedStatement G k Nonce → First G k → H)
-    (s : ScopedStatement G k Nonce) (w : Openings F k) :
+private theorem scopedProve_eq (pg : PedGens G) (hashIn : ScopedStatement F G k Nonce → First G k → H)
+    (s : ScopedStatement F G k Nonce) (w : Openings F k) :
     (scopedEntry (F := F) (k := k) pg).prove hashIn s w = (entry pg).prove (fun _ => hashIn s) s.view w := rfl
 
 omit [SampleableType F] [DecidableEq H] in
-theorem scopedComplete (pg : PedGens G) (hashIn : ScopedStatement G k Nonce → First G k → H) :
-    ProverComplete (scopedFS pg) hashIn (fun s (w : Openings F k) => ValidWitness pg s.view w) ((scopedEntry (F := F) (k := k) pg).prove hashIn) 0 := by
+theorem scopedComplete [Fintype F] (pg : PedGens G) (hashIn : ScopedStatement F G k Nonce → First G k → H) :
+    ProverComplete (scopedFS pg) hashIn (fun s (w : Openings F k) => ValidWitness pg s.view w) ((scopedEntry (F := F) (k := k) pg).prove hashIn) (Fintype.card F : ℝ≥0∞)⁻¹ := by
   intro s w hw f
   rw [scopedProve_eq]
   exact entry_complete pg (fun _ => hashIn s) s.view w hw f
 
 omit [DecidableEq F] in
-theorem scopedPrivate (pg : PedGens G) (hashIn : ScopedStatement G k Nonce → First G k → H) :
+theorem scopedPrivate (pg : PedGens G) (hashIn : ScopedStatement F G k Nonce → First G k → H) :
     PrivPerfect (fun s (w : Openings F k) => ValidWitness pg s.view w) ((scopedEntry (F := F) (k := k) pg).prove hashIn) := by
   intro s w w' hw hw' σ
   rw [scopedProve_eq, scopedProve_eq]
@@ -482,14 +495,14 @@ theorem scopedPrivate (pg : PedGens G) (hashIn : ScopedStatement G k Nonce → F
     ((validB_iff pg s.view w).2 hw) ((validB_iff pg s.view w').2 hw') σ
 
 omit [DecidableEq F] in
-theorem scopedHonestSimulated (pg : PedGens G) (s : ScopedStatement G k Nonce)
+theorem scopedHonestSimulated (pg : PedGens G) (s : ScopedStatement F G k Nonce)
     (w : Openings F k) (hw : ValidWitness pg s.view w) :
     (scopedEntry (F := F) (k := k) pg).ids.honestExecution s w =ᵈ simulateTranscript (F := F) pg s.view :=
   honest_simulated pg s.view w hw
 
 variable {n : ℕ} {StB PfB CmB : Type} {StR PfR CmR : Fin n → Type} {Out : Type}
   {S : StarSetting (n + 1 + 1)
-    (WithPseudonym StB (ScopedStatement G k Nonce) StR)
+    (WithPseudonym StB (ScopedStatement F G k Nonce) StR)
     (WithPseudonym PfB (Proof F k) PfR)
     (WithPseudonym CmB (First G k) CmR) H F Out}
 
@@ -497,25 +510,25 @@ variable {n : ℕ} {StB PfB CmB : Type} {StR PfR CmR : Fin n → Type} {Out : Ty
     Other slots remain the caller's honest implementation. -/
 structure HonestMatch (h : Honest S) (pg : PedGens G) : Prop where
   wit : h.Wit (pmIndex n) = Openings F k
-  rel : HEq (h.rel (pmIndex n)) (fun (s : ScopedStatement G k Nonce) (w : Openings F k) => ValidWitness pg s.view w)
+  rel : HEq (h.rel (pmIndex n)) (fun (s : ScopedStatement F G k Nonce) (w : Openings F k) => ValidWitness pg s.view w)
   prover : HEq (h.prover (pmIndex n)) ((scopedEntry (F := F) (k := k) pg).prove (S.hashIn (pmIndex n)))
 
-private theorem transportHonestTraits (pg : PedGens G)
-    (hashIn : ScopedStatement G k Nonce → First G k → H) {W : Type}
-    {rel : ScopedStatement G k Nonce → W → Prop}
-    {pr : Prover H F (ScopedStatement G k Nonce) W (Proof F k)}
+private theorem transportHonestTraits [Fintype F] (pg : PedGens G)
+    (hashIn : ScopedStatement F G k Nonce → First G k → H) {W : Type}
+    {rel : ScopedStatement F G k Nonce → W → Prop}
+    {pr : Prover H F (ScopedStatement F G k Nonce) W (Proof F k)}
     (hw : W = Openings F k)
-    (hr : HEq rel (fun (s : ScopedStatement G k Nonce) (w : Openings F k) => ValidWitness pg s.view w))
+    (hr : HEq rel (fun (s : ScopedStatement F G k Nonce) (w : Openings F k) => ValidWitness pg s.view w))
     (hp : HEq pr ((scopedEntry (F := F) (k := k) pg).prove hashIn)) :
-    ProverComplete (scopedFS pg) hashIn rel pr 0 ∧ PrivPerfect rel pr := by
+    ProverComplete (scopedFS pg) hashIn rel pr (Fintype.card F : ℝ≥0∞)⁻¹ ∧ PrivPerfect rel pr := by
   cases hw
   rw [heq_iff_eq.mp hr, heq_iff_eq.mp hp]
   exact ⟨scopedComplete pg hashIn, scopedPrivate pg hashIn⟩
 
-/-- S1's completeness, with no abort contribution from the ideal pseudonym prover. -/
-theorem pmS1 (h : Honest S) (pg : PedGens G) (hPM : HonestMatch h pg)
+/-- One attempt with uniform masks contributes at most `1 / |F|` on admitted inputs. -/
+theorem pmS1 [Fintype F] (h : Honest S) (pg : PedGens G) (hPM : HonestMatch h pg)
     (hfs : S.fs (pmIndex n) = scopedFS pg) (δ : Fin (n + 1 + 1) → ℝ≥0∞)
-    (hδ : δ (pmIndex n) = 0)
+    (hδ : δ (pmIndex n) = (Fintype.card F : ℝ≥0∞)⁻¹)
     (hrest : ∀ i, i ≠ pmIndex n → ProverComplete (S.fs i) (S.hashIn i) (h.rel i) (h.prover i) (δ i)) :
     h.AssembleOK → ∀ (req : h.Req) (cred : h.Cred), h.Valid req cred → ∀ f : H → F,
       1 - ∑ i, δ i ≤ Pr{let r ← simulateQ (fnImpl f) (h.present req cred)}[
@@ -532,7 +545,7 @@ theorem pmS1 (h : Honest S) (pg : PedGens G) (hPM : HonestMatch h pg)
 /-- S3's unlinkability. Admissibility must match the whole public data, including
     the public, verifier-scoped pseudonym. The ideal proof contributes zero in
     that game, whose other participants may be perfect or statistical. -/
-theorem pmS3 (h : Honest S) (pg : PedGens G) (hPM : HonestMatch h pg)
+theorem pmS3 [Fintype F] (h : Honest S) (pg : PedGens G) (hPM : HonestMatch h pg)
     (Adm : h.Req → h.Cred → h.Cred → Prop) (priv : Fin (n + 1 + 1) → PrivKind) (Qp : ℕ)
     (hpriv : priv (pmIndex n) = .perfect)
     (hrest : ∀ i, i ≠ pmIndex n → (priv i).Holds (h.rel i) (h.prover i)) :
@@ -570,17 +583,17 @@ structure ZKMatch {h : Honest S} (Z : ZKSetup h) (pg : PedGens G) : Prop where
   rel : HEq (Z.relB (pmIndex n)) (scopedValidB (F := F) (k := k) (Nonce := Nonce) pg)
   entry : HEq (Z.ep (pmIndex n)) (scopedEntry (F := F) (k := k) (Nonce := Nonce) pg)
   simulator : ∀ key, HEq (Z.sim (pmIndex n) key)
-    (fun s : ScopedStatement G k Nonce => simulateTranscript (F := F) pg s.view)
+    (fun s : ScopedStatement F G k Nonce => simulateTranscript (F := F) pg s.view)
 
 omit [DecidableEq F] [SampleableType F] [DecidableEq H] in
 private theorem transportZKProver (pg : PedGens G)
-    (hashIn : ScopedStatement G k Nonce → First G k → H) {W St Resp : Type}
-    {rel : ScopedStatement G k Nonce → W → Prop}
-    {relB : ScopedStatement G k Nonce → W → Bool}
-    {pr : Prover H F (ScopedStatement G k Nonce) W (Proof F k)}
-    {ep : EntryProver (ScopedStatement G k Nonce) W (First G k) St F Resp (Proof F k) relB}
+    (hashIn : ScopedStatement F G k Nonce → First G k → H) {W St Resp : Type}
+    {rel : ScopedStatement F G k Nonce → W → Prop}
+    {relB : ScopedStatement F G k Nonce → W → Bool}
+    {pr : Prover H F (ScopedStatement F G k Nonce) W (Proof F k)}
+    {ep : EntryProver (ScopedStatement F G k Nonce) W (First G k) St F Resp (Proof F k) relB}
     (hw : W = Openings F k) (hst : St = Openings F k) (hz : Resp = Openings F k)
-    (hr : HEq rel (fun (s : ScopedStatement G k Nonce) (w : Openings F k) => ValidWitness pg s.view w))
+    (hr : HEq rel (fun (s : ScopedStatement F G k Nonce) (w : Openings F k) => ValidWitness pg s.view w))
     (hrb : HEq relB (scopedValidB (F := F) (k := k) (Nonce := Nonce) pg))
     (hp : HEq pr ((scopedEntry (F := F) (k := k) pg).prove hashIn)) (he : HEq ep (scopedEntry (F := F) (k := k) (Nonce := Nonce) pg)) :
     pr = ep.prove hashIn ∧ ∀ s w, rel s w ↔ relB s w = true := by
@@ -596,8 +609,8 @@ variable [Fintype F]
 
 omit [DecidableEq F] [SampleableType F] in
 private theorem transportZKCommit (pg : PedGens G) (hk : 0 < k) (hY1 : pg.Y1 ≠ 0)
-    {W St Resp : Type} {relB : ScopedStatement G k Nonce → W → Bool}
-    {ep : EntryProver (ScopedStatement G k Nonce) W (First G k) St F Resp (Proof F k) relB}
+    {W St Resp : Type} {relB : ScopedStatement F G k Nonce → W → Bool}
+    {ep : EntryProver (ScopedStatement F G k Nonce) W (First G k) St F Resp (Proof F k) relB}
     (hw : W = Openings F k) (hst : St = Openings F k) (hz : Resp = Openings F k)
     (hr : HEq relB (scopedValidB (F := F) (k := k) (Nonce := Nonce) pg))
     (he : HEq ep (scopedEntry (F := F) (k := k) (Nonce := Nonce) pg)) :
@@ -613,13 +626,13 @@ private theorem transportZKCommit (pg : PedGens G) (hk : 0 < k) (hY1 : pg.Y1 ≠
 
 omit [DecidableEq F] in
 private theorem transportZKTraits (pg : PedGens G) (hk : 0 < k) (hY1 : pg.Y1 ≠ 0)
-    {W St Resp : Type} {relB : ScopedStatement G k Nonce → W → Bool}
-    {ep : EntryProver (ScopedStatement G k Nonce) W (First G k) St F Resp (Proof F k) relB}
-    {sim : ScopedStatement G k Nonce → ProbComp (Option (First G k × F × Resp))}
+    {W St Resp : Type} {relB : ScopedStatement F G k Nonce → W → Bool}
+    {ep : EntryProver (ScopedStatement F G k Nonce) W (First G k) St F Resp (Proof F k) relB}
+    {sim : ScopedStatement F G k Nonce → ProbComp (Option (First G k × F × Resp))}
     (hw : W = Openings F k) (hst : St = Openings F k) (hz : Resp = Openings F k)
     (hr : HEq relB (scopedValidB (F := F) (k := k) (Nonce := Nonce) pg))
     (he : HEq ep (scopedEntry (F := F) (k := k) (Nonce := Nonce) pg))
-    (hs : HEq sim (fun s : ScopedStatement G k Nonce => simulateTranscript (F := F) pg s.view)) :
+    (hs : HEq sim (fun s : ScopedStatement F G k Nonce => simulateTranscript (F := F) pg s.view)) :
     (∀ s w, relB s w = true →
       letI : MeasurableSpace (Option (First G k × F × Resp)) := ⊤
       measureETVDist (ep.ids.honestExecution s w) (sim s) ≤ 0) ∧

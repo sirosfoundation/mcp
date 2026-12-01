@@ -2,3 +2,5 @@
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.Meaning
 import DeviceBinding.Transfer
+import DeviceBinding.PointAddition
+import DeviceBinding.OnCurve

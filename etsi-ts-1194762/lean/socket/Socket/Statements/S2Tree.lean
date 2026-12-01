@@ -113,7 +113,9 @@ there is one black-box rerun algorithm `E`, fixed before the prover, such that f
 with at most `q` hash queries, under the fixed-tape reset policy:
 - `ε − (q + M)·Σ_t κ_t ≤ Pr[E returns o and witnesses with ok o and every proof's witnesses
   right]`;
-- expected complete runs at most `1 + (q + M)·ℓ·Σ_t (K_t − 1)`. -/
+- expected complete runs at most `1 + (q + M)·ℓ·Σ_t (K_t − 1)`.
+
+Superseded: the cost conjunct is mis-specified for trees with two or more rounds with ell ≥ 2; see treeExtractionStatementK' / unforgeTreeStatementK'. -/
 def treeExtractionStatement {n : ℕ} (S : StarSetting M Stmt Proof Commit H Chal Out)
     (Lay : TreeLayout M Chal Out n) (ℓ : ℕ) : Prop :=
   (∀ t, (Lay.proof t).Consistent S) → (∀ t, (Lay.proof t).Bounded ℓ) →

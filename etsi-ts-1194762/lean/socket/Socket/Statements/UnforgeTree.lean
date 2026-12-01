@@ -134,7 +134,9 @@ noncomputable def NonceBoundT [Fintype Nonce] (binds : (i : Fin M) → Stmt i �
     (ν : Fin M → ℕ) : Prop :=
   ∀ i s, (Finset.univ.filter fun n => binds i s n).card ≤ ν i
 
-/-- **(U_T) Unforgeability with tree plugins** (top; draft; see the module docstring). -/
+/-- **(U_T) Unforgeability with tree plugins** (top; draft; see the module docstring).
+
+Superseded: the cost conjunct is mis-specified for trees with two or more rounds with ell ≥ 2; see treeExtractionStatementK' / unforgeTreeStatementK'. -/
 def unforgeTreeStatement [Fintype Nonce] [DecidableEq Msg] [Inhabited Msg] [DecidableEq F]
     (X : LayoutSocket F G L P S I) (enc : Msg → F) (issOK : (Fin L → Msg) → Prop)
     (binds : (i : Fin M) → Stmt i → Nonce → Prop) (ν : Fin M → ℕ)

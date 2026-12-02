@@ -20,44 +20,63 @@
 (defconst *ep-p256-b* #x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b)
 (defconst *ep-device-type-id* (mm-ascii "p256-point-xy.ecdsa-sha256"))
 
-(defun ep-p256-rhs (x)
-  (mod (+ (* x x x) (* -3 x) *ep-p256-b*) *ep-p256-p*))
+(defun ep-curve-rhs (x prime a b)
+  (mod (+ (* x x x) (* a x) b) prime))
 
-(defun ep-p256-point-p (q)
-  (let ((x (car q))
-        (y (cadr q)))
-    (and (equal q (list x y))
+(defun ep-affine-point-p (point prime a b)
+  (let ((x (car point))
+        (y (cadr point)))
+    (and (equal point (list x y))
          (natp x)
          (natp y)
-         (< x *ep-p256-p*)
-         (< y *ep-p256-p*)
-         (equal (mod (* y y) *ep-p256-p*) (ep-p256-rhs x)))))
+         (< x prime)
+         (< y prime)
+         (equal (mod (* y y) prime) (ep-curve-rhs x prime a b)))))
 
-;; decompress(octets, P-256, FALSE). The final checks enforce the canonical
-;; result and its requested parity, including at the parity-adjustment boundary.
+;; A.7.2.3 decompress. Both specified base fields have prime = 3 mod 4.
+;; The all-zero octet string is reserved for the identity.
+(defun ep-curve-decompress (octets prime a b allow-identity)
+  (cond ((or (not (mm-octetsp octets)) (not (equal (len octets) 33))) :invalid)
+        ((equal octets (mm-i2osp 0 33)) (if allow-identity :identity :invalid))
+        ((not (or (equal (car octets) 2) (equal (car octets) 3))) :invalid)
+        (t (let* ((x (mm-os2ip (cdr octets)))
+                  (v (ep-curve-rhs x prime a b))
+                  (root (acl2::mod-expt-fast v (floor (+ prime 1) 4) prime))
+                  (parity (- (car octets) 2))
+                  (y (if (equal (mod root 2) parity) root (- prime root)))
+                  (point (list x y)))
+             (if (and (< x prime)
+                      (equal (mod (* root root) prime) v)
+                      (equal (mod y 2) parity)
+                      (ep-affine-point-p point prime a b))
+                 point
+               :invalid)))))
+
+(defthm ep-curve-decompress-point
+  (let ((point (ep-curve-decompress octets prime a b allow-identity)))
+    (implies (not (eq point :invalid))
+             (if (eq point :identity)
+                 allow-identity
+               (ep-affine-point-p point prime a b))))
+  :rule-classes nil
+  :hints (("Goal" :in-theory (disable ep-affine-point-p ep-curve-rhs
+                                     mm-octetsp mm-os2ip mod floor
+                                     acl2::mod-expt-fast-is-mod-expt))))
+
+(defun ep-p256-point-p (q)
+  (ep-affine-point-p q *ep-p256-p* -3 *ep-p256-b*))
+
 (defun ep-p256-decompress (octets)
-  (if (or (not (mm-octetsp octets))
-          (not (equal (len octets) 33))
-          (not (or (equal (car octets) 2) (equal (car octets) 3))))
-      :invalid
-    (let* ((x (mm-os2ip (cdr octets)))
-           (v (ep-p256-rhs x))
-           (root (acl2::mod-expt-fast v (floor (+ *ep-p256-p* 1) 4) *ep-p256-p*))
-           (parity (- (car octets) 2))
-           (y (if (equal (mod root 2) parity) root (- *ep-p256-p* root)))
-           (q (list x y)))
-      (if (and (< x *ep-p256-p*)
-               (equal (mod (* root root) *ep-p256-p*) v)
-               (equal (mod y 2) parity)
-               (ep-p256-point-p q))
-          q
-        :invalid))))
+  (ep-curve-decompress octets *ep-p256-p* -3 *ep-p256-b* nil))
 
 (defthm ep-p256-decompress-point
   (implies (not (eq (ep-p256-decompress octets) :invalid))
            (ep-p256-point-p (ep-p256-decompress octets)))
-  :hints (("Goal" :in-theory (disable ep-p256-point-p ep-p256-rhs
-                                     mm-octetsp mm-os2ip))))
+  :hints (("Goal" :use (:instance ep-curve-decompress-point
+                         (prime *ep-p256-p*) (a -3) (b *ep-p256-b*) (allow-identity nil))
+           :in-theory (disable ep-affine-point-p ep-curve-decompress))))
+
+(in-theory (disable ep-curve-decompress))
 
 (defun ep-limb-bits-p (bits)
   (or (equal bits 64) (equal bits 96) (equal bits 128)))
@@ -124,7 +143,7 @@
                 (equal (len (ep-device-key-limbs q bits))
                        (* 2 (ep-limbs-per-coordinate bits)))))
   :rule-classes nil
-  :hints (("Goal" :in-theory (disable ep-p256-rhs ep-coordinate-limbs ep-limbs-p))))
+  :hints (("Goal" :in-theory (disable ep-curve-rhs ep-coordinate-limbs ep-limbs-p))))
 
 (local
  (defun ep-limb-at-induction (x bits k j)
@@ -162,7 +181,7 @@
                       (mod (floor (cadr q) (expt 2 (* bits (- j k)))) (expt 2 bits))))))
   :rule-classes nil
   :hints (("Goal" :in-theory (e/d (acl2::logtail acl2::loghead)
-                                  (ep-p256-rhs ep-coordinate-limbs floor mod expt)))))
+                                  (ep-curve-rhs ep-coordinate-limbs floor mod expt)))))
 
 (local
  (defthm ep-fold-coordinate-of-limbs
@@ -193,7 +212,7 @@
   (implies (and (ep-p256-point-p q) (ep-limb-bits-p bits))
            (equal (ep-point-from-limbs (ep-device-key-limbs q bits) bits) q))
   :hints (("Goal" :use ep-device-key-limbs-shape
-           :in-theory (disable ep-p256-rhs ep-coordinate-limbs ep-limbs-p mod
+           :in-theory (disable ep-curve-rhs ep-coordinate-limbs ep-limbs-p mod
                                nthcdr acl2::open-small-nthcdr
                                ep-fold-coordinate acl2::loghead acl2::logtail acl2::logapp))))
 
@@ -207,7 +226,7 @@
            (and (natp (car q)) (< (car q) *ep-p256-p*)
                 (natp (cadr q)) (< (cadr q) *ep-p256-p*)))
   :rule-classes nil
-  :hints (("Goal" :in-theory (disable ep-p256-rhs mod))))
+  :hints (("Goal" :in-theory (disable ep-curve-rhs mod))))
 
 (defthm ep-limb-at-is-bounded
   (implies (and (ep-limbs-p limbs bits) (natp j) (< j (len limbs)))
@@ -237,6 +256,6 @@
          (equal (ep-point-from-limbs (ep-device-key-limbs q 128) 128) q)))))
 
 ;; Downstream books use the interface theorems instead of expanding key arithmetic.
-(in-theory (disable ep-p256-rhs ep-p256-decompress ep-p256-point-p
+(in-theory (disable ep-curve-rhs ep-p256-decompress ep-p256-point-p
                     ep-coordinate-limbs ep-device-key-limbs ep-point-from-limbs
                     ep-fold-coordinate ep-limbs-p))

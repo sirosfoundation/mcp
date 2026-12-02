@@ -1,7 +1,9 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
-import Mathlib.Algebra.Module.Basic
-import Mathlib.Algebra.Field.Basic
+module
+
+public import Mathlib.Algebra.Module.Basic
+public import Mathlib.Algebra.Field.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -14,6 +16,8 @@ x-coordinate modulo n. The verifier computes h from the bound device message
 and r from K. The sigma protocols establishing the chord equations constitute
 separate extraction obligations.
 -/
+
+@[expose] public section
 
 namespace DeviceBinding
 

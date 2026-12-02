@@ -1,11 +1,11 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
-import DeviceBinding.Challenges
+import DeviceBinding.Statement
 import DeviceBinding.Signature
 import Socket.Contract
 import Mathlib.Data.ZMod.Basic
 
-/-! # Device-key statement and issuance predicate (A.7.2.4 and A.7.2.11)
+/-! # Meaning of a parsed device-key statement (A.7.2.4 and A.7.2.11)
 
 The public inputs represent the parsed device message and ordered BBS commitments.
 The encoding, message hash and P-256 coordinate map are fixed by the profile
@@ -15,32 +15,6 @@ local extractor must return explicit openings or an explicit Tom binding failure
 -/
 
 namespace DeviceBinding
-
-/-- Recompose little-endian base-2^bx limbs exactly as natural numbers. -/
-def fromLimbs (bx : Nat) (limbs : List Nat) : Nat :=
-  limbs.foldr (fun limb tail => limb + 2^bx * tail) 0
-
-def keyXY (bx : Nat) (ms : List Nat) : Nat × Nat :=
-  let k := (256 + bx - 1) / bx
-  (fromLimbs bx (ms.take k), fromLimbs bx (ms.drop k))
-
-/-- The nonzero affine point must satisfy the P-256 equation. -/
-def IsDeviceEncoding (bx : Nat) (ms : List Nat) : Prop :=
-  let k := (256 + bx - 1) / bx
-  let xy := keyXY bx ms
-  let b := 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b
-  (bx = 64 ∨ bx = 96 ∨ bx = 128) ∧ ms.length = 2 * k ∧
-  (∀ m ∈ ms, m < 2 ^ bx) ∧ xy.1 < coordinatePrime ∧ xy.2 < coordinatePrime ∧
-  (xy.2^2 + 3*xy.1) % coordinatePrime = (xy.1^3 + b) % coordinatePrime
-
-structure PublicStatement (G1 : Type) where
-  limbBits : Nat
-  commitments : List G1
-  message : ByteArray
-
-structure BindingCollision (F : Type) where
-  first : F × F
-  second : F × F
 
 variable {B F G1 P Tom TF : Type}
   [Field B] [Field F] [AddCommGroup P] [Module F P]

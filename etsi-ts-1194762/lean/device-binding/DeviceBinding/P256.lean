@@ -50,6 +50,19 @@ def p256PointOfEquation (x y : TomScalar)
       change y ^ 2 + 0 * x * y + 0 * y = x ^ 3 + 0 * x ^ 2 + (-3) * x + p256B
       simpa only [zero_mul, add_zero, neg_mul, sub_eq_add_neg] using h))
 
+/-- The P-256 base point used by A.7.2.2. -/
+def p256Generator : P256Point :=
+  p256PointOfEquation
+    0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296
+    0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5
+    (by decide)
+
+theorem p256Generator_ne_zero : p256Generator ≠ 0 :=
+  WeierstrassCurve.Affine.Point.some_ne_zero _
+
+def p256XModOrder (point : P256Point) : P256Scalar :=
+  (((p256CanonicalCoordinates point).map Prod.fst).getD 0 : Nat)
+
 /-- Mathlib's concrete short-Weierstrass P-256 addition has the profile's chord formulas. -/
 noncomputable def p256AffineChordModel : AffineChordModel TomScalar P256Point where
   coordinates := p256Coordinates

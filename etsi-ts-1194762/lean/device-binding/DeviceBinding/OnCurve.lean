@@ -1,6 +1,9 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
-import DeviceBinding.Meaning
+module
+
+public import Mathlib.Algebra.Field.Basic
+public import Mathlib.Algebra.Module.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 
@@ -10,6 +13,8 @@ The six checks below are in exactly the order used by the verifier. Their
 differences extract openings of x, y, x², x³ and y². A nonzero curve
 residual supplies two explicitly computed, distinct openings of L_oc.
 -/
+
+@[expose] public section
 
 namespace DeviceBinding.OnCurve
 

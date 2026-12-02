@@ -1,6 +1,8 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
-import Mathlib.Data.Fin.Basic
+module
+
+public import Mathlib.Data.Fin.Basic
 
 /-! # Challenges used by the A.7.2 device-binding verifier
 
@@ -11,6 +13,8 @@ output is used for one scalar-multiplication round. The shared-bit profile
 has no separate point-addition challenge word. This module defines the pairs
 needed for extraction; it makes no independence assumption about the hashes.
 -/
+
+@[expose] public section
 
 namespace DeviceBinding
 

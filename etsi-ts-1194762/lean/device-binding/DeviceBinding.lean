@@ -42,3 +42,4 @@ import DeviceBinding.SigningMixed
 import DeviceBinding.PresentationIssuerLog
 import DeviceBinding.CanonicalSigningMixed
 import DeviceBinding.CanonicalLiveAuthentication
+import DeviceBinding.CanonicalNativeAuthentication

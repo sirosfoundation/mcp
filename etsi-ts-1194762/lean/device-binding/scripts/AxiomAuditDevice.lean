@@ -63,3 +63,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.CanonicalFourSlot.presentation_singleEnrollment_originalWin_or_break
 #print axioms DeviceBinding.CanonicalFourSlot.nativeSigningVerify_registered
 #print axioms DeviceBinding.CanonicalFourSlot.livePresentationAuthentication
+#print axioms DeviceBinding.CanonicalFourSlot.nativePresentationAuthentication

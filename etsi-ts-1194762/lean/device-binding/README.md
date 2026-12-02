@@ -67,6 +67,8 @@ lake build
 lake env lean scripts/AxiomAuditDevice.lean
 ```
 
-At `5089b01`, the Mac source rebuild and independent circuit build audited
-3,007 declarations in 93 modules using only `propext`, `Classical.choice` and
-`Quot.sound`. Human review of the final authentication statement is pending.
+At proof commit `8ec86a0`, the Mac source rebuild and independent circuit
+build audited 3,293 declarations in 102 modules for the separate-oracle
+theorem and the concrete word projections. The audit found only `propext`,
+`Classical.choice` and `Quot.sound`. Human review of the authentication
+theorems and their correspondence to the profile is pending.

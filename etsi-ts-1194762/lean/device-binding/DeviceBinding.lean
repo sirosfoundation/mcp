@@ -26,3 +26,4 @@ import DeviceBinding.P256Order
 import DeviceBinding.CanonicalApplication
 import DeviceBinding.SigningTableLive
 import DeviceBinding.SigningStarSchedule
+import DeviceBinding.CanonicalLateWin

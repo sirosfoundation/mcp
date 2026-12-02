@@ -34,3 +34,4 @@ import DeviceBinding.SigningStarLiveCount
 import DeviceBinding.SigningPhysical
 import DeviceBinding.SigningOriginalLog
 import DeviceBinding.SigningAuthentication
+import DeviceBinding.P256Usable

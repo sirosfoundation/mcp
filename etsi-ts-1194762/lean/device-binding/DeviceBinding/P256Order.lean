@@ -27,11 +27,12 @@ private theorem eq_of_side_eq_negSide (y : TomScalar) (h : ySide y = ySide (-y))
     exact decide_eq_decide.mp h
   exact ZMod.val_injective tomOrder (by omega)
 
-private def compressed : P256Point → Option (TomScalar × Bool)
+/-- Finite affine x-coordinate and the selected y sign, with a separate value at infinity. -/
+def p256Compress : P256Point → Option (TomScalar × Bool)
   | .zero => none
   | .some x y _ => some (x, ySide y)
 
-private theorem compressed_injective : Function.Injective compressed := by
+theorem p256Compress_injective : Function.Injective p256Compress := by
   intro A B h
   cases A <;> cases B
   · rfl
@@ -51,14 +52,14 @@ private theorem compressed_injective : Function.Injective compressed := by
     subst y₂
     rfl
 
-private local instance : Finite P256Point := Finite.of_injective compressed compressed_injective
+private local instance : Finite P256Point := Finite.of_injective p256Compress p256Compress_injective
 
 private theorem card_bool : Nat.card Bool = 2 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_bool]
 
 /-- The affine x-coordinate and one sign bit give a direct finite upper bound. -/
 theorem p256_card_le : Nat.card P256Point ≤ 2 * tomOrder + 1 := by
-  have h := Nat.card_le_card_of_injective compressed compressed_injective
+  have h := Nat.card_le_card_of_injective p256Compress p256Compress_injective
   rw [Finite.card_option, Nat.card_prod, Nat.card_zmod, card_bool, Nat.mul_comm] at h
   exact h
 

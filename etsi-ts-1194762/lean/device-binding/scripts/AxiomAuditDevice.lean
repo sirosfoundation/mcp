@@ -55,3 +55,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.Signing.fixedTapeSchedule_fixed
 #print axioms DeviceBinding.Signing.liveSigning_firstAccepting
 #print axioms DeviceBinding.Signing.firstAcceptingSigningClient_joint_eq
+#print axioms DeviceBinding.p256_usableNonces_lower

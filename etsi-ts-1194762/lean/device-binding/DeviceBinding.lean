@@ -14,3 +14,4 @@ import DeviceBinding.MixedExtraction
 import DeviceBinding.MixedChallenge
 import DeviceBinding.InnerDigest
 import DeviceBinding.MixedStar
+import DeviceBinding.MixedRawChallenge

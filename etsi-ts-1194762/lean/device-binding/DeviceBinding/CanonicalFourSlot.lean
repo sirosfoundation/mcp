@@ -36,6 +36,19 @@ structure CanonicalDevicePort {G1 Tom : Type} {limbs reps coreCount : Nat}
   first : Out → codec.First
   response : Out → DeviceResponses limbs reps
 
+/-- Use the actual raw verifier message and binding tail as the canonical input. A native
+    source reader has to prove that these fields decode for each admitted presentation. -/
+def CanonicalDevicePort.ofBytes {G1 Tom Out : Type} {limbs reps coreCount : Nat}
+    (codec : DeviceCanonicalCodecs G1 Tom limbs reps coreCount)
+    (msg : Out → ByteArray) (tail : Out → DeviceBindingTailBytes)
+    (response : Out → DeviceResponses limbs reps)
+    (messageDecodes : ∀ o, ∃ d, codec.decodeMessage (msg o) = some d)
+    (tailDecodes : ∀ o, ∃ a, codec.readTail (tail o) = some a) : CanonicalDevicePort codec Out where
+  statement o := ⟨msg o, messageDecodes o⟩
+  first o := ⟨tail o, tailDecodes o⟩
+  response := response
+
+
 namespace CanonicalFourSlot
 
 abbrev Key := (ByteArray × ByteArray) ⊕ LogicalDeviceKey

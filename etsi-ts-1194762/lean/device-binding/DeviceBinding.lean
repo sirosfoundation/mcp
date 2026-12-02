@@ -23,4 +23,4 @@ import DeviceBinding.CanonicalDeviceSlot
 import DeviceBinding.SigningLateCoupling
 import DeviceBinding.P256NoRoot
 import DeviceBinding.P256Order
-import DeviceBinding.CanonicalFourSlot
+import DeviceBinding.CanonicalApplication

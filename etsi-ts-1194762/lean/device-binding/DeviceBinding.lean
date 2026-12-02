@@ -9,3 +9,4 @@ import DeviceBinding.Batch
 import DeviceBinding.Link
 import DeviceBinding.ChallengeSlot
 import DeviceBinding.ChallengeBridge
+import DeviceBinding.MixedExtraction

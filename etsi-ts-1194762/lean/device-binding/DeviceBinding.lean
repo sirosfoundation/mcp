@@ -40,3 +40,5 @@ import DeviceBinding.LiveAuthentication
 import DeviceBinding.SigningAdversaryBudget
 import DeviceBinding.SigningMixed
 import DeviceBinding.PresentationIssuerLog
+import DeviceBinding.CanonicalSigningMixed
+import DeviceBinding.CanonicalLiveAuthentication

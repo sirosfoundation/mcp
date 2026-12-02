@@ -61,3 +61,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.Signing.starVerifyRun_decorateSignedMixed_native
 #print axioms DeviceBinding.CanonicalFourSlot.issuanceAgrees_of_ev3
 #print axioms DeviceBinding.CanonicalFourSlot.presentation_singleEnrollment_originalWin_or_break
+#print axioms DeviceBinding.CanonicalFourSlot.nativeSigningVerify_registered
+#print axioms DeviceBinding.CanonicalFourSlot.livePresentationAuthentication

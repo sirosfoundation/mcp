@@ -17,7 +17,10 @@ parsers. Its results supply the selected core commitment vector from `env` in
 core order and `T` in limb order. This module checks the fixed request fields
 and selects the ordered EV-3 view using the schema's fixed core positions. It
 makes no injectivity assumption on the hash of the device message or binding
-transcript.
+transcript. Matching a concrete registry instance requires that the checked
+schema yields the fixed limb width, profile, transfer configuration and core
+positions, and that ACL2's canonical point values correspond to the Lean group
+values at those positions.
 -/
 
 namespace DeviceBinding
@@ -152,13 +155,21 @@ noncomputable def nativeFirst (s : codec.Stmt) (c : codec.First) :
     DeviceAnnouncements G1 Tom limbs reps :=
   (First.decoded codec c).withTom (Stmt.decoded codec s).tom
 
-/-- The logical key uses exactly the uncompressed message and binding tail bytes. -/
+/-- The logical key uses exactly the unhashed message and binding tail bytes. -/
 def hashIn (s : codec.Stmt) (c : codec.First) : LogicalDeviceKey := (s.val, c.val)
 
 /-- The device case of `StarSetting.hashIn_inj` at the logical key. -/
 theorem hashIn_inj {s s' : codec.Stmt} {c c' : codec.First}
     (h : codec.hashIn s c = codec.hashIn s' c') : s = s' ∧ c = c' :=
   ⟨Subtype.ext (congrArg Prod.fst h), Subtype.ext (congrArg Prod.snd h)⟩
+
+/-- Use the logical address in the mixed layout's device summand. -/
+def mixedHashIn (s : codec.Stmt) (c : codec.First) : (ByteArray × ByteArray) ⊕ LogicalDeviceKey :=
+  .inr (codec.hashIn s c)
+
+theorem mixedHashIn_inj {s s' : codec.Stmt} {c c' : codec.First}
+    (h : codec.mixedHashIn s c = codec.mixedHashIn s' c') : s = s' ∧ c = c' :=
+  codec.hashIn_inj (Sum.inr.inj h)
 
 /-- On parsed bytes, the deterministic reconstruction yields the native verifier's first message. -/
 theorem nativeFirst_of_decoding (s : codec.Stmt) (c : codec.First)

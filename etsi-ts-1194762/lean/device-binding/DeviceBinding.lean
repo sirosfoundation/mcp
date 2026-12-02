@@ -19,3 +19,4 @@ import DeviceBinding.NativeJoint
 import DeviceBinding.DerivedQueryBound
 import DeviceBinding.SigningCutoff
 import DeviceBinding.SigningMemoFacts
+import DeviceBinding.CanonicalDeviceSlot

@@ -24,3 +24,5 @@ import DeviceBinding.SigningLateCoupling
 import DeviceBinding.P256NoRoot
 import DeviceBinding.P256Order
 import DeviceBinding.CanonicalApplication
+import DeviceBinding.SigningTableLive
+import DeviceBinding.SigningStarSchedule

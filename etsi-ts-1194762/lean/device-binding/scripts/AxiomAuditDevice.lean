@@ -46,3 +46,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.mixedDeviceExecutableExt_matchSigningTarget
 #print axioms DeviceBinding.p256_order_annihilates
 #print axioms DeviceBinding.Signing.lateOriginalWin_finiteMachine_le
+#print axioms DeviceBinding.Signing.Table.live_fixedTable
+#print axioms DeviceBinding.CanonicalFourSlot.application_joint

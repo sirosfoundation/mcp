@@ -12,3 +12,4 @@ import DeviceBinding.ChallengeRates
 import DeviceBinding.ChallengeBridge
 import DeviceBinding.MixedExtraction
 import DeviceBinding.MixedChallenge
+import DeviceBinding.MixedOracle

@@ -70,6 +70,81 @@ theorem fixedTapePass_fixed (tab : K → V) (oa : OracleComp (Table.Spec K V) A)
     (simulateQ fixedTapePassImpl oa).run (w, fixedTape.begin)) = _
   rw [simulateQ_map, fixedTapePassImpl_fixed]
 
+private theorem fresh_cacheQuery {w : FixedTape.tapeSpec.QueryCache} {cursor : FixedTape.Cursor}
+    (fresh : FixedTape.Fresh w cursor) (n : ℕ) (u : Fin (n + 1)) :
+    FixedTape.Fresh (w.cacheQuery (n, cursor n) u) (FixedTape.advance cursor n) := by
+  intro size index hindex
+  have hne : (size, index) ≠ (n, cursor n) := by
+    intro equal
+    cases equal
+    simp [FixedTape.advance] at hindex
+  rw [QueryCache.cacheQuery_of_ne _ _ hne]
+  apply fresh
+  by_cases same : size = n
+  · subst size
+    simp only [FixedTape.advance, Function.update_self] at hindex
+    omega
+  · simpa only [FixedTape.advance, Function.update_of_ne same] using hindex
+
+private theorem fixedTapePassImpl_fresh (oa : OracleComp (Table.Spec K V) A)
+    (w : FixedTape.tapeSpec.QueryCache) (cursor : FixedTape.Cursor)
+    (fresh : FixedTape.Fresh w cursor) : (simulateQ fixedTapePassImpl oa).run' (w, cursor) = oa := by
+  induction oa using OracleComp.inductionOn generalizing w cursor with
+  | pure _ => simp
+  | query_bind t next ih =>
+    rw [simulateQ_bind, simulateQ_spec_query, StateT.run'_bind']
+    cases t with
+    | inl n =>
+      change liftComp ((FixedTape.answer n).run (w, cursor)) (Table.Spec K V) >>= _ = _
+      rw [FixedTape.answer_run, randomOracle.run_eq, fresh n (cursor n) le_rfl]
+      simp only [liftComp_bind, liftComp_pure, map_bind, map_pure]
+      refine (bind_assoc (m := OracleComp (Table.Spec K V)) _ _ _).trans ?_
+      exact bind_congr fun u => ih u _ _ (fresh_cacheQuery fresh n u)
+    | inr key =>
+      change ((StateT.lift ((Table.Spec K V).query (.inr key)) :
+        StateT (fixedTape.World × fixedTape.Cursor) (OracleComp (Table.Spec K V)) V).run (w, cursor) >>= _) = _
+      rw [StateT.run_lift, bind_assoc]
+      exact bind_congr fun v => ih v _ _ fresh
+
+/-- The first pass has the ordinary open program law after forgetting its new private tape.
+Addressed signing effects still occur at their original positions. -/
+theorem fixedTapePass_empty (oa : OracleComp (Table.Spec K V) A) :
+    (fixedTapePass oa).run' fixedTape.empty = oa := by
+  rw [StateT.run'_eq]
+  change Prod.fst <$> ((fun z => (z.1, z.2.1)) <$>
+    (simulateQ fixedTapePassImpl oa).run (fixedTape.empty, fixedTape.begin)) = _
+  simp only [Functor.map_map]
+  exact fixedTapePassImpl_fresh oa _ _ (fun _ _ _ => rfl)
+
+private theorem liftCoins_zero (oa : ProbComp A) :
+    IsQueryBoundP (liftComp oa (Table.Spec K V)) (fun t => t.isRight = true) 0 := by
+  induction oa using OracleComp.inductionOn with
+  | pure _ => simp
+  | query_bind n next ih =>
+    rw [liftComp_bind, liftComp_liftM_query, ← Nat.zero_add 0]
+    have hCoin : IsQueryBoundP ((Table.Spec K V).query (.inl n) : OracleComp (Table.Spec K V) _)
+        (fun t => t.isRight = true) 0 := (isQueryBoundP_query_iff _ _ 0).2 (by simp)
+    exact isQueryBoundP_bind hCoin (fun a _ => ih a)
+
+/-- Freezing the private tape relays at most the ordinary per-pass budget of addressed replies. -/
+theorem fixedTapePass_budget (oa : OracleComp (Table.Spec K V) A) (w : fixedTape.World) (per : ℕ)
+    (hBound : IsQueryBoundP oa (fun t => t.isRight = true) per) :
+    IsQueryBoundP ((fixedTapePass oa).run w) (fun t => t.isRight = true) per := by
+  change IsQueryBoundP
+    ((fun z => (z.1, z.2.1)) <$> (simulateQ fixedTapePassImpl oa).run (w, fixedTape.begin)) _ per
+  rw [isQueryBoundP_map_iff]
+  apply IsQueryBoundP.simulateQ_run_StateT_of_step hBound
+  intro t st
+  cases t with
+  | inl n => exact liftCoins_zero ((fixedTape.answer n).run st)
+  | inr key =>
+    change IsQueryBoundP
+      ((StateT.lift ((Table.Spec K V).query (.inr key)) :
+        StateT (fixedTape.World × fixedTape.Cursor) (OracleComp (Table.Spec K V)) V).run st) _ 1
+    rw [StateT.run_lift, ← Nat.add_zero 1]
+    exact isQueryBoundP_bind ((isQueryBoundP_query_iff _ _ 1).2 (fun _ => Nat.one_pos))
+      (fun a _ => isQueryBoundP_pure _ _ _)
+
 /-- Draw a fresh algorithm coin without reading or updating the private tape. -/
 def fixedTapeSchedulerCoin (n : ℕ) :
     StateT fixedTape.World (OracleComp (Table.Spec K V)) (Fin (n + 1)) :=

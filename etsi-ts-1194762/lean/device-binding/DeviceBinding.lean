@@ -16,3 +16,4 @@ import DeviceBinding.InnerDigest
 import DeviceBinding.MixedStar
 import DeviceBinding.MixedRawChallenge
 import DeviceBinding.NativeJoint
+import DeviceBinding.DerivedQueryBound

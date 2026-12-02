@@ -28,6 +28,21 @@
          (list (mm-ascii "nv") nonce)
          (list (mm-ascii "nh") nh))))
 
+;; The two SHA-256 calls in the binding construction have disjoint
+;; preimages for every successfully framed device message. This statement
+;; is about their input bytes, regardless of the digest values.
+(defthm ep-device-message-distinct-from-binding-input
+  (implies (not (mm-failp (ep-device-message stmt nonce nh)))
+           (not (equal (ep-device-message stmt nonce nh)
+                       (ep-binding-hash-input msg k tr oc link sm))))
+  :rule-classes nil
+  :hints (("Goal" :use ((:instance ev-tr-normal-injective
+                         (d1 *ep-dst-device-message*) (d2 *ep-dst-binding*)
+                         (f1 (ep-device-message-fields stmt nonce nh))
+                         (f2 (ep-binding-hash-fields msg k tr oc link sm))))
+           :in-theory (e/d (ep-device-message ep-device-message-fields ep-binding-hash-input)
+                           (a7-tr ep-binding-hash-fields mm-failp)))))
+
 (defthm ep-device-message-injective-on-fields
   (implies (and (true-listp stmt1) (true-listp stmt2)
                 (true-listp nonce1) (true-listp nonce2)

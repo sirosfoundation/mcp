@@ -44,3 +44,5 @@ import DeviceBinding.CanonicalSigningMixed
 import DeviceBinding.CanonicalLiveAuthentication
 import DeviceBinding.CanonicalNativeAuthentication
 import DeviceBinding.NativeQueryRates
+import DeviceBinding.PreNonceIssuance
+import DeviceBinding.CanonicalKeyAverage

@@ -17,4 +17,5 @@ import DeviceBinding.MixedStar
 import DeviceBinding.MixedRawChallenge
 import DeviceBinding.NativeJoint
 import DeviceBinding.DerivedQueryBound
-import DeviceBinding.SigningReduction
+import DeviceBinding.SigningCutoff
+import DeviceBinding.SigningMemoFacts

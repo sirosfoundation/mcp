@@ -2,7 +2,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding
 import DeviceBinding.JointDevice
-import DeviceBinding.MixedDeviceExtractor
+import DeviceBinding.ExecutableCompact
+import DeviceBinding.CanonicalDeviceKey
 
 /-! Run from the package directory after `lake build` with
 `lake env lean scripts/AxiomAuditDevice.lean`. Every source module must
@@ -38,3 +39,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.recommendedFourSlotRates
 #print axioms DeviceBinding.nativeFourSlotJoint
 #print axioms DeviceBinding.Signing.originalWin_le_reduction
+#print axioms DeviceBinding.Signing.signingPass_empty
+#print axioms DeviceBinding.Signing.signingPass_logged

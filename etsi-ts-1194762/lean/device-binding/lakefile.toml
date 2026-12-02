@@ -15,4 +15,4 @@ path = "../socket"
 
 [[lean_lib]]
 name = "DeviceBinding"
-roots = ["DeviceBinding", "DeviceBinding.JointDevice", "DeviceBinding.MixedDeviceExtractor"]
+roots = ["DeviceBinding", "DeviceBinding.JointDevice", "DeviceBinding.ExecutableCompact", "DeviceBinding.CanonicalDeviceKey"]

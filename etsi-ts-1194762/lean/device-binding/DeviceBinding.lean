@@ -8,5 +8,6 @@ import DeviceBinding.ScalarMultiplication
 import DeviceBinding.Batch
 import DeviceBinding.Link
 import DeviceBinding.ChallengeSlot
+import DeviceBinding.ChallengeRates
 import DeviceBinding.ChallengeBridge
 import DeviceBinding.MixedExtraction

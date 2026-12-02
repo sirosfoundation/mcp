@@ -119,6 +119,15 @@ private theorem card_smWords (p : Profile) : Fintype.card (SMWords p) = smWordCo
   · rw [card_paWords_shared, Nat.mul_one, smWordCount]
   · rw [card_paWords_separate, smWordCount, Nat.mul_pow]
 
+/-- Cardinality of the independent raw-word answer space of a fixed profile. -/
+theorem card_challengeWords (p : Profile) (limbs reps bits : Nat) :
+    Fintype.card (ChallengeWords p limbs reps bits) =
+      transferRowCount reps bits ^ limbs * fieldWordCount ^ 2 * smWordCount p := by
+  rw [Fintype.card_congr (challengeWordsEquiv p limbs reps bits),
+    Fintype.card_prod, Fintype.card_prod, Fintype.card_prod,
+    card_transferRows, card_fieldWord, card_smWords, pow_two]
+  ac_rfl
+
 private theorem card_filter_le_of_injective {α β : Type} [Fintype α] [Fintype β]
     (p : α → Prop) [DecidablePred p] (f : { x // p x } → β) (hf : Function.Injective f) :
     (Finset.univ.filter p).card ≤ Fintype.card β := by

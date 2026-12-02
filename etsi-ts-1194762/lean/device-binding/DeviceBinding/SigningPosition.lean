@@ -31,10 +31,10 @@ private theorem posEval_bind {n} (c : Fin n → Chal) (P : OracleComp (VSpec H C
     posEval c (P >>= next) s = posEval c P s >>= fun x => posEval c (next x.1) x.2 := by
   simp [posEval, StateT.run_bind, map_bind, bind_map_left]
 
-private def coinsOpen : QueryImpl unifSpec (OracleComp (Table.ReplySpec F Msg)) :=
+def coinsOpen : QueryImpl unifSpec (OracleComp (Table.ReplySpec F Msg)) :=
   fun n => (Table.ReplySpec F Msg).query (.inl n)
 
-private theorem fixed_coins (tab : Nat × Msg → Option (Signature F)) (P : ProbComp A) :
+theorem fixed_coins (tab : Nat × Msg → Option (Signature F)) (P : ProbComp A) :
     simulateQ (Table.fixed tab) (simulateQ coinsOpen P) = P := by
   induction P using OracleComp.inductionOn with
   | pure _ => simp
@@ -121,5 +121,34 @@ theorem signedPosRun_fixed (S : StarSetting m Stmt Proof Commit H Chal O)
   rw [signedPosRun, simulateQ_bind, fixed_signedPosProgram, posRun_split]
   simp only [bind_map_left, fixed_coins, fixedSignerProver, liftProver, simulateQ_map,
     posEval_map]
+
+private theorem coinsOpen_noSigning (P : ProbComp A) :
+    IsQueryBoundP (simulateQ (coinsOpen (F := F) (Msg := Msg)) P) (fun t => t.isRight = true) 0 := by
+  induction P using OracleComp.inductionOn with
+  | pure _ => exact isQueryBoundP_pure _ _ _
+  | query_bind n next ih =>
+    rw [simulateQ_bind, simulateQ_spec_query]
+    have hc : IsQueryBoundP (coinsOpen (F := F) (Msg := Msg) n) (fun t => t.isRight = true) 0 :=
+      (isQueryBoundP_query_iff (spec := Table.ReplySpec F Msg) (fun t => t.isRight = true) (.inl n) 0).2 (by simp)
+    exact isQueryBoundP_bind hc (fun v _ => ih v)
+
+/-- The public oracle and the verifier never add signing queries to the per-pass budget. -/
+theorem signedPosRun_budget (S : StarSetting m Stmt Proof Commit H Chal O)
+    (P : OracleComp (WithSigner H Chal F Msg) O) (q : Nat) (c : Fin (q+m) → Chal)
+    (per : Nat) (hq : IsQueryBoundP P (fun t => t.isRight = true) per) :
+    IsQueryBoundP (signedPosRun S P q c) (fun t => t.isRight = true) per := by
+  unfold signedPosRun
+  refine isQueryBoundP_bind (m := 0) ?_ (fun _ _ => coinsOpen_noSigning _)
+  unfold signedPosProgram
+  apply IsQueryBoundP.simulateQ_run_StateT_of_step hq
+  intro t st
+  rcases t with p | msg
+  · change IsQueryBoundP ((fun a => (a.1,a.2,st.2)) <$> simulateQ coinsOpen (posEval c (liftImpl p) st.1)) _ 0
+    rw [isQueryBoundP_map_iff]
+    exact coinsOpen_noSigning _
+  · change IsQueryBoundP ((fun v => (v,st.1,advanceLog st.2 msg v)) <$>
+        ((Table.ReplySpec F Msg).query (.inr (st.2.1,msg)) : OracleComp (Table.ReplySpec F Msg) _)) _ 1
+    rw [isQueryBoundP_map_iff]
+    exact (isQueryBoundP_query_iff _ _ 1).2 (fun _ => Nat.one_pos)
 
 end DeviceBinding.Signing

@@ -48,3 +48,10 @@ open Lean Elab Command
 #print axioms DeviceBinding.Signing.lateOriginalWin_finiteMachine_le
 #print axioms DeviceBinding.Signing.Table.live_fixedTable
 #print axioms DeviceBinding.CanonicalFourSlot.application_joint
+#print axioms DeviceBinding.Signing.signedPosRun_fixed
+#print axioms DeviceBinding.Signing.signedPosRun_budget
+#print axioms DeviceBinding.Signing.firstAccepting_average
+#print axioms DeviceBinding.CanonicalFourSlot.selectedLateOriginalWin_or_break
+#print axioms DeviceBinding.Signing.fixedTapeSchedule_fixed
+#print axioms DeviceBinding.Signing.liveSigning_firstAccepting
+#print axioms DeviceBinding.Signing.firstAcceptingSigningClient_joint_eq

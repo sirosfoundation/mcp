@@ -76,3 +76,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.CanonicalFourSlot.preNonceSigningAdversary_trial
 #print axioms DeviceBinding.CanonicalFourSlot.preNonceSigningAdversary_budget
 #print axioms DeviceBinding.CanonicalFourSlot.randomKeyPreNonceNativeAuthentication
+#print axioms DeviceBinding.CanonicalFourSlot.randomKeySeparateDeviceAuthentication
+#print axioms DeviceBinding.CanonicalFourSlot.separateDeviceSigningAdversary_budget
+#print axioms DeviceBinding.PrimitiveDeviceReplies.project_padded

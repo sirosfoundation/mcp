@@ -49,3 +49,5 @@ import DeviceBinding.CanonicalKeyAverage
 import DeviceBinding.CanonicalEnrollment
 import DeviceBinding.PreNonceAuthentication
 import DeviceBinding.PreNonceKeyAverage
+import DeviceBinding.DerivedAuthentication
+import DeviceBinding.ConcreteChallengeProjection

@@ -30,6 +30,14 @@ Here `ℓ` bounds the number of incompatible answers for each fixed answer and
 limbs, `ℓ/N < (a · 2^90 + 1)/2^218` with `a = 9, 7, 1`, respectively.
 This rate applies to the extraction term. [Rate theorem](DeviceBinding/MixedRates.lean)
 
+[`randomKeySeparateDeviceAuthentication`](DeviceBinding/DerivedAuthentication.lean)
+proves the same authentication guarantee with separate ideal device-root,
+derivation and scalar oracles and a live randomized signer. Here `q = qH + qS`,
+where `qH` counts prover root queries and `qS` counts scalar queries. The
+theorem adds `(qH + 1)(qH + 1 + qG)/2^256` for the original pass, with one
+verifier root lookup and at most `qG` prover derivation queries. The signing
+budget and pre-nonce issuance log carry through the change of oracles.
+
 ## What a concrete verifier must supply
 
 | Premise | Where it enters |
@@ -38,14 +46,17 @@ This rate applies to the extraction term. [Rate theorem](DeviceBinding/MixedRate
 | `hpositions` | The accepted request maps each device limb to its issued signed-message index. This is the EV-3 correspondence at the verifier boundary. |
 | `hNonce` | The request checked by the verifier carries the injective encoding of the freshly sampled nonce. [Original-pass nonce check](DeviceBinding/PreNonceAuthentication.lean) |
 
-The [hash-only bridge](DeviceBinding/ChallengeBridge.lean) compares the device
-tuple with separate ideal root and derivation oracles. At proof commit
-`5089b01` the authentication theorem uses the native tuple. Applying it to
-the Annex A bytes also requires matching the actual hash inputs, projections
-and verifier checks. The [ACL2 device books](../../acl2/a7/device-binding)
-model the procedures. Matching statements between ACL2 and Lean is a manual
-review step. Device privacy, deterministic signing and end-to-end running time
-are outside this authentication result.
+The separate-oracle theorem addresses the root by a logical device key.
+Relating it to the wire input containing the inner message digest requires a
+further composition. The [ACL2 device books](../../acl2/a7/device-binding)
+establish the encoding and byte order, including intentional digest reuse
+and cases where XMD calls share a SHA-256 input. The [Lean projection
+theorem](DeviceBinding/ConcreteChallengeProjection.lean) checks how those word
+widths and field projections fit the typed challenge. The ACL2–Lean statement
+match is manual. Relating separate ideal interfaces to a shared SHA-256
+primitive also requires a probability argument for repeated and previously
+queried inputs. Device privacy, deterministic signing and end-to-end running
+time are outside this authentication result.
 
 ## Reproduce the Lean audit
 

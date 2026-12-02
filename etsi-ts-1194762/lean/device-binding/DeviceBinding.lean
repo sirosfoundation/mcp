@@ -47,3 +47,4 @@ import DeviceBinding.NativeQueryRates
 import DeviceBinding.PreNonceIssuance
 import DeviceBinding.CanonicalKeyAverage
 import DeviceBinding.CanonicalEnrollment
+import DeviceBinding.PreNonceAuthentication

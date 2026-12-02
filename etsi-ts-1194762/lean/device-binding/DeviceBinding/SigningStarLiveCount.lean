@@ -43,7 +43,8 @@ private theorem signingCursor_run (pc : OracleComp (unifSpec + rerunSpec Key Ans
           simp
 
 omit [Field F] [Fintype F] in
-private theorem livePassCursor_run (pc : OracleComp (unifSpec + rerunSpec Key Answer) Out)
+/-- Scheduler coins preserve the live memo and log while finding the next lookup. -/
+theorem livePassCursor_run (pc : OracleComp (unifSpec + rerunSpec Key Answer) Out)
     (st : Memo × Log F Msg) :
     (lookupCursor livePassCoin pc).run st =
       (fun cursor => (cursor, st)) <$> lookupCursor schedulerCoin pc := by
@@ -178,7 +179,8 @@ private theorem livePassCoins_run {A : Type} (pc : ProbComp A) (st : Memo × Log
     (simulateQ livePassCoin pc).run st = (fun a => (a, st)) <$> pc :=
   coins_run_any pc st
 
-private theorem livePass_firstLookup {A : Type}
+/-- The unique first lookup is one complete live pass, after the coin-only prelude. -/
+theorem livePass_firstLookup {A : Type}
     (c : ProbComp A) (makeKey : A → Key)
     (rest : A → Answer → OracleComp (unifSpec + rerunSpec Key Answer) Out)
     (fuel count : ℕ) (memo : Memo) (log : Log F Msg) :

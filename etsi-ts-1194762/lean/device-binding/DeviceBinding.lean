@@ -20,3 +20,5 @@ import DeviceBinding.DerivedQueryBound
 import DeviceBinding.SigningCutoff
 import DeviceBinding.SigningMemoFacts
 import DeviceBinding.CanonicalDeviceSlot
+import DeviceBinding.SigningLateReplay
+import DeviceBinding.P256NoRoot

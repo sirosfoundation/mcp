@@ -3,7 +3,7 @@
 import DeviceBinding
 import DeviceBinding.JointDevice
 import DeviceBinding.ExecutableCompact
-import DeviceBinding.CanonicalDeviceKey
+import DeviceBinding.SigningTarget
 
 /-! Run from the package directory after `lake build` with
 `lake env lean scripts/AxiomAuditDevice.lean`. Every source module must
@@ -41,3 +41,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.Signing.originalWin_le_reduction
 #print axioms DeviceBinding.Signing.signingPass_empty
 #print axioms DeviceBinding.Signing.signingPass_logged
+
+#print axioms DeviceBinding.Signing.lateOriginalWin_le_reduction
+#print axioms DeviceBinding.mixedDeviceExecutableExt_matchSigningTarget

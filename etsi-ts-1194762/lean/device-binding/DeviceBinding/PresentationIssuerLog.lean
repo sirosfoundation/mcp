@@ -13,7 +13,16 @@ issuance and ties those messages to the registered device key at the checked
 positions. If the matching record identifies a different enrollment, a
 presentation can be accepted without authenticating the challenged device.
 The restricted game excludes this case by selecting one device enrollment for
-the admitted issuance domain and schema.
+the admitted issuance domain and schema. In the byte-level model,
+`ep-issued-device-key-is-signed-block` certifies the ordered successful issuance
+values and the recovered canonical P-256 point. The ACL2 theorem
+`ep-device-presentation-coordinate-wiring` supplies the exact EV-3 index
+readback. Their transport must preserve the issuer's domain, full signed BLS
+vector, selected schema attribute, and canonical coordinates across provers.
+The log contains all successful issuances under this issuer key and generators
+against which core signature forgery is counted, including any other enrolled
+device. The scope predicate checks, for the admitted domain and schema, that
+those records carry this key and its issued limb vector.
 -/
 
 namespace DeviceBinding.CanonicalFourSlot
@@ -56,6 +65,35 @@ def IssuanceAgrees (enrollment : DeviceEnrollment cfg.bx Q) (o : Out) (r : Prese
   r.publicKey = Q ∧
     issuedDeviceValues (deviceWire codec) (core.committedIndexes ((scalar 0).statement o)) r.messages =
       enrollment.issuedLimbs
+
+/-- Read the signed limb vector in attribute order using the same natural positions
+    that the commitment view uses. The position proof also rules out default reads. -/
+theorem issuedDeviceValues_at_positions {count : Nat} (indexes : List (Fin L))
+    (position : Fin limbs → Fin count) (signedIndex : Fin limbs → Fin L)
+    (messages : Fin L → BLSScalar) (hlen : indexes.length = count)
+    (hposition : ∀ j, indexes[(position j).val]'(by simpa only [hlen] using (position j).isLt) = signedIndex j) :
+    issuedDeviceValues (List.ofFn fun j => (position j).val) indexes messages =
+      List.ofFn (fun j => (messages (signedIndex j)).val) := by
+  rw [issuedDeviceValues, List.map_ofFn]
+  apply congrArg List.ofFn
+  funext j
+  have hj : (position j).val < (indexes.map messages).length := by
+    simpa only [List.length_map, hlen] using (position j).isLt
+  simp only [Function.comp_apply, List.getD_eq_getElem _ _ hj, List.getElem_map, hposition j]
+
+omit [AddCommGroup Tom] [Module TomScalar Tom] in
+/-- Supply the attribution test from a successful issuance and EV-3 readback
+    of the original statement's core indexes. -/
+theorem issuanceAgrees_of_ev3 (enrollment : DeviceEnrollment cfg.bx Q) (o : Out)
+    (record : PresentationIssuance L) (signedIndex : Fin limbs → Fin L)
+    (hlen : (core.committedIndexes ((scalar 0).statement o)).length = coreCount)
+    (hposition : ∀ j, (core.committedIndexes ((scalar 0).statement o))[(codec.request.corePosition j).val]'
+      (by simpa only [hlen] using (codec.request.corePosition j).isLt) = signedIndex j)
+    (hkey : record.publicKey = Q)
+    (hissued : List.ofFn (fun j => (record.messages (signedIndex j)).val) = enrollment.issuedLimbs) :
+    IssuanceAgrees (codec := codec) scalar pg core enrollment o record := by
+  exact ⟨hkey, (issuedDeviceValues_at_positions _ codec.request.corePosition signedIndex
+    record.messages hlen hposition).trans hissued⟩
 
 /-- An actual, valid extracted BBS signature on a domain and signed vector absent
     from the issuing key's successful issuance log. -/

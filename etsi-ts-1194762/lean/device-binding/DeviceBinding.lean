@@ -35,3 +35,8 @@ import DeviceBinding.SigningPhysical
 import DeviceBinding.SigningOriginalLog
 import DeviceBinding.SigningAuthentication
 import DeviceBinding.P256Usable
+import DeviceBinding.SigningLiveTape
+import DeviceBinding.LiveAuthentication
+import DeviceBinding.SigningAdversaryBudget
+import DeviceBinding.SigningMixed
+import DeviceBinding.PresentationIssuerLog

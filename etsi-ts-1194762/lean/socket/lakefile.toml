@@ -22,3 +22,4 @@ path = "../star-sharp"
 
 [[lean_lib]]
 name = "Socket"
+roots = ["Socket", "Socket.FirstAccepting"]

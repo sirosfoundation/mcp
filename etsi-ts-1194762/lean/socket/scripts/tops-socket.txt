@@ -11,6 +11,9 @@ Socket.socketExtractorCostCard # socketExtractorCostCardStatement S κ ℓ: (C�
 Socket.socketExtractorSound    # socketExtractorSoundStatement S κ (S′): outputs have the pairs
 Socket.jointMeaning            # jointMeaningStatement X (J): pairs give the joint conclusion
 Socket.s2Pair                  # s2PairStatement X d ℓ (S2): the joint extraction (top)
+Socket.FirstAccepting.firstAcceptingTable # tableStatement: fixed-table success, run count and original-run evidence
+Socket.FirstAccepting.firstAcceptingReplay # replayStatement: the same bounds on each supported prover table
+Socket.FirstAccepting.firstAcceptingPair # pairStatement: the same two bounds for the original prover experiment
 # slot 2 (Socket/Slot/Derived.lean): M1, WP2a
 Socket.derivedBridge           # derivedBridgeStatement hs: two oracles vs one answer
 # unforgeability (Socket/Statements/Unforge.lean): M1, WP2d

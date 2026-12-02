@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 The SIROS Foundation. SPDX-License-Identifier: Apache-2.0.
 
-**All 32 top theorems are proved.** At `e149ae5`, a fresh run of
+**All 32 original top theorems are proved.** At `e149ae5`, a fresh run of
 `scripts/check-socket.sh` rebuilt all 168 modules and exited 0. The axiom audit checked
 1,911 declarations using only `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -13,12 +13,12 @@ Copyright (c) 2026 The SIROS Foundation. SPDX-License-Identifier: Apache-2.0.
 | General multi-round trees | Completeness, output soundness, joint extraction, unforgeability, unlinkability and zero knowledge are proved under the socket hypotheses. |
 | ACL2 premises (`../../acl2/a7/socket/`) | proved: the annex's binding rules give the socket's premises (SOCK-P), and EV-C for any plugins |
 
-## Two import paths
+## Import paths
 
 - `import Socket`: the definitions and the **statements** (`…Statement`, `Prop`s).
-- `import Socket.Proofs.All`: every **proof**; this is what the axiom audit
-  (`scripts/AxiomAuditSocket.lean`) imports. A top theorem is the declaration named in
-  `scripts/tops-socket.txt`; its statement is the `…Statement` it proves.
+- `import Socket.Proofs.All` imports the proofs of the original socket statements.
+- `import Socket.FirstAccepting` adds the first-accepting pair extractor and its proofs.
+  The axiom audit imports both proof roots. The top theorems appear in `scripts/tops-socket.txt`.
 
 ## Scope
 
@@ -35,6 +35,15 @@ assumptions a)–c) enter only as the success probabilities of named reductions.
   failure event. For one BBS proof and its date-range proofs, the [AGM result](../agm/README.md)
   gives a lower bound on the probability of extracting all transcript pairs in a single run,
   with issuance allowed throughout that run.
+- **First-accepting pair extraction.** For a winning original presentation with probability
+  ε_W, the extractor retains its first locally accepting alternative for each component and
+  checks compatibility. It returns compatible pairs containing the original proofs with
+  probability at least max(0, ε_W − d(q+m)ℓ/N). Its unconditional expected number of complete
+  prover runs is at most 1 + d(q+m), including discarded attempts. Here q bounds prover
+  queries, m counts verifier entries, d bounds the number of slots sharing an address, and
+  ℓ bounds the number of incompatible answers among N answers, including the centre itself.
+  Both bounds hold on every supported replay table as well as in the original prover
+  experiment. [Formal statements](Socket/FirstAccepting/Frozen.lean) · [Proofs](Socket/FirstAccepting/Theorem.lean)
 - **Presentation unforgeability** is proved for one fixed issuer environment and arity. The
   issuance phase ends before the verifier samples an independent request nonce. The reduction
   uses the log of successful issuances from that phase.

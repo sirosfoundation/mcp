@@ -1,26 +1,42 @@
 ; Copyright (c) 2026 The SIROS Foundation
 ; SPDX-License-Identifier: Apache-2.0
 
-; A.7.1.12 with the A.7.2 device-binding registry entry. The concrete
-; EcdsaPopVerify request and commitment-count checks precede an abstract
-; acceptance predicate for the plugin proof body. The envelope's parser,
-; BBS verifier, and view construction are used unchanged.
+; A.7.1.12 with the A.7.2 device-binding registry entry. EcdsaPopVerify
+; checks the request and view, parses the proof, and runs its deterministic
+; non-batched checks. The envelope uses its existing BBS and view procedures.
 
 (in-package "ETSI-CD")
 
-(include-book "params")
+(include-book "device-proof")
 (include-book "../envelope/views")
 
-(defstub ep-proof-body-accepted (* * * *) => *)
+(defun ep-proof-body-accepted (ec view params proof)
+  (let ((bits (ep-ecdsa-pop-check-request (a7-cv-attribute view) params)))
+    (eq (ep-device-proof-body ec view params proof bits) :valid)))
 
 (defun ep-device-verify (ec view params proof)
   (let ((bits (ep-ecdsa-pop-check-request (a7-cv-attribute view) params)))
     (if (or (eq bits :invalid)
             (not (equal (len (a7-cv-commitments view))
-                        (* 2 (ep-limbs-per-coordinate bits))))
-            (not (ep-proof-body-accepted ec view params proof)))
+                        (* 2 (ep-limbs-per-coordinate bits)))))
         :invalid
-      nil)))
+      (case (ep-device-proof-body ec view params proof bits)
+        (:valid nil)
+        (:abort :abort)
+        (otherwise :invalid)))))
+
+(defthm ep-device-verify-acceptance
+  (let ((bits (ep-ecdsa-pop-check-request (a7-cv-attribute view) params)))
+    (iff (equal (ep-device-verify ec view params proof) nil)
+         (and (not (eq bits :invalid))
+              (equal (len (a7-cv-commitments view)) (* 2 (ep-limbs-per-coordinate bits)))
+              (ep-proof-body-accepted ec view params proof))))
+  :rule-classes nil
+  :hints (("Goal"
+           :in-theory (union-theories (theory 'minimal-theory)
+                                      '(ep-device-verify ep-proof-body-accepted)))))
+
+(in-theory (disable ep-proof-body-accepted))
 
 (defun ep-envelope-check-request (pid attr params)
   (if (equal pid *a7-plugin-id-device-binding*)
@@ -167,4 +183,4 @@
                                          issuers request
                                          (a7-parse-presentation presentation issuers request))))))
            :in-theory (enable ep-verify-presentation ep-envelope-verify ep-device-verify
-                              mm-failp))))
+                              ep-proof-body-accepted mm-failp))))

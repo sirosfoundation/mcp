@@ -46,7 +46,8 @@ instance (p : Profile) (limbs reps bits : Nat) : Nonempty (ChallengeWords p limb
 noncomputable instance (p : Profile) (limbs reps bits : Nat) :
     SampleableType (ChallengeWords p limbs reps bits) := SampleableType.ofFintype _
 
-private theorem uniform_fst_of_equiv {A B C : Type} [SampleableType A] [SampleableType B]
+/-- Projecting the retained component of a uniformly sampled finite product. -/
+theorem uniform_projection_of_equiv {A B C : Type} [SampleableType A] [SampleableType B]
     [SampleableType C] (e : A ≃ B × C) :
     (fun x => (e x).1) <$> ($ᵗ A) =ᵈ ($ᵗ B) := by
   have he := (SampleableType.map_uniformSample_evalDistEq_of_bijective e.bijective).map Prod.fst
@@ -69,7 +70,7 @@ theorem projectDeviceTuple_uniform (p : Profile) (limbs reps bits : Nat) (h : bi
       (DiscardedDeviceBits p limbs reps bits)).symm
   let : Nonempty (DiscardedDeviceBits p limbs reps bits) := ⟨(e (fun _ => 0)).2⟩
   let : SampleableType (DiscardedDeviceBits p limbs reps bits) := SampleableType.ofFintype _
-  exact uniform_fst_of_equiv e'
+  exact uniform_projection_of_equiv e'
 
 /-- The projected two-oracle and tuple-oracle transcripts satisfy the socket bridge bound.
 The query counts refer to the ideal root and derivation interfaces. -/

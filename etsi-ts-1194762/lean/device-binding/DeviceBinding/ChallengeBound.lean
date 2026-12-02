@@ -18,37 +18,52 @@ set_option exponentiation.threshold 1024
 /-- The number of raw words used by one hash-to-field call. -/
 def fieldWordCount : Nat := 2 ^ 384
 
-/-- The ceiling of 2^384 divided by the P-256 coordinate-field modulus. -/
-def fieldFibreCeiling : Nat := (fieldWordCount - 1) / coordinatePrime + 1
+/-- The ceiling of `2^384 / modulus` for a positive modulus. -/
+def wordModulusFibreCeiling (modulus : Nat) : Nat := (fieldWordCount - 1) / modulus + 1
 
-private def fieldWordQuotient (word : FieldWord) : Fin fieldFibreCeiling :=
-  ⟨word.val / coordinatePrime, Nat.lt_succ_of_le (Nat.div_le_div_right
+/-- The ceiling of 2^384 divided by the P-256 coordinate-field modulus. -/
+def fieldFibreCeiling : Nat := wordModulusFibreCeiling coordinatePrime
+
+private def wordQuotient (modulus : Nat) (word : FieldWord) : Fin (wordModulusFibreCeiling modulus) :=
+  ⟨word.val / modulus, Nat.lt_succ_of_le (Nat.div_le_div_right
     (Nat.le_sub_one_of_lt (show word.val < fieldWordCount from word.isLt)))⟩
 
-private theorem fieldWord_eq_of_challenge_of_quotient {a b : FieldWord}
-    (hmod : fieldChallenge a = fieldChallenge b)
-    (hquot : fieldWordQuotient a = fieldWordQuotient b) : a = b := by
+private theorem word_eq_of_modulus_of_quotient {modulus : Nat} {a b : FieldWord}
+    (hmod : a.val % modulus = b.val % modulus)
+    (hquot : wordQuotient modulus a = wordQuotient modulus b) : a = b := by
   have hdiv := congrArg Fin.val hquot
-  change a.val / coordinatePrime = b.val / coordinatePrime at hdiv
-  change a.val % coordinatePrime = b.val % coordinatePrime at hmod
+  change a.val / modulus = b.val / modulus at hdiv
   apply Fin.ext
   calc
-    a.val = a.val % coordinatePrime + coordinatePrime * (a.val / coordinatePrime) :=
-      (Nat.mod_add_div a.val coordinatePrime).symm
-    _ = b.val % coordinatePrime + coordinatePrime * (b.val / coordinatePrime) := by rw [hmod, hdiv]
-    _ = b.val := Nat.mod_add_div b.val coordinatePrime
+    a.val = a.val % modulus + modulus * (a.val / modulus) :=
+      (Nat.mod_add_div a.val modulus).symm
+    _ = b.val % modulus + modulus * (b.val / modulus) := by rw [hmod, hdiv]
+    _ = b.val := Nat.mod_add_div b.val modulus
 
-theorem fieldChallenge_fibre_le (centre : FieldWord) :
-    (Finset.univ.filter fun w => fieldChallenge w = fieldChallenge centre).card ≤
-      fieldFibreCeiling := by
+/-- The size of one residue fibre of a uniform raw 48-byte word. -/
+theorem wordModulo_fibre_le (modulus : Nat) (centre : FieldWord) :
+    (Finset.univ.filter fun w : FieldWord => w.val % modulus = centre.val % modulus).card ≤
+      wordModulusFibreCeiling modulus := by
   classical
   rw [← Fintype.card_subtype]
   simpa only [Fintype.card_fin] using
     (Fintype.card_le_of_injective
-      (fun w : { w : FieldWord // fieldChallenge w = fieldChallenge centre } =>
-        fieldWordQuotient w.val)
-      (fun x y h => Subtype.ext (fieldWord_eq_of_challenge_of_quotient
+      (fun w : { w : FieldWord // w.val % modulus = centre.val % modulus } =>
+        wordQuotient modulus w.val)
+      (fun x y h => Subtype.ext (word_eq_of_modulus_of_quotient
         (x.property.trans y.property.symm) h)))
+
+private def fieldWordQuotient (word : FieldWord) : Fin fieldFibreCeiling :=
+  wordQuotient coordinatePrime word
+
+private theorem fieldWord_eq_of_challenge_of_quotient {a b : FieldWord}
+    (hmod : fieldChallenge a = fieldChallenge b)
+    (hquot : fieldWordQuotient a = fieldWordQuotient b) : a = b :=
+  word_eq_of_modulus_of_quotient hmod hquot
+
+theorem fieldChallenge_fibre_le (centre : FieldWord) :
+    (Finset.univ.filter fun w => fieldChallenge w = fieldChallenge centre).card ≤
+      fieldFibreCeiling := wordModulo_fibre_le coordinatePrime centre
 
 private abbrev TransferRows (limbs reps bits : Nat) :=
   Fin limbs → Fin reps → Fin (2 ^ bits)

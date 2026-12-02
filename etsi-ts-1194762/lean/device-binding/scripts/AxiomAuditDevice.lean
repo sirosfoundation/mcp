@@ -35,3 +35,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.parsedDevice_jointResult
 #print axioms DeviceBinding.mixedFirstAcceptingJoint
 #print axioms DeviceBinding.deviceWireInnerDigestBridge
+#print axioms DeviceBinding.recommendedFourSlotRates
+#print axioms DeviceBinding.nativeFourSlotJoint

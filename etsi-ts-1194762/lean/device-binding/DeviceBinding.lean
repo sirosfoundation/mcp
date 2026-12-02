@@ -15,3 +15,4 @@ import DeviceBinding.MixedChallenge
 import DeviceBinding.InnerDigest
 import DeviceBinding.MixedStar
 import DeviceBinding.MixedRawChallenge
+import DeviceBinding.NativeJoint

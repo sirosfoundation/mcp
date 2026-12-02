@@ -1,0 +1,35 @@
+-- Copyright (c) 2026 The SIROS Foundation
+-- SPDX-License-Identifier: Apache-2.0
+import DeviceBinding
+import DeviceBinding.JointDevice
+
+/-! Run from the package directory after `lake build` with
+`lake env lean scripts/AxiomAuditDevice.lean`. Every source module must
+be loaded. Check transitive axioms of every declaration owned by it. -/
+
+open Lean Elab Command
+
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  for file in ← (System.FilePath.mk "DeviceBinding").readDir do
+    if file.path.extension == some "lean" then
+      let modName := Name.str `DeviceBinding (file.path.fileStem.getD "")
+      unless env.header.moduleNames.contains modName do
+        throwError m!"missing device module {modName}"
+  let mut checked : Nat := 0
+  let mut modules : Std.HashSet Name := {}
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  for (name, _) in env.constants.toList do
+    let some idx := env.getModuleIdxFor? name | continue
+    let owner := env.header.moduleNames[idx.toNat]!
+    unless (`DeviceBinding).isPrefixOf owner do continue
+    modules := modules.insert owner
+    checked := checked + 1
+    for axiomName in ← collectAxioms name do
+      unless allowed.contains axiomName do
+        throwError m!"{name} in {owner} depends on {axiomName}"
+  if checked == 0 then throwError "no device declarations were audited"
+  logInfo m!"device axiom audit: {checked} declarations in {modules.size} modules, only propext, Classical.choice and Quot.sound"
+
+#print axioms DeviceBinding.parsedDevice_jointResult
+#print axioms DeviceBinding.mixedFirstAcceptingJoint

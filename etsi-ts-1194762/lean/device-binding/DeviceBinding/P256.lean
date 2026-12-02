@@ -20,7 +20,9 @@ order property of P-256 as an explicit premise.
 namespace DeviceBinding
 
 /-- Coefficient `b` of P-256. -/
-def p256B : TomScalar := 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b
+def p256BInteger : ℕ := 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b
+
+def p256B : TomScalar := (p256BInteger : TomScalar)
 
 def p256Curve : WeierstrassCurve.Affine TomScalar := ⟨0, 0, 0, -3, p256B⟩
 

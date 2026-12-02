@@ -69,3 +69,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.CanonicalFourSlot.enrolledIssuerLog_scope
 #print axioms DeviceBinding.CanonicalFourSlot.randomKeyPresentationAuthentication
 #print axioms DeviceBinding.CanonicalFourSlot.authenticationSigningAdversary_budget
+#print axioms DeviceBinding.canonicalDeviceEnrollment
+#print axioms DeviceBinding.signingKeyEnrollment

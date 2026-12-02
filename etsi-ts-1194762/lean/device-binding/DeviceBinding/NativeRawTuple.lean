@@ -508,5 +508,78 @@ theorem liveNativeVerify_restoreRawTuple {n : ℕ} (e : Root × (Ix → Word) �
   rw [nativeSignedVerify_fixed, nativeSignedVerify_fixed]
   exact fixedNativeVerify_restoreRawTuple e key P (fixed c) nativeAccepts
 
+
 end Fixed
+
+section Auxiliary
+
+/-- The state of the auxiliary ports is the original signing ordinal/log and the
+scalar random-oracle cache. Neither port writes the tuple cache. -/
+abbrev RawTupleAuxState (ScalarKey F Msg : Type) := PassLog F Msg × Socket.Cache ScalarKey FieldWord
+
+def emptyRawTupleAux : RawTupleAuxState ScalarKey F Msg := ((0, []), fun _ => none)
+
+/-- The native scalar oracle keeps the raw word until reduction on each read. A fixed
+signer cell is addressed by ordinal and message, and advances the chronological log. -/
+noncomputable def fixedRawTupleAux [DecidableEq ScalarKey]
+    (tab : Nat × Msg → Option (Signature F)) :
+    QueryImpl ((ScalarKey →ₒ Nat) + (Msg →ₒ Option (Signature F)))
+      (StateT (RawTupleAuxState ScalarKey F Msg) ProbComp)
+  | .inl key => fun st => (fun r => (bbsScalarView r.1, st.1, r.2)) <$> (Socket.roStep key).run st.2
+  | .inr msg => fun st => let v := tab (st.1.1, msg); pure (v, advanceLog st.1 msg v, st.2)
+
+variable [DecidableEq ScalarKey] [DecidableEq H] [SampleableType (Root × (Ix → Word))]
+
+/-- The independently stateful tuple and auxiliary oracle handlers for one fixed table. -/
+noncomputable def fixedRawTupleRuntime (tab : Nat × Msg → Option (Signature F)) :
+    QueryImpl (RawTupleWithSigner ScalarKey H Root Ix Word F Msg)
+      (StateT (RawTupleAuxState ScalarKey F Msg × Socket.Cache H (Root × (Ix → Word))) ProbComp)
+  | .inl t => fun st => (fun r => (r.1, st.1, r.2)) <$> (Socket.roImpl t).run st.2
+  | .inr t => fun st => (fun r => (r.1, r.2, st.2)) <$> (fixedRawTupleAux tab t).run st.1
+
+private def splitRawTupleState (st : FixedNativeState ScalarKey H (Root × (Ix → Word)) F Msg) :
+    RawTupleAuxState ScalarKey F Msg × Socket.Cache H (Root × (Ix → Word)) :=
+  ((st.1, st.2.1), st.2.2)
+
+private theorem rawFixedRuntime_aux_step (tab : Nat × Msg → Option (Signature F))
+    (t : (RawTupleWithSigner ScalarKey H Root Ix Word F Msg).Domain)
+    (st : FixedNativeState ScalarKey H (Root × (Ix → Word)) F Msg) :
+    Prod.map id splitRawTupleState <$> (rawFixedRuntime tab t).run st =
+      (fixedRawTupleRuntime tab t).run (splitRawTupleState st) := by
+  rcases t with (n | key) | (key | msg)
+  · simp [rawFixedRuntime, reorderRawTupleImpl, fixedRawTupleRuntime, fixedNativeRuntime,
+      splitRawTupleState, Socket.roImpl, nativeMixedImpl, StateT.run, Functor.map_map]
+    rfl
+  · simp [rawFixedRuntime, reorderRawTupleImpl, fixedRawTupleRuntime, fixedNativeRuntime,
+      splitRawTupleState, Socket.roImpl, nativeMixedImpl, StateT.run, Functor.map_map]
+  · simp [rawFixedRuntime, reorderRawTupleImpl, fixedRawTupleRuntime, fixedRawTupleAux, fixedNativeRuntime,
+      splitRawTupleState, nativeMixedImpl, StateT.run, Functor.map_map]
+  · simp [rawFixedRuntime, reorderRawTupleImpl, fixedRawTupleRuntime, fixedRawTupleAux, fixedNativeRuntime,
+      splitRawTupleState, StateT.run]
+
+/-- The ordinary fixed native verification of a raw prover is exactly the independently
+stateful tuple/auxiliary run followed by the verifier reads from the same caches. -/
+theorem fixedNativeRawVerify_eq_aux {n : ℕ} (key : Fin n → Out → ScalarKey ⊕ H)
+    (P : OracleComp (RawTupleWithSigner ScalarKey H Root Ix Word F Msg) Out)
+    (tab : Nat × Msg → Option (Signature F))
+    (accept : Out → Log F Msg → (Fin n → Nat ⊕ (Root × (Ix → Word))) → Bool) :
+    fixedNativeSignedVerify key (reorderRawTuple P) tab accept = (do
+      let z ← (simulateQ (fixedRawTupleRuntime tab) P).run (emptyRawTupleAux, fun _ => none)
+      let replies ← (simulateQ nativeMixedImpl (seqFin fun i => askNativeMixed (key i z.1))).run (z.2.1.2, z.2.2)
+      pure (accept z.1 z.2.1.1.2 replies.1)) := by
+  rw [fixedNativeSignedVerify_runtime]
+  have he : simulateQ (fixedNativeRuntime tab) (reorderRawTuple P) = simulateQ (rawFixedRuntime tab) P :=
+    QueryImpl.simulateQ_simulateQ_eq_of_apply (fun _ => rfl) P
+  rw [he]
+  have h := map_run_simulateQ_eq_of_query_map_eq (rawFixedRuntime tab) (fixedRawTupleRuntime tab)
+    splitRawTupleState (rawFixedRuntime_aux_step tab) P emptyFixedNativeState
+  have hs : splitRawTupleState (emptyFixedNativeState (ScalarKey := ScalarKey) (H := H)
+      (Device := Root × (Ix → Word)) (F := F) (Msg := Msg)) = (emptyRawTupleAux, fun _ => none) := rfl
+  rw [hs] at h
+  rw [← h, bind_map_left]
+  exact bind_congr fun _ => by
+    rw [readNative, bind_pure_comp]
+    rfl
+
+end Auxiliary
 end DeviceBinding.Signing

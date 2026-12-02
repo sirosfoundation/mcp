@@ -191,6 +191,18 @@ theorem firstAcceptingAfterBase_keeps_base (centre : Fin (q + m) → Chal)
     exact (congrArg Prod.fst hOutput).symm
   · simp [firstAcceptingAfterBase, hAcc] at h
 
+/-- Every stored base output and original log come from one physical prover pass
+on the stored centre, started from a supported initialization state. -/
+theorem observedFirstAccepting_primary_supported
+    (r : ObservedFirstAccepting F Msg Chal Out m q Proof)
+    (hr : r ∈ support (observedFirstAcceptingRun S κ xModOrder G hash d q horizon init pass)) :
+    ∃ start ∈ support ((simulateQ (signingImpl xModOrder G hash d) (init (d • G))).run []),
+      ∃ memo, (r.primary, memo, r.originalLog) ∈
+        support ((livePass xModOrder G hash d pass r.centre).run start) := by
+  simp only [observedFirstAcceptingRun, mem_support_bind_iff, support_map, Set.mem_image] at hr
+  obtain ⟨start, hStart, centre, _, ⟨base, memo, originalLog⟩, hPass, cursor, _, z, _, rfl⟩ := hr
+  exact ⟨start, hStart, memo, hPass⟩
+
 /-- On every supported successful observed extraction the raw result's base
 output is the output of the actually observed primary prover pass. -/
 theorem observedFirstAccepting_keeps_base (r : ObservedFirstAccepting F Msg Chal Out m q Proof)

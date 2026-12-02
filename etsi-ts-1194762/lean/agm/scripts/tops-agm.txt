@@ -115,3 +115,17 @@ Agm.Bbs.signedVectors_recordIssue
 Agm.Bbs.honest_issueHistory
 Agm.Bbs.annexIssuanceGame_signedVectors
 Agm.Bbs.loggedAnnexRun_erase
+# AGM+ROM presentation unforgeability with a full issuance history
+Agm.Bbs.rejectWrongArity_step
+Agm.Bbs.algRunSt_rejectWrongArity_eq
+Agm.Bbs.algRunSt_signing_admitted
+Agm.Bbs.annex_signCache_couple
+Agm.Bbs.presentationSignature_bound
+Agm.Bbs.presentationMeaning
+Agm.Bbs.presentationWin_cases
+Agm.Bbs.presentationUnforgeExp_eq
+Agm.Bbs.loggedPresentation_loss
+Agm.Bbs.presentationBasisDL_bound
+Agm.Bbs.presentationKeyRec_bound
+Agm.Bbs.presentationMeaningDL_bound
+Agm.Bbs.annexPresentationUnforgeability

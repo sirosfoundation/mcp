@@ -75,7 +75,7 @@ theorem nativeSignedVerify_fixed (key : Fin n → Out → ScalarKey ⊕ DeviceKe
     StateT.run_bind, StateT.run_pure, map_bind, map_pure]
   exact bind_congr fun z => by rw [fixed_coins]
 
-variable [DecidableEq (FieldWord × Device)] [Fintype Device] [Inhabited Device]
+variable [DecidableEq (FieldWord × Device)] [Fintype Device] [Inhabited (FieldWord × Device)]
 variable (S : StarSetting n Stmt Proof Commit (ScalarKey ⊕ DeviceKey) (FieldWord × Device)
   (Out × (Fin n → FieldWord × Device)))
 variable (key : Fin n → Out → ScalarKey ⊕ DeviceKey)

@@ -25,7 +25,7 @@ local notation "Log" => Signing.Log P256Scalar ByteArray
 /-- The probability of a registered native win against one live signer is exactly the
 probability used by the four-slot signing-aware positional theorem. The caller's
 winning predicate can inspect the honest original run's log, including freshness. -/
-theorem nativeSigningVerify_registered [DecidableEq Answer] [Inhabited DeviceView]
+theorem nativeSigningVerify_registered [DecidableEq Answer] [Inhabited Answer]
     (d : P256Scalar) (schemaWidth : ℕ) (W : Out × Log → Prop)
     (P : OracleComp
       (Signing.NativeMixedWithSigner (ByteArray × ByteArray) LogicalDeviceKey DeviceView P256Scalar ByteArray) Out)

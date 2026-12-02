@@ -116,6 +116,20 @@ def nativeDeviceExecutableExt (order : ∀ Q : P256Point, p256Order • Q = 0)
     exact Subsingleton.elim _ _
   · rw [dite_eq_right h, dite_eq_right (h ∘ hiff.mpr)]
 
+/-- A compatible native pair yields an explicit Tom collision or the point-bound
+meaning of the openings and signature that the executable extractor returns. -/
+theorem nativeDeviceExecutableExt_point_sound (s : DeviceSlotStatement G1 limbs)
+    (π π' : NativeDeviceProof G1 Tom profile limbs cfg)
+    (h : Socket.CompatPair (nativeDeviceExecutableFS order messageHash pg GT HT profile limbs cfg)
+      (nativeDeviceExecutableSlot profile limbs cfg.reps cfg.bc) s π π') :
+    ParsedDeviceResultAt order messageHash pg GT HT s.val π.1.first.noncePoint
+      (nativeDeviceExecutableExt order messageHash pg GT HT profile limbs cfg s π π') := by
+  have he := (eligible_iff_pair (order := order) (messageHash := messageHash) (pg := pg)
+    (GT := GT) (HT := HT) s π π').mpr (by simpa using h)
+  unfold nativeDeviceExecutableExt
+  rw [dite_eq_left he]
+  exact nativeDeviceExtract_point_sound s π π' he.1 he.2.1 he.2.2.1 he.2.2.2
+
 /-- Executable native socket soundness with the same meaning and fallback as the fixed extractor. -/
 theorem nativeDeviceExecutable_pairSound (order : ∀ Q : P256Point, p256Order • Q = 0)
     (messageHash : ByteArray → P256Scalar) (pg : Socket.PedGens G1) (GT HT : Tom)
@@ -167,6 +181,19 @@ def mixedDeviceExecutableExt (order : ∀ Q : P256Point, p256Order • Q = 0)
     mixedDeviceExecutableExt order messageHash pg GT HT profile limbs cfg s π π' =
       mixedDeviceExt order messageHash pg GT HT profile limbs cfg s π π' :=
   nativeDeviceExecutableExt_eq s π.1 π'.1
+
+/-- The nonce in the original mixed presentation is the point reconstructed by a
+successful issued signature. The replay only supplies the second response. -/
+theorem mixedDeviceExecutableExt_point_sound (s : DeviceSlotStatement G1 limbs)
+    (π π' : MixedDeviceProof G1 Tom profile limbs cfg)
+    (h : Socket.CompatPair (mixedDeviceExecutableFS order messageHash pg GT HT profile limbs cfg)
+      (mixedDeviceExecutableSlot profile limbs cfg.reps cfg.bc) s π π') :
+    ParsedDeviceResultAt order messageHash pg GT HT s.val π.1.1.first.noncePoint
+      (mixedDeviceExecutableExt order messageHash pg GT HT profile limbs cfg s π π') := by
+  have hn := mixedDevice_compatPair (order := order) (messageHash := messageHash) (pg := pg)
+    (GT := GT) (HT := HT) s π π' (by simpa using h)
+  apply nativeDeviceExecutableExt_point_sound s π.1 π'.1
+  simpa using hn
 
 /-- Executable padded socket supplies the exact standard pair-soundness premise. -/
 theorem mixedDeviceExecutable_pairSound (order : ∀ Q : P256Point, p256Order • Q = 0)

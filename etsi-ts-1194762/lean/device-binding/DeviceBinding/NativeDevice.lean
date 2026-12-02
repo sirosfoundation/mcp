@@ -70,22 +70,30 @@ def nativeDeviceExtract [DecidableEq Tom] (s : DeviceSlotStatement G1 limbs)
   change ParsedDeviceVerify order messageHash pg.Y0 pg.Y1 GT HT cfg s π.1.first π.2.2 π.1.reply at ha
   exact parsedDeviceExtract ha π'.1.reply compat
 
+/-- A verified native pair preserves the original statement and exact announced point. -/
+theorem nativeDeviceExtract_point_sound [DecidableEq Tom] (s : DeviceSlotStatement G1 limbs)
+    (π π' : NativeDeviceProof G1 Tom profile limbs cfg)
+    (ha : nativeDeviceChecks order messageHash pg GT HT s π)
+    (hb : nativeDeviceChecks order messageHash pg GT HT s π')
+    (hfirst : π.1.first = π'.1.first) (compat : Compatible π.2.2 π'.2.2) :
+    ParsedDeviceResultAt order messageHash pg GT HT s.val π.1.first.noncePoint
+      (nativeDeviceExtract s π π' ha compat) := by
+  rcases s with ⟨s, hCount⟩
+  subst limbs
+  change ParsedDeviceVerify order messageHash pg.Y0 pg.Y1 GT HT cfg s π.1.first π.2.2 π.1.reply at ha
+  change ParsedDeviceVerify order messageHash pg.Y0 pg.Y1 GT HT cfg s π'.1.first π'.2.2 π'.1.reply at hb
+  rw [← hfirst] at hb
+  exact parsedDevice_extract_point_sound (c := π.2) (c' := π'.2) ha hb compat
+
 private theorem nativeDeviceExtract_sound [DecidableEq Tom] (s : DeviceSlotStatement G1 limbs)
     (π π' : NativeDeviceProof G1 Tom profile limbs cfg)
     (ha : nativeDeviceChecks order messageHash pg GT HT s π)
     (hb : nativeDeviceChecks order messageHash pg GT HT s π')
     (hfirst : π.1.first = π'.1.first) (compat : Compatible π.2.2 π'.2.2) :
     (nativeDeviceMeaning order messageHash GT HT limbs).Holds pg s (nativeDeviceExtract s π π' ha compat) := by
-  rcases s with ⟨s, hCount⟩
-  subst limbs
-  change ParsedDeviceVerify order messageHash pg.Y0 pg.Y1 GT HT cfg s π.1.first π.2.2 π.1.reply at ha
-  change ParsedDeviceVerify order messageHash pg.Y0 pg.Y1 GT HT cfg s π'.1.first π'.2.2 π'.1.reply at hb
-  rw [← hfirst] at hb
-  have holds := parsedDevice_extract_sound (c := π.2) (c' := π'.2) ha hb compat
-  change (nativeDeviceMeaning order messageHash GT HT s.commitments.length).Holds pg ⟨s, rfl⟩
-    (parsedDeviceExtract ha π'.1.reply compat)
+  have holds := (nativeDeviceExtract_point_sound s π π' ha hb hfirst compat).holds
   revert holds
-  cases parsedDeviceExtract ha π'.1.reply compat <;> exact id
+  cases nativeDeviceExtract s π π' ha compat <;> exact id
 
 /-- The fixed socket extractor uses the deterministic local selection on accepted
 compatible inputs. Its wrapper uses classical decidability of compact acceptance

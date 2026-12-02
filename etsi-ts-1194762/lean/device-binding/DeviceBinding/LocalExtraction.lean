@@ -31,6 +31,17 @@ def ParsedDeviceSignature (order : ∀ Q : P256Point, p256Order • Q = 0)
     p256CanonicalCoordinates Q = some (keyXY stmt.limbBits (openings.map fun op => op.1.val)) ∧
     SignatureValid p256XModOrder p256Generator Q (messageHash stmt.message) sig.1 sig.2
 
+/-- The issued device signature reconstructs the exact announced nonce point. -/
+def ParsedDeviceSignatureAt (order : ∀ Q : P256Point, p256Order • Q = 0)
+    (messageHash : ByteArray → P256Scalar) (stmt : PublicStatement G1)
+    (openings : List (BLSScalar × BLSScalar)) (K : P256Point) (sig : P256Scalar × P256Scalar) : Prop :=
+  let _ : Module P256Scalar P256Point := p256ScalarModule order
+  let h := messageHash stmt.message
+  ∃ Q : P256Point, Q ≠ 0 ∧
+    p256CanonicalCoordinates Q = some (keyXY stmt.limbBits (openings.map fun op => op.1.val)) ∧
+    SignatureValid p256XModOrder p256Generator Q h sig.1 sig.2 ∧
+    (h / sig.2) • p256Generator + (sig.1 / sig.2) • Q = K
+
 private theorem collisionOfDifferentValues {GT HT : Tom} {first second : TomScalar × TomScalar}
     (h : TomBindingCollision GT HT first second) : ValidTomCollision GT HT ⟨first, second⟩ :=
   ⟨fun eq => h.1 (congrArg Prod.fst eq), h.2⟩
@@ -195,9 +206,9 @@ def parsedExtractionData
     onCurveCollisionCandidates (p256Coordinates Q) rho occ ++
       ((link.u1Left, link.u1Right) :: o.comparisons expected).map (fun p => ⟨p.1, p.2⟩) ++ sm.collisions⟩
 
-/-- Under issuance, the same openings of the original BBS commitments give an ECDSA
-signature for the actual device message, or the pair exposes a Tom-256 binding collision. -/
-theorem parsedExtractionData_sound
+/-- Under issuance, the computed signature verifies at the exact announced point,
+or the pair exposes a Tom-256 binding collision. -/
+theorem parsedExtractionData_point_sound
     (ha : ParsedDeviceVerify order messageHash Y0 Y1 GT HT cfg stmt first c a)
     (hb : ParsedDeviceVerify order messageHash Y0 Y1 GT HT cfg stmt first c' b)
     (compat : Compatible c c')
@@ -205,7 +216,7 @@ theorem parsedExtractionData_sound
       (((transferFamily compat.2.2.1 a b).map TransferOpenings.blsPair).map fun op => op.1.val)) :
     let ops := (transferFamily compat.2.2.1 a b).map TransferOpenings.blsPair
     let data := parsedExtractionData ha b compat hiss
-    ParsedDeviceSignature order messageHash stmt ops data.signature ∨
+    ParsedDeviceSignatureAt order messageHash stmt ops first.noncePoint data.signature ∨
       ∃ col ∈ data.collisions, ValidTomCollision GT HT col := by
   let _ : Module P256Scalar P256Point := p256ScalarModule order
   let os := transferFamily compat.2.2.1 a b
@@ -244,13 +255,30 @@ theorem parsedExtractionData_sound
     rcases linkExtract_chord p256AffineChordModel hQ hH hQOpen ha.linkCheck hb.linkCheck hLink hThree with
       ⟨hW, hWOpen⟩ | ⟨p, hmem, hp⟩
     · rcases smGroup_or_collision ha hb compat.2.2.2 hW hWOpen with equation | ⟨col, hmem, hcol⟩
-      · refine Or.inl ⟨Q, hQ, hCoords.trans (congrArg some hXY), ?_⟩
-        exact recoveredSignatureValid p256XModOrder ha.noncePointFinite hW ha.nonceXNonzero rfl equation
+      · exact Or.inl ⟨Q, hQ, hCoords.trans (congrArg some hXY),
+          recoveredSignatureValid p256XModOrder ha.noncePointFinite hW ha.nonceXNonzero rfl equation,
+          recoveredSignaturePoint p256XModOrder hW ha.nonceXNonzero rfl equation⟩
       · exact Or.inr ⟨col, List.mem_append_right _ hmem, hcol⟩
     · exact Or.inr ⟨⟨p.1, p.2⟩,
         List.mem_append_left _ (List.mem_append_right _ (List.mem_map.mpr ⟨p, hmem, rfl⟩)),
         collisionOfDifferentValues hp⟩
   · exact Or.inr ⟨col, List.mem_append_left _ (List.mem_append_left _ hmem), hcol⟩
+
+/-- Under issuance, the same openings of the original BBS commitments give an ECDSA
+signature for the actual device message, or the pair exposes a Tom-256 binding collision. -/
+theorem parsedExtractionData_sound
+    (ha : ParsedDeviceVerify order messageHash Y0 Y1 GT HT cfg stmt first c a)
+    (hb : ParsedDeviceVerify order messageHash Y0 Y1 GT HT cfg stmt first c' b)
+    (compat : Compatible c c')
+    (hiss : IsDeviceEncoding stmt.limbBits
+      (((transferFamily compat.2.2.1 a b).map TransferOpenings.blsPair).map fun op => op.1.val)) :
+    let ops := (transferFamily compat.2.2.1 a b).map TransferOpenings.blsPair
+    let data := parsedExtractionData ha b compat hiss
+    ParsedDeviceSignature order messageHash stmt ops data.signature ∨
+      ∃ col ∈ data.collisions, ValidTomCollision GT HT col := by
+  rcases parsedExtractionData_point_sound ha hb compat hiss with ⟨Q, hQ, hcoords, hsig, _⟩ | collision
+  · exact Or.inl ⟨Q, hQ, hcoords, hsig⟩
+  · exact Or.inr collision
 
 /-- A compatible pair produces a message-bound signature or an explicit collision. -/
 theorem parsedDevice_signature_or_collision

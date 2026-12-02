@@ -37,3 +37,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.deviceWireInnerDigestBridge
 #print axioms DeviceBinding.recommendedFourSlotRates
 #print axioms DeviceBinding.nativeFourSlotJoint
+#print axioms DeviceBinding.Signing.originalWin_le_reduction

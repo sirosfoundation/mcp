@@ -59,7 +59,7 @@ def DeviceAnnouncements.transferStatement {limbs reps : Nat}
     TransferStatement G1 Tom := ⟨D, first.tom j, first.transferG1 j i, first.transferTom j i⟩
 
 /-- The verifier's H_pt is computed from its message representative and nonce point. -/
-noncomputable def deviceH (order : ∀ Q : P256Point, p256Order • Q = 0)
+def deviceH (order : ∀ Q : P256Point, p256Order • Q = 0)
     (h : P256Scalar) (K : P256Point) : P256Point :=
   let _ : Module P256Scalar P256Point := p256ScalarModule order
   (h / p256XModOrder K) • p256Generator

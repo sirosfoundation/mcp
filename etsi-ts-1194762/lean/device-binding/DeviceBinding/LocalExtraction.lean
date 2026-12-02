@@ -88,7 +88,7 @@ structure SMExtractionData where
   alphaOne : P256Scalar
   collisions : List (BindingCollision TomScalar)
 
-noncomputable def smRoundExtractionData (order : ∀ Q : P256Point, p256Order • Q = 0)
+def smRoundExtractionData (order : ∀ Q : P256Point, p256Order • Q = 0)
     (K W : P256Point) (rho : TomScalar × TomScalar) (e0 e1 : TomScalar)
     (r0 r1 : SMResponse TomScalar) : SMExtractionData :=
   let _ : Module P256Scalar P256Point := p256ScalarModule order
@@ -101,7 +101,7 @@ noncomputable def smRoundExtractionData (order : ∀ Q : P256Point, p256Order �
   ⟨r0.alpha, r1.alpha, (smCollisionCandidates w o expected).map fun p => ⟨p.1, p.2⟩⟩
 
 /-- Read the bit-zero and bit-one responses from the same selected SM round. -/
-noncomputable def smExtractionData {p : Profile} {l n bits : Nat}
+def smExtractionData {p : Profile} {l n bits : Nat}
     (order : ∀ Q : P256Point, p256Order • Q = 0) (K W : P256Point) (rho : TomScalar × TomScalar)
     {u v : ChallengeWords p l n bits} (fork : SMFork u v) (a b : DeviceResponses l n) :
     SMExtractionData :=
@@ -168,7 +168,7 @@ structure ParsedExtractionData where
 /-- The explicit output candidates of the curve, link and SM extraction.
 The acceptance proof is used only to justify the operations. The
 signature candidate and the collision list are functions of the transcript values. -/
-noncomputable def parsedExtractionData
+def parsedExtractionData
     (ha : ParsedDeviceVerify order messageHash Y0 Y1 GT HT cfg stmt first c a)
     (reply : DeviceResponses stmt.commitments.length cfg.reps) (compat : Compatible c c')
     (hiss : IsDeviceEncoding stmt.limbBits

@@ -60,7 +60,7 @@ variable {order : ∀ Q : P256Point, p256Order • Q = 0} {messageHash : ByteArr
 
 /-- The selected result is computed from the checked transcript's transfer,
 curve, link and SM entries and the second transcript's responses. -/
-noncomputable def nativeDeviceExtract [DecidableEq Tom] (s : DeviceSlotStatement G1 limbs)
+def nativeDeviceExtract [DecidableEq Tom] (s : DeviceSlotStatement G1 limbs)
     (π π' : NativeDeviceProof G1 Tom profile limbs cfg)
     (ha : nativeDeviceChecks order messageHash pg GT HT s π)
     (compat : Compatible π.2.2 π'.2.2) :

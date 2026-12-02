@@ -43,7 +43,7 @@ private def collisionDecision [DecidableEq Tom] (GT HT : Tom) (col : BindingColl
 /-- Use the least differing transfer and SM indices. Under issuance, scan the finite
 list of transcript-derived Tom opening pairs and return the first collision.
 If the scan finds none, the two selected SM responses determine the signature. -/
-noncomputable def parsedDeviceExtract [DecidableEq Tom]
+def parsedDeviceExtract [DecidableEq Tom]
     {u v : ChallengeWords profile stmt.commitments.length cfg.reps cfg.bc}
     (ha : ParsedDeviceVerify order messageHash pg.Y0 pg.Y1 GT HT cfg stmt first u a)
     (reply : DeviceResponses stmt.commitments.length cfg.reps) (compat : Compatible u v) :

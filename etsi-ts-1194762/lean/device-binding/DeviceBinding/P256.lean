@@ -99,7 +99,7 @@ noncomputable def p256AffineChordModel : AffineChordModel TomScalar P256Point wh
           ring
 
 /-- The P-256 group action is defined by reducing integer multiplication modulo `n`. -/
-noncomputable abbrev p256ScalarModule
+abbrev p256ScalarModule
     (order : ∀ Q : P256Point, p256Order • Q = 0) : Module P256Scalar P256Point :=
   AddCommGroup.zmodModule order
 

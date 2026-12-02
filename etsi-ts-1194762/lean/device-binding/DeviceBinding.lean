@@ -32,3 +32,5 @@ import DeviceBinding.SigningStarClient
 import DeviceBinding.SigningTape
 import DeviceBinding.SigningStarLiveCount
 import DeviceBinding.SigningPhysical
+import DeviceBinding.SigningOriginalLog
+import DeviceBinding.SigningAuthentication

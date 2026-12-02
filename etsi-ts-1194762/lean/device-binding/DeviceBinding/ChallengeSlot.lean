@@ -19,6 +19,14 @@ noncomputable def deviceDerivedSlot (p : Profile) (limbs reps bits : Nat) :
       compat := fun c x => decide (Compatible c x)
       ell := Fintype.card BindingDigest * incompatibleChallengeCount p limbs reps bits }
 
+/-- Compatibility of actual slot answers is exactly the parsed local fork condition. -/
+theorem deviceDerivedSlot_compat_iff {p : Profile} {limbs reps bits : Nat}
+    (c c' : BindingDigest × ChallengeWords p limbs reps bits) :
+    (deviceDerivedSlot p limbs reps bits).toPair.compat c c' = true ↔ Compatible c.2 c'.2 := by
+  classical
+  change decide (Compatible c.2 c'.2) = true ↔ Compatible c.2 c'.2
+  exact decide_eq_true_iff
+
 /-- Uniform slot 2 compatibility bound for each typed centre and either registered profile. -/
 theorem deviceDerivedSlot_bound (p : Profile) (limbs reps bits : Nat) :
     (deviceDerivedSlot p limbs reps bits).toPair.Bound := by

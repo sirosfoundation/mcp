@@ -48,3 +48,4 @@ import DeviceBinding.PreNonceIssuance
 import DeviceBinding.CanonicalKeyAverage
 import DeviceBinding.CanonicalEnrollment
 import DeviceBinding.PreNonceAuthentication
+import DeviceBinding.PreNonceKeyAverage

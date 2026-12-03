@@ -31,7 +31,7 @@ private theorem opening_eq (P : Parameters F G G₂ u n) (cred : Credential F G 
     (cred.core.msg P.core.index)
   exact congrArg Subtype.val (e.apply_symm_apply p)
 
-private theorem honestValid (P : Parameters F G G₂ u n) (cred : Credential F G u n)
+theorem honestValid (P : Parameters F G G₂ u n) (cred : Credential F G u n)
     (hw : ValidCredential P cred) : (honest P).Valid () cred := by
   intro p _ i
   have hp : cred.core.msg P.core.index • P.core.Y₀ + opening P cred p • P.core.Y₁ ≠ 0 :=
@@ -53,7 +53,7 @@ variable [SampleableType G] [DecidableEq F] [DecidableEq (Address F G G₂ u n)]
 abbrev IssuerKey (P : Parameters F G G₂ u n) := {x : F // x • P.core.bp₂ = P.core.pk}
 
 /-- The BBS and date simulators have exactly the public inputs available to SOCK-4. -/
-noncomputable def zkSetup (P : Parameters F G G₂ u n) {Data : Type}
+noncomputable abbrev zkSetup (P : Parameters F G G₂ u n) {Data : Type}
     (keyGen : ProbComp (IssuerKey P)) (issue : IssuerKey P → Data → ProbComp (Credential F G u n))
     (adm : Data → Prop) : ZKSetup (honest P) where
   K := IssuerKey P

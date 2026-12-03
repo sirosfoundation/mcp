@@ -38,7 +38,7 @@ def EntryProver.gatedCommit (ep : EntryProver Stmt Wit Commit State Chal Resp Pr
   let ready ← pre
   if ready then some <$> ep.ids.commit s w else pure none
 
-private theorem run_fsRunPrepared_succ
+theorem run_fsRunPrepared_succ
     (ep : EntryProver Stmt Wit Commit State Chal Resp Proof relB)
     (prepare : Stmt → Wit → ProbComp (Option (Commit × State)))
     (hashIn : Stmt → Commit → H) (s : Stmt) (w : Wit) (n : ℕ) (σ : Cache H Chal) :
@@ -61,6 +61,22 @@ private theorem run_fsRunPrepared_succ
     rw [simulateQ_spec_query]
     refine bind_congr fun y => bind_congr fun oz => ?_
     cases oz <;> simp
+
+/-- If preparation always succeeds with the original commit distribution, the prepared
+Fiat–Shamir run coincides with the original proof and cache computation. -/
+theorem fsRunPrepared_always_eq (ep : EntryProver Stmt Wit Commit State Chal Resp Proof relB)
+    (hashIn : Stmt → Commit → H) (s : Stmt) (w : Wit) (n : ℕ) (σ : Cache H Chal) :
+    (simulateQ roImpl (ep.fsRunPrepared (fun s w => some <$> ep.ids.commit s w) hashIn s w n)).run σ =
+      (simulateQ roImpl (ep.fsRun hashIn s w n)).run σ := by
+  induction n generalizing σ with
+  | zero => rfl
+  | succ n ih =>
+    rw [run_fsRunPrepared_succ, run_fsRun_succ]
+    simp only [bind_map_left, bind_assoc, pure_bind]
+    refine bind_congr fun x => bind_congr fun y => bind_congr fun oz => ?_
+    cases oz
+    · exact ih y.2
+    · rfl
 
 /-- Equal preparatory laws imply equal proof and cache laws over any number of attempts. -/
 theorem fsRunPrepared_congr (ep : EntryProver Stmt Wit Commit State Chal Resp Proof relB)

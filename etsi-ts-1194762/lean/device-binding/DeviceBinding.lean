@@ -77,3 +77,6 @@ import DeviceBinding.ConcreteChallengeProjection
 import DeviceBinding.SharedShaNativeInterface
 import DeviceBinding.SharedShaAuthenticationSchedule
 import DeviceBinding.SharedShaPublicSimulator
+import DeviceBinding.SharedShaReplaySigner
+import DeviceBinding.SharedShaReplayRegistered
+import DeviceBinding.SharedShaCanonicalB0

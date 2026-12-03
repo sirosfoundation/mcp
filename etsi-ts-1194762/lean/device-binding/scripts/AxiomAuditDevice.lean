@@ -183,3 +183,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaXmd.eagerClientWith_fromCache
 #print axioms DeviceBinding.SharedShaXmd.runAuthenticationSha_tv_bound
 #print axioms DeviceBinding.SharedShaXmd.authenticationSha_pr_le_program
+#print axioms DeviceBinding.SharedShaXmd.readAuthenticationB0_spec
+#print axioms DeviceBinding.SharedShaReplay.runClient_sign_cached
+#print axioms DeviceBinding.SharedShaReplay.runClient_observed_sha
+#print axioms DeviceBinding.SharedShaReplay.lateProgram_run
+#print axioms DeviceBinding.SharedShaReplay.registeredCapped
+#print axioms DeviceBinding.SharedShaReplay.registeredOriginal

@@ -34,6 +34,22 @@ private theorem payloadAt_b0 (msg dst : ByteArray) : payloadAt (b0Key msg dst) d
   rw [List.drop_left' (by simp)]
   rw [List.take_left' (by rfl)]
 
+/-- Test a candidate DST against every byte of the XMD first input. -/
+def readB0Payload (key dst : ByteArray) : Option ByteArray :=
+  let msg := payloadAt key dst
+  if key = b0Key msg dst then some msg else none
+
+theorem readB0Payload_spec (key dst msg : ByteArray) :
+    readB0Payload key dst = some msg ↔ key = b0Key msg dst := by
+  constructor
+  · intro h
+    simp only [readB0Payload] at h
+    split at h
+    next he => simpa only [Option.some.inj h] using he
+    next => contradiction
+  · rintro rfl
+    simp [readB0Payload, payloadAt_b0]
+
 /-- The selected slot and message of a canonical first-block address. On all
 other addresses the checked reconstruction returns `none`. -/
 def readRegisteredB0 (key : ByteArray) : Option (Fin 3 × ByteArray) := do

@@ -216,3 +216,11 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.ordinarySha_representative_birthday
 #print axioms DeviceBinding.SharedShaReplay.lateProgram_log_and_candidate_coverage
 #print axioms DeviceBinding.SharedShaReplay.lateProgram_ordinary_representative_alias_le
+#print axioms DeviceBinding.SharedShaReplay.JointRouter.jointClient_lazy
+#print axioms DeviceBinding.SharedShaReplay.JointRouter.publicSha_jointTargets
+#print axioms DeviceBinding.SharedShaReplay.JointRouter.jointClient_queryBound
+#print axioms DeviceBinding.SharedShaReplay.immutableTargetRun_agrees
+#print axioms DeviceBinding.SharedShaReplay.targetRegisteredOriginal_agrees
+#print axioms DeviceBinding.SharedShaReplay.targetStrongTrial_agrees
+#print axioms DeviceBinding.SharedShaReplay.deviceMessage_preserved
+#print axioms DeviceBinding.SharedShaReplay.deviceMessage_final_cached

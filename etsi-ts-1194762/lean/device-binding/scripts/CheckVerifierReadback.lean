@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 import DeviceBinding.AcceptedConcreteDeviceCheck
-import DeviceBinding.AcceptedBbsVerification
+import DeviceBinding.AcceptedBbsPort
 
 open DeviceBinding DeviceBinding.AcceptedTranscript Socket
 
@@ -67,7 +67,12 @@ private def checkBbsPayloads {request : RegisteredRequest 8 8 11} {nonce input :
     prepared.proof.mhat.length == 10 && prepared.proof.shat.length == 8 &&
     frameUint 32 prepared.proof.c.val == original.credential.bbsProof.drop (original.credential.bbsProof.length - 32))
     "native BBS proof response ordering or original challenge changed"
-  IO.FS.writeBinFile (directory / "lean-bbs-challenge-payload.bin") (bytes prepared.challengePayload)
+  let portRequest := configuredBbsPortRequest request nonce scope generators pedersen
+  let scalarStatement := BbsPortStatement.ofNative 11 8 prepared.statement
+  let scalarFirst := bbsPortFirstMsg portRequest scalarStatement prepared.proof
+  require (bbsPortPayload portRequest scalarStatement scalarFirst == bytes prepared.challengePayload)
+    "the concrete scalar port changed the Annex BBS challenge payload"
+  IO.FS.writeBinFile (directory / "lean-bbs-challenge-payload.bin") (bbsPortPayload portRequest scalarStatement scalarFirst)
   IO.FS.writeBinFile (directory / "lean-bbs-pairing-input.bin") (bytes (prepared.pairingOperands bp2))
   -- Flip the low bit of the first hidden response, after the three fixed responses.
   let responseOffset := 18 + 8 + 3 * 48 + 4 * 32 - 1
@@ -80,7 +85,7 @@ private def checkBbsPayloads {request : RegisteredRequest 8 8 11} {nonce input :
     bad.challengePayload != prepared.challengePayload && mutated.plugin.proof == original.plugin.proof)
     "altering the hidden response did not preserve the pairing and EPH inputs or change the challenge payload"
   IO.FS.writeBinFile (directory / "lean-bbs-altered-payload.bin") (bytes bad.challengePayload)
-  IO.println "fixture BBS equations: native proof responses and signed positions reconstructed; exact hash and pairing inputs exported"
+  IO.println "fixture BBS equations: native proof responses and signed positions reconstructed; scalar port kept the exact hash payload and pairing inputs"
 
 private def checkFixture (root : System.FilePath)
     (acl2Envelope deviceWords rawPresentation bbsDirectory : Option System.FilePath) : IO Unit := do

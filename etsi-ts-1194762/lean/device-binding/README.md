@@ -132,9 +132,14 @@ registered signed indices from one successful wire verification. Given a
 second checked BBS transcript at the same first message and a different
 challenge, `extractBbsCore_sound` proves the socket's CD-10 result at an
 honest issuer key with nondegeneracy at `BP2`. The specialization uses the
-existing BBS linear equations and proof of signature meaning. The full
-four-slot scalar port still needs its injective hash payload on its chosen
-statement and commitment types, plus the two other plugins' checks and wiring.
+existing BBS linear equations and proof of signature meaning.
+`bbsScalarVerifierPort` and `bbsScalarCorePort` instantiate the concrete
+BBS slot. The port limits the statement to the fixed issuer and request and
+uses equal, typed commitment counts. `bbsPortPayload_inj` proves that its
+canonical Annex payload identifies the full statement and first message on
+that domain. `readBbsVerifierInput_portAccepts` bridges the checked original
+wire proof to that exact address and native slot acceptance. The other
+plugins supply their own acceptance and wiring.
 
 The separate-oracle theorem addresses the root by a logical device key.
 Relating it to the wire input containing the inner message digest requires a

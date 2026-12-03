@@ -270,8 +270,8 @@ private theorem putBlsFlags_eq {left right : Bool} {a b : UInt8} {leftTail right
   have hByte : a = b := UInt8.toNat_inj.mp (by omega)
   exact ⟨rfl, hByte ▸ hTail ▸ rfl⟩
 
-private theorem putBlsFlags_ne_infinity {greatest : Bool} {first : UInt8} {tail : Octets}
-    (h : first.toNat < 32) : putBlsFlags greatest (first :: tail) ≠ bytes (192 :: List.replicate 95 0) := by
+private theorem putBlsFlags_ne_infinity {greatest : Bool} {first : UInt8} {tail : Octets} {width : Nat}
+    (h : first.toNat < 32) : putBlsFlags greatest (first :: tail) ≠ bytes (192 :: List.replicate width 0) := by
   intro hBytes
   have ho := congrArg octets hBytes
   simp only [putBlsFlags, bytes, octets, List.toList_toArray] at ho
@@ -314,6 +314,53 @@ private theorem blsG2Payload_eq {x y : BlsExtension}
   rw [unsigned_frameUint _ _ (blsCoordinate_fits x.re), unsigned_frameUint _ _ (blsCoordinate_fits y.re)] at hRe
   rw [unsigned_frameUint _ _ (blsCoordinate_fits x.im), unsigned_frameUint _ _ (blsCoordinate_fits y.im)] at hIm
   exact QuadraticAlgebra.ext (ZMod.val_injective _ hRe) (ZMod.val_injective _ hIm)
+
+/-- Canonical compressed bytes identify the actual E1 curve point. -/
+theorem encodeBlsG1Point_injective : Function.Injective encodeBlsG1Point := by
+  intro P Q h
+  cases P with
+  | zero =>
+    cases Q with
+    | zero => rfl
+    | some x y hQ =>
+      obtain ⟨first, rest, hx, hFirst⟩ := blsCoordinate_frame x
+      simp only [encodeBlsG1Point, hx] at h
+      exact (putBlsFlags_ne_infinity hFirst h.symm).elim
+  | some x₁ y₁ h₁ =>
+    obtain ⟨a, leftTail, hx₁, ha⟩ := blsCoordinate_frame x₁
+    cases Q with
+    | zero =>
+      simp only [encodeBlsG1Point, hx₁] at h
+      exact (putBlsFlags_ne_infinity ha h).elim
+    | some x₂ y₂ h₂ =>
+      obtain ⟨b, rightTail, hx₂, hb⟩ := blsCoordinate_frame x₂
+      simp only [encodeBlsG1Point, hx₁, hx₂] at h
+      obtain ⟨hSign, hPayload⟩ := putBlsFlags_eq ha hb h
+      have hxWords := hx₁.trans (hPayload.trans hx₂.symm)
+      have hxValues := congrArg unsigned hxWords
+      rw [unsigned_frameUint _ _ (blsCoordinate_fits x₁),
+        unsigned_frameUint _ _ (blsCoordinate_fits x₂)] at hxValues
+      have hx : x₁ = x₂ := ZMod.val_injective _ hxValues
+      have hy : y₁ = y₂ := by
+        rcases blsG1Curve.Y_eq_of_X_eq h₁.1 h₂.1 hx with hy | hy
+        · exact hy
+        · simp only [WeierstrassCurve.Affine.negY, blsG1Curve, shortCurve, zero_mul, sub_zero] at hy
+          by_cases hZero : y₂ = 0
+          · simpa [hZero] using hy
+          · rw [hy] at hSign
+            exact (blsGreatestBase_neg hZero hSign).elim
+      subst x₂
+      subst y₂
+      rfl
+
+/-- The canonical point word is 48 octets, including infinity. -/
+theorem encodeBlsG1Point_length (point : blsG1Curve.Point) : (octets (encodeBlsG1Point point)).length = 48 := by
+  cases point with
+  | zero => rfl
+  | some x y h =>
+    obtain ⟨head, tail, hFrame, _⟩ := blsCoordinate_frame x
+    simpa [encodeBlsG1Point, putBlsFlags, bytes, octets, hFrame] using
+      frameUint_length 48 x.val
 
 /-- Canonical compressed bytes identify the actual E2 curve point. -/
 theorem encodeBlsG2Point_injective : Function.Injective encodeBlsG2Point := by

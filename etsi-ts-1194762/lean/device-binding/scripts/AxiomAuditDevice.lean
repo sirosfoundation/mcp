@@ -194,6 +194,12 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.extractBbsCore_sound
 #print axioms DeviceBinding.AcceptedTranscript.readBbsVerifierInput_commitmentPoints
 #print axioms DeviceBinding.AcceptedTranscript.checkBbsAndEph_extracts
+#print axioms DeviceBinding.AcceptedTranscript.encodeBlsG1Point_injective
+#print axioms DeviceBinding.AcceptedTranscript.bbsPortPayload_inj
+#print axioms DeviceBinding.AcceptedTranscript.bbsPortFs_pair
+#print axioms DeviceBinding.AcceptedTranscript.bbsScalarCorePort
+#print axioms DeviceBinding.AcceptedTranscript.readBbsVerifierInput_fitsPort
+#print axioms DeviceBinding.AcceptedTranscript.readBbsVerifierInput_portAccepts
 #print axioms DeviceBinding.AcceptedTranscript.RetainedPresentationEPH.original
 #print axioms DeviceBinding.AcceptedTranscript.WirePorts.verifierReadsPresentation
 #print axioms DeviceBinding.AcceptedTranscript.readBindingTailPoints_provenance

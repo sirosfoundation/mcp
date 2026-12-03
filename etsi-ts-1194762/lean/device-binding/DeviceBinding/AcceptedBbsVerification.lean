@@ -17,7 +17,7 @@ def bbsDomainDst : Octets := bbsApiId ++ octets "H2S_".toUTF8
 
 def bbsChallengeDst : Octets := bbsApiId ++ octets "COM_DIS_ETSI_PROOF_V1_H2S_".toUTF8
 
-private def serializeG1 (point : BlsG1) : Octets := octets (encodeBlsG1Point point.val)
+def serializeG1 (point : BlsG1) : Octets := octets (encodeBlsG1Point point.val)
 
 /-- The A.6.2.3 hash payload, from the independently configured generators,
     exact compressed issuer key and canonical credential header. -/
@@ -91,19 +91,29 @@ theorem readBbsVerifierInput_original {limbs coreCount L : Nat} {cfg : TransferC
     cases Option.some.inj hResult
     exact ⟨proof, hProof, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hDomain⟩
 
-/-- A.5.7.5 proof challenge payload. The `T1`, `T2` and commitment terms
-    are exactly those recomputed by the existing typed BBS verifier. -/
-def BbsVerifierInput.challengePayload (input : BbsVerifierInput) : Octets :=
-  let s := input.statement
-  let first := Agm.Bbs.firstMsg s input.proof
-  let disclosures := s.disclosed.zipIdx.filterMap (fun (value, index) => value.map (fun scalar => (index, scalar)))
+/-- The sparse signed-index sequence serialized in the BBS challenge. -/
+def bbsDisclosedRecords (table : List (Option BLSScalar)) : List (Nat × BLSScalar) :=
+  table.zipIdx.filterMap (fun (value, index) => value.map (fun scalar => (index, scalar)))
+
+def frameBbsDisclosure (entry : Nat × BLSScalar) : Octets :=
+  frameUint 8 entry.1 ++ frameUint 32 entry.2.val
+
+def frameBbsCommitment (entry : Nat × BlsG1 × BlsG1) : Octets :=
+  frameUint 8 entry.1 ++ serializeG1 entry.2.1 ++ serializeG1 entry.2.2
+
+/-- A.5.7.5 proof challenge payload for the actual recomputed first message. -/
+def bbsChallengePayload (s : Agm.Bbs.Stmt BLSScalar BlsG1 Octets) (first : Agm.Bbs.Commit BlsG1) : Octets :=
+  let disclosures := bbsDisclosedRecords s.disclosed
   let commitments := s.cidx.zip (s.C.zip first.Ct)
-  frameUint 8 disclosures.length ++ disclosures.flatMap (fun (index, scalar) =>
-    frameUint 8 index ++ frameUint 32 scalar.val) ++
+  frameUint 8 disclosures.length ++ disclosures.flatMap frameBbsDisclosure ++
   [s.Abar, s.Bbar, s.D, first.T1, first.T2].flatMap serializeG1 ++ frameUint 32 s.domain.val ++
-  frameUint 8 commitments.length ++ commitments.flatMap (fun (index, point, first) =>
-    frameUint 8 index ++ serializeG1 point ++ serializeG1 first) ++
+  frameUint 8 commitments.length ++ commitments.flatMap frameBbsCommitment ++
   frameUint 8 s.ctx.length ++ s.ctx ++ frameUint 8 s.C.length ++ s.C.flatMap serializeG1
+
+/-- The challenge hashes the original statement and the first message
+    recomputed by the existing typed BBS verifier. -/
+def BbsVerifierInput.challengePayload (input : BbsVerifierInput) : Octets :=
+  bbsChallengePayload input.statement (Agm.Bbs.firstMsg input.statement input.proof)
 
 /-- The four operands of the native BBS pairing check, in comparison order. -/
 def BbsVerifierInput.pairingOperands (input : BbsVerifierInput) (bp2 : BlsG2) : Octets :=

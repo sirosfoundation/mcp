@@ -84,6 +84,7 @@ import DeviceBinding.AcceptedPresentation
 import DeviceBinding.AcceptedBbsVerification
 import DeviceBinding.AcceptedBbsExtraction
 import DeviceBinding.AcceptedBbsPort
+import DeviceBinding.AcceptedBbsEphPort
 import DeviceBinding.LiveIssuerAuthentication
 import DeviceBinding.LiveIssuerKeyAverage
 import DeviceBinding.LiveSeparateAuthentication

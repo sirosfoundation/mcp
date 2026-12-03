@@ -138,8 +138,16 @@ BBS slot. The port limits the statement to the fixed issuer and request and
 uses equal, typed commitment counts. `bbsPortPayload_inj` proves that its
 canonical Annex payload identifies the full statement and first message on
 that domain. `readBbsVerifierInput_portAccepts` bridges the checked original
-wire proof to that exact address and native slot acceptance. The other
-plugins supply their own acceptance and wiring.
+wire proof to that exact address and native slot acceptance.
+`bbsEphPreNonceVerifier` assembles these concrete slots in the existing
+four-slot verifier. The EPH signing preimage comes from the original output,
+which carries its own proof bytes independently of the BBS statement.
+`readBbsEphOutput_of_combined` constructs this native output at the decoded
+configured issuer. The native verifier reads the same BBS challenge and EPH
+logical addresses and shares the same typed commitments and registered
+positions. Its acceptance equivalence leaves the two other scalar checks
+and the exterior verifier checks at their existing interfaces. The other
+plugins also supply their native wiring.
 
 The separate-oracle theorem addresses the root by a logical device key.
 Relating it to the wire input containing the inner message digest requires a

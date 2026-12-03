@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 import DeviceBinding.AcceptedConcreteDeviceCheck
-import DeviceBinding.AcceptedBbsPort
+import DeviceBinding.AcceptedBbsEphPort
 
 open DeviceBinding DeviceBinding.AcceptedTranscript Socket
 
@@ -67,6 +67,19 @@ private def checkBbsPayloads {request : RegisteredRequest 8 8 11} {nonce input :
     prepared.proof.mhat.length == 10 && prepared.proof.shat.length == 8 &&
     frameUint 32 prepared.proof.c.val == original.credential.bbsProof.drop (original.credential.bbsProof.length - 32))
     "native BBS proof response ordering or original challenge changed"
+  let some issuer := readBlsIssuerKey (bytes scope.issuerKey) |
+    throw (IO.userError "could not decode the independently configured issuer in the native assembly")
+  let assembly : BbsEphRequest 8 8 11 :=
+    ⟨fixtureConfig, request, nonce, scope, disclosureMap, generators, pedersen, hashDomain, issuer, by decide⟩
+  let some assembled := readBbsEphOutput assembly envelope input |
+    throw (IO.userError "original raw presentation did not enter the native BBS and EPH assembly")
+  require (assembled.presentation == input && assembled.envelope == envelope &&
+    assembled.retained.retained.2.wire.proof == original.retained.2.wire.proof &&
+    assembled.retained.retained.2.statement.val == original.retained.2.statement.val &&
+    assembled.bbs.proof.c == prepared.proof.c && assembled.bbs.issuer == issuer &&
+    (readBbsEphOutput { assembly with issuer := -issuer } envelope input).isNone)
+    "native assembly changed the original BBS/EPH input or selected a different configured issuer"
+  IO.println "fixture native assembly: original EPH statement and proof, BBS challenge and typed issuer retained; opposite configured issuer rejected"
   let portRequest := configuredBbsPortRequest request nonce scope generators pedersen
   let scalarStatement := BbsPortStatement.ofNative 11 8 prepared.statement
   let scalarFirst := bbsPortFirstMsg portRequest scalarStatement prepared.proof

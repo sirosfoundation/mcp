@@ -1,5 +1,6 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
+import DeviceBinding.SharedShaAnchorFootprint
 import DeviceBinding.SharedShaDirectOutsource
 import DeviceBinding.SharedShaTargetOracle
 
@@ -17,6 +18,38 @@ abbrev Site (limbs reps : Nat) := TargetKey ⊕ DirectRole limbs reps
 def anchor {limbs reps : Nat} : Site limbs reps → ByteArray
   | .inl (dst,msg) => b0Key msg dst
   | .inr direct => directAddress direct
+
+/-- The typed direct roles and the six XMD DSTs recognized by the raw router. -/
+def RegisteredSite {limbs reps : Nat} : Site limbs reps → Prop
+  | .inl (dst,_) => dst ∈ publicXmdTags
+  | .inr _ => True
+
+private theorem RegisteredSite.isAnchor {limbs reps : Nat} {site : Site limbs reps}
+    (known : RegisteredSite site) : RegisteredAnchor limbs reps (anchor site) := by
+  rcases site with ⟨dst,msg⟩ | role
+  · exact registeredAnchor_b0 known
+  · exact registeredAnchor_direct role
+
+private theorem readDirect_b0_none {limbs reps : Nat} (fits : limbs * reps ≤ 65536)
+    {dst msg : ByteArray} (known : dst ∈ publicXmdTags) : readDirect limbs reps (b0Key msg dst) = none := by
+  cases read : readDirect limbs reps (b0Key msg dst) with
+  | none => rfl
+  | some role =>
+    have xmd := (readAuthenticationB0_spec (b0Key msg dst) dst msg).mpr ⟨known,rfl⟩
+    rw [readDirect_sound fits _ _ read, directAddress_not_initial] at xmd
+    cases xmd
+
+private def readSite (limbs reps : Nat) (key : ByteArray) : Option (Site limbs reps) :=
+  match readDirect limbs reps key with
+  | some role => some (.inr role)
+  | none => (readAuthenticationB0 key).map Sum.inl
+
+private theorem readSite_anchor {limbs reps : Nat} (fits : limbs * reps ≤ 65536)
+    {site : Site limbs reps} (known : RegisteredSite site) : readSite limbs reps (anchor site) = some site := by
+  rcases site with ⟨dst,msg⟩ | role
+  · have xmd := (readAuthenticationB0_spec (b0Key msg dst) dst msg).mpr ⟨known,rfl⟩
+    simp only [anchor, readSite, readDirect_b0_none fits known, xmd, Option.map_some]
+  · simp only [anchor, readSite, readDirect_address fits role]
 
 private inductive Step (K A : Type) where
   | coins (draw : ProbComp A)
@@ -57,6 +90,18 @@ private theorem execExternal_query {K A : Type} (steps : Descriptor K) (t : Raw.
       match z.1 with
       | none => pure (none,z.2)
       | some v => execExternal steps (next v) z.2) := rfl
+
+private theorem execExternal_single {K : Type} (steps : Descriptor K) (t : Raw.Domain) (c : Cache) :
+    execExternal steps (Raw.query t) c = (steps t c).external := by
+  conv_lhs => rw [← bind_pure (Raw.query t : OracleComp Raw (Raw.Range t))]
+  rw [execExternal_query]
+  have finish (z : Option (Raw.Range t) × Cache) :
+      (match z.1 with
+      | none => pure (none,z.2)
+      | some v => execExternal steps (pure v) z.2) = pure z := by
+    obtain ⟨o,c'⟩ := z
+    cases o <;> rfl
+  simp only [finish, bind_pure]
 
 private def Covered {K : Type} (address : K → ByteArray) (tc : Signing.Table.Cache K Word48)
     (c : Cache) : Prop := ∀ j w, tc j = some w → ∃ d, c (address j) = some d
@@ -158,6 +203,18 @@ private noncomputable def registeredStep (limbs reps : Nat) : Descriptor (Site l
         if table (b0Key msg dst) = none then
           .word (.inl (dst,msg)) fun w => programTarget table msg dst w >>= readExpanded key
         else .coins (lazyExpansion table msg dst >>= readExpanded key)
+
+private theorem registeredStep_enrolls {limbs reps : Nat} (fits : limbs * reps ≤ 65536)
+    {site : Site limbs reps} (known : RegisteredSite site) {table : Cache} (miss : table (anchor site) = none) :
+    ∃ answer, registeredStep limbs reps (.inr (anchor site)) table = Step.word site answer := by
+  rcases site with ⟨dst,msg⟩ | role
+  · have xmd := (readAuthenticationB0_spec (b0Key msg dst) dst msg).mpr ⟨known,rfl⟩
+    change table (b0Key msg dst) = none at miss
+    refine ⟨fun w => programTarget table msg dst w >>= readExpanded (b0Key msg dst), ?_⟩
+    simp only [anchor, registeredStep, readDirect_b0_none fits known, xmd, miss, ite_true]
+  · change table (directAddress role) = none at miss
+    refine ⟨fun w => pure (some w.1, Function.update table (directAddress role) (some w.1)), ?_⟩
+    simp only [anchor, registeredStep, readDirect_address fits role, miss, ite_true]
 
 private theorem directFresh (key : ByteArray) (table : Cache) (miss : table key = none) :
     (($ᵗ Word48) >>= fun w => pure (some w.1, Function.update table key (some w.1))) =ᵈ
@@ -340,6 +397,71 @@ def CacheAgreement {limbs reps : Nat} (physical : Cache)
     (external : Signing.Table.Cache (Site limbs reps) Word48) : Prop :=
   ∀ site w, external site = some w → Represents physical site w
 
+/-- Every occupied registered SHA anchor has a corresponding external word. -/
+def AnchorCoverage {limbs reps : Nat} (physical : Cache)
+    (external : Signing.Table.Cache (Site limbs reps) Word48) : Prop :=
+  ∀ site, RegisteredSite site → physical (anchor site) ≠ none → external site ≠ none
+
+private def Step.PreservesEmpty {limbs reps : Nat} {A : Type} (table : Cache) :
+    Step (Site limbs reps) (Option A × Cache) → Prop
+  | .coins p => ∀ z ∈ support p, ∀ site : Site limbs reps, RegisteredSite site →
+      table (anchor site) = none → z.2 (anchor site) = none
+  | .word j answer => ∀ w z, z ∈ support (answer w) → ∀ site : Site limbs reps, RegisteredSite site → site ≠ j →
+      table (anchor site) = none → z.2 (anchor site) = none
+
+private theorem directStep_empty {limbs reps : Nat} {table : Cache} {key : ByteArray}
+    {z : Option BindingDigest × Cache} (hit : z ∈ support (directStep (.inr key) table))
+    (site : Site limbs reps) (empty : table (anchor site) = none)
+    (different : anchor site ≠ key ∨ table key ≠ none) : z.2 (anchor site) = none := by
+  by_cases same : anchor site = key
+  · exact (different.resolve_left (fun h => h same) (same ▸ empty)).elim
+  · exact (directStep_other (.inr key) same hit).trans empty
+
+private theorem registered_preservesEmpty {limbs reps : Nat} (fits : limbs * reps ≤ 65536)
+    (t : Raw.Domain) (table : Cache) : (registeredStep limbs reps t table).PreservesEmpty table := by
+  cases t with
+  | inl n =>
+    intro z hit site _ empty
+    exact (directStep_other (.inl n) trivial hit).trans empty
+  | inr key =>
+    have atAnchor {site : Site limbs reps} (known : RegisteredSite site) (same : anchor site = key) :
+        readSite limbs reps key = some site := same ▸ readSite_anchor fits known
+    cases hd : readDirect limbs reps key with
+    | some role =>
+      by_cases miss : table key = none
+      · simp only [registeredStep, hd, miss, ite_true, Step.PreservesEmpty]
+        intro w z hit site known other empty
+        obtain rfl : z = (some w.1, Function.update table key (some w.1)) := by simpa using hit
+        have different : anchor site ≠ key := fun same => other (Option.some.inj
+          (by simpa only [readSite, hd] using (atAnchor known same).symm))
+        exact (Function.update_of_ne different (some w.1) table).trans empty
+      · simp only [registeredStep, hd, miss, ite_false, Step.PreservesEmpty]
+        intro z hit site _ empty
+        exact directStep_empty hit site empty (Or.inr miss)
+    | none =>
+      cases hx : readAuthenticationB0 key with
+      | none =>
+        simp only [registeredStep, hd, hx, Step.PreservesEmpty]
+        intro z hit site known empty
+        have different : anchor site ≠ key := by
+          intro same
+          have decoded := atAnchor known same
+          simp [readSite, hd, hx] at decoded
+        exact directStep_empty hit site empty (Or.inl different)
+      | some xmd =>
+        obtain ⟨dst,msg⟩ := xmd
+        have physical := ((readAuthenticationB0_spec key dst msg).mp hx).2
+        by_cases miss : table (b0Key msg dst) = none
+        · simp only [registeredStep, hd, hx, miss, ite_true, Step.PreservesEmpty]
+          intro w z hit site known other empty
+          have different : anchor site ≠ key := fun same => other (Option.some.inj
+            (by simpa only [readSite, hd, hx, Option.map_some] using (atAnchor known same).symm))
+          exact (programTarget_readExpanded_other known.isAnchor hx different hit).trans empty
+        · simp only [registeredStep, hd, hx, miss, ite_false, Step.PreservesEmpty]
+          intro z hit site known empty
+          have different : anchor site ≠ key := fun same => miss (physical ▸ same ▸ empty)
+          exact (lazyExpansion_readExpanded_other known.isAnchor hx different hit).trans empty
+
 private def Step.Installs {limbs reps : Nat} {A : Type} :
     Step (Site limbs reps) (Option A × Cache) → Prop
   | .coins _ => True
@@ -375,6 +497,29 @@ private theorem registered_installs {limbs reps : Nat} (fits : limbs * reps ≤ 
             (fun k v old => more k v (grows k v old))⟩
         · simp [registeredStep, hd, hx, miss, Step.Installs]
 
+private theorem external_miss {limbs reps : Nat} {c : Cache} {tc : Signing.Table.Cache (Site limbs reps) Word48}
+    (agree : CacheAgreement c tc) {site : Site limbs reps} (fresh : c (anchor site) = none) :
+    tc site = none := by
+  cases cell : tc site with
+  | none => rfl
+  | some w =>
+    obtain ⟨v,hv⟩ := (agree site w cell).occupied
+    simp [fresh] at hv
+
+private theorem word_step_support {limbs reps : Nat} {A : Type} {site : Site limbs reps}
+    {answer : Word48 → ProbComp A} {tc : Signing.Table.Cache (Site limbs reps) Word48} (miss : tc site = none)
+    {out : A × Signing.Table.Cache (Site limbs reps) Word48}
+    (hit : out ∈ support ((simulateQ (Signing.Table.impl (fun _ => $ᵗ Word48)) (Step.word site answer).external).run tc)) :
+    ∃ w z, z ∈ support (answer w) ∧ out = (z, Function.update tc site (some w)) := by
+  have lookup : ((Signing.Table.impl (fun _ : Site limbs reps => $ᵗ Word48) (.inr site)).run tc) =
+      (fun w => (w,Function.update tc site (some w))) <$> ($ᵗ Word48) := by
+    simp [Signing.Table.impl, StateT.run, miss]
+    rfl
+  simp only [Step.external, simulateQ_bind, simulateQ_spec_query, StateT.run_bind, lookup, bind_map_left,
+    liftTable, mem_support_bind_iff, support_map] at hit
+  obtain ⟨w,_,z,hz,rfl⟩ := hit
+  exact ⟨w,z,hz,rfl⟩
+
 private theorem agreement_step {limbs reps : Nat} {A : Type}
     (s : Step (Site limbs reps) (Option A × Cache)) (c : Cache) (tc : Signing.Table.Cache (Site limbs reps) Word48)
     (safe : s.Safe anchor c) (installs : s.Installs) (agree : CacheAgreement c tc)
@@ -388,19 +533,7 @@ private theorem agreement_step {limbs reps : Nat} {A : Type}
     exact fun site w cell => (agree site w cell).extends (safe z hz ok)
   | word site answer =>
     obtain ⟨fresh,survives⟩ := safe
-    have unseen : tc site = none := by
-      cases h : tc site with
-      | none => rfl
-      | some w =>
-        obtain ⟨v,hv⟩ := (agree site w h).occupied
-        simp [fresh] at hv
-    have lookup : ((Signing.Table.impl (fun _ : Site limbs reps => $ᵗ Word48) (.inr site)).run tc) =
-        (fun w => (w,Function.update tc site (some w))) <$> ($ᵗ Word48) := by
-      simp [Signing.Table.impl, StateT.run, unseen]
-      rfl
-    simp only [Step.external, simulateQ_bind, simulateQ_spec_query, StateT.run_bind, lookup, bind_map_left,
-      liftTable, mem_support_bind_iff, support_map] at hit
-    obtain ⟨w,_,z,hz,rfl⟩ := hit
+    obtain ⟨w,z,hz,rfl⟩ := word_step_support (external_miss agree fresh) hit
     intro k word cell
     by_cases same : k = site
     · subst k
@@ -408,6 +541,29 @@ private theorem agreement_step {limbs reps : Nat} {A : Type}
       subst word
       exact installs w z hz ok
     · exact (agree k word (by simpa only [Function.update_of_ne same] using cell)).extends (survives w z hz ok).1
+
+private theorem anchorCoverage_step {limbs reps : Nat} {A : Type}
+    (s : Step (Site limbs reps) (Option A × Cache)) (c : Cache) (tc : Signing.Table.Cache (Site limbs reps) Word48)
+    (safe : s.Safe anchor c) (preserves : s.PreservesEmpty c) (agree : CacheAgreement c tc)
+    (cover : AnchorCoverage c tc) (out : (Option A × Cache) × Signing.Table.Cache (Site limbs reps) Word48)
+    (hit : out ∈ support ((simulateQ (Signing.Table.impl (fun _ => $ᵗ Word48)) s.external).run tc)) :
+    AnchorCoverage out.1.2 out.2 := by
+  have initiallyEmpty {site : Site limbs reps} (known : RegisteredSite site) (empty : tc site = none) :
+      c (anchor site) = none := Classical.byContradiction fun held => cover site known held empty
+  cases s with
+  | coins p =>
+    simp only [Step.external, liftTable, support_map] at hit
+    obtain ⟨z,hz,rfl⟩ := hit
+    intro site known held empty
+    exact held (preserves z hz site known (initiallyEmpty known empty))
+  | word j answer =>
+    obtain ⟨w,z,hz,rfl⟩ := word_step_support (external_miss agree safe.1) hit
+    intro site known held empty
+    have other : site ≠ j := by
+      rintro rfl
+      simp only [Function.update_self, reduceCtorEq] at empty
+    have oldEmpty : tc site = none := (Function.update_of_ne other (some w) tc).symm.trans empty
+    exact held (preserves w z hz site known other (initiallyEmpty known oldEmpty))
 
 /-- The stateful joint router preserves agreement for every adaptive prefix
 with a successful outcome. This compares the actual completed external
@@ -432,5 +588,46 @@ theorem jointClient_cacheAgreement {limbs reps : Nat} (fits : limbs * reps ≤ 6
     | some a =>
       exact ih a c' tc' (agreement_step _ c tc (registered_safe fits t c) (registered_installs fits t c)
         agree _ step (by simp)) tail
+
+/-- On every successful adaptive run, each held registered SHA anchor has a
+word in the external table, provided the two tables matched initially. -/
+theorem jointClient_anchorCoverage {limbs reps : Nat} (fits : limbs * reps ≤ 65536) {A : Type}
+    (P : OracleComp Raw A) (c : Cache) (tc : Signing.Table.Cache (Site limbs reps) Word48)
+    (agree : CacheAgreement c tc) (cover : AnchorCoverage c tc)
+    (out : (Option A × Cache) × Signing.Table.Cache (Site limbs reps) Word48)
+    (hit : out ∈ support ((simulateQ (Signing.Table.impl (fun _ => $ᵗ Word48)) (jointClient limbs reps P c)).run tc))
+    (ok : out.1.1 ≠ none) : AnchorCoverage out.1.2 out.2 := by
+  induction P using OracleComp.inductionOn generalizing c tc with
+  | pure a =>
+    change out ∈ support (pure ((some a,c),tc) : ProbComp _) at hit
+    obtain rfl : out = ((some a,c),tc) := by simpa using hit
+    exact cover
+  | query_bind t next ih =>
+    rw [jointClient,execExternal_query, simulateQ_bind, StateT.run_bind, mem_support_bind_iff] at hit
+    obtain ⟨⟨⟨o,c'⟩,tc'⟩,step,tail⟩ := hit
+    cases o with
+    | none =>
+      have failed : out = ((none,c'),tc') := by simpa using tail
+      exact (ok (congrArg (fun z => z.1.1) failed)).elim
+    | some a =>
+      have safe := registered_safe fits t c
+      exact ih a c' tc' (agreement_step _ c tc safe (registered_installs fits t c) agree _ step (by simp))
+        (anchorCoverage_step _ c tc safe (registered_preservesEmpty fits t c) agree cover _ step) tail
+
+/-- A successful first raw read of a registered anchor enrolls the external
+word at exactly that site. The resulting physical cache represents that word. -/
+theorem jointClient_firstAnchor {limbs reps : Nat} (fits : limbs * reps ≤ 65536)
+    {site : Site limbs reps} (known : RegisteredSite site) {c : Cache}
+    {tc : Signing.Table.Cache (Site limbs reps) Word48} (agree : CacheAgreement c tc)
+    (fresh : c (anchor site) = none) {out : (Option BindingDigest × Cache) × Signing.Table.Cache (Site limbs reps) Word48}
+    (hit : out ∈ support ((simulateQ (Signing.Table.impl (fun _ => $ᵗ Word48))
+      (jointClient limbs reps (Raw.query (.inr (anchor site))) c)).run tc)) (ok : out.1.1 ≠ none) :
+    ∃ w, out.2 = Function.update tc site (some w) ∧ Represents out.1.2 site w := by
+  obtain ⟨answer,chosen⟩ := registeredStep_enrolls fits known fresh
+  have installs := registered_installs fits (.inr (anchor site)) c
+  rw [jointClient, execExternal_single, chosen] at hit
+  rw [chosen] at installs
+  obtain ⟨w,z,hz,rfl⟩ := word_step_support (external_miss agree fresh) hit
+  exact ⟨w,rfl,installs w z hz ok⟩
 
 end DeviceBinding.SharedShaReplay.JointRouter

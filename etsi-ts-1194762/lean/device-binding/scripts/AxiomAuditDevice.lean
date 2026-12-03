@@ -151,3 +151,12 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.retainLogicalKey_exact
 #print axioms DeviceBinding.AcceptedTranscript.wireTail_digest_preimage
 #print axioms DeviceBinding.AcceptedTranscript.retainedSharedDeviceAuthentication
+#print axioms DeviceBinding.AcceptedTranscript.wireBlocks_exact
+#print axioms DeviceBinding.AcceptedTranscript.checkedTom_exact
+#print axioms DeviceBinding.AcceptedTranscript.wireTransfer_exact
+#print axioms DeviceBinding.AcceptedTranscript.wireRound_exact
+#print axioms DeviceBinding.AcceptedTranscript.readEPH_origin
+#print axioms DeviceBinding.AcceptedTranscript.retainEPH_binding
+#print axioms DeviceBinding.AcceptedTranscript.checkEPH_complete
+#print axioms DeviceBinding.AcceptedTranscript.WirePorts.verifierReads
+#print axioms DeviceBinding.AcceptedTranscript.parsedWireSharedDeviceAuthentication

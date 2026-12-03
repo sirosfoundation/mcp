@@ -1,0 +1,133 @@
+-- Copyright (c) 2026 The SIROS Foundation
+-- SPDX-License-Identifier: Apache-2.0
+import DeviceBinding.AcceptedWireResponse
+
+/-! # Registered authentication with wire-decoded device responses
+
+A parser success produces the statement selector, first message and response
+ports consumed by the device verifier. The core extractor and the two other
+scalar slots remain parameters of this instantiation.
+-/
+namespace DeviceBinding.AcceptedTranscript
+open OracleComp OracleSpec ENNReal Socket CanonicalFourSlot
+
+set_option exponentiation.threshold 1024
+set_option maxHeartbeats 2500000
+set_option maxRecDepth 8000
+
+variable {G1 Tom Out Nonce State : Type} {limbs coreCount L : Nat} {profile : Profile} {cfg : TransferConfig}
+variable {request : RegisteredRequest limbs coreCount L} {nonce : ByteArray}
+variable {g1 : ByteArray → Option G1} {tom : ByteArray → Option Tom}
+
+local notation "codecAt" => bindingCodec (reps := cfg.reps) request nonce g1 tom
+
+/-- A wire-decoded proof at the signing preimage selected by the BBS entry. -/
+structure CheckedEPH (cfg : TransferConfig) (request : RegisteredRequest limbs coreCount L)
+    (nonce : ByteArray) (g1 : ByteArray → Option G1) (tom : ByteArray → Option Tom)
+    (s : (bindingCodec (reps := cfg.reps) request nonce g1 tom).Stmt) where
+  proof : ByteArray
+  first : (bindingCodec (reps := cfg.reps) request nonce g1 tom).First
+  responses : DeviceResponses limbs cfg.reps
+  parsed : retainEPH cfg request nonce g1 tom s.val proof = some (s, first, responses)
+
+/-- Given the checked credential statement, read the device wire proof and
+verify the two parsed statements coincide. A successful retain already
+determines the statement bytes, as proved below. -/
+def checkEPH (s : (codecAt).Stmt) (proof : ByteArray) : Option (CheckedEPH cfg request nonce g1 tom s) :=
+  match h : retainEPH cfg request nonce g1 tom s.val proof with
+  | none => none
+  | some (s', a, z) => if hs : s'.val = s.val then
+      some ⟨proof, a, z, (Subtype.ext hs) ▸ h⟩ else none
+
+/-- `checkEPH` accepts precisely those header/response tuples which the
+retained-key reader accepts for the exact credential preimage. -/
+theorem checkEPH_complete (s : (codecAt).Stmt) (proof : ByteArray)
+    {s' : (codecAt).Stmt} {a : (codecAt).First} {z : DeviceResponses limbs cfg.reps}
+    (h : retainEPH cfg request nonce g1 tom s.val proof = some (s',a,z)) :
+    ∃ checked, checkEPH s proof = some checked ∧ checked.first = a ∧ checked.responses = z := by
+  obtain ⟨_, _, _, _, _, _, addr, _⟩ := retainEPH_binding h
+  have same : s'.val = s.val := congrArg Prod.fst addr
+  unfold checkEPH
+  split
+  next hnone => rw [hnone] at h; cases h
+  next s₀ a₀ z₀ hread =>
+    rw [h] at hread
+    cases hread
+    simp [same]
+
+variable [AddCommGroup G1] [Module BLSScalar G1] {I : Issuer BLSScalar G1 L} {pg : PedGens G1}
+
+structure WirePorts (I : Issuer BLSScalar G1 L) (pg : PedGens G1) (cfg : TransferConfig)
+    (request : RegisteredRequest limbs coreCount L) (nonce : ByteArray)
+    (g1 : ByteArray → Option G1) (tom : ByteArray → Option Tom) (Out : Type) where
+  scalar : Fin 3 → ScalarVerifierPort Out
+  statement : (scalar 0).Stmt → (bindingCodec (reps := cfg.reps) request nonce g1 tom).Stmt
+  bbs : TranscriptCoreData (I := I) (pg := pg) request nonce g1 tom
+    (readBindingTail readP256Compressed g1 tom) (scalar 0) statement
+  wire : (o : Out) → CheckedEPH cfg request nonce g1 tom (statement ((scalar 0).statement o))
+  plugins : (i : Fin 2) → ScalarPluginPort (scalar i.succ) pg
+  acceptable : Out → Bool
+
+def WirePorts.retained (p : WirePorts I pg cfg request nonce g1 tom Out) :
+    RetainedPorts I pg cfg request nonce g1 tom Out :=
+  ⟨p.scalar, p.statement, p.bbs, fun o => (p.wire o).first,
+    fun o => (p.wire o).responses, p.plugins, p.acceptable⟩
+
+/-- The responses used by the socket are those decoded from the original EPH
+proof. The five bytestring fields hashed with the credential preimage come
+from that identical proof. -/
+theorem WirePorts.verifierReads (p : WirePorts I pg cfg request nonce g1 tom Out) (o : Out) :
+    let v := p.retained.verifier
+    let s := v.device.statement o
+    ∃ eph fields, readEPH limbs cfg (p.wire o).proof = some eph ∧
+      readMessageFields s.val = some fields ∧ fields.nh = eph.holderNonce ∧
+      fields.tom = eph.tomCommitments ∧ v.codec.hashIn s (v.device.first o) = (s.val, eph.tail) ∧
+      v.device.response o = eph.responses :=
+  retainEPH_binding (p.wire o).parsed
+
+private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
+variable [AddCommGroup Tom] [Module TomScalar Tom] [DecidableEq G1] [DecidableEq Tom] [SampleableType Nonce]
+
+/-- Authentication of parsed EPH proofs of a registered honest randomized
+device using the shared digest and separate derived challenge oracles. -/
+theorem parsedWireSharedDeviceAuthentication (GT HT : Tom) (valid : cfg.Valid)
+    (encodeNonce : Nonce ↪ ByteArray)
+    (layout : ∀ n : Nonce, WirePorts I pg cfg request (encodeNonce n) g1 tom Out)
+    (scalarWired : ∀ n, (layout n).retained.ScalarWired)
+    (k : I.K) (width : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
+    (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (P : State → Nonce → SharedDeviceProver limbs cfg.reps Out)
+    (qMsg qBinding qG qScalar T per : Nat) (hT : 0 < T)
+    (hm : ∀ (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (P st n (d.val • p256Generator))
+      (fun t => InnerDigestNative.bridgeCost (limbs := limbs) (reps := cfg.reps) true t = true) qMsg)
+    (hB : ∀ (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (P st n (d.val • p256Generator))
+      (fun t => InnerDigestNative.sourceCost (limbs := limbs) (reps := cfg.reps) .binding t = true) qBinding)
+    (hG : ∀ (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (P st n (d.val • p256Generator))
+      (fun t => InnerDigestNative.sourceCost (limbs := limbs) (reps := cfg.reps) .derivation t = true) qG)
+    (hS : ∀ (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (P st n (d.val • p256Generator))
+      (fun t => InnerDigestNative.sourceCost (limbs := limbs) (reps := cfg.reps) .scalar t = true) qScalar)
+    (hp : ∀ (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (P st n (d.val • p256Generator))
+      (fun t => InnerDigestNative.sourceCost (limbs := limbs) (reps := cfg.reps) .signing t = true) per)
+    (fallback : ByteArray) :
+    let verifier := fun n => (layout n).retained.verifier
+    let signedIndex := request.layout.limbsSignedIndex
+    let q := qBinding + qScalar
+    let source := fun d => (preNonceDraw I k (d.val • p256Generator) signedIndex (signingKeyEnrollment cfg.bx width d).issuedLimbs pre : ProbComp ((State × List (Fin L → BLSScalar)) × Nonce)) >>= fun z =>
+      sharedPreNonceVerify (profile := profile) pg GT HT (verifier z.2) valid (layout z.2).retained.digestTail
+        (P z.1.1 z.2) d.val k L (encodeNonce z.2)
+    let breaks := registeredSharedBreakOpen (profile := profile) pg GT HT valid verifier k width signedIndex pre P q
+    let strong := registeredSharedStrongOpen (profile := profile) pg GT HT valid verifier k width signedIndex pre P q T fallback
+    let lazyTrial := fun pc : OracleComp DigestWorld Bool => Signing.Table.run (fun _ => $ᵗ BindingDigest) pc (fun _ => none)
+    Pr{let b ← Signing.sampleSigningKey P256Scalar >>= source}[b = true] ≤
+      Pr{let b ← lazyTrial breaks}[b = true] +
+      (((q + 8) * fourEll profile limbs cfg.reps cfg.bc : ℝ≥0∞) / Fintype.card (MixedChallenge profile limbs cfg.reps cfg.bc) +
+        (T * per : Nat) * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞)) +
+        (1 + (q + 8 : ℝ≥0∞)) / (T : ℝ≥0∞)) +
+      Pr{let b ← lazyTrial strong}[b = true] +
+      ((qBinding + 1) * (qBinding + 1 + qG) : ℝ≥0∞) / Fintype.card BindingDigest +
+      ((qMsg + 1) * (qMsg + 1 + (qBinding + 1)) : ℝ≥0∞) / Fintype.card BindingDigest :=
+  retainedSharedDeviceAuthentication (profile := profile) GT HT valid encodeNonce
+    (fun n => (layout n).retained) scalarWired k width pre P qMsg qBinding qG qScalar T per
+    hT hm hB hG hS hp fallback
+
+end DeviceBinding.AcceptedTranscript

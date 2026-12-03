@@ -61,16 +61,38 @@
          (list (mm-ascii "T") t-oct))))
 
 (local
- (defthm ep-decode-logical-statement-of-plugin-statement
-   (implies (and (not (mm-failp (ep-plugin-statement ec name params t-oct)))
-                 (true-listp name) (true-listp params) (true-listp (a7-ec-env ec)) (true-listp t-oct)
-                 (true-listp (a7-u16 (a7-ec-plugin-index ec)))
-                 (equal (len (a7-u16 (a7-ec-plugin-index ec))) 2))
+ (defthm ep-plugin-statement-requires-index-encoding
+   (implies (not (mm-failp (ep-plugin-statement ec name params t-oct)))
+            (not (mm-failp (a7-u16 (a7-ec-plugin-index ec)))))
+   :rule-classes nil
+   :hints (("Goal"
+            :use (:instance ev-fail-in-when-tr-not-fail
+                            (dst *ep-dst-statement*)
+                            (fields (ep-logical-statement-fields ec name params t-oct)))
+            :in-theory (union-theories
+                        (theory 'ground-zero)
+                        '(ep-plugin-statement ep-logical-statement-fields a7-field-values
+                          a7-fail-in mm-failp member-equal (:executable-counterpart mm-ascii)))))))
+
+(local
+ (defthm ep-successful-u16-shape
+   (implies (not (mm-failp (a7-u16 n)))
+            (and (true-listp (a7-u16 n)) (equal (len (a7-u16 n)) 2)))
+   :rule-classes nil
+   :hints (("Goal" :in-theory (enable a7-u16 a7-uint mm-failp)))))
+
+(local
+ (defthm ep-decode-logical-statement-normal-fields
+   (implies (not (mm-failp (ep-plugin-statement ec name params t-oct)))
             (equal (ep-decode-logical-statement (ep-plugin-statement ec name params t-oct))
                    (list *a7-plugin-id-device-binding* (a7-u16 (a7-ec-plugin-index ec))
-                         name params (a7-ec-env ec) t-oct)))
+                         (true-list-fix name) (true-list-fix params)
+                         (true-list-fix (a7-ec-env ec)) (true-list-fix t-oct))))
+   :rule-classes nil
    :hints (("Goal"
-            :use ((:instance ev-parse-tr-of-tr (dst *ep-dst-statement*)
+            :use (ep-plugin-statement-requires-index-encoding
+                  (:instance ep-successful-u16-shape (n (a7-ec-plugin-index ec)))
+                  (:instance ev-parse-tr-of-tr (dst *ep-dst-statement*)
                              (fields (ep-logical-statement-fields ec name params t-oct))))
             :in-theory (union-theories
                         (theory 'ground-zero)
@@ -80,6 +102,40 @@
                           (:executable-counterpart mm-ascii)
                           (:executable-counterpart true-list-fix)))))))
 
+(local
+ (defthm ep-decode-logical-statement-of-plugin-statement
+   (implies (and (not (mm-failp (ep-plugin-statement ec name params t-oct)))
+                 (true-listp name) (true-listp params) (true-listp (a7-ec-env ec)) (true-listp t-oct)
+                 (true-listp (a7-u16 (a7-ec-plugin-index ec)))
+                 (equal (len (a7-u16 (a7-ec-plugin-index ec))) 2))
+            (equal (ep-decode-logical-statement (ep-plugin-statement ec name params t-oct))
+                   (list *a7-plugin-id-device-binding* (a7-u16 (a7-ec-plugin-index ec))
+                         name params (a7-ec-env ec) t-oct)))
+   :hints (("Goal"
+            :use ep-decode-logical-statement-normal-fields
+            :in-theory (union-theories (theory 'minimal-theory)
+                                       '(ev-true-list-fix-when-true-listp))))))
+
+(local
+ (defthm ep-decode-logical-message-normal-fields
+   (implies (and (not (mm-failp (ep-device-message stmt nonce nh)))
+                 (true-listp stmt)
+                 (not (eq (ep-decode-logical-statement stmt) :invalid)))
+            (equal (ep-decode-logical-message (ep-device-message stmt nonce nh))
+                   (append (ep-decode-logical-statement stmt)
+                           (list (true-list-fix nonce) (true-list-fix nh)))))
+   :rule-classes nil
+   :hints (("Goal"
+            :use (:instance ev-parse-tr-of-tr (dst *ep-dst-device-message*)
+                            (fields (list (list (mm-ascii "statement") stmt)
+                                          (list (mm-ascii "nv") nonce)
+                                          (list (mm-ascii "nh") nh))))
+            :in-theory (union-theories (theory 'ground-zero)
+                                       '(ep-decode-logical-message ep-device-message ev-normal-fields
+                                         a7-field-values strip-cars ev-true-list-fix-when-true-listp
+                                         (:executable-counterpart mm-ascii)
+                                         (:executable-counterpart true-list-fix)))))))
+
 (defthm ep-decode-logical-message-of-device-message
   (implies (and (not (mm-failp (ep-device-message stmt nonce nh)))
                 (true-listp stmt) (true-listp nonce) (true-listp nh)
@@ -87,16 +143,9 @@
            (equal (ep-decode-logical-message (ep-device-message stmt nonce nh))
                   (append (ep-decode-logical-statement stmt) (list nonce nh))))
   :hints (("Goal"
-           :use ((:instance ev-parse-tr-of-tr (dst *ep-dst-device-message*)
-                            (fields (list (list (mm-ascii "statement") stmt)
-                                          (list (mm-ascii "nv") nonce)
-                                          (list (mm-ascii "nh") nh)))))
-           :in-theory (union-theories
-                       (theory 'ground-zero)
-                       '(ep-decode-logical-message ep-device-message ev-normal-fields a7-field-values
-                         strip-cars ev-true-list-fix-when-true-listp
-                         (:executable-counterpart mm-ascii)
-                         (:executable-counterpart true-list-fix))))))
+           :use ep-decode-logical-message-normal-fields
+           :in-theory (union-theories (theory 'minimal-theory)
+                                      '(ev-true-list-fix-when-true-listp)))))
 
 (local
  (defthm ep-good-u16-shape
@@ -212,3 +261,42 @@
            :in-theory (union-theories (theory 'ground-zero)
                         '(ep-logical-device-address a7-env-context a7-ec-env
                           nth nth-0-cons nth-add1 ev-run-ok)))))
+
+(local
+ (defthm ep-message-requires-statement
+   (implies (not (mm-failp (ep-device-message stmt nonce nh)))
+            (not (mm-failp stmt)))
+   :rule-classes nil
+   :hints (("Goal"
+            :use (:instance ev-fail-in-when-tr-not-fail (dst *ep-dst-device-message*)
+                            (fields (list (list (mm-ascii "statement") stmt)
+                                          (list (mm-ascii "nv") nonce)
+                                          (list (mm-ascii "nh") nh))))
+            :in-theory (union-theories (theory 'ground-zero)
+                                       '(ep-device-message a7-fail-in a7-field-values
+                                         mm-failp member-equal (:executable-counterpart mm-ascii)))))))
+
+;; Successful framing suffices for T readback. Tr's normalization only
+;; affects improper lists, and the proof parser supplies T as a proper list.
+(defthm ep-decode-logical-message-reads-t
+  (let* ((t-oct (ep-pr-t-oct pr))
+         (msg (ep-device-message-from-proof ec view params pr)))
+    (implies (not (mm-failp msg))
+             (equal (nth 5 (ep-decode-logical-message msg))
+                    (true-list-fix t-oct))))
+  :rule-classes nil
+  :hints (("Goal"
+           :use ((:instance ep-message-requires-statement
+                            (stmt (ep-plugin-statement ec (a7-attr-name (a7-cv-attribute view))
+                                                       params (ep-pr-t-oct pr)))
+                            (nonce (a7-ec-nonce ec)) (nh (ep-pr-nh pr)))
+                 (:instance ep-good-plugin-statement-true-listp
+                            (name (a7-attr-name (a7-cv-attribute view))) (t-oct (ep-pr-t-oct pr)))
+                 (:instance ep-decode-logical-statement-normal-fields
+                            (name (a7-attr-name (a7-cv-attribute view))) (t-oct (ep-pr-t-oct pr)))
+                 (:instance ep-decode-logical-message-normal-fields
+                            (stmt (ep-plugin-statement ec (a7-attr-name (a7-cv-attribute view))
+                                                       params (ep-pr-t-oct pr)))
+                            (nonce (a7-ec-nonce ec)) (nh (ep-pr-nh pr))))
+           :in-theory (union-theories (theory 'ground-zero)
+                                      '(ep-device-message-from-proof nth nth-0-cons nth-add1)))))

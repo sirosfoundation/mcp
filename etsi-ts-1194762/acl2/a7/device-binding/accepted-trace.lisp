@@ -4,6 +4,7 @@
 (in-package "ETSI-CD")
 
 (include-book "accepted-bytes")
+(include-book "logical-first")
 
 (defun ep-retained-device-inputs (issuers request parsed p)
   (let* ((pe (nth p (a7-req-plugins request)))
@@ -106,6 +107,61 @@
                                       '(ep-accepted-device-logical-key ep-retained-device-inputs))
            :use (ep-accepted-device-inputs-from-bytes
                  (:instance ep-checked-inputs-key-shape
+                            (ec (a7-env-context (a7-req-nonce request)
+                                                 (nth 0 (a7-verifier-statements issuers request
+                                                         (a7-parse-presentation presentation issuers request))) p))
+                            (view (nth p (nth 1 (a7-verifier-statements issuers request
+                                                 (a7-parse-presentation presentation issuers request)))))
+                            (params (a7-pe-params (nth p (a7-req-plugins request))))
+                            (proof (nth p (nth 1 (a7-parse-presentation presentation issuers request))))
+                            (bits (ep-ecdsa-pop-check-request
+                                   (a7-cv-attribute (nth p (nth 1 (a7-verifier-statements issuers request
+                                                       (a7-parse-presentation presentation issuers request)))))
+                                   (a7-pe-params (nth p (a7-req-plugins request))))))))))
+
+(local
+ (defthm ep-checked-inputs-key-read-first
+   (let* ((inputs (ep-device-proof-inputs ec view params proof bits))
+          (decoded (nth 1 inputs))
+          (pr (nth 0 inputs))
+          (msg (nth 2 inputs)))
+     (implies (and (not (mm-failp inputs)) (not (mm-failp msg)))
+              (equal (ep-decode-logical-first (ep-logical-device-address msg pr)
+                                              (* 2 (ep-limbs-per-coordinate bits)) (nth 2 decoded))
+                     (ep-parsed-first pr))))
+   :rule-classes nil
+   :hints (("Goal"
+            :use (ep-device-proof-inputs-bound-message
+                  (:instance ep-decode-logical-first-of-checked-message
+                             (reps (nth 2 (nth 1 (ep-device-proof-inputs ec view params proof bits))))
+                             (b-c (nth 3 (nth 1 (ep-device-proof-inputs ec view params proof bits))))
+                             (b-f (nth 4 (nth 1 (ep-device-proof-inputs ec view params proof bits))))))
+            :in-theory (theory 'minimal-theory)))))
+
+;; Actual acceptance is enough to reconstruct the full first message using
+;; the same G1, Tom-256, and P-256 point readers as the verifier's wire parser.
+(defthm ep-accepted-device-logical-key-read-first
+  (let* ((answer (ep-verify-presentation registry issuers request presentation))
+         (pes (a7-req-plugins request))
+         (pe (nth p pes))
+         (parsed (a7-parse-presentation presentation issuers request))
+         (statements (a7-verifier-statements issuers request parsed))
+         (view (nth p (nth 1 statements)))
+         (bits (ep-ecdsa-pop-check-request (a7-cv-attribute view) (a7-pe-params pe)))
+         (inputs (ep-retained-device-inputs issuers request parsed p))
+         (key (ep-accepted-device-logical-key registry issuers request presentation p)))
+    (implies (and (not (mm-failp answer))
+                  (natp p) (< p (len pes))
+                  (equal (a7-pe-plugin-id pe) *a7-plugin-id-device-binding*))
+             (equal (ep-decode-logical-first key (* 2 (ep-limbs-per-coordinate bits))
+                                             (nth 2 (nth 1 inputs)))
+                    (ep-parsed-first (nth 0 inputs)))))
+  :rule-classes nil
+  :hints (("Goal"
+           :in-theory (union-theories (theory 'minimal-theory)
+                                      '(ep-accepted-device-logical-key ep-retained-device-inputs))
+           :use (ep-accepted-device-inputs-from-bytes
+                 (:instance ep-checked-inputs-key-read-first
                             (ec (a7-env-context (a7-req-nonce request)
                                                  (nth 0 (a7-verifier-statements issuers request
                                                          (a7-parse-presentation presentation issuers request))) p))

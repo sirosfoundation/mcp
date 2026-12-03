@@ -120,28 +120,204 @@ structure CredentialFields where
   committed : Octets
   points : Octets
 
-private def readCredentialFields (input : Octets) : Option CredentialFields := do
+structure CredentialReadback where
+  issuerPk : Octets
+  header : Octets
+  disclosed : Octets
+  core : CredentialFields
+
+structure EnvelopeReadback where
+  context : Octets
+  credentials : List Octets
+
+structure SelectedCredential where
+  context : Octets
+  credential : CredentialReadback
+
+/-- Read the values of the original framed A.7.1.7 fields. `header` and
+`disclosed` are the serialized field values, before any inner interpretation. -/
+def readCredentialFields (input : Octets) : Option CredentialReadback := do
   let rest ← readLabel (frameworkPrefix ++ "credential-statement") input
-  let (_, rest) ← field "issuer_pk" rest
-  let (_, rest) ← field "header" rest
+  let (issuerPk, rest) ← field "issuer_pk" rest
+  let (header, rest) ← field "header" rest
   let (width, rest) ← field "L" rest
   let schemaWidth ← fixedWord 2 width
-  let (_, rest) ← field "disclosed" rest
+  let (disclosed, rest) ← field "disclosed" rest
   let (committed, rest) ← field "committed" rest
   let points ← lastField "D" rest
-  pure ⟨schemaWidth, committed, points⟩
+  pure ⟨issuerPk, header, disclosed, ⟨schemaWidth, committed, points⟩⟩
 
-/-- Select the credential named by the request in the A.7.1.8 environment. -/
-def readCredential (credential : Nat) (env : Octets) : Option CredentialFields := do
+/-- Read the outer A.7.1.8 context and exactly the declared credential entries. -/
+def readEnvelope (env : Octets) : Option EnvelopeReadback := do
   let rest ← readLabel (frameworkPrefix ++ "envelope-statement") env
   let (protocol, rest) ← field "protocol" rest
   if protocol ≠ ascii frameworkId then none else
-  let (_, rest) ← field "ctx" rest
+  let (context, rest) ← field "ctx" rest
   let (count, rest) ← field "n_credentials" rest
   let count ← fixedWord 1 count
   let entries ← fields "credential" count rest
-  let c ← entries[credential]?
-  readCredentialFields c
+  pure ⟨context, entries⟩
+
+/-- Select the original credential frame at the request's zero-based index. -/
+def readSelectedCredential (credential : Nat) (env : Octets) : Option SelectedCredential := do
+  let outer ← readEnvelope env
+  let entry ← outer.credentials[credential]?
+  let inner ← readCredentialFields entry
+  pure ⟨outer.context, inner⟩
+
+/-- The existing core projection of the credential selected in the environment. -/
+def readCredential (credential : Nat) (env : Octets) : Option CredentialFields :=
+  (readSelectedCredential credential env).map (fun selected => selected.credential.core)
+
+theorem readSelectedCredential_origin {credential : Nat} {env : Octets}
+    {selected : SelectedCredential} (h : readSelectedCredential credential env = some selected) :
+    ∃ (outer : EnvelopeReadback) (entry : Octets),
+      readEnvelope env = some outer ∧ outer.context = selected.context ∧
+      outer.credentials[credential]? = some entry ∧
+      readCredentialFields entry = some selected.credential := by
+  obtain ⟨outer, hou, hs⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨entry, he, hs⟩ := Option.bind_eq_some_iff.mp hs
+  obtain ⟨inner, hi, hs⟩ := Option.bind_eq_some_iff.mp hs
+  cases Option.some.inj hs
+  exact ⟨outer, entry, hou, rfl, he, hi⟩
+
+theorem readCredential_selection {credential : Nat} {env : Octets} {core : CredentialFields}
+    (h : readCredential credential env = some core) :
+    ∃ selected, readSelectedCredential credential env = some selected ∧
+      selected.credential.core = core :=
+  Option.map_eq_some_iff.mp h
+
+private def frameUint : Nat → Nat → Octets
+  | 0, _ => []
+  | width + 1, n => frameUint width (n / 256) ++ [UInt8.ofNat n]
+
+private theorem frameUint_length (width n : Nat) : (frameUint width n).length = width := by
+  induction width generalizing n with
+  | zero => rfl
+  | succ width ih => simp [frameUint, ih]
+
+private theorem unsigned_frameUint (width n : Nat) (h : n < 256 ^ width) :
+    unsigned (frameUint width n) = n := by
+  induction width generalizing n with
+  | zero => have hn : n = 0 := by simpa using h
+            simp [frameUint, unsigned, hn]
+  | succ width ih =>
+      have hdiv : n / 256 < 256 ^ width :=
+        (Nat.div_lt_iff_lt_mul (by decide : 0 < 256)).mpr (by simpa [pow_succ] using h)
+      have hbyte : (UInt8.ofNat n).toNat = n % 256 := UInt8.toNat_ofNat
+      simp only [frameUint, unsigned, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      change 256 * unsigned (frameUint width (n / 256)) + (UInt8.ofNat n).toNat = n
+      rw [ih _ hdiv, hbyte]
+      omega
+
+private def framedLabel (name : String) : Octets :=
+  frameUint 1 (ascii name).length ++ ascii name
+
+private def framedField (name : String) (value : Octets) : Octets :=
+  framedLabel name ++ (frameUint 4 value.length ++ value)
+
+private theorem takeExactly_append (value rest : Octets) :
+    takeExactly value.length (value ++ rest) = some (value, rest) := by
+  simp [takeExactly]
+
+private theorem readWord_frameUint (width n : Nat) (rest : Octets) (h : n < 256 ^ width) :
+    readWord width (frameUint width n ++ rest) = some (n, rest) := by
+  have htake : takeExactly width (frameUint width n ++ rest) = some (frameUint width n, rest) := by
+    simpa only [frameUint_length] using takeExactly_append (frameUint width n) rest
+  simp [readWord, htake, unsigned_frameUint width n h]
+
+private theorem readVar_frameUint (width : Nat) (value rest : Octets)
+    (h : value.length < 256 ^ width) :
+    readVar width (frameUint width value.length ++ (value ++ rest)) = some (value, rest) := by
+  simp [readVar, readWord_frameUint width value.length _ h, takeExactly_append]
+
+private theorem readLabel_framed (name : String) (rest : Octets) (h : (ascii name).length < 256) :
+    readLabel name (framedLabel name ++ rest) = some rest := by
+  have hwidth : (ascii name).length < 256 ^ 1 := by simpa using h
+  simp [readLabel, framedLabel, List.append_assoc, readVar_frameUint 1 (ascii name) rest hwidth]
+
+private theorem field_framed (name : String) (value rest : Octets)
+    (hn : (ascii name).length < 256) (hv : value.length < 256 ^ 4) :
+    field name (framedField name value ++ rest) = some (value, rest) := by
+  simp [field, framedField, List.append_assoc, readLabel_framed name _ hn,
+    readVar_frameUint 4 value rest hv]
+
+private theorem lastField_framed (name : String) (value : Octets)
+    (hn : (ascii name).length < 256) (hv : value.length < 256 ^ 4) :
+    lastField name (framedField name value) = some value := by
+  simpa [lastField] using
+    congrArg (fun r : Option (Octets × Octets) => r.bind fun (v, tail) =>
+      if tail.isEmpty then some v else none) (field_framed name value [] hn hv)
+
+private theorem fixedWord_frameUint (width n : Nat) (h : n < 256 ^ width) :
+    fixedWord width (frameUint width n) = some n := by
+  simp [fixedWord, frameUint_length, unsigned_frameUint width n h]
+
+private theorem fields_framed (name : String) (entries : List Octets)
+    (hn : (ascii name).length < 256) (h : ∀ entry ∈ entries, entry.length < 256 ^ 4) :
+    fields name entries.length (entries.flatMap (framedField name)) = some entries := by
+  induction entries with
+  | nil => rfl
+  | cons first rest ih =>
+      have hfirst := h first (List.mem_cons_self)
+      have hrest := ih (fun entry he => h entry (List.mem_cons_of_mem _ he))
+      simp [fields, field_framed name first _ hn hfirst, hrest]
+
+/-- A.7.1.7 framing on already serialized public field values. Widths of
+    caller-supplied values are the side conditions of the readback lemma. -/
+def frameCredential (c : CredentialReadback) : Octets :=
+  framedLabel (frameworkPrefix ++ "credential-statement") ++
+  framedField "issuer_pk" c.issuerPk ++ framedField "header" c.header ++
+  framedField "L" (frameUint 2 c.core.schemaWidth) ++ framedField "disclosed" c.disclosed ++
+  framedField "committed" c.core.committed ++ framedField "D" c.core.points
+
+/-- A.7.1.8 framing on a raw request context and serialized credential frames. -/
+def frameEnvelope (outer : EnvelopeReadback) : Octets :=
+  framedLabel (frameworkPrefix ++ "envelope-statement") ++
+  framedField "protocol" (ascii frameworkId) ++ framedField "ctx" outer.context ++
+  framedField "n_credentials" (frameUint 1 outer.credentials.length) ++
+  outer.credentials.flatMap (framedField "credential")
+
+theorem readCredentialFields_frame (c : CredentialReadback)
+    (hwidth : c.core.schemaWidth < 256 ^ 2)
+    (hpk : c.issuerPk.length < 256 ^ 4) (hheader : c.header.length < 256 ^ 4)
+    (hdisclosed : c.disclosed.length < 256 ^ 4) (hcommitted : c.core.committed.length < 256 ^ 4)
+    (hpoints : c.core.points.length < 256 ^ 4) :
+    readCredentialFields (frameCredential c) = some c := by
+  have hL : (frameUint 2 c.core.schemaWidth).length < 256 ^ 4 := by
+    rw [frameUint_length]
+    decide
+  simp [readCredentialFields, frameCredential, List.append_assoc,
+    readLabel_framed (frameworkPrefix ++ "credential-statement") _ (by decide),
+    field_framed "issuer_pk" _ _ (by decide) hpk, field_framed "header" _ _ (by decide) hheader,
+    field_framed "L" _ _ (by decide) hL, fixedWord_frameUint 2 _ hwidth,
+    field_framed "disclosed" _ _ (by decide) hdisclosed,
+    field_framed "committed" _ _ (by decide) hcommitted, lastField_framed "D" _ (by decide) hpoints]
+
+theorem readEnvelope_frame (outer : EnvelopeReadback)
+    (hcount : outer.credentials.length < 256)
+    (hcontext : outer.context.length < 256 ^ 4)
+    (hentries : ∀ entry ∈ outer.credentials, entry.length < 256 ^ 4) :
+    readEnvelope (frameEnvelope outer) = some outer := by
+  have hcountWord : (frameUint 1 outer.credentials.length).length < 256 ^ 4 := by
+    rw [frameUint_length]
+    decide
+  have hc : outer.credentials.length < 256 ^ 1 := by simpa using hcount
+  simp [readEnvelope, frameEnvelope, List.append_assoc,
+    readLabel_framed (frameworkPrefix ++ "envelope-statement") _ (by decide),
+    field_framed "protocol" _ _ (by decide) (by decide : (ascii frameworkId).length < 256 ^ 4),
+    field_framed "ctx" _ _ (by decide) hcontext,
+    field_framed "n_credentials" _ _ (by decide) hcountWord, fixedWord_frameUint 1 _ hc,
+    fields_framed "credential" _ (by decide) hentries]
+
+/-- For any registered credential selector, the framed outer context and the
+    issuer key, header, and disclosures of that entry are recovered together. -/
+theorem readSelectedCredential_frame {k : Nat} {outer : EnvelopeReadback}
+    {c : CredentialReadback} (hentry : outer.credentials[k]? = some (frameCredential c))
+    (houter : readEnvelope (frameEnvelope outer) = some outer)
+    (hinner : readCredentialFields (frameCredential c) = some c) :
+    readSelectedCredential k (frameEnvelope outer) = some ⟨outer.context, c⟩ := by
+  simp [readSelectedCredential, houter, hentry, hinner]
 
 private def exactVector {α : Type} (size : Nat) (values : List α) : Option (Fin size → α) :=
   if h : values.length = size then some fun i => values[i.val]'(h ▸ i.isLt) else none
@@ -344,6 +520,19 @@ theorem readParsedMessage_provenance {G1 Tom : Type} {limbs coreCount schemaWidt
     exact hv
   · cases heq
 
+/-- The context and selected credential fields belong to the same environment
+    whose core commitments were accepted by `readParsedMessage`. -/
+theorem readParsedMessage_selectedCredential {G1 Tom : Type} {limbs coreCount schemaWidth : Nat}
+    {request : RegisteredRequest limbs coreCount schemaWidth}
+    {decodeG1 : ByteArray → Option G1} {decodeTom : ByteArray → Option Tom}
+    {msg : ByteArray} {parsed : ParsedMessage G1 Tom request}
+    (h : readParsedMessage request decodeG1 decodeTom msg = some parsed) :
+    ∃ selected, readSelectedCredential request.credentialIndex parsed.fields.env = some selected ∧
+      readCore decodeG1 schemaWidth coreCount selected.credential.core = some parsed.core := by
+  obtain ⟨_, ⟨core, hselect, hcore⟩, _⟩ := readParsedMessage_provenance h
+  obtain ⟨selected, hselected, heq⟩ := readCredential_selection hselect
+  exact ⟨selected, hselected, heq ▸ hcore⟩
+
 def ParsedMessage.deviceMessage {G1 Tom : Type} {limbs coreCount schemaWidth : Nat}
     {request : RegisteredRequest limbs coreCount schemaWidth} (parsed : ParsedMessage G1 Tom request) :
     DecodedDeviceMessage G1 Tom limbs coreCount :=
@@ -420,6 +609,18 @@ theorem retainedStatement (s : (C).Stmt) :
       split at h
       · exact (Option.some.inj h).symm
       · cases h
+
+/-- Read the outer context and selected credential of a canonical statement
+    retained by the verifier. These fields come from its decoded `env`. -/
+theorem retainedStatement_selectedCredential (s : (C).Stmt) :
+    ∃ parsed selected, readParsedMessage request decodeG1 decodeTom s.val = some parsed ∧
+      readSelectedCredential request.credentialIndex
+        (octets (DeviceCanonicalCodecs.Stmt.decoded C s).env) = some selected ∧
+      readCore decodeG1 schemaWidth coreCount selected.credential.core = some parsed.core := by
+  obtain ⟨parsed, hp, hd⟩ := retainedStatement request nonce decodeG1 decodeTom readTail s
+  obtain ⟨selected, hs, hc⟩ := readParsedMessage_selectedCredential hp
+  refine ⟨parsed, selected, hp, ?_, hc⟩
+  simpa [hd, ParsedMessage.deviceMessage, bytes, octets] using hs
 
 /-- Checked parser output gives the three device-side equalities needed by
     canonical wiring and pre-nonce authentication. The core side reads the

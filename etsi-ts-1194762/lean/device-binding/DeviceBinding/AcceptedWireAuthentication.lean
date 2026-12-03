@@ -85,6 +85,29 @@ theorem WirePorts.verifierReads (p : WirePorts I pg cfg request nonce g1 tom Out
       v.device.response o = eph.responses :=
   retainEPH_binding (p.wire o).parsed
 
+/-- Read the outer context and selected credential from the same retained
+    statement used by both the device and core verifier ports. -/
+theorem WirePorts.verifierReadsCredential (p : WirePorts I pg cfg request nonce g1 tom Out)
+    (o : Out) :
+    let v := p.retained.verifier
+    let s := v.device.statement o
+    ∃ parsed selected, readParsedMessage request g1 tom s.val = some parsed ∧
+      readSelectedCredential request.credentialIndex
+        (octets (DeviceCanonicalCodecs.Stmt.decoded v.codec s).env) = some selected ∧
+      readCore g1 L coreCount selected.credential.core = some parsed.core ∧
+      v.core.commitments ((v.scalar 0).statement o) = parsed.coreCommitments := by
+  let s := p.statement ((p.scalar 0).statement o)
+  have hr := retainedStatement_selectedCredential request nonce g1 tom
+    (readBindingTail readP256Compressed g1 tom) s
+  obtain ⟨parsed, selected, hparse, hselect, hcore⟩ := hr
+  refine ⟨parsed, selected, hparse, hselect, hcore, ?_⟩
+  let found := parsedStatement request nonce g1 tom (readBindingTail readP256Compressed g1 tom) s
+  have hfound : readParsedMessage request g1 tom s.val = some found :=
+    (retainedStatement request nonce g1 tom (readBindingTail readP256Compressed g1 tom) s).choose_spec.1
+  have heq : found = parsed := Option.some.inj (hfound.symm.trans hparse)
+  change found.coreCommitments = parsed.coreCommitments
+  rw [heq]
+
 private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
 variable [AddCommGroup Tom] [Module TomScalar Tom] [DecidableEq G1] [DecidableEq Tom] [SampleableType Nonce]
 

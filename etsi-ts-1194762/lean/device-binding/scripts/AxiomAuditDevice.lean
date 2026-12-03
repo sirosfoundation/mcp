@@ -137,9 +137,16 @@ open Lean Elab Command
 #print axioms DeviceBinding.PrimitiveDeviceReplies.project_padded
 
 #print axioms DeviceBinding.AcceptedTranscript.readCore_provenance
+#print axioms DeviceBinding.AcceptedTranscript.readSelectedCredential_origin
+#print axioms DeviceBinding.AcceptedTranscript.readCredential_selection
+#print axioms DeviceBinding.AcceptedTranscript.readCredentialFields_frame
+#print axioms DeviceBinding.AcceptedTranscript.readEnvelope_frame
+#print axioms DeviceBinding.AcceptedTranscript.readSelectedCredential_frame
 #print axioms DeviceBinding.AcceptedTranscript.readParsedMessage_provenance
+#print axioms DeviceBinding.AcceptedTranscript.readParsedMessage_selectedCredential
 #print axioms DeviceBinding.AcceptedTranscript.requestLayout_spec
 #print axioms DeviceBinding.AcceptedTranscript.retainedStatement_wiring
+#print axioms DeviceBinding.AcceptedTranscript.retainedStatement_selectedCredential
 #print axioms DeviceBinding.AcceptedTranscript.preNonceVerifier_nonce
 #print axioms DeviceBinding.AcceptedTranscript.preNonceVerifier_positions
 #print axioms DeviceBinding.AcceptedTranscript.preNonceVerifier_coreDecoded
@@ -159,6 +166,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.retainEPH_binding
 #print axioms DeviceBinding.AcceptedTranscript.checkEPH_complete
 #print axioms DeviceBinding.AcceptedTranscript.WirePorts.verifierReads
+#print axioms DeviceBinding.AcceptedTranscript.WirePorts.verifierReadsCredential
 #print axioms DeviceBinding.AcceptedTranscript.parsedWireSharedDeviceAuthentication
 #print axioms DeviceBinding.AcceptedTranscript.parsedWireLiveCredentialAuthentication
 #print axioms DeviceBinding.AcceptedTranscript.RegisteredRequest.deviceRegistration

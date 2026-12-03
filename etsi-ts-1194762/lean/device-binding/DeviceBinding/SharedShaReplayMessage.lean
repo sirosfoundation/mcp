@@ -64,6 +64,17 @@ theorem deviceMessage_final_cached (targets : TargetKey → Word48) (physical : 
     AlignedCandidateDigest targets physical (deviceMessageAddress statement nonce holderNonce, signature) table log :=
   fun _ => fixedTargetSha_cached _ _ _ _ _ (deviceMessage_not_b0 _ _ _) held
 
+/-- A signing message from the logged prefix has its immutable digest in
+any extension of the corresponding raw snapshot. For a direct-address
+message, that read is the exact step required by reachable agreement. -/
+theorem priorSigningRead_cached (classify : B0Classifier) (targets : TargetKey → Word48)
+    (physical : ByteArray → BindingDigest) (before fork : Cache) (log : SigningLog)
+    (msg : ByteArray) (sig : Signing.Signature P256Scalar)
+    (once : (msg, sig) ∈ log) (held : SigningLogHeld physical before log)
+    (preserve : Extends before fork) (unmarked : classify msg = none) :
+    fixedTargetSha classify targets msg fork = pure (some (physical msg), fork) :=
+  fixedTargetSha_cached _ _ _ _ _ unmarked (preserve msg _ (held (msg, sig) once))
+
 /-- An arbitrary-byte signing call can reach an unmarked cached message whose
 virtual digest differs from the immutable digest. Such a node fails the
 reachable agreement check, independently of its continuation. -/
@@ -78,5 +89,18 @@ theorem signingDisagreement_fails {A : Type} (classify : B0Classifier) (targets 
   have hd := h.1
   rw [fixedTargetSha_cached classify targets msg table digest unmarked held] at hd
   exact different (Option.some.inj (congrArg Prod.fst ((OracleComp.pure_inj _ _).mp hd)))
+
+/-- Binding addresses are valid byte-signer arguments. If such a cell is
+changed by the virtual fork, forwarding a call at those bytes requires a
+separate agreement argument. -/
+theorem bindingSigningDisagreement_fails {A : Type} (targets : TargetKey → Word48)
+    (physical : ByteArray → BindingDigest) (secret : P256Scalar) (digest virtual : BindingDigest)
+    (tail : DeviceBindingTailBytes) (next : Option (Signing.Signature P256Scalar) → OracleComp PublicPhysical A)
+    (terminal : A → Cache → SigningLog → Prop) (table : Cache) (log : SigningLog)
+    (held : table (bindingAddress digest tail) = some virtual)
+    (different : virtual ≠ physical (bindingAddress digest tail)) :
+    ¬ ReachableSignerAgreement readAuthenticationB0 targets physical secret terminal
+      ((PublicPhysical.query (.inl (.inr (bindingAddress digest tail))) : OracleComp PublicPhysical _) >>= next) table log :=
+  signingDisagreement_fails _ _ _ _ _ _ _ _ _ _ (binding_not_xmd digest tail) held different
 
 end DeviceBinding.SharedShaReplay

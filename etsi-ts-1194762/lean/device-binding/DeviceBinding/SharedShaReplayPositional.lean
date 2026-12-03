@@ -1,7 +1,6 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
-import DeviceBinding.SharedShaReplayAgreement
-import DeviceBinding.SharedShaReplayNative
+import DeviceBinding.SharedShaReplayFusion
 import DeviceBinding.InnerDigestNativeReplay
 
 namespace DeviceBinding.SharedShaReplay
@@ -131,6 +130,26 @@ theorem registeredPositional_accepts (k : I.K) (schemaWidth : Nat) (nonce : Byte
   exact (registeredScore_eq_setting (profile := profile) pg v GT HT valid k schemaWidth nonce obs log
     answers hScalar hDevice).symm
 
+/-- A replay child is checked at the same selected position as its original.
+When its observed native reply matches the answer installed at that position,
+the scheduler's child check equals the native verifier's slot check. -/
+theorem registeredPositional_child_accepts (k : I.K) (schemaWidth : Nat) (nonce : ByteArray)
+    (obs : InnerDigestNative.Observation Out limbs cfg.reps) (log : SigningLog) (q : Nat)
+    (run : PositionOutput(q)) (answers : Fin 4 → Challenge) (slot : Fin 4) (position : Fin (q + 4))
+    (challenge : Challenge) (nativeReply : Nat ⊕ DeviceAnswer profile limbs cfg.reps cfg.bc)
+    (hOutput : run.out = ((obs.output, answers), log)) (hPosition : run.idx slot = some position)
+    (hAnswer : answers slot = challenge)
+    (hReply : mixedReply (keys v.codec v.scalar v.device slot obs.output) challenge = nativeReply) :
+    (decide (run.idx slot = some position) &&
+      verRun (positionalScene (profile := profile) pg GT HT v k schemaWidth nonce obs.inner) slot run challenge) =
+      nativeCheckAt (profile := profile) v.codec v.scalar v.device p256_order_annihilates
+        (digestHash obs.inner) pg GT HT slot obs.output nativeReply := by
+  classical
+  have positionOK : decide (run.idx slot = some position) = true := decide_eq_true hPosition
+  rw [positionOK, Bool.true_and, verRun, hOutput, ← hReply, ← hAnswer]
+  exact setting_accepts_at (profile := profile) v.codec v.scalar v.device p256_order_annihilates
+    (digestHash obs.inner) pg GT HT v.ok slot obs.output answers
+
 /-- On this genuine positional client, agreement on actual reachable signing
 snapshots transports the complete physical target trial, including the full
 chronological log, to the virtual SHA signer score. -/
@@ -149,5 +168,25 @@ theorem registeredPositionalStrong_agrees (k : I.K) (schemaWidth : Nat) (nonce :
   dsimp only
   rw [← targetStrongTrial_eq]
   exact targetStrongTrial_agrees _ _ _ _ _ _ _ h
+
+/-- The named immutable ECDSA trial agrees with the closed programmed score
+for this actual four-slot callback under reachable signer and target-digest
+agreement. Position selection and per-slot raw reply correspondence are the
+separate base and replay-child lemmas. -/
+theorem registeredPositionalStrong_closed (k : I.K) (schemaWidth : Nat) (nonce : ByteArray)
+    (P : RegisteredPositionalProver profile limbs cfg Out) (q fuel : Nat)
+    (targets : TargetKey → Word48) (physicalSha : ByteArray → BindingDigest)
+    (shake : ByteArray → Prefix128) (fallback : ByteArray) (table : Cache) (secret : P256Scalar)
+    (h : let client := registeredPositionalClient (profile := profile) pg GT HT v k schemaWidth nonce P q fuel
+      ReachableSignerAgreement readAuthenticationB0 targets physicalSha secret (AlignedCandidateDigest targets physicalSha)
+        (externalLateAdversary shake client fallback (secret • p256Generator)) table []) :
+    let client := registeredPositionalClient (profile := profile) pg GT HT v k schemaWidth nonce P q fuel
+    Signing.strongForgeTrial p256XModOrder p256Generator (InnerDigestSigning.p256Representative ∘ physicalSha)
+      (fixedTargetSigningAdversary targets shake client fallback table) secret =ᵈ
+      (fun z => z.1.getD false) <$> simulateQ (Signing.Table.fixed targets)
+        (targetClient readAuthenticationB0 (strongProgram secret shake client fallback) table) := by
+  dsimp only
+  rw [← targetStrongTrial_eq]
+  exact targetStrongTrial_closed _ _ _ _ _ _ _ h
 
 end DeviceBinding.SharedShaReplay

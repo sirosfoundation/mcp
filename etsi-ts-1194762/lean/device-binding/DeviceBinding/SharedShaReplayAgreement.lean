@@ -318,6 +318,86 @@ theorem immutableTargetRun_terminal {A : Type} (classify : B0Classifier) (target
       · simp at hr
       · exact ih digest table' log (h digest table' hc) hr
 
+/-- Each original byte message in the physical log has its immutable digest
+held in the virtual SHA snapshot. -/
+def SigningLogHeld (physicalSha : ByteArray → BindingDigest) (table : Cache) (log : SigningLog) : Prop :=
+  ∀ entry ∈ log, table entry.1 = some (physicalSha entry.1)
+
+/-- Along successful actual callbacks, a monotone raw target step and
+reachable signer agreement carry the byte-digest witnesses for every
+physical signature into the returned snapshot. Restoring a fork to a
+previous snapshot preserves this property for that snapshot's prefix log. -/
+theorem immutableTargetRun_logHeld {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
+    (physicalSha : ByteArray → BindingDigest) (secret : P256Scalar) (terminal : A → Cache → SigningLog → Prop)
+    (P : OracleComp PublicPhysical A) (table : Cache) (log : SigningLog)
+    (h : ReachableSignerAgreement classify targets physicalSha secret terminal P table log)
+    (hLog : SigningLogHeld physicalSha table log) (out : A) (last : Cache) (finalLog : SigningLog)
+    (hs : ((some out, last), finalLog) ∈ support (immutableTargetRun classify targets physicalSha secret P table log)) :
+    SigningLogHeld physicalSha last finalLog := by
+  induction P using OracleComp.inductionOn generalizing table log with
+  | pure _ =>
+    simp only [immutable_pure, support_pure, Set.mem_singleton_iff, Prod.mk.injEq, Option.some.injEq] at hs
+    rcases hs with ⟨⟨_, rfl⟩, rfl⟩
+    exact hLog
+  | query_bind t next ih =>
+    rcases t with (n | msg) | key
+    · rw [immutable_coin, mem_support_bind_iff] at hs
+      obtain ⟨coin, hc, hr⟩ := hs
+      exact ih coin table log (h coin hc) hLog hr
+    · rw [immutable_sign, mem_support_bind_iff] at hs
+      obtain ⟨reply, hc, hr⟩ := hs
+      have hRead : (some (physicalSha msg), table) ∈ support (fixedTargetSha classify targets msg table) := by
+        rw [h.1]
+        simp
+      have hCell := (targetClient_read_cell classify targets msg table (physicalSha msg) table hRead).2
+      have hAppend : SigningLogHeld physicalSha table (appendReply log msg reply) := by
+        intro entry member
+        cases reply with
+        | none => exact hLog entry member
+        | some signature =>
+          rcases List.mem_append.mp member with found | found
+          · exact hLog entry found
+          · have he : entry = (msg, signature) := List.mem_singleton.mp found
+            subst entry
+            exact hCell
+      exact ih reply table (appendReply log msg reply) (h.2 reply hc) hAppend hr
+    · rw [immutable_sha, mem_support_bind_iff] at hs
+      obtain ⟨⟨(_ | digest), table'⟩, hc, hr⟩ := hs
+      · simp at hr
+      · have hall := (targetClient_read_cell classify targets key table digest table' hc).1
+        exact ih digest table' log (h digest table' hc)
+          (fun entry member => hall entry.1 _ (hLog entry member)) hr
+
+def outsideHeldSigning (classify : B0Classifier) (physicalSha : ByteArray → BindingDigest)
+    (before : Cache) : PublicPhysical.Domain → Bool
+  | .inl (.inr msg) => decide (classify msg ≠ none ∨ before msg ≠ some (physicalSha msg))
+  | _ => false
+
+/-- A replay that signs only direct-address messages held in a common
+pre-fork cache satisfies the adaptive signing part of the invariant. Later
+public lookups extend the cache even when their addresses depend on replies. -/
+theorem reachableSignerAgreement_prefilled {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
+    (physicalSha : ByteArray → BindingDigest) (secret : P256Scalar) (P : OracleComp PublicPhysical A)
+    (before table : Cache) (log : SigningLog) (kept : Extends before table)
+    (budget : IsQueryBoundP P (fun t => outsideHeldSigning classify physicalSha before t = true) 0) :
+    ReachableSignerAgreement classify targets physicalSha secret (fun _ _ _ => True) P table log := by
+  induction P using OracleComp.inductionOn generalizing table log with
+  | pure _ => exact True.intro
+  | query_bind t next ih =>
+    rw [isQueryBoundP_query_bind_iff] at budget
+    have hnext (x : PublicPhysical.Range t) :
+        IsQueryBoundP (next x) (fun u => outsideHeldSigning classify physicalSha before u = true) 0 := by
+      simpa only [Nat.zero_sub, ite_self] using budget.2 x
+    rcases t with (n | msg) | key
+    · exact fun coin _ => ih coin table log kept (hnext coin)
+    · have good : classify msg = none ∧ before msg = some (physicalSha msg) := by
+        simpa [outsideHeldSigning] using budget.1.resolve_right (Nat.not_lt_zero 0)
+      exact ⟨fixedTargetSha_cached _ _ _ _ _ good.1 (kept msg _ good.2),
+        fun reply _ => ih reply table (appendReply log msg reply) kept (hnext reply)⟩
+    · intro digest table' hc
+      have hStep := (targetClient_read_cell classify targets key table digest table' hc).1
+      exact ih digest table' log (fun k value hv => hStep k value (kept k value hv)) (hnext digest)
+
 section Registered
 
 variable {G1 Tom Out : Type} {limbs coreCount L : Nat} {profile : Profile} {cfg : TransferConfig}

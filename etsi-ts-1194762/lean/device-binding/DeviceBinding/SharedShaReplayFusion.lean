@@ -5,7 +5,7 @@ import DeviceBinding.SharedShaReplayNative
 
 namespace DeviceBinding.SharedShaReplay
 
-open OracleComp OracleSpec SharedShaXmd
+open OracleComp OracleSpec SharedShaXmd Socket CanonicalFourSlot
 
 set_option exponentiation.threshold 1024
 set_option maxRecDepth 3500
@@ -162,5 +162,107 @@ theorem immutableTargetRun_compiler_agrees {A : Type} (classify : B0Classifier) 
       simulateQ (Signing.Table.fixed targets) (targetClient classify (lowerRaw (compileMarked secret shake P log)) table) := by
   rw [← byteSigningProgram_lowerExternal, ← virtualTargetRun_fusion]
   exact (immutableTargetRun_agrees _ _ _ _ _ _ _ _ h).map successfulTargetOutcome
+
+section Registered
+
+variable {G1 Tom Out : Type} {limbs coreCount L : Nat} {profile : Profile} {cfg : TransferConfig}
+variable [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom]
+variable {I : Issuer BLSScalar G1 L} (pg : PedGens G1)
+variable (v : PreNonceVerifier G1 Tom Out limbs coreCount L cfg I pg)
+
+/-- Compare the immutable signer directly to the audited target compiler for
+the original registered byte verifier. The success event scores the exact
+original observation and the actual original physical log. -/
+theorem targetRegisteredOriginal_closed (GT HT : Tom) (valid : cfg.Valid) (parsed : ParsedBindingTail pg v)
+    (k : I.K) (schemaWidth : Nat) (nonce : ByteArray) (targets : TargetKey → Word48)
+    (physicalSha : ByteArray → BindingDigest) (secret : P256Scalar) (shake : ByteArray → Prefix128)
+    (P : OracleComp (InnerDigestNative.Source limbs cfg.reps) Out) (table : Cache)
+    (h : ReachableSignerAgreement readAuthenticationB0 targets physicalSha secret (fun _ _ _ => True)
+      (lowerExternal shake (registeredPass (profile := profile) pg v parsed P)) table []) :
+    let pass := registeredPass (profile := profile) pg v parsed P
+    let score := fun result => targetRegisteredScore (profile := profile) pg v GT HT valid k schemaWidth nonce result = true
+    let scored := fun result : Option (InnerDigestNative.Observation Out limbs cfg.reps × SigningLog) × Cache =>
+      result.1.elim false (registeredScore (profile := profile) pg v GT HT valid k schemaWidth nonce) = true
+    Pr{let z ← immutableTargetRun readAuthenticationB0 targets physicalSha secret (lowerExternal shake pass) table []}[score z] =
+      Pr{let z ← simulateQ (Signing.Table.fixed targets) (targetClient readAuthenticationB0
+        (lowerRaw (compileMarked secret shake pass [])) table)}[scored z] := by
+  dsimp only
+  rw [← (immutableTargetRun_compiler_agrees _ _ _ _ _ _ _ _ _ h).prEvent_eq _]
+  rw [prEvent_map]
+  apply prEvent_congr
+  rintro ⟨⟨(_ | obs), table⟩, log⟩ <;> rfl
+
+end Registered
+
+private theorem byteProgram_lateAdv (secret : P256Scalar) (shake : ByteArray → Prefix128)
+    (client : ReplayClient) (fallback : ByteArray) :
+    byteSigningProgram secret (externalLateAdversary shake client fallback (secret • p256Generator)) [] = (do
+      let Q := secret • p256Generator
+      let ((target, state), originalLog) ← lowerRaw (compileMarked secret shake (client.original Q) [])
+      let (signature, allLog) ← lowerRaw (compileMarked secret shake (client.replays Q state) originalLog)
+      pure (Signing.lateSignatureOutput fallback target signature, allLog)) := by
+  simp only [externalLateAdversary, byteProgram_bind, byteSigningProgram_lowerExternal]
+  rfl
+
+open Classical in
+private noncomputable def strongByteScore (secret : P256Scalar) (z : TargetCandidate × SigningLog) : OracleComp Raw Bool := do
+  let word ← raw z.1.1
+  pure (decide (Signing.StrongWin p256XModOrder p256Generator (secret • p256Generator)
+    (fun _ => InnerDigestSigning.p256Representative word) z.2 z.1.1 z.1.2))
+
+theorem strongProgram_via_byte (secret : P256Scalar) (shake : ByteArray → Prefix128)
+    (client : ReplayClient) (fallback : ByteArray) :
+    strongProgram secret shake client fallback =
+      byteSigningProgram secret (externalLateAdversary shake client fallback (secret • p256Generator)) [] >>=
+        strongByteScore secret := by
+  simp only [strongProgram, lateProgram, byteProgram_lateAdv, strongByteScore, bind_assoc, pure_bind]
+
+private noncomputable def targetStrongTail (targets : TargetKey → Word48) (secret : P256Scalar) :
+    Option (TargetCandidate × SigningLog) × Cache → ProbComp (Option Bool × Cache)
+  | (none, c) => pure (none, c)
+  | (some candidate, c) => simulateQ (Signing.Table.fixed targets)
+      (targetClient readAuthenticationB0 (strongByteScore secret candidate) c)
+
+private theorem virtualScore_eq_target (targets : TargetKey → Word48) (secret : P256Scalar)
+    (z : TargetOutcome TargetCandidate) :
+    virtualTargetScore targets secret z =ᵈ
+      (fun r => r.1.getD false) <$> targetStrongTail targets secret (successfulTargetOutcome z) := by
+  classical
+  rcases z with ⟨⟨(_ | ⟨msg, signature⟩), table⟩, log⟩
+  · rfl
+  · simp only [successfulTargetOutcome, Option.map_some, targetStrongTail, strongByteScore, targetClient_bind,
+      simulateQ_bind, map_bind]
+    by_cases h : signature.1 = 0
+    · rw [virtualTargetScore, ite_eq_left h]
+      refine (EvalDistEq.bind_const (fixedTargetSha readAuthenticationB0 targets msg table) (pure false)).symm.trans ?_
+      apply EvalDistEq.bind_right
+      intro reply
+      rcases reply with ⟨(_ | word), next⟩
+      · rfl
+      · simp [targetClient, Signing.StrongWin, SignatureValid, h]
+        rfl
+    · rw [virtualTargetScore, ite_eq_right h]
+      apply EvalDistEq.bind_right
+      intro reply
+      rcases reply with ⟨(_ | word), next⟩ <;> rfl
+
+/-- The conditional immutable byte-signer trial has exactly the closed
+programmed strong score. It uses the actual complete callback and the same
+final accepted-message digest, with simulator refusals read as losses. -/
+theorem targetStrongTrial_closed (targets : TargetKey → Word48) (physicalSha : ByteArray → BindingDigest)
+    (shake : ByteArray → Prefix128) (client : ReplayClient) (fallback : ByteArray) (table : Cache)
+    (secret : P256Scalar)
+    (h : ReachableSignerAgreement readAuthenticationB0 targets physicalSha secret (AlignedCandidateDigest targets physicalSha)
+      (externalLateAdversary shake client fallback (secret • p256Generator)) table []) :
+    targetStrongTrial targets physicalSha shake client fallback table secret =ᵈ
+      (fun z => z.1.getD false) <$> simulateQ (Signing.Table.fixed targets)
+        (targetClient readAuthenticationB0 (strongProgram secret shake client fallback) table) := by
+  refine (targetStrongTrial_agrees targets physicalSha shake client fallback table secret h).trans ?_
+  rw [strongProgram_via_byte, targetClient_bind, simulateQ_bind, ← virtualTargetRun_fusion, bind_map_left, map_bind]
+  apply EvalDistEq.bind_right
+  intro z
+  have hr := virtualScore_eq_target targets secret z
+  rcases z with ⟨⟨(_ | candidate), snapshot⟩, log⟩ <;>
+    simpa only [targetStrongTail, successfulTargetOutcome, Option.map_none, Option.map_some, simulateQ_pure] using hr
 
 end DeviceBinding.SharedShaReplay

@@ -266,6 +266,17 @@ failed paths and observable timing require additional correspondence.
 [Holder comparison theorems](DeviceBinding/BbsDevicePresentationPrivacy.lean)
 [48-octet theorem](DeviceBinding/BbsDeviceWordPrivacy.lean)
 
+The uncapped full-vector holder comparison adds one signature cutoff tail
+per holder to that 48-octet bound. Each retry premise is used only after
+the earlier stages succeed. In the BBS-date-device comparison an earlier
+BBS or date failure skips the signer as in the original sequential model.
+The reference digest is fixed, and each reached Tom state must permit a
+successful attempt under the raw signing policy. The laws cover the
+returned or failed proof and modeled oracle state, with no retry count or
+elapsed time in the observation.
+[Uncapped 48-octet comparison](DeviceBinding/BbsDeviceWordPrivacy.lean)
+[Sequential holder laws](DeviceBinding/SharedCorePresentationPrivacy.lean)
+
 ## Reproduce the Lean audit
 
 Run these commands from this package directory with the pinned Lean toolchain.

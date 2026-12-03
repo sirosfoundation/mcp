@@ -254,6 +254,41 @@ theorem bbsDevice48octets_tv {Observed : Type} [MeasurableSpace Observed]
   refine (measureETVDist_triangle _ (realWithDevice P hb enc (ideal wr) dr observe) _).trans (add_le_add ?_ hRight)
   exact (measureETVDist_triangle _ (realWithDevice P hb enc (ideal wl) dl observe) _).trans (add_le_add hLeft hmid)
 
+set_option exponentiation.threshold 512 in
+/-- The complete 48-octet BBS and device comparison with the actual
+fresh-salt signer on both sides. Failed core states still skip the signer.
+Each world contributes its own cutoff tail only where it calls the device. -/
+theorem bbsDevice48octets_eventual_tv {Observed : Type} [MeasurableSpace Observed]
+    (s : Statement BLSScalar G1 G₂ hidden count) (x : BLSScalar)
+    (wl wr : BbsVectorPrivacy.Witness BLSScalar G1 hidden count)
+    (hwl : Issued s x wl) (hwr : Issued s x wr)
+    (cyclic : ∀ y : Nonzero G1, Function.Bijective (fun r : BLSScalar => r • y.val))
+    (hY : s.pedersen.Y1 ≠ 0) (coreAddress : (Fin count → G1) → Announcements G1 count → H)
+    (coreCache : Socket.Cache H BLSScalar)
+    (ctx : BbsState (G1 := G1) (H := H) (hidden := hidden) (count := count) → Context G1 Tom cfg)
+    (deviceCache : ∀ a, DeviceCache (ctx a) DeviceAddress) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom DeviceAddress)
+    (dl dr : ∀ a, SharedBitLocalPrivacy.Witness (ctx a)) (q : Nat)
+    (hl : AdmittedHolder (beforeDeviceAfterCore ctx deviceCache) (corePrefix s wl coreAddress coreCache) dl q)
+    (hr : AdmittedHolder (beforeDeviceAfterCore ctx deviceCache) (corePrefix s wr coreAddress coreCache) dr q)
+    (observe : ∀ a, Option (Output G1 Tom DeviceAddress cfg (ctx a).stmt.commitments.length) → ProbComp Observed)
+    (loss : ℝ≥0∞) (hLoss : ∀ a, coreAccepted a = true →
+      rootLoss (ctx a) q + ((ctx a).cap * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) +
+        128 * (2 / ((p256Order - 1 : Nat) : ℝ≥0∞))) ≤ loss) :
+    let run (w : BbsVectorPrivacy.Witness BLSScalar G1 hidden count) :=
+      coreWordRun (ZMod.finEquiv blsOrder).toEquiv (Socket.wordResidue <$> ($ᵗ Fin (2 ^ 384))) s w coreAddress coreCache
+    let bias := scalarBudget hidden count * (2 ^ 128 : ℝ≥0∞)⁻¹
+    let P := beforeDeviceAfterCore ctx deviceCache
+    ∀ (tailL tailR : ℝ≥0∞), HolderRetryBound P (run wl) dl tailL → HolderRetryBound P (run wr) dr tailR →
+      (realWithEventualDevice P hb enc (run wl) dl observe).statEDist
+        (realWithEventualDevice P hb enc (run wr) dr observe) ≤
+        tailL + (bias + (loss + loss) + bias) + tailR := by
+  dsimp only
+  intro tailL tailR retryL retryR
+  exact eventual_holders_tv_of_capped (beforeDeviceAfterCore ctx deviceCache) hb enc _ _ dl dr observe
+    tailL _ tailR retryL retryR
+    (bbsDevice48octets_tv s x wl wr hwl hwr cyclic hY coreAddress coreCache ctx deviceCache hb enc dl dr q
+      hl hr observe loss hLoss)
+
 end Composition
 
 end DeviceBinding.BbsDeviceWordPrivacy

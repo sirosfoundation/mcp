@@ -199,6 +199,42 @@ theorem bbsDateDevice_tv {Observed : Type} [MeasurableSpace Observed]
       rw [Socket.measureETVDist_congr hre EvalDistEq.rfl, measureETVDist_self])
   simpa only [add_zero] using h
 
+/-- Retain the selected date step and its exact-law premise while running
+the actual fresh-salt signer on each reached device entry. An earlier BBS or
+date failure leaves the device uncalled. -/
+theorem bbsDateDevice_eventual_tv {Observed : Type} [MeasurableSpace Observed]
+    (s : BbsVectorPrivacy.Statement BLSScalar G1 G₂ hidden count) (x : BLSScalar)
+    (wl wr : BbsVectorPrivacy.Witness BLSScalar G1 hidden count)
+    (hwl : BbsVectorPrivacy.Issued s x wl) (hwr : BbsVectorPrivacy.Issued s x wr)
+    (cyclic : ∀ y : BbsVectorPrivacy.Nonzero G1, Function.Bijective (fun r : BLSScalar => r • y.val))
+    (hY : s.pedersen.Y1 ≠ 0) (coreAddress : (Fin count → G1) → BbsVectorPrivacy.Announcements G1 count → H)
+    (coreCache : Socket.Cache H BLSScalar)
+    (dateL dateR : BbsState (G1 := G1) (H := H) (hidden := hidden) (count := count) → ProbComp Date)
+    (hDate : ∀ a, coreAccepted a = true → dateL a =ᵈ dateR a) (dateAccepted : Date → Bool)
+    (ctx : BbsState (G1 := G1) (H := H) (hidden := hidden) (count := count) × Option Date → Context G1 Tom cfg)
+    (deviceCache : ∀ a, CacheFor (ctx a) DeviceAddress) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom DeviceAddress)
+    (dl dr : ∀ a, Witness (ctx a)) (q : Nat)
+    (hl : AdmittedHolder (beforeDeviceAfterDate ctx deviceCache dateAccepted)
+      (withDate (corePrefix s wl coreAddress coreCache) dateL) dl q)
+    (hr : AdmittedHolder (beforeDeviceAfterDate ctx deviceCache dateAccepted)
+      (withDate (corePrefix s wr coreAddress coreCache) dateR) dr q)
+    (observe : ∀ a, Option (Output G1 Tom DeviceAddress cfg (ctx a).stmt.commitments.length) → ProbComp Observed)
+    (loss : ℝ≥0∞) (hLoss : ∀ a, (coreAccepted a.1 && a.2.any dateAccepted) = true →
+      rootLoss (ctx a) q + ((ctx a).cap * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) +
+        128 * (2 / ((p256Order - 1 : Nat) : ℝ≥0∞))) ≤ loss) :
+    let P := beforeDeviceAfterDate ctx deviceCache dateAccepted
+    let beforeL := withDate (corePrefix s wl coreAddress coreCache) dateL
+    let beforeR := withDate (corePrefix s wr coreAddress coreCache) dateR
+    ∀ (tailL tailR : ℝ≥0∞), HolderRetryBound P beforeL dl tailL → HolderRetryBound P beforeR dr tailR →
+      (realWithEventualDevice P hb enc beforeL dl observe).statEDist
+        (realWithEventualDevice P hb enc beforeR dr observe) ≤ tailL + (loss + loss) + tailR := by
+  dsimp only
+  intro tailL tailR retryL retryR
+  exact eventual_holders_tv_of_capped (beforeDeviceAfterDate ctx deviceCache dateAccepted) hb enc _ _ dl dr observe
+    tailL _ tailR retryL retryR
+    (bbsDateDevice_tv s x wl wr hwl hwr cyclic hY coreAddress coreCache dateL dateR hDate dateAccepted ctx deviceCache
+      hb enc dl dr q hl hr observe loss hLoss)
+
 end Composition
 
 end DeviceBinding.BbsDevicePresentationPrivacy

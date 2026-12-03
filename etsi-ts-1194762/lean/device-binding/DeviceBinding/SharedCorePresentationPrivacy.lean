@@ -267,6 +267,98 @@ theorem joint_presentation_tv {Observed : Type} [MeasurableSpace Observed]
   refine (measureETVDist_triangle _ (simWithDevice P hb enc right observe) _).trans (add_le_add ?_ hright)
   exact (measureETVDist_triangle _ (simWithDevice P hb enc left observe) _).trans (add_le_add hleft hmid)
 
+/-- The signer has positive success and a uniform cutoff tail at each reached
+state that actually calls the device. Earlier aborts need no retry premise. -/
+abbrev HolderRetryBound (P : BeforeDevice (G1 := G1) (Tom := Tom) State Addr cfg)
+    (before : ProbComp State) (w : (a : State) → Witness (P.context a)) (tail : ℝ≥0∞) : Prop :=
+  ∀ a ∈ support before, P.proceeds a = true → RetryBound (P.context a) (w a) tail
+
+/-- The complete holder uses fresh salts until the device signs when the
+preceding stages succeed. A previous failure takes the original skip branch. -/
+noncomputable def realWithEventualDevice {Observed : Type} [MeasurableSpace Observed]
+    (P : BeforeDevice (G1 := G1) (Tom := Tom) State Addr cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Addr)
+    (before : ProbComp State) (w : (a : State) → Witness (P.context a))
+    (observe : (a : State) → Option (Output G1 Tom Addr cfg (P.context a).stmt.commitments.length) → ProbComp Observed) :
+    Measure Observed := by
+  let : MeasurableSpace State := ⊤
+  exact (𝒟[before]).bind fun a => if P.proceeds a then
+    realEventualThen (P.context a) hb enc (w a) (P.cache a) (fun out => observe a (some out))
+  else 𝒟[observe a none]
+
+/-- The observation law is complete on both branches of the preceding-stage
+short-circuit when each reached signer call succeeds almost surely. -/
+theorem realWithEventualDevice_univ {Observed : Type} [MeasurableSpace Observed]
+    (P : BeforeDevice (G1 := G1) (Tom := Tom) State Addr cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Addr)
+    (before : ProbComp State) (w : (a : State) → Witness (P.context a))
+    (observe : (a : State) → Option (Output G1 Tom Addr cfg (P.context a).stmt.commitments.length) → ProbComp Observed)
+    (tail : ℝ≥0∞) (retry : HolderRetryBound P before w tail) :
+    realWithEventualDevice P hb enc before w observe Set.univ = 1 := by
+  let : MeasurableSpace State := ⊤
+  rw [realWithEventualDevice, Measure.bind_apply MeasurableSet.univ Measurable.of_discrete.aemeasurable]
+  calc
+    _ = ∫⁻ _ : State, 1 ∂𝒟[before] := by
+      apply lintegral_congr_ae
+      filter_upwards [ae_evalDist_of_forall_mem_support before fun a ha => ha] with a ha
+      cases hgo : P.proceeds a with
+      | false => simp
+      | true =>
+        simp only [ite_true]
+        exact realEventualThen_univ (P.context a) hb enc (w a) (P.cache a) _ tail (retry a ha hgo)
+    _ = 1 := by rw [lintegral_const, evalDist_apply_univ_eq_one, mul_one]
+
+/-- Remove only the artificial signer cutoff. The original state, previous
+failure behavior and observer are shared by both branches. -/
+theorem holder_retry_tv {Observed : Type} [MeasurableSpace Observed]
+    (P : BeforeDevice (G1 := G1) (Tom := Tom) State Addr cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Addr)
+    (before : ProbComp State) (w : (a : State) → Witness (P.context a))
+    (observe : (a : State) → Option (Output G1 Tom Addr cfg (P.context a).stmt.commitments.length) → ProbComp Observed)
+    (tail : ℝ≥0∞) (retry : HolderRetryBound P before w tail) :
+    (𝒟[realWithDevice P hb enc before w observe]).statEDist (realWithEventualDevice P hb enc before w observe) ≤ tail := by
+  let : MeasurableSpace State := ⊤
+  rw [realWithDevice, realWithEventualDevice, evalDist_bind _ _ Measurable.of_discrete]
+  refine (Measure.statEDist_bind_bind_le_lintegral _ _ _ Measurable.of_discrete.aemeasurable
+    Measurable.of_discrete.aemeasurable (fun _ => tail) (ae_evalDist_of_forall_mem_support before fun a ha => ?_)).trans ?_
+  · cases hgo : P.proceeds a with
+    | false => simp [Measure.statEDist_self]
+    | true =>
+      simp only [ite_true]
+      exact realEventualThen_tv (P.context a) hb enc (w a) (P.cache a) _ tail (retry a ha hgo)
+  · rw [lintegral_const, evalDist_apply_univ_eq_one, mul_one]
+
+/-- The capped simulator for an entire holder also simulates its uncapped
+signer call, with the original prior-state sampling and one extra tail. -/
+theorem eventual_device_stage_tv {Observed : Type} [MeasurableSpace Observed]
+    (P : BeforeDevice (G1 := G1) (Tom := Tom) State Addr cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Addr)
+    (before : ProbComp State) (w : (a : State) → Witness (P.context a)) (q : Nat)
+    (ok : AdmittedHolder P before w q)
+    (observe : (a : State) → Option (Output G1 Tom Addr cfg (P.context a).stmt.commitments.length) → ProbComp Observed)
+    (tail loss : ℝ≥0∞) (retry : HolderRetryBound P before w tail)
+    (hLoss : ∀ a ∈ support before, P.proceeds a = true →
+      rootLoss (P.context a) q + ((P.context a).cap * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) +
+        128 * (2 / ((p256Order - 1 : Nat) : ℝ≥0∞))) ≤ loss) :
+    (realWithEventualDevice P hb enc before w observe).statEDist (𝒟[simWithDevice P hb enc before observe]) ≤
+      tail + loss := by
+  have h := holder_retry_tv P hb enc before w observe tail retry
+  rw [Measure.statEDist_comm] at h
+  exact (Measure.statEDist_triangle _ (𝒟[realWithDevice P hb enc before w observe]) _).trans
+    (add_le_add h (device_stage_tv P hb enc before w q ok observe loss hLoss))
+
+/-- Lift an established capped two-holder comparison through both actual
+fresh-salt loops. Its error increases by the two conditional cutoff tails. -/
+theorem eventual_holders_tv_of_capped {Observed : Type} [MeasurableSpace Observed]
+    (P : BeforeDevice (G1 := G1) (Tom := Tom) State Addr cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Addr)
+    (left right : ProbComp State) (wl wr : (a : State) → Witness (P.context a))
+    (observe : (a : State) → Option (Output G1 Tom Addr cfg (P.context a).stmt.commitments.length) → ProbComp Observed)
+    (tailL loss tailR : ℝ≥0∞) (retryL : HolderRetryBound P left wl tailL) (retryR : HolderRetryBound P right wr tailR)
+    (capped : measureETVDist (realWithDevice P hb enc left wl observe) (realWithDevice P hb enc right wr observe) ≤ loss) :
+    (realWithEventualDevice P hb enc left wl observe).statEDist (realWithEventualDevice P hb enc right wr observe) ≤
+      tailL + loss + tailR := by
+  have hL := holder_retry_tv P hb enc left wl observe tailL retryL
+  have hR := holder_retry_tv P hb enc right wr observe tailR retryR
+  rw [Measure.statEDist_comm] at hL
+  refine (Measure.statEDist_triangle _ (𝒟[realWithDevice P hb enc right wr observe]) _).trans (add_le_add ?_ hR)
+  exact (Measure.statEDist_triangle _ (𝒟[realWithDevice P hb enc left wl observe]) _).trans (add_le_add hL capped)
+
 /-- If the two public transcripts expose different fixed values of an
 observer-readable field, their statistical distance is one. This includes
 distinct disclosed values and any explicitly exposed enrollment label. -/

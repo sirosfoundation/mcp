@@ -80,6 +80,7 @@ import DeviceBinding.AcceptedDigestAuthentication
 import DeviceBinding.AcceptedWireLiveAuthentication
 import DeviceBinding.AcceptedConcreteWire
 import DeviceBinding.AcceptedConcreteDeviceCheck
+import DeviceBinding.AcceptedPresentation
 import DeviceBinding.LiveIssuerAuthentication
 import DeviceBinding.LiveIssuerKeyAverage
 import DeviceBinding.LiveSeparateAuthentication

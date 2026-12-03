@@ -111,7 +111,13 @@ instantiates the live bound with both concrete point readers and the
 registered Tom-256 generators. `checkConcreteEPH` runs the existing native
 verifier equations on those retained inputs with supplied hash and challenge
 replies, and `checkConcreteEPH_iff` identifies that result with the typed
-verifier's check. Concrete BBS pairing verification and its
+verifier's check. `retainPresentationEPH` reads the original BCDP
+presentation in request order and checks the selected credential and plugin
+before retaining the EPH proof. It checks every raw BBS proof word at the
+selected credential's expected dimensions and uses the original ordered
+commitment bytes. It compares the selected frame with the independently
+supplied request context, issuer key, schema, signed positions, and mapping
+of disclosed raw values to BLS scalars. Concrete BBS pairing verification and its
 link to scalar extraction enter through the verifier ports.
 
 The separate-oracle theorem addresses the root by a logical device key.

@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 import DeviceBinding.AcceptedConcreteDeviceCheck
+import DeviceBinding.AcceptedPresentation
 
 open DeviceBinding DeviceBinding.AcceptedTranscript Socket
 
@@ -42,7 +43,8 @@ private def checkDeviceEquations (input : System.FilePath) (request : Registered
     "a one-bit transfer response change passed the concrete Lean device equations"
   IO.println "fixture equations: original EPH proof passed all concrete Lean checks; a structurally valid one-bit transfer response change failed"
 
-private def checkFixture (root : System.FilePath) (acl2Envelope deviceWords : Option System.FilePath) : IO Unit := do
+private def checkFixture (root : System.FilePath)
+    (acl2Envelope deviceWords rawPresentation : Option System.FilePath) : IO Unit := do
   let message ← IO.FS.readBinFile (root / "device-message.bin")
   let nonce ← IO.FS.readBinFile (root / "nonce.bin")
   let proof ← IO.FS.readBinFile (root / "device-proof.bin")
@@ -113,6 +115,46 @@ private def checkFixture (root : System.FilePath) (acl2Envelope deviceWords : Op
   else
     IO.println "fixture serialized envelope: original bytes and EPH proof read back exactly; trailing bytes rejected"
   if let some path := deviceWords then checkDeviceEquations path request nonce message proof env framed
+  if let some path := rawPresentation then
+    let presentation ← IO.FS.readBinFile path
+    let originalCore ← IO.FS.readBinFile (root / "bbs-core.bin")
+    let scope : PresentationScope 11 :=
+      ⟨[1], [octets "ecdsa-pop/1".toUTF8], octets ctx, octets pk, octets schema, [2]⟩
+    let mapDisclosure : DisclosureScalarMap 11 := fun index raw =>
+      if index == 2 && raw == [68, 69] then some (expectedScalar : BLSScalar) else none
+    let some bound := retainPresentationEPH cfg request nonce scope mapDisclosure env presentation |
+      throw (IO.userError "the original BCDP presentation did not feed the concrete retained verifier")
+    require (frameAnnexPresentation bound.presentation == octets presentation &&
+      bytes bound.credential.bbsProof == originalCore && bytes bound.plugin.proof == proof &&
+      bound.retained.2.wire.proof == proof && bound.retained.2.statement.val == message &&
+      bytes bound.selected.credential.core.points == points && encodeBlsG2Point bound.retained.2.issuer.val == pk)
+      "original proof bytes or selected credential fields changed through BCDP retention"
+    require ((readAnnexPresentation [1] scope.pluginIds (presentation.push 0)).isNone &&
+      (readAnnexPresentation [1] scope.pluginIds (presentation.extract 0 (presentation.size - 1))).isNone &&
+      (readAnnexPresentation [0] scope.pluginIds presentation).isNone &&
+      (readAnnexPresentation [1] [octets "other/1".toUTF8] presentation).isNone)
+      "BCDP reader accepted a malformed length, disclosure count or plugin ID"
+    let rawCore := octets originalCore
+    let zeroResponse := rawCore.take 152 ++ List.replicate 32 0 ++ rawCore.drop 184
+    let identityFirst := rawCore.take 8 ++ (192 :: List.replicate 47 0) ++ rawCore.drop 56
+    require ((readBbsCommitmentBytes 11 1 8 (rawCore ++ [0])).isNone &&
+      (readBbsCommitmentBytes 11 1 8 zeroResponse).isNone &&
+      (readBbsCommitmentBytes 11 1 8 identityFirst).isNone)
+      "BBS wire reader accepted malformed framing, a zero response or an identity first point"
+    let reversedD := (originalCore.extract 0 568) ++ (originalCore.extract 616 664) ++
+      (originalCore.extract 568 616) ++ (originalCore.extract 664 originalCore.size)
+    let changed := presentation.extract 0 18 ++ reversedD ++ presentation.extract 1258 presentation.size
+    let changedKey := { scope with issuerKey := 0 :: scope.issuerKey.drop 1 }
+    let wrong (j : Fin 8) : Fin 11 := ⟨if j.val == 0 then 2 else j.val + 3, by split <;> omega⟩
+    let some wrongLayout := requestLayout wrong wrong |
+      throw (IO.userError "the same-size wrong index control layout did not construct")
+    let wrongRequest := { request with layout := wrongLayout }
+    require ((readBbsCommitmentBytes 11 1 8 (octets reversedD)).isSome &&
+      (retainPresentationEPH cfg request nonce scope mapDisclosure env changed).isNone &&
+      (retainPresentationEPH cfg request nonce changedKey mapDisclosure env presentation).isNone &&
+      (retainPresentationEPH cfg wrongRequest nonce scope mapDisclosure env presentation).isNone)
+      "the concrete reader accepted reordered D, the wrong issuer, or wrong signed positions"
+    IO.println "fixture BCDP: original BBS proof and EPH proof selected from untouched presentation; trailing, truncated, reordered D, wrong issuer and wrong index controls rejected"
   let badIssuer := { canonicalCredential with issuerPk := 192 :: List.replicate 95 0 }
   let badEnvelope := { canonicalEnvelope with credentials := [frameCredential badIssuer] }
   require ((retainAnnexEPH cfg request nonce (readBlsG1 true) readTomCompressed badEnvelope proof).isSome &&
@@ -202,10 +244,12 @@ private def checkBbsControls : IO Unit := do
 
 def main (args : List String) : IO Unit := do
   match args with
-  | [root] => checkFixture (System.FilePath.mk root) none none
-  | [root, envelope] => checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope)) none
+  | [root] => checkFixture (System.FilePath.mk root) none none none
+  | [root, envelope] => checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope)) none none
   | [root, envelope, words] =>
-    checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope)) (some (System.FilePath.mk words))
-  | _ => throw (IO.userError "usage: CheckVerifierReadback.lean FIXTURE_DIRECTORY [ACL2_ENVELOPE [DEVICE_WORDS]]")
+    checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope)) (some (System.FilePath.mk words)) none
+  | [root, envelope, "--presentation", presentation] =>
+    checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope)) none (some (System.FilePath.mk presentation))
+  | _ => throw (IO.userError "usage: CheckVerifierReadback.lean FIXTURE_DIRECTORY [ACL2_ENVELOPE [DEVICE_WORDS | --presentation PRESENTATION]]")
   checkControls
   checkBbsControls

@@ -57,6 +57,30 @@ noncomputable def lazy [SampleableType Answer] : List (Candidate Key Answer Proo
     | none => extend c answer <$> lazy tail cache'
     | some out => pure ⟨cache', [(c.key, answer)], some out⟩
 
+/-- The lazy-root law depends only on uniformity of fresh answers. Two finite
+enumerators can present the same response table with different coin code. -/
+theorem lazy_sampleable_irrel (s t : SampleableType Answer) (cs : List (Candidate Key Answer Proof))
+    (cache : Socket.Cache Key Answer) :
+    @lazy Key Answer Proof _ s cs cache =ᵈ @lazy Key Answer Proof _ t cs cache := by
+  let : MeasurableSpace Answer := ⊤
+  have he : (@uniformSample Answer s) =ᵈ (@uniformSample Answer t) :=
+    EvalDistEq.of_evalDist_eq (SampleableType.evalDist_uniformSample_inst_irrel s t)
+  induction cs generalizing cache with
+  | nil => exact EvalDistEq.rfl
+  | cons c tail ih =>
+    simp only [lazy]
+    cases hc : cache c.key with
+    | none =>
+      refine he.bind fun a => ?_
+      cases hOut : c.respond a with
+      | none => exact (ih _).map (extend c a)
+      | some p => exact EvalDistEq.rfl
+    | some a =>
+      simp only [pure_bind]
+      cases hOut : c.respond a with
+      | none => exact (ih _).map (extend c a)
+      | some p => exact EvalDistEq.rfl
+
 /-- Draw the finite tape independently of the prepared candidate list. -/
 noncomputable def tape [SampleableType Answer] (n : Nat) : ProbComp (List Answer) :=
   (List.replicate n ()).mapM fun _ => $ᵗ Answer

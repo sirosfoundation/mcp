@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.SharedBitLocalPrivacy
 import DeviceBinding.DeviceRootProgramming
+import DeviceBinding.DeviceSeparateLookup
 import DeviceBinding.MixedRawChallenge
 
 /-! # The prepared shared-bit device entry with a native raw-root cache
@@ -571,5 +572,402 @@ theorem real_sim_observer_tv {Observed : Type} [MeasurableSpace Observed]
   let : MeasurableSpace (Output G1 Tom Address cfg C.stmt.commitments.length) := ⊤
   exact (measureETVDist_bind_le _ _ observe Measurable.of_discrete).trans
     (real_sim_tv C hb enc w adm hHT hEntries cache prior hprior)
+
+section Separate
+
+open Socket.Derived
+
+private abbrev Index (C : Context G1 Tom cfg) := DeviceDerivationAddress C.stmt.commitments.length cfg.reps
+private abbrev Two (C : Context G1 Tom cfg) (Address : Type) := Socket.TwoSpec Address BindingDigest (Index C) FieldWord
+private abbrev Shadow (C : Context G1 Tom cfg) :=
+  Socket.Cache BindingDigest (Index C → FieldWord) × Socket.Cache (BindingDigest × Index C) FieldWord
+private abbrev Trace (C : Context G1 Tom cfg) (Address : Type) := List Address × Option (Chosen C)
+
+/-- The device's public phase output before one exposes any oracle implementation state. -/
+abbrev PublicOutput (G1 Tom Address : Type) (limbs : Nat) := SharedBitLocalPrivacy.View G1 Tom limbs × List Address
+
+/-- Forget native oracle internals while keeping the entered candidate addresses. -/
+def Output.public {limbs : Nat} (o : Output G1 Tom Address cfg limbs) : PublicOutput G1 Tom Address limbs :=
+  (o.view, o.entered.map Prod.fst)
+
+private def transferIndices (C : Context G1 Tom cfg) : List (Index C) :=
+  List.ofFn fun e : Fin (C.stmt.commitments.length * cfg.reps) => .inl (finProdFinEquiv.symm e)
+
+private def bodyIndices (C : Context G1 Tom cfg) : List (Index C) :=
+  [.inr (.inl ()), .inr (.inr (.inl ())), .inr (.inr (.inr (.inl ())))]
+
+private def partialRow (C : Context G1 Tom cfg) (transfer body : List FieldWord) : Index C → FieldWord
+  | .inl ji => transfer[(finProdFinEquiv ji).val]?.getD 0
+  | .inr (.inl ()) => body[0]?.getD 0
+  | .inr (.inr (.inl ())) => body[1]?.getD 0
+  | .inr (.inr (.inr (.inl ()))) => body[2]?.getD 0
+  | .inr (.inr (.inr (.inr _))) => 0
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+private theorem partialRow_transfer (C : Context G1 Tom cfg) (d : Index C → FieldWord)
+    (body : List FieldWord) (ji : Fin C.stmt.commitments.length × Fin cfg.reps) :
+    partialRow C ((transferIndices C).map d) body (.inl ji) = d (.inl ji) := by
+  have hi : (finProdFinEquiv ji).val < ((transferIndices C).map d).length := by
+    simpa only [List.length_map, transferIndices, List.length_ofFn] using (finProdFinEquiv ji).isLt
+  change ((transferIndices C).map d)[(finProdFinEquiv ji).val]?.getD 0 = _
+  rw [List.getElem?_eq_getElem hi]
+  unfold transferIndices
+  simp only [List.map_ofFn, List.getElem_ofFn]
+  simp only [Option.getD_some, Function.comp_apply]
+  change d (.inl (finProdFinEquiv.symm (finProdFinEquiv ji))) = _
+  rw [Equiv.symm_apply_apply]
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+private theorem words_partialRow (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (raw : Raw C) :
+    words C hb (raw.1, partialRow C ((transferIndices C).map raw.2) ((bodyIndices C).map raw.2)) = words C hb raw := by
+  let reconstructed := partialRow C ((transferIndices C).map raw.2) ((bodyIndices C).map raw.2)
+  have he : (words C hb (raw.1, reconstructed)).transfer = (words C hb raw).transfer := by
+    funext j i
+    change (splitRawWord cfg.bc hb (reconstructed (.inl (j, i)))).1 = _
+    rw [show reconstructed (.inl (j, i)) = raw.2 (.inl (j, i)) from partialRow_transfer C _ _ _]
+    rfl
+  exact congrArg (fun transfer => { words C hb raw with transfer := transfer }) he
+
+private def transferReplies (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (ready : ReadySet C)
+    (raw : Raw C) : Option (List TransferPayload) :=
+  let c := words C hb raw
+  let vector (i : Fin (C.stmt.commitments.length * cfg.reps)) : Fin cfg.challengeBound :=
+    c.transfer (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm i).2
+  (ready.map (finalizeTransferEntry vector)).mapM Prod.snd
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] [DecidableEq Address] in
+private theorem candidateAt_response (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (T : Tm C) (p : Body C) (ready : ReadySet C) (raw : Raw C) :
+    (candidateAt C hb enc T p ready).respond raw = (transferReplies C hb ready raw).map (words C hb raw, ·) := rfl
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+private theorem transferReplies_partialRow (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (ready : ReadySet C)
+    (raw : Raw C) (body : List FieldWord) :
+    transferReplies C hb ready (raw.1, partialRow C ((transferIndices C).map raw.2) body) =
+      transferReplies C hb ready raw := by
+  unfold transferReplies
+  apply congrArg (fun vector : Fin (C.stmt.commitments.length * cfg.reps) → Fin cfg.challengeBound =>
+    (ready.map (finalizeTransferEntry vector)).mapM Prod.snd)
+  funext e
+  change (splitRawWord cfg.bc hb (partialRow C _ _ _)).1 = _
+  rw [partialRow_transfer]
+  rfl
+
+private def rootAsk (C : Context G1 Tom cfg) (a : Address) : OracleComp (Two C Address) BindingDigest :=
+  (Two C Address).query (.inl (.inr a))
+
+private def selectionPlan (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (T : Tm C) (p : Body C) :
+    SeparateLookup.Plan Address BindingDigest (Index C) FieldWord (ReadySet C) (List TransferPayload) (Chosen C) where
+  key ready := (candidateAt C hb enc T p ready).key
+  selectionIndices := transferIndices C
+  finishIndices := bodyIndices C
+  select ready root transfer := transferReplies C hb ready (root, partialRow C transfer [])
+  finish root transfer body responses := (words C hb (root, partialRow C transfer body), responses)
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] [DecidableEq Address] in
+private theorem selectionPlan_candidate (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (T : Tm C) (p : Body C) (ready : ReadySet C) :
+    (selectionPlan C hb enc T p).candidate ready = candidateAt C hb enc T p ready := by
+  let source := candidateAt C hb enc T p ready
+  have h : ((selectionPlan C hb enc T p).candidate ready).respond = source.respond := by
+    funext raw
+    change (transferReplies C hb ready (raw.1, partialRow C ((transferIndices C).map raw.2) [])).map
+      (fun r => (words C hb (raw.1, partialRow C ((transferIndices C).map raw.2) ((bodyIndices C).map raw.2)), r)) = _
+    rw [transferReplies_partialRow, words_partialRow, candidateAt_response]
+  exact congrArg (RootProgramming.Candidate.mk source.key) h
+
+private abbrev separateDrive (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (T : Tm C) (p : Body C) : List (ReadySet C) → OracleComp (Two C Address) (Trace C Address) :=
+  SeparateLookup.drive (selectionPlan C hb enc T p)
+
+private def readSeparate (C : Context G1 Tom cfg) (input : Input C) (tr : Trace C Address) :
+    PublicOutput G1 Tom Address C.stmt.commitments.length :=
+  let entered := tr.1.map (·, (0, fun _ => 0))
+  ((render C input (⟨fun _ => none, entered, tr.2⟩ : RootProgramming.Result Address (Raw C) (Chosen C))).view, tr.1)
+
+/-- Honest evaluation with separate ideal binding-root and derivation oracles.
+A rejected transfer set reads only its transfer words. The sole successful
+set also reads the on-curve, link and SM words. A repeated transfer read for
+the selected root is coalesced because the separate derivation oracle is lazy
+and consistent. The unused profile PA words need no calls. -/
+noncomputable def separateProve (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (w : Witness C) : OracleComp (Two C Address) (PublicOutput G1 Tom Address C.stmt.commitments.length) := do
+  let input ← liftComp (SharedBitLocalPrivacy.prepare C w) (Two C Address)
+  match input with
+  | (T, none) => pure ((T, none), [])
+  | (T, some p) => readSeparate C input <$> separateDrive C hb enc T p p.transfers
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] [DecidableEq Address] in
+private theorem render_public_of_trace (C : Context G1 Tom cfg) (input : Input C)
+    (r : RootProgramming.Result Address (Raw C) (Chosen C)) :
+    readSeparate C input (r.entered.map Prod.fst, r.selected) = (render C input r).public := by
+  rcases input with ⟨T, _ | p⟩
+  · rfl
+  · simp [readSeparate, render, Output.public]
+
+private abbrev seenRows (C : Context G1 Tom cfg) (shadow : Shadow C) (entered : List (Address × Raw C)) : Shadow C :=
+  SeparateLookup.seenRows shadow entered
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+private theorem separateDrive_comp (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (T : Tm C) (p : Body C) (transfers : List (ReadySet C)) (shadow : Shadow C) (cache : Cache C Address) :
+    (simulateQ compImpl (separateDrive C hb enc T p transfers)).run (shadow, cache) =ᵈ
+      (fun r => ((r.entered.map Prod.fst, r.selected), (seenRows C shadow r.entered, r.cache))) <$>
+        RootProgramming.lazy (transfers.map (candidateAt C hb enc T p)) cache := by
+  have hPlan : (selectionPlan C hb enc T p).candidate = candidateAt C hb enc T p :=
+    funext (selectionPlan_candidate C hb enc T p)
+  rw [← hPlan]
+  let tableSample : SampleableType (Index C → FieldWord) := instSampleableTypePiFintype
+  let rawSample : SampleableType (Raw C) := @instSampleableTypeProd _ _ inferInstance tableSample
+  let result := fun r : RootProgramming.Result Address (Raw C) (Chosen C) =>
+    ((r.entered.map Prod.fst, r.selected), (seenRows C shadow r.entered, r.cache))
+  have he : (simulateQ compImpl (separateDrive C hb enc T p transfers)).run (shadow, cache) =
+      result <$> @RootProgramming.lazy _ _ _ _ rawSample (transfers.map (selectionPlan C hb enc T p).candidate) cache :=
+    SeparateLookup.drive_comp (selectionPlan C hb enc T p) transfers shadow cache
+  rw [he]
+  have hSame := RootProgramming.lazy_sampleable_irrel (Key := Address) (Answer := Raw C) (Proof := Chosen C)
+    rawSample (@instSampleableTypeProd BindingDigest (Index C → FieldWord) inferInstance instSampleableTypeFunc)
+    (transfers.map (selectionPlan C hb enc T p).candidate) cache
+  exact hSame.map result
+
+private def counted (C : Context G1 Tom cfg) (roots : Bool) (q : (Two C Address).Domain) : Prop :=
+  match q with
+  | .inl (.inl _) => False
+  | .inl (.inr _) => roots = true
+  | .inr _ => roots = false
+
+private instance counted_decidable (C : Context G1 Tom cfg) (roots : Bool) :
+    DecidablePred (counted (Address := Address) C roots) := fun q => by
+  rcases q with (n | h) | r <;> unfold counted <;> infer_instance
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] [DecidableEq Address] in
+private theorem separate_coins_bound {A : Type} (C : Context G1 Tom cfg) (roots : Bool) (p : ProbComp A) :
+    IsQueryBoundP (liftComp p (Two C Address)) (counted C roots) 0 := by
+  induction p using OracleComp.inductionOn with
+  | pure a => simp
+  | query_bind n next ih =>
+    simp only [liftComp_bind, liftComp_query]
+    change IsQueryBoundP (liftM ((Two C Address).query (.inl (.inl n))) >>= _) _ 0
+    rw [isQueryBoundP_query_bind_iff]
+    exact ⟨Or.inl (by simp [counted]), fun u => by simpa using ih u⟩
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] [DecidableEq Address] in
+private theorem derivs_bound (C : Context G1 Tom cfg) (roots : Bool) (r : BindingDigest) (js : List (Index C)) :
+    IsQueryBoundP (derivs (H := Address) (SubI := FieldWord) r js) (counted C roots) (if roots then 0 else js.length) := by
+  induction js with
+  | nil => simp [derivs]
+  | cons j js ih =>
+    simp only [derivs, List.mapM_cons]
+    have hq : IsQueryBoundP (liftM ((Two C Address).query (.inr (r, j))) : OracleComp (Two C Address) FieldWord)
+        (counted C roots) (if roots then 0 else 1) := by
+      apply (isQueryBoundP_query_iff _ _ _).mpr
+      cases roots <;> simp [counted]
+    refine (isQueryBoundP_bind hq fun _ _ =>
+      isQueryBoundP_bind ih fun _ _ => isQueryBoundP_pure _ _ 0).mono ?_
+    cases roots <;> simp [Nat.add_comm]
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] [DecidableEq Address] in
+private theorem separateDrive_bound (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (T : Tm C) (p : Body C) (roots : Bool) (ready : List (ReadySet C)) :
+    IsQueryBoundP (separateDrive C hb enc T p ready) (counted C roots)
+      (if roots then ready.length else ready.length * (C.stmt.commitments.length * cfg.reps) + 3) := by
+  let n := C.stmt.commitments.length * cfg.reps
+  induction ready with
+  | nil => simp [separateDrive, SeparateLookup.drive]
+  | cons first tail ih =>
+    simp only [separateDrive, SeparateLookup.drive, selectionPlan]
+    have hRoot : IsQueryBoundP (rootAsk C (candidateAt C hb enc T p first).key)
+        (counted C roots) (if roots then 1 else 0) := by
+      apply (isQueryBoundP_query_iff _ _ _).mpr
+      cases roots <;> simp [counted]
+    have hTransfer (r : BindingDigest) : IsQueryBoundP (derivs (H := Address) (SubI := FieldWord) r (transferIndices C))
+        (counted C roots) (if roots then 0 else n) := by
+      simpa only [transferIndices, List.length_ofFn] using derivs_bound (Address := Address) C roots r (transferIndices C)
+    have hBody (r : BindingDigest) : IsQueryBoundP (derivs (H := Address) (SubI := FieldWord) r (bodyIndices C))
+        (counted C roots) (if roots then 0 else 3) := derivs_bound C roots r (bodyIndices C)
+    refine (isQueryBoundP_bind hRoot (m := (if roots then 0 else n) +
+      (if roots then tail.length else tail.length * n + 3)) fun r _ => ?_).mono ?_
+    · refine isQueryBoundP_bind (hTransfer r) fun transfer _ => ?_
+      cases transferReplies C hb first (r, partialRow C transfer []) with
+      | none => exact isQueryBoundP_bind ih fun _ _ => isQueryBoundP_pure _ _ 0
+      | some responses =>
+        refine (isQueryBoundP_bind (hBody r) fun _ _ => isQueryBoundP_pure _ _ 0).mono ?_
+        cases roots <;> simp
+    · cases roots <;> simp only [Bool.false_eq_true, ite_false, ite_true, zero_add, List.length_cons]
+      · dsimp only [n]
+        rw [Nat.add_mul, Nat.one_mul]
+        omega
+      · omega
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] [DecidableEq Address] in
+private theorem separate_coins_support {A : Type} (C : Context G1 Tom cfg) (p : ProbComp A) :
+    support (liftComp p (Two C Address)) = support p := by
+  induction p using OracleComp.inductionOn with
+  | pure a => simp
+  | query_bind n next ih =>
+    rw [liftComp_bind]
+    change support ((liftM ((Two C Address).query (.inl (.inl n))) : OracleComp (Two C Address) _) >>= fun a =>
+      liftComp (next a) (Two C Address)) = support _
+    ext out
+    simp only [mem_support_bind_iff, support_query, Set.mem_univ, true_and, ih]
+    rfl
+
+omit [DecidableEq Address] in
+private theorem separateProve_bound (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (w : Witness C) (roots : Bool) :
+    IsQueryBoundP (separateProve C hb enc w) (counted C roots)
+      (if roots then C.sets else C.sets * (C.stmt.commitments.length * cfg.reps) + 3) := by
+  unfold separateProve
+  rw [← Nat.zero_add (if roots then C.sets else C.sets * (C.stmt.commitments.length * cfg.reps) + 3)]
+  refine isQueryBoundP_bind (separate_coins_bound (Address := Address) C roots (SharedBitLocalPrivacy.prepare C w))
+    fun input hi => ?_
+  rcases input with ⟨T, _ | p⟩
+  · simp
+  · have he := separate_coins_support (Address := Address) C (SharedBitLocalPrivacy.prepare C w)
+    have hp : (T, some p) ∈ support (SharedBitLocalPrivacy.prepare C w) := he ▸ hi
+    have hlen := (prepare_counts C w hp rfl).1
+    have hb' := separateDrive_bound C hb enc T p roots p.transfers
+    rw [hlen] at hb'
+    exact (isQueryBoundP_map_iff _ _ _).mpr hb'
+
+omit [DecidableEq Address] in
+/-- At most one binding-root call for each of the prepared transfer sets. -/
+theorem separateProve_root_bound (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (w : Witness C) : IsQueryBoundP (separateProve C hb enc w) (· matches .inl (.inr _)) C.sets := by
+  refine (isQueryBoundP_congr_pred (p' := counted C true) ?_).2 (separateProve_bound C hb enc w true)
+  rintro ((n | h) | r) <;> simp [counted]
+
+omit [DecidableEq Address] in
+/-- Only the selected set reads the three body derivations. The transfer
+words of the selected set are already available from its selection step. -/
+theorem separateProve_deriv_bound (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (w : Witness C) : IsQueryBoundP (separateProve C hb enc w) (· matches .inr _)
+      (C.sets * (C.stmt.commitments.length * cfg.reps) + 3) := by
+  refine (isQueryBoundP_congr_pred (p' := counted C false) ?_).2 (separateProve_bound C hb enc w false)
+  rintro ((n | h) | r) <;> simp [counted]
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+private theorem separate_coins_comp {A : Type} (C : Context G1 Tom cfg) (p : ProbComp A)
+    (shadow : Shadow C) (cache : Cache C Address) :
+    (simulateQ compImpl (liftComp p (Two C Address))).run (shadow, cache) =
+      (fun a => (a, (shadow, cache))) <$> p := by
+  induction p using OracleComp.inductionOn with
+  | pure a => simp
+  | query_bind n next ih =>
+    rw [liftComp_bind]
+    change (simulateQ compImpl ((liftM ((Two C Address).query (.inl (.inl n))) : OracleComp (Two C Address) _) >>= fun a =>
+      liftComp (next a) (Two C Address))).run (shadow, cache) = _
+    have hq : (compImpl (H := Address) (Root := BindingDigest) (I := Index C) (SubI := FieldWord) (.inl (.inl n))).run
+        (shadow, cache) = (fun coin => (coin, (shadow, cache))) <$> (liftM (unifSpec.query n) : ProbComp _) := by
+      simp only [compImpl, StateT.run_mk, translateImpl_run_coin, bind_pure_comp]
+      simp only [simulateQ_map, StateT.run_map, simulateQ_spec_query, Socket.roImpl, StateT.run_lift, Functor.map_map]
+      simp only [map_eq_bind_pure_comp, Function.comp_def, bind_assoc, pure_bind]
+      rfl
+    simp only [simulateQ_bind, simulateQ_spec_query, StateT.run_bind, hq, bind_map_left, map_bind]
+    exact bind_congr fun a => ih a
+
+private theorem separateProve_comp (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (w : Witness C) (shadow : Shadow C) (cache : Cache C Address) :
+    (simulateQ compImpl (separateProve C hb enc w)).run (shadow, cache) =ᵈ
+      (fun o => (o.public, (seenRows C shadow o.entered, o.cache))) <$> real C hb enc w cache := by
+  unfold separateProve real
+  simp only [simulateQ_bind, StateT.run_bind, separate_coins_comp, bind_map_left, map_bind]
+  refine EvalDistEq.rfl.bind fun input => ?_
+  rcases input with ⟨T, _ | p⟩
+  · simp [candidates, RootProgramming.lazy, render, Output.public, seenRows, SeparateLookup.seenRows]
+  · simp only [simulateQ_map, StateT.run_map, Functor.map_map, candidates]
+    let tag (z : Trace C Address × (Shadow C × Cache C Address)) := (readSeparate C (T, some p) z.1, z.2)
+    have he := (separateDrive_comp C hb enc T p p.transfers shadow cache).map tag
+    rw [Functor.map_map] at he
+    have hRender (r : RootProgramming.Result Address (Raw C) (Chosen C)) :
+        tag ((r.entered.map Prod.fst, r.selected), (seenRows C shadow r.entered, r.cache)) =
+          ((render C (T, some p) r).public, (seenRows C shadow r.entered, r.cache)) :=
+      congrArg (fun v => (v, seenRows C shadow r.entered, r.cache)) (render_public_of_trace C (T, some p) r)
+    change (tag <$> (simulateQ compImpl (separateDrive C hb enc T p p.transfers)).run (shadow, cache)) =ᵈ
+      ((fun r => ((render C (T, some p) r).public, seenRows C shadow r.entered, r.cache)) <$>
+        RootProgramming.lazy (p.transfers.map (candidateAt C hb enc T p)) cache)
+    simpa only [Function.comp_def, hRender] using he
+
+/-- The actual observation game runs a continuation with the same two lazy
+oracles used by the honest device entry. -/
+noncomputable def separateRealWith {Observed : Type}
+    (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address) (w : Witness C)
+    (observe : PublicOutput G1 Tom Address C.stmt.commitments.length → OracleComp (Two C Address) Observed) :
+    ProbComp Observed :=
+  Prod.fst <$> (simulateQ Socket.twoImpl (separateProve C hb enc w >>= observe)).run
+    (fun _ => none, fun _ => none)
+
+private noncomputable def observingTuple {Observed : Type} (C : Context G1 Tom cfg)
+    (observe : PublicOutput G1 Tom Address C.stmt.commitments.length → OracleComp (Two C Address) Observed)
+    (out : Output G1 Tom Address cfg C.stmt.commitments.length) : ProbComp Observed :=
+  Prod.fst <$> (simulateQ compImpl (observe out.public)).run
+    (seenRows C (fun _ => none, fun _ => none) out.entered, out.cache)
+
+/-- The separate-oracle simulator supplies the public-only programmed
+presentation and then lets the observer query the coupled lazy tables. -/
+noncomputable def separateSimWith {Observed : Type}
+    (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (observe : PublicOutput G1 Tom Address C.stmt.commitments.length → OracleComp (Two C Address) Observed) :
+    ProbComp Observed :=
+  sim C hb enc (fun _ => none) >>= observingTuple C observe
+
+/-- Privacy for the bounded honest device entry against a subsequent
+observer with adaptive ideal logical binding-root and derivation queries.
+The extra bridge loss counts exactly these two oracle interfaces. -/
+theorem separate_real_sim_tv {Observed : Type} [MeasurableSpace Observed] [DiscreteMeasurableSpace Observed]
+    (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (w : Witness C) (adm : Admitted C w) (hHT : C.HT ≠ 0) (hEntries : 0 < C.stmt.commitments.length * cfg.reps)
+    (observe : PublicOutput G1 Tom Address C.stmt.commitments.length → OracleComp (Two C Address) Observed)
+    (qH qG : Nat) (hRoot : ∀ o, IsQueryBoundP (observe o) (· matches .inl (.inr _)) qH)
+    (hDeriv : ∀ o, IsQueryBoundP (observe o) (· matches .inr _) qG) :
+    let roots := C.sets + qH
+    let derivations := C.sets * (C.stmt.commitments.length * cfg.reps) + 3 + qG
+    measureETVDist (separateRealWith C hb enc w observe) (separateSimWith C hb enc observe) ≤
+      ((roots * (roots + derivations) : Nat) : ℝ≥0∞) / Fintype.card BindingDigest +
+        (rootLoss C 0 + (C.cap * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) +
+          128 * (2 / ((p256Order - 1 : Nat) : ℝ≥0∞)))) := by
+  let P := separateProve C hb enc w >>= observe
+  let keys := fun _ : Observed => ([] : List Address)
+  let roots := C.sets + qH
+  let derivations := C.sets * (C.stmt.commitments.length * cfg.reps) + 3 + qG
+  have hr : IsQueryBoundP P (· matches .inl (.inr _)) roots :=
+    isQueryBoundP_bind (separateProve_root_bound C hb enc w) fun o _ => hRoot o
+  have hd : IsQueryBoundP P (· matches .inr _) derivations :=
+    isQueryBoundP_bind (separateProve_deriv_bound C hb enc w) fun o _ => hDeriv o
+  have h := Socket.derivedBridge (H := Address) (Root := BindingDigest) (I := Index C) (SubI := FieldWord)
+    keys P roots derivations 0 (by
+      convert hr using 1
+      funext t
+      rcases t with (n | a) | i <;> rfl) (by
+      convert hd using 1
+      funext t
+      rcases t with (n | a) | i <;> rfl) (by intro o; simp [keys])
+  let : MeasurableSpace (Observed × List (Raw C)) := ⊤
+  have hProjected := (measureETVDist_map_le _ _ Prod.fst Measurable.of_discrete).trans h
+  have hReal : Prod.fst <$> Socket.twoExp keys P = separateRealWith C hb enc w observe := by
+    rw [twoExp_eq]
+    unfold separateRealWith withVer
+    simp only [P, keys, List.mapM_nil, map_bind, simulateQ_bind, StateT.run_bind,
+      map_pure, bind_pure_comp, simulateQ_map, StateT.run_map, Functor.map_map]
+  have hTuple : (Prod.fst <$> Socket.tupleExp keys P) =ᵈ
+      real C hb enc w (fun _ => none) >>= observingTuple C observe := by
+    rw [tupleExp_eq]
+    unfold withVer observingTuple
+    simp only [P, keys, List.mapM_nil, simulateQ_bind, simulateQ_pure, StateT.run_bind, StateT.run_pure,
+      pure_bind, bind_assoc, map_eq_bind_pure_comp, Function.comp_apply]
+    let score (z : PublicOutput G1 Tom Address C.stmt.commitments.length × (Shadow C × Cache C Address)) :
+        ProbComp Observed := (simulateQ compImpl (observe z.1)).run z.2 >>= fun y => pure y.1
+    have he := (separateProve_comp C hb enc w (fun _ => none, fun _ => none) (fun _ => none)).bind_left score
+    rw [bind_map_left] at he
+    exact he
+  rw [hReal, Socket.measureETVDist_congr EvalDistEq.rfl hTuple] at hProjected
+  have hNative := real_sim_observer_tv C hb enc w adm hHT hEntries (fun _ => none) [] (by simp) (observingTuple C observe)
+  refine (measureETVDist_triangle _
+    (real C hb enc w (fun _ => none) >>= observingTuple C observe) _).trans (add_le_add ?_ ?_)
+  · simpa only [roots, derivations, Nat.cast_mul, Nat.cast_add, Nat.cast_zero, add_zero] using hProjected
+  · exact hNative
+
+end Separate
 
 end DeviceBinding.SharedBitFSPrivacy

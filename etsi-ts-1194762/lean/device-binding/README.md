@@ -185,6 +185,17 @@ parser boundary. The registry must still supply correspondence between its
 concrete point codecs and the ACL2 parser. The shared primitive requires
 its own oracle composition.
 
+[`SharedBitFSPrivacy.separate_real_sim_tv`](DeviceBinding/SharedBitFSPrivacy.lean)
+also treats separate ideal logical binding-root and derivation oracles with
+an adaptive observer after the entry. Every entered candidate reads its own
+transfer words, and only the successful candidate reads the three body
+words. With `e` transfer entries per set, the device adds at most `a` root
+queries and `ae + 3` derivation queries. If `R` and `D` are the resulting
+root and derivation budgets including the observer, the bridge adds
+`R(R + D)/2^256` to the native bound at an initially empty cache. The
+signature message digest remains fixed independently of those logical
+oracle interfaces.
+
 ## Reproduce the Lean audit
 
 Run these commands from this package directory with the pinned Lean toolchain.

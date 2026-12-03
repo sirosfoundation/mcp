@@ -170,3 +170,10 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaXmd.runSchedule_tv
 #print axioms DeviceBinding.SharedShaXmd.runSchedule_fresh_tv
 #print axioms DeviceBinding.SharedShaXmd.publicSchedule_pr_le_fresh
+
+#print axioms DeviceBinding.Signing.Table.fixedTableFrom
+#print axioms DeviceBinding.SharedShaXmd.p7Probe_budget
+#print axioms DeviceBinding.SharedShaXmd.sharedScalarProbe_registered
+#print axioms DeviceBinding.SharedShaXmd.sharedScalarProbe_certain
+#print axioms DeviceBinding.SharedShaXmd.original_probe_bound
+#print axioms DeviceBinding.SharedShaXmd.registeredP7_recomputation_gap

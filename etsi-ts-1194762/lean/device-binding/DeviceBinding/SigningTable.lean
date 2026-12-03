@@ -176,16 +176,24 @@ private theorem filled (draw : K → ProbComp V) (keys : List K) (c out : Cache 
         exact Or.inr ⟨v,by simp [set]⟩
       · simpa only [List.mem_cons, he, false_or, set, Function.update_of_ne he] using hj
 
-/-- A schedule that asks only the given keys has exactly the law obtained by first
-sampling a fixed response table and running the entire schedule against it. -/
+/-- Resolve all reachable keys in advance, preserving the answers in the
+starting cache. The program can then run against a fixed response function. -/
+theorem fixedTableFrom (draw : K → ProbComp V) (P : OracleComp (Spec K V) O)
+    (keys : List K) (fallback : V) (initial : Cache K V)
+    (hq : IsQueryBoundP P (fun t => outside keys t = true) 0) :
+    (prefill draw keys initial >>= fun c =>
+      simulateQ (fixed (fun k => (c k).getD fallback)) P) =ᵈ run draw P initial := by
+  refine (OracleComp.EvalDistEq.bind_congr_of_support _ (fun c hc => ?_)).trans
+    (presample draw P keys initial)
+  rw [runReady draw P keys c fallback (fun k hk => filled draw keys _ c hc k (Or.inl hk)) hq]
+
+/-- The fixed response table for a run with an initially empty cache. -/
 theorem fixedTable (draw : K → ProbComp V) (P : OracleComp (Spec K V) O)
     (keys : List K) (fallback : V)
     (hq : IsQueryBoundP P (fun t => outside keys t = true) 0) :
     (prefill draw keys (fun _ => none) >>= fun c =>
-      simulateQ (fixed (fun k => (c k).getD fallback)) P) =ᵈ run draw P (fun _ => none) := by
-  refine (OracleComp.EvalDistEq.bind_congr_of_support _ (fun c hc => ?_)).trans
-    (presample draw P keys (fun _ => none))
-  rw [runReady draw P keys c fallback (fun k hk => filled draw keys _ c hc k (Or.inl hk)) hq]
+      simulateQ (fixed (fun k => (c k).getD fallback)) P) =ᵈ run draw P (fun _ => none) :=
+  fixedTableFrom draw P keys fallback (fun _ => none) hq
 
 /-- A terminating oracle schedule which receives only finitely many possible answers per
 call has a finite set of reachable keys, even when the message space itself is infinite. -/

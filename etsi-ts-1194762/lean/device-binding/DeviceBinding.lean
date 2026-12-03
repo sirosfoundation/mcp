@@ -58,3 +58,4 @@ import DeviceBinding.OnCurvePrivacy
 import DeviceBinding.SharedBitPrivacyPrefix
 import DeviceBinding.PointAdditionPrivacy
 import DeviceBinding.SMPrivacy
+import DeviceBinding.LinkSMPrivacy

@@ -101,3 +101,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.SMPrivacy.real_sim_tv
 #print axioms DeviceBinding.SMPrivacy.sharedBitRounds_tv
 #print axioms DeviceBinding.SMPrivacy.sharedBitRound_verify
+#print axioms DeviceBinding.LinkSMPrivacy.real_sim_tv
+#print axioms DeviceBinding.LinkSMPrivacy.signing_implies_link
+#print axioms DeviceBinding.LinkSMPrivacy.sim_verify

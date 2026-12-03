@@ -112,6 +112,13 @@ lifts that same distance to the complete fixed-challenge round, including both
 point commitments, the selected opening and the PA transcript. Every simulated
 round satisfies the exact parsed shared-bit checks. For the 128 rounds at a
 fixed shared-bit challenge vector, the distance is at most `256/(n − 1)`.
+[`LinkSMPrivacy.real_sim_tv`](DeviceBinding/LinkSMPrivacy.lean) keeps the same
+freshly blinded `C_W` in the link and in every round and gives the same bound
+for their combined view. The public simulator derives its `H_pt` commitment
+from the exact `h` and `K`. `signing_implies_link` proves that an honest valid
+signature gives a nonzero `zeta = s/r` and the link equation `Q + H_pt =
+zeta · K`. Simulated link and round transcripts satisfy the parsed verifier
+predicates.
 
 [`sharedBitSignatureTransfer_tv`](DeviceBinding/SharedBitPrivacyPrefix.lean)
 combines fresh Tom commitment blinding, the capped signature stage and

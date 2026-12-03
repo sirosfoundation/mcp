@@ -109,3 +109,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.CanonicalFourSlot.externalCredential_output
 #print axioms DeviceBinding.CanonicalFourSlot.extractedCredential_sig
 #print axioms DeviceBinding.CanonicalFourSlot.acrossNonceCandidate_forge
+#print axioms DeviceBinding.CanonicalFourSlot.enrolledPrelude_projection
+#print axioms DeviceBinding.CanonicalFourSlot.acrossNonceCandidate_projection

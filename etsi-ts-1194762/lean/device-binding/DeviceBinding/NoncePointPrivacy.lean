@@ -496,4 +496,72 @@ theorem idealSMResponseScalar_supported {alpha : P256Scalar} (ha : alpha ∈ sup
   exact (Finset.mem_erase.mp a.property).1
 
 end ScalarMultiplication
+open Classical in
+private noncomputable def devicePointScaleFilter (d h : P256Scalar) :
+    Option (Signing.Signature P256Scalar) → Option (P256Point × P256Scalar)
+  | none => none
+  | some sig =>
+    let K := Signing.verificationPoint p256Generator (d • p256Generator) h sig
+    if h = 0 ∨ signatureChordExceptional d h K then none else some (K, sig.2 / sig.1)
+
+/-- The same signature stage with the honest private `zeta = s/r` retained
+for the later link and scalar-multiplication proof. -/
+noncomputable def deviceSignatureAttemptWithScale (d h : P256Scalar) : ProbComp (Option (P256Point × P256Scalar)) :=
+  devicePointScaleFilter d h <$> Signing.randomizedSign p256XModOrder p256Generator d h
+
+/-- Removing the private witness gives exactly the existing public attempt. -/
+theorem deviceSignatureAttemptWithScale_projection (d h : P256Scalar) :
+    Option.map Prod.fst <$> deviceSignatureAttemptWithScale d h = deviceSignaturePointAttempt d h := by
+  unfold deviceSignatureAttemptWithScale deviceSignaturePointAttempt signedNoncePoint
+  simp only [Functor.map_map]
+  congr 1
+  funext sig
+  cases sig with
+  | none => rfl
+  | some sig =>
+    change (Option.map Prod.fst (devicePointScaleFilter d h (some sig))) =
+      devicePointFilter d h (some (Signing.verificationPoint p256Generator (d • p256Generator) h sig))
+    by_cases hz : h = 0 ∨ signatureChordExceptional d h
+      (Signing.verificationPoint p256Generator (d • p256Generator) h sig)
+    · simp [devicePointScaleFilter, devicePointFilter, hz]
+    · simp [devicePointScaleFilter, devicePointFilter, hz]
+
+private theorem randomizedSign_supported_valid {d h : P256Scalar} (hd : d ≠ 0)
+    {sig : Signing.Signature P256Scalar}
+    (hs : some sig ∈ support (Signing.randomizedSign p256XModOrder p256Generator d h)) :
+    SignatureValid p256XModOrder p256Generator (d • p256Generator) h sig.1 sig.2 := by
+  rw [Signing.randomizedSign, dite_eq_left (usable_nonempty hd), mem_support_bind_iff] at hs
+  obtain ⟨u, _, hu⟩ := hs
+  have he := Signing.signatureFromNonce_valid p256XModOrder p256Generator d h u.val (usable_iff.mp u.property)
+  have hs : sig = Signing.signatureFromNonce p256XModOrder p256Generator d h u.val := by
+    simpa only [support_pure, Set.mem_singleton_iff, Option.some.injEq] using hu
+  subst sig
+  exact he
+
+/-- Every retained witness is the exact scalar of a valid honest signature.
+The exceptional representative and chord checks are applied to that signature. -/
+theorem deviceSignatureAttemptWithScale_supported {d h : P256Scalar} (hd : d ≠ 0)
+    {K : P256Point} {zeta : P256Scalar}
+    (ho : some (K, zeta) ∈ support (deviceSignatureAttemptWithScale d h)) :
+    ∃ sig : Signing.Signature P256Scalar,
+      SignatureValid p256XModOrder p256Generator (d • p256Generator) h sig.1 sig.2 ∧
+      Signing.verificationPoint p256Generator (d • p256Generator) h sig = K ∧
+      zeta = sig.2 / sig.1 ∧ h ≠ 0 ∧ ¬ signatureChordExceptional d h K := by
+  classical
+  rw [deviceSignatureAttemptWithScale, support_map] at ho
+  obtain ⟨reply, hs, he⟩ := ho
+  cases reply with
+  | none => cases he
+  | some sig =>
+    let pt := Signing.verificationPoint p256Generator (d • p256Generator) h sig
+    change (if h = 0 ∨ signatureChordExceptional d h pt then none else some (pt, sig.2 / sig.1)) =
+      some (K, zeta) at he
+    split at he
+    · cases he
+    · rename_i hgood
+      have hsvalid := randomizedSign_supported_valid hd hs
+      obtain ⟨heK, heZ⟩ := Prod.mk.inj (Option.some.inj he)
+      exact ⟨sig, hsvalid, heK, heZ.symm, fun hzero => hgood (Or.inl hzero),
+        fun hbad => hgood (Or.inr (heK.symm ▸ hbad))⟩
+
 end DeviceBinding

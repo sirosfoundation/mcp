@@ -110,3 +110,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.cappedSignaturePriorRoot_hit_le
 #print axioms DeviceBinding.transferPreparedTomFirst_collision_le
 #print axioms DeviceBinding.prepareTransferTomFirsts_collision_le
+#print axioms DeviceBinding.deviceSignatureAttemptWithScale_projection
+#print axioms DeviceBinding.cappedDeviceSignatureWithScale_projection
+#print axioms DeviceBinding.cappedDeviceSignatureWithScale_supported

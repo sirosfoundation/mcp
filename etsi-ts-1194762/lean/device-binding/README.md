@@ -86,6 +86,9 @@ function. The real cap exhaustion probability is at most `α^N + 8N/(n − 5)`.
 The signing policy here uses raw randomized ECDSA without representative
 normalization. A successful capped result supplies the exact public
 signature-stage checks on its returned salt and representative.
+[`cappedDeviceSignatureWithScale_projection`](DeviceBinding/SignatureSaltPrivacy.lean)
+retains the actual signature's private `s/r` for later proofs. Removing that
+scalar gives exactly the capped public law above.
 [`cappedSignaturePriorRoot_hit_le`](DeviceBinding/DevicePrivacyPrequery.lean)
 bounds the chance that any candidate root key already appears in a fixed list
 of `q` prior canonical queries by `(q + 8N)/(n − 5)`. Candidate sets share the

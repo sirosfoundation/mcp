@@ -38,9 +38,8 @@ noncomputable def saltedSignatureAttempt
 
 /-- Fresh attempts continue only when the previous attempt returned `none`.
 The cap counts all attempts, including the first one. -/
-noncomputable def cappedDeviceSignature
-    (attempt : ProbComp (Option (DeviceSignatureSalt × P256Point))) :
-    Nat → ProbComp (Option (DeviceSignatureSalt × P256Point))
+noncomputable def cappedDeviceSignature {A : Type}
+    (attempt : ProbComp (Option A)) : Nat → ProbComp (Option A)
   | 0 => pure none
   | n + 1 => do
     match ← attempt with
@@ -192,8 +191,8 @@ theorem cappedDeviceSignaturePoint_known_le {d : P256Scalar} (hd : d ≠ 0)
   exact add_le_add (cappedIdealDeviceSignaturePoint_known_le message digest known n)
     (cappedDeviceSignaturePoint_tv hd message digest n)
 
-private theorem cappedSuccess_supported {attempt : ProbComp (Option (DeviceSignatureSalt × P256Point))}
-    {n : Nat} {out : DeviceSignatureSalt × P256Point}
+private theorem cappedSuccess_supported {A : Type} {attempt : ProbComp (Option A)}
+    {n : Nat} {out : A}
     (ho : some out ∈ support (cappedDeviceSignature attempt n)) : some out ∈ support attempt := by
   induction n with
   | zero => simp [cappedDeviceSignature] at ho
@@ -225,5 +224,78 @@ theorem cappedDeviceSignaturePoint_supported {d : P256Scalar} (hd : d ≠ 0)
   | some P =>
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj he)
     exact deviceSignaturePointAttempt_supported hd hr
+
+private theorem cappedDeviceSignature_map {A B : Type} (f : A → B) (attempt : ProbComp (Option A)) (n : Nat) :
+    Option.map f <$> cappedDeviceSignature attempt n = cappedDeviceSignature (Option.map f <$> attempt) n := by
+  induction n with
+  | zero => simp [cappedDeviceSignature]
+  | succ n ih =>
+    simp only [cappedDeviceSignature, map_bind, bind_map_left]
+    refine bind_congr fun x => ?_
+    cases x
+    · exact ih
+    · simp
+
+/-- The selected public salt and point, together with the private scale by
+which the linked point is multiplied from `K`. -/
+abbrev DeviceSignatureWithScale := DeviceSignatureSalt × P256Point × P256Scalar
+
+private noncomputable def saltedSignatureWithScale (d : P256Scalar)
+    (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest) :
+    ProbComp (Option DeviceSignatureWithScale) := do
+  let salt ← $ᵗ DeviceSignatureSalt
+  Option.map (salt, ·) <$> deviceSignatureAttemptWithScale d (deviceSignatureRepresentative (digest (message salt)))
+
+/-- The same capped signature stage with the honest private response scalar
+retained to generate the link and scalar-multiplication proof. -/
+noncomputable def cappedDeviceSignatureWithScale (d : P256Scalar)
+    (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest) (n : Nat) :
+    ProbComp (Option DeviceSignatureWithScale) :=
+  cappedDeviceSignature (saltedSignatureWithScale d message digest) n
+
+/-- The public readback of the private signature-stage result. -/
+def deviceSignaturePublic (sig : DeviceSignatureWithScale) : DeviceSignatureSalt × P256Point :=
+  (sig.1, sig.2.1)
+
+/-- The witness-retaining stage has exactly the proved capped public law. -/
+theorem cappedDeviceSignatureWithScale_projection (d : P256Scalar)
+    (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest) (n : Nat) :
+    Option.map deviceSignaturePublic <$> cappedDeviceSignatureWithScale d message digest n =
+      cappedDeviceSignature (saltedSignatureAttempt (deviceSignaturePointAttempt d) message digest) n := by
+  unfold cappedDeviceSignatureWithScale
+  rw [cappedDeviceSignature_map]
+  apply congrArg (fun attempt : ProbComp (Option (DeviceSignatureSalt × P256Point)) => cappedDeviceSignature attempt n)
+  unfold saltedSignatureWithScale saltedSignatureAttempt
+  rw [map_bind]
+  refine bind_congr fun salt => ?_
+  rw [← deviceSignatureAttemptWithScale_projection d (deviceSignatureRepresentative (digest (message salt)))]
+  simp only [Functor.map_map]
+  apply congrArg (fun f : Option (P256Point × P256Scalar) → Option (DeviceSignatureSalt × P256Point) =>
+    f <$> deviceSignatureAttemptWithScale d (deviceSignatureRepresentative (digest (message salt))))
+  funext x
+  cases x <;> rfl
+
+/-- The public representative belongs to the emitted salt, and the private
+scale is determined by the actual valid signature at that representative. -/
+theorem cappedDeviceSignatureWithScale_supported {d : P256Scalar} (hd : d ≠ 0)
+    (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest) (n : Nat)
+    {salt : DeviceSignatureSalt} {K : P256Point} {zeta : P256Scalar}
+    (ho : some (salt, K, zeta) ∈ support (cappedDeviceSignatureWithScale d message digest n)) :
+    let h := deviceSignatureRepresentative (digest (message salt))
+    let _ := p256ScalarModule p256_order_annihilates
+    ∃ sig : Signing.Signature P256Scalar,
+      SignatureValid p256XModOrder p256Generator (d • p256Generator) h sig.1 sig.2 ∧
+      Signing.verificationPoint p256Generator (d • p256Generator) h sig = K ∧
+      zeta = sig.2 / sig.1 ∧ h ≠ 0 ∧ ¬ signatureChordExceptional d h K := by
+  have h := cappedSuccess_supported ho
+  rw [saltedSignatureWithScale, mem_support_bind_iff] at h
+  obtain ⟨nh, _, h⟩ := h
+  rw [support_map] at h
+  obtain ⟨r, hr, he⟩ := h
+  rcases r with _ | ⟨p, z⟩
+  · cases he
+  · obtain ⟨rfl, hp⟩ := Prod.mk.inj (Option.some.inj he)
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj hp
+    exact deviceSignatureAttemptWithScale_supported hd hr
 
 end DeviceBinding

@@ -333,4 +333,25 @@ theorem lazyExpansion_target_context_tv {A : Type} (table : Cache) (msg dst : By
   rw [he.evalDist_eq] at htv
   exact htv.trans (lazyExpansion_programmed_tv table msg dst keys hcover h0)
 
+/-- Even a single known b0 entry makes an unrestricted fresh-target attempt
+reject with probability `1 - 2⁻²⁵⁶`. Ordinary public XMD reads the entry. -/
+theorem programmedExpansion_cachedB0_failure (msg dst : ByteArray) (old : BindingDigest) :
+    let table : Cache := Function.update (fun _ => none) (b0Key msg dst) (some old)
+    Pr{let z ← programmedExpansion table msg dst}[z.1 = none] = 1 - (2 ^ 256 : ℝ≥0∞)⁻¹ := by
+  let table : Cache := Function.update (fun _ => none) (b0Key msg dst) (some old)
+  change Pr{let z ← programmedWith table msg dst <$> expansionTape}[z.1 = none] =
+    1 - (2 ^ 256 : ℝ≥0∞)⁻¹
+  rw [prEvent_map]
+  have he (t : ExpansionTape) : (programmedWith table msg dst t).1 = none ↔ t.1 ≠ old := by
+    rw [programmedWith_failure_iff, programmingConflict]
+    have h1 := (b0Key_ne_blockKey msg dst t.1.val 1).symm
+    have h2 := (b0Key_ne_blockKey msg dst (t.1.val ^^^ t.2.1.val) 2).symm
+    simp [table, h1, h2, ne_comm]
+  rw [prEvent_congr expansionTape _ (fun t => t.1 ≠ old) he]
+  unfold expansionTape
+  rw [SampleableType.prEvent_uniformSample_fst (β := BindingDigest × BindingDigest)
+    (fun b : BindingDigest => b ≠ old), prEvent_not_eq_one_sub]
+  simp only [SampleableType.prEvent_uniformSample_eq_singleton, BindingDigest, Fintype.card_fin,
+    Nat.cast_pow, Nat.cast_ofNat]
+
 end DeviceBinding.SharedShaXmd

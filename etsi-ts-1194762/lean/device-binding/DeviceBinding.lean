@@ -28,6 +28,7 @@ import DeviceBinding.InnerDigestNativeReplay
 import DeviceBinding.SharedShaXmd
 import DeviceBinding.SharedShaProgramming
 import DeviceBinding.SharedShaAdaptive
+import DeviceBinding.SharedShaSchedule
 import DeviceBinding.InnerDigestRegistered
 import DeviceBinding.InnerDigestRegisteredLazy
 import DeviceBinding.SigningDigestReplay

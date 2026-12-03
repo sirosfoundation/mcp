@@ -162,3 +162,11 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaXmd.programmedRegisteredScalar_cover
 #print axioms DeviceBinding.SharedShaXmd.registeredScalar_sampledPayload_tv
 #print axioms DeviceBinding.SharedShaXmd.registeredScalar_uniformPayload_tv
+
+#print axioms DeviceBinding.SharedShaXmd.programmedExpansion_cachedB0_failure
+#print axioms DeviceBinding.SharedShaXmd.runSchedule_ordinary_eq
+#print axioms DeviceBinding.SharedShaXmd.scheduleLoss_eq_sum
+#print axioms DeviceBinding.SharedShaXmd.scheduleLoss_le
+#print axioms DeviceBinding.SharedShaXmd.runSchedule_tv
+#print axioms DeviceBinding.SharedShaXmd.runSchedule_fresh_tv
+#print axioms DeviceBinding.SharedShaXmd.publicSchedule_pr_le_fresh

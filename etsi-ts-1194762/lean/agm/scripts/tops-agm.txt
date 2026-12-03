@@ -149,3 +149,5 @@ Agm.Bbs.sharedSigningHash_untilKey
 Agm.Bbs.sharedSigningHash_loss
 Agm.Bbs.forwardHashClient_run
 Agm.Bbs.publicHashSigningTrial_keyRecovery
+Agm.Bbs.coreSignTyped_client
+Agm.Bbs.coreSignTypedTrial_keyRecovery

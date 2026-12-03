@@ -61,6 +61,10 @@ Socket.BbsDate.Profile.holderIndex_card # one opening, all four BBS retries and 
 Socket.BbsDate.Profile.coreFromTape_uniform_eq # the reserved core tapes match online retries and cache effects
 Socket.BbsDate.Profile.holderWordRun_uniform_online_eq # the uniform word tape implements the joint online holder
 Socket.BbsDate.Profile.holder48octets_adaptive_tv # bounded adaptive holder calls with the original 48-octet sampler
+Socket.OracleObservation.discard # unobserved lazy oracle calls and any public continuation
+Socket.BbsDate.Profile.earlyPresent_observational # stop immediately upon a BBS failure
+Socket.BbsDate.Profile.earlyReturn_unlinkability # adaptive chosen credentials, conditional nonidentity opening
+Socket.BbsDate.Profile.earlyReturn_zeroKnowledge # early-return real holder and joint simulator
 Socket.BbsDate.Profile.holder48octets_fresh_abort_le # averaged fresh-ROM joint failure including sampler bias
 Socket.s3                      # s3Statement h Adm priv Qp (S3): oracle form, q_p·Σ b_i
 Socket.s3Prime                 # s3PrimeStatement Z ζ β Qp (S3′): simulation, programming term

@@ -40,13 +40,25 @@ private def witness (x y rx ry : TomScalar) (r : Auxiliary) : Responses :=
 response used by the parsed verifier. -/
 abbrev LocalTranscript (Tom : Type) := First Tom × (Fin 8 → TomScalar)
 
-/-- The uniform masks and the exact fixed-challenge `OnCurveCommit` and
-`sigma_respond` procedure. -/
-noncomputable def localReal (G H Cx Cy : Tom) (x y rx ry e : TomScalar) : ProbComp (LocalTranscript Tom) :=
+/-- The on-curve first message and held response function use the same
+prepared commitments and masks for every challenge. -/
+abbrev Prepared (Tom : Type) := First Tom × (TomScalar → Fin 8 → TomScalar)
+
+/-- The uniform coins and first message from `OnCurveCommit`, before
+learning its field challenge. -/
+noncomputable def prepare (G H Cx Cy : Tom) (x y rx ry : TomScalar) : ProbComp (Prepared Tom) :=
   (fun (ra : Auxiliary × Responses) =>
     let C := fun i => commit G H (values x y i) (ra.1 i)
     let w := witness x y rx ry ra.1
-    (first C (announce G H Cx Cy C ra.2), ra.2 + e • w)) <$> ($ᵗ (Auxiliary × Responses))
+    (first C (announce G H Cx Cy C ra.2), fun e => ra.2 + e • w)) <$> ($ᵗ (Auxiliary × Responses))
+
+/-- Release the exact `sigma_respond` result for the chosen challenge. -/
+def finalize (e : TomScalar) (ready : Prepared Tom) : LocalTranscript Tom := (ready.1, ready.2 e)
+
+/-- The uniform masks and exact `OnCurveCommit` and `sigma_respond`
+procedure at a fixed challenge. -/
+noncomputable def localReal (G H Cx Cy : Tom) (x y rx ry e : TomScalar) : ProbComp (LocalTranscript Tom) :=
+  finalize e <$> prepare G H Cx Cy x y rx ry
 
 private def localPublic (G H Cx Cy : Tom) (b e : TomScalar) (rz : Auxiliary × Responses) :
     LocalTranscript Tom :=
@@ -107,7 +119,8 @@ theorem localReal_sim (G H Cx Cy : Tom) (b x y rx ry e : TomScalar)
   let shift : (Auxiliary × Responses) ≃ (Auxiliary × Responses) :=
     ⟨fun (r,a) => (r + offset, a + e • w r), fun (r,z) => (r - offset, z - e • w (r - offset)),
       by intro ⟨r,a⟩; simp, by intro ⟨r,z⟩; simp⟩
-  unfold localReal localSim
+  rw [localReal, prepare, Functor.map_map]
+  unfold localSim
   have h := (SampleableType.map_uniformSample_evalDistEq_of_bijective shift.bijective).map
     (localPublic G H Cx Cy b e)
   rw [Functor.map_map] at h

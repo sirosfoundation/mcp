@@ -459,4 +459,101 @@ theorem prepareTransferTomFirsts_collision_le (cfg : TransferConfig) (GT HT : To
           exact_mod_cast (List.toFinset_card_le ys).trans_eq hlen
     simpa only [prEvent_norm, he] using hp
 
+/-- A transfer first message and the private response available at the chosen challenge. -/
+abbrev TransferPrepared (G1 Tom Chal : Type) := (G1 × Tom) × (Chal → Option TransferPayload)
+
+/-- `TransferCommit` draws the first message before learning any challenge. -/
+noncomputable def prepareTransferEntry (cfg : TransferConfig) (Y0 Y1 : G1) (GT HT : Tom)
+    (m : Nat) (s : BLSScalar) (rho : TomScalar) :
+    ProbComp (TransferPrepared G1 Tom (Fin cfg.challengeBound)) :=
+  (fun r : TransferMasks cfg =>
+    (((r.1.val : BLSScalar) • Y0 + r.2.1 • Y1, (r.1.val : TomScalar) • GT + r.2.2 • HT),
+      fun c : Fin cfg.challengeBound => (observedRealAt cfg Y0 Y1 GT HT m s rho c.val r).2)) <$>
+        ($ᵗ TransferMasks cfg)
+
+/-- Evaluate the response while retaining the original first message, even on abort. -/
+def finalizeTransferEntry {G1 Tom Chal : Type} (c : Chal) (ready : TransferPrepared G1 Tom Chal) :
+    ObservedTransferEntry G1 Tom := (ready.1, ready.2 c)
+
+/-- Revealing one response of the prepared entry is exactly the observed real law. -/
+theorem prepareTransferEntry_at (cfg : TransferConfig) (Y0 Y1 : G1) (GT HT : Tom)
+    (m : Nat) (s : BLSScalar) (rho : TomScalar) (c : Fin cfg.challengeBound) :
+    finalizeTransferEntry c <$> prepareTransferEntry cfg Y0 Y1 GT HT m s rho =
+      transferObservedReal cfg Y0 Y1 GT HT m s rho c.val := by
+  rw [prepareTransferEntry, transferObservedReal, Functor.map_map]
+  congr 1
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+/-- Independently prepare the entries in verifier order. -/
+noncomputable def prepareTransferSet {entries bound : Nat}
+    (entry : Fin entries → ProbComp (TransferPrepared G1 Tom (Fin bound))) :
+    ProbComp (List (TransferPrepared G1 Tom (Fin entries → Fin bound))) :=
+  (List.finRange entries).mapM fun j =>
+    (fun p : TransferPrepared G1 Tom (Fin bound) =>
+      (p.1, fun c : Fin entries → Fin bound => p.2 (c j))) <$> entry j
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+/-- Prepare all declared sets before seeing any challenge words. -/
+noncomputable def prepareTransferSets {entries bound : Nat}
+    (entry : Fin entries → ProbComp (TransferPrepared G1 Tom (Fin bound))) (n : Nat) :
+    ProbComp (List (List (TransferPrepared G1 Tom (Fin entries → Fin bound)))) :=
+  (List.replicate n ()).mapM fun _ => prepareTransferSet entry
+
+/-- Run response-based selection on already prepared sets and fixed challenge
+vectors, retaining precisely the entered first messages and the first full response. -/
+def finalizeTransferSets {G1 Tom Chal : Type} :
+    List (List (TransferPrepared G1 Tom Chal)) → List Chal → TransferSelectionView G1 Tom
+  | ready :: rest, c :: cs =>
+    let outcomes := ready.map (finalizeTransferEntry c)
+    let first := ready.map Prod.fst
+    match outcomes.mapM Prod.snd with
+    | some replies => ⟨[first], some replies⟩
+    | none =>
+      let out := finalizeTransferSets rest cs
+      ⟨first :: out.entered, out.selected⟩
+  | _, _ => ⟨[], none⟩
+
+private theorem map_mapM_result {A B C : Type} (l : List A) (f : A → ProbComp B) (g : B → C) :
+    List.map g <$> l.mapM f = l.mapM (fun a => g <$> f a) := by
+  induction l with
+  | nil => simp
+  | cons a rest ih =>
+    simp only [List.mapM_cons, map_bind, bind_map_left, bind_pure_comp, Functor.map_map, List.map_cons]
+    rw [← ih]
+    simp only [Functor.map_map]
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+private theorem prepareTransferSet_at {entries bound : Nat}
+    (entry : Fin entries → ProbComp (TransferPrepared G1 Tom (Fin bound))) (c : Fin entries → Fin bound) :
+    List.map (finalizeTransferEntry c) <$> prepareTransferSet entry =
+      (List.finRange entries).mapM (fun j => finalizeTransferEntry (c j) <$> entry j) := by
+  simp only [prepareTransferSet, map_mapM_result, Functor.map_map]
+  rfl
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+/-- For a fixed challenge tape, pre-sampling every spare set gives exactly the
+same returned view as drawing the sets on demand. The proof discards the
+unentered independent draws after the first successful set. -/
+theorem prepareTransferSets_finalize {entries bound : Nat}
+    (entry : Fin entries → ProbComp (TransferPrepared G1 Tom (Fin bound)))
+    (challenges : List (Fin entries → Fin bound)) :
+    (fun ready => finalizeTransferSets ready challenges) <$> prepareTransferSets entry challenges.length =ᵈ
+      transferSetSelect (fun j c => finalizeTransferEntry c <$> entry j) challenges := by
+  induction challenges with
+  | nil => simp [prepareTransferSets, finalizeTransferSets, transferSetSelect]
+  | cons c cs ih =>
+    simp only [prepareTransferSets, List.length_cons, List.replicate_succ, List.mapM_cons,
+      map_bind, bind_pure_comp, Functor.map_map, transferSetSelect]
+    rw [← prepareTransferSet_at, bind_map_left]
+    refine EvalDistEq.rfl.bind fun ready => ?_
+    have he : (ready.map (finalizeTransferEntry c)).map Prod.fst = ready.map Prod.fst := by
+      rw [List.map_map]
+      rfl
+    simp only [finalizeTransferSets, he]
+    cases ready.map (finalizeTransferEntry c) |>.mapM Prod.snd with
+    | none =>
+      simpa only [prepareTransferSets, Functor.map_map] using
+        ih.map (fun v => (⟨ready.map Prod.fst :: v.entered, v.selected⟩ : TransferSelectionView G1 Tom))
+    | some result => exact OracleComp.EvalDistEq.map_const _ _
+
 end DeviceBinding

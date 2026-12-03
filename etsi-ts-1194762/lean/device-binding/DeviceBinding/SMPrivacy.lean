@@ -54,6 +54,67 @@ noncomputable def real (GT HT : Tom) (K W : P256Point) (C_W : Tom × Tom)
     (zeta : P256Scalar) (rW : Blinders) (bit : Bool) : ProbComp (Transcript Tom) :=
   smResponseScalar bit zeta >>= realAfter GT HT K W C_W zeta rW bit
 
+/-- The single round first message and the private response function prepared
+before the shared-bit challenge. -/
+abbrev Prepared (Tom : Type) := SMFirst Tom × (Bool → SMResponse TomScalar)
+
+/-- `SMCommit` first draws the actual restricted `omega` and prepares both
+commitments and one PA first message. Both possible response branches keep
+that same first message. -/
+noncomputable def prepare (GT HT : Tom) (K W : P256Point) (C_W : Tom × Tom)
+    (zeta : P256Scalar) (rW : Blinders) : ProbComp (Prepared Tom) := do
+  let omega ← smDrawOmega zeta
+  let (rU, rV) ← $ᵗ (Blinders × Blinders)
+  let U := omega • K
+  let V := U - W
+  let CU := pointCommit GT HT U rU
+  let CV := pointCommit GT HT V rV
+  let o := smExpectedOpenings (p256Coordinates W) (p256Coordinates V) (p256Coordinates U) rW rV rU
+  (fun pa : PointAdditionPrivacy.Prepared Tom =>
+    (⟨CU, CV, pa.1⟩, fun bit =>
+      ⟨(if bit then omega - zeta else omega).val, if bit then rV else rU, pa.2 (bit.toNat : TomScalar)⟩)) <$>
+        PointAdditionPrivacy.prepare GT HT (linkCommitments C_W CV CU) o
+
+/-- Release only the selected branch with its original first message. -/
+def finalize (bit : Bool) (ready : Prepared Tom) : Transcript Tom := (ready.1, ready.2 bit)
+
+/-- Sampling before the challenge and then fixing a branch gives the previous
+round distribution. In the one branch the independent blinders are exchanged. -/
+theorem prepare_finalize (GT HT : Tom) {K W : P256Point} (C_W : Tom × Tom)
+    (zeta : P256Scalar) (rW : Blinders) (bit : Bool) (hW : W = zeta • K) :
+    finalize bit <$> prepare GT HT K W C_W zeta rW =ᵈ real GT HT K W C_W zeta rW bit := by
+  unfold prepare real
+  rw [map_bind, smResponseScalar_eq_map, bind_map_left]
+  refine EvalDistEq.rfl.bind fun omega => ?_
+  rw [map_bind]
+  let pick : Blinders × Blinders → ProbComp (Transcript Tom) := fun r =>
+    finalize bit <$> ((fun pa : PointAdditionPrivacy.Prepared Tom =>
+      (⟨pointCommit GT HT (omega • K) r.1, pointCommit GT HT (omega • K - W) r.2, pa.1⟩, fun b =>
+        ⟨(if b then omega - zeta else omega).val, if b then r.2 else r.1, pa.2 (b.toNat : TomScalar)⟩)) <$>
+      PointAdditionPrivacy.prepare GT HT
+        (linkCommitments C_W (pointCommit GT HT (omega • K - W) r.2) (pointCommit GT HT (omega • K) r.1))
+        (smExpectedOpenings (p256Coordinates W) (p256Coordinates (omega • K - W)) (p256Coordinates (omega • K))
+          rW r.2 r.1))
+  change (($ᵗ (Blinders × Blinders)) >>= pick) =ᵈ realAfter GT HT K W C_W zeta rW bit
+    (if bit then omega - zeta else omega)
+  have hv : omega • K - W = (omega - zeta) • K := by rw [hW, sub_smul]
+  cases bit with
+  | false =>
+    unfold realAfter
+    refine EvalDistEq.rfl.bind fun r => ?_
+    rcases r with ⟨rU, rV⟩
+    simp [pick, finalize, split, hiddenPoint, hv, PointAdditionPrivacy.real,
+      PointAdditionPrivacy.finalize, assemble, Functor.map_map]
+  | true =>
+    have drop := (SampleableType.map_uniformSample_evalDistEq_of_bijective
+      (Equiv.prodComm Blinders Blinders).bijective).bind_left pick
+    rw [bind_map_left] at drop
+    unfold realAfter
+    refine drop.symm.trans (EvalDistEq.rfl.bind fun r => ?_)
+    rcases r with ⟨rV, rU⟩
+    simp [finalize, split, hiddenPoint, hv, PointAdditionPrivacy.real,
+      PointAdditionPrivacy.finalize, assemble, Functor.map_map]
+
 /-- The simulator samples the selected scalar and opening, hides the other
 commitment behind independent blinders and simulates its point-addition proof. -/
 noncomputable def sim (GT HT : Tom) (K : P256Point) (C_W : Tom × Tom) (bit : Bool) :

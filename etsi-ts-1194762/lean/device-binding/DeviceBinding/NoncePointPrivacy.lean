@@ -366,6 +366,17 @@ branch. Every round has a fresh uniform draw from the exact usable set. -/
 noncomputable def smResponseScalar (bit : Bool) (zeta : P256Scalar) : ProbComp P256Scalar :=
   (fun omega => smAlpha bit zeta omega.val) <$> draw (smUsableOmega zeta) (smUsableOmega_nonempty zeta)
 
+/-- The nonce drawn in raw `SMCommit`, prior to the shared-bit challenge. -/
+noncomputable def smDrawOmega (zeta : P256Scalar) : ProbComp P256Scalar :=
+  Subtype.val <$> draw (smUsableOmega zeta) (smUsableOmega_nonempty zeta)
+
+/-- The two response laws read their scalar from the same raw pre-challenge draw. -/
+theorem smResponseScalar_eq_map (bit : Bool) (zeta : P256Scalar) :
+    smResponseScalar bit zeta =
+      (fun omega => if bit then omega - zeta else omega) <$> smDrawOmega zeta := by
+  rw [smDrawOmega, Functor.map_map]
+  rfl
+
 private noncomputable def nonzeroScalars : Finset P256Scalar := Finset.univ.erase 0
 
 private theorem eraseUniv_card {A : Type} [Fintype A] [DecidableEq A] (a : A) :

@@ -113,3 +113,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.deviceSignatureAttemptWithScale_projection
 #print axioms DeviceBinding.cappedDeviceSignatureWithScale_projection
 #print axioms DeviceBinding.cappedDeviceSignatureWithScale_supported
+#print axioms DeviceBinding.SMPrivacy.prepare_finalize
+#print axioms DeviceBinding.LinkSMPrivacy.prepare_finalize
+#print axioms DeviceBinding.prepareTransferSets_finalize

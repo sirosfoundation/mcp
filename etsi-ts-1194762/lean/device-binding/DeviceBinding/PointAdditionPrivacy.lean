@@ -52,14 +52,24 @@ private def announcement (Ct U1 : Tom) (a : Fin 8 → Tom) : PAAnnouncement Tom 
 /-- The locally released exact PA announcement and response. -/
 abbrev Transcript (Tom : Type) := PAAnnouncement Tom × PAResponse TomScalar
 
-/-- The PA commitment and response on the finite non-exceptional branch. -/
-noncomputable def real (GT HT : Tom) (C : PACommitments Tom) (o : PAOpenings TomScalar) (e : TomScalar) :
-    ProbComp (Transcript Tom) :=
+/-- A fixed first message with the honest response available at the chosen challenge. -/
+abbrev Prepared (Tom : Type) := PAAnnouncement Tom × (TomScalar → PAResponse TomScalar)
+
+/-- The PA commitment on the finite non-exceptional branch, before the challenge. -/
+noncomputable def prepare (GT HT : Tom) (C : PACommitments Tom) (o : PAOpenings TomScalar) :
+    ProbComp (Prepared Tom) :=
   (fun r : Coins =>
     let Ct := tomCommit GT HT (slope o, r.1.1)
     let U1 := (r.1.2.val * f o) • GT
-    (announcement Ct U1 (linear GT HT C Ct r.2), response (r.2 + e • witness o r.1.1 r.1.2.val))) <$>
+    (announcement Ct U1 (linear GT HT C Ct r.2), fun e => response (r.2 + e • witness o r.1.1 r.1.2.val))) <$>
       ($ᵗ Coins)
+
+/-- Release the honest response for one field challenge without changing the first message. -/
+def finalize (e : TomScalar) (ready : Prepared Tom) : Transcript Tom := (ready.1, ready.2 e)
+
+/-- The PA commitment and response on the finite non-exceptional branch. -/
+noncomputable def real (GT HT : Tom) (C : PACommitments Tom) (o : PAOpenings TomScalar) (e : TomScalar) :
+    ProbComp (Transcript Tom) := finalize e <$> prepare GT HT C o
 
 private def publicAt (GT HT : Tom) (C : PACommitments Tom) (e : TomScalar) (r : Coins) : Transcript Tom :=
   let Ct := r.1.1 • HT
@@ -152,7 +162,8 @@ theorem real_sim (GT HT : Tom) (C : PACommitments Tom) (o : PAOpenings TomScalar
     ⟨fun (p,a) => (rtBeta p, a + e • w p),
       fun (p,z) => (rtBeta.symm p, z - e • w (rtBeta.symm p)),
       by intro ⟨p,a⟩; simp, by intro ⟨p,z⟩; simp⟩
-  unfold real sim
+  rw [real, prepare, Functor.map_map]
+  unfold sim
   have hsample := (SampleableType.map_uniformSample_evalDistEq_of_bijective shift.bijective).map (publicAt GT HT C e)
   rw [Functor.map_map] at hsample
   convert hsample using 2

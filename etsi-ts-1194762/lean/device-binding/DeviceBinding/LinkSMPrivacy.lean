@@ -45,6 +45,69 @@ noncomputable def real {limbs reps bc : Nat} (GT HT : Tom) (C_Q : Tom × Tom) (Q
   run C_W (PointAdditionPrivacy.real GT HT (linkCommitments C_Q (hashCommit GT HT h K) C_W) o
     (fieldChallenge words.link : TomScalar)) words (SMPrivacy.real GT HT K W C_W zeta rW)
 
+/-- Common first messages and held response functions for the whole link and
+all scalar-multiplication rounds. This state is private to the prover. -/
+structure Prepared (Tom : Type) where
+  C_W : Tom × Tom
+  link : PointAdditionPrivacy.Prepared Tom
+  rounds : List (SMPrivacy.Prepared Tom)
+
+/-- Sample the shared `C_W`, the link and all 128 rounds before seeing
+any of the verifier's challenge words. -/
+noncomputable def prepare (GT HT : Tom) (C_Q : Tom × Tom) (Q W K : P256Point)
+    (h zeta : P256Scalar) (rQ : Blinders) : ProbComp (Prepared Tom) := do
+  let rW ← $ᵗ Blinders
+  let C_W := commit GT HT W rW
+  let o := smExpectedOpenings (p256Coordinates Q) (p256Coordinates (deviceH p256_order_annihilates h K))
+    (p256Coordinates W) rQ (0, 0) rW
+  let link ← PointAdditionPrivacy.prepare GT HT (linkCommitments C_Q (hashCommit GT HT h K) C_W) o
+  let rounds ← (List.replicate 128 ()).mapM fun _ => SMPrivacy.prepare GT HT K W C_W zeta rW
+  pure ⟨C_W, link, rounds⟩
+
+/-- Release the chosen link and round response vector without resampling
+any shared first messages. -/
+def finalize {limbs reps bc : Nat} (words : ChallengeWords .sharedBit limbs reps bc) (p : Prepared Tom) :
+    Transcript Tom :=
+  ⟨p.C_W, PointAdditionPrivacy.finalize (fieldChallenge words.link : TomScalar) p.link,
+    (List.ofFn words.smBit).zipWith SMPrivacy.finalize p.rounds⟩
+
+private theorem prepareRounds_finalize (GT HT : Tom) {K W : P256Point} (C_W : Tom × Tom)
+    (zeta : P256Scalar) (rW : Blinders) (bits : List Bool) (hW : W = zeta • K) :
+    (fun p => bits.zipWith SMPrivacy.finalize p) <$>
+        ((List.replicate bits.length ()).mapM fun _ => SMPrivacy.prepare GT HT K W C_W zeta rW) =ᵈ
+      bits.mapM (SMPrivacy.real GT HT K W C_W zeta rW) := by
+  induction bits with
+  | nil => simp
+  | cons bit tail ih =>
+    simp only [List.length_cons, List.replicate_succ, List.mapM_cons, map_bind, bind_pure_comp]
+    have he := (SMPrivacy.prepare_finalize GT HT C_W zeta rW bit hW).bind_left
+      (fun a => (a :: ·) <$> tail.mapM (SMPrivacy.real GT HT K W C_W zeta rW))
+    rw [bind_map_left] at he
+    refine EvalDistEq.trans ?_ he
+    refine EvalDistEq.rfl.bind fun ready => ?_
+    simpa only [Functor.map_map, List.zipWith_cons_cons] using ih.map (SMPrivacy.finalize bit ready :: ·)
+
+/-- The fixed-challenge real law is exactly the projection of one shared
+pre-challenge preparation. -/
+theorem prepare_finalize {limbs reps bc : Nat} (GT HT : Tom) (C_Q : Tom × Tom) {Q W K : P256Point}
+    (h zeta : P256Scalar) (rQ : Blinders) (words : ChallengeWords .sharedBit limbs reps bc)
+    (hW : W = zeta • K) :
+    finalize words <$> prepare GT HT C_Q Q W K h zeta rQ =ᵈ
+      real GT HT C_Q Q W K h zeta rQ words := by
+  unfold prepare real
+  rw [map_bind]
+  refine EvalDistEq.rfl.bind fun rW => ?_
+  unfold run
+  simp only [map_bind, PointAdditionPrivacy.real, bind_map_left]
+  refine EvalDistEq.rfl.bind fun link => ?_
+  simp only [map_pure, bind_pure_comp]
+  let C := commit GT HT W rW
+  let tag (rs : List (SMPrivacy.Transcript Tom)) : Transcript Tom :=
+    ⟨C, PointAdditionPrivacy.finalize (fieldChallenge words.link : TomScalar) link, rs⟩
+  have he := (prepareRounds_finalize GT HT C zeta rW (List.ofFn words.smBit) hW).map tag
+  rw [List.length_ofFn, Functor.map_map] at he
+  exact he
+
 private noncomputable def simAt {limbs reps bc : Nat} (GT HT : Tom) (C_Q : Tom × Tom)
     (K : P256Point) (h : P256Scalar) (words : ChallengeWords .sharedBit limbs reps bc) (C_W : Tom × Tom) :
     ProbComp (Transcript Tom) :=

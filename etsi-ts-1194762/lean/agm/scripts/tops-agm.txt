@@ -134,3 +134,7 @@ Agm.Bbs.signingFields_injective
 Agm.Bbs.signingSlice_update
 Agm.Bbs.keyedSignImpl_slice
 Agm.Bbs.keyedSigningClient_slice
+Agm.Bbs.signedVectors_encodeAttempts
+Agm.Bbs.rawPresentationWin_cases
+Agm.Bbs.findDisclosedCollision_sound
+Agm.Bbs.rawPresentation_loss

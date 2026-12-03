@@ -15,3 +15,4 @@ import Agm.Proofs.Concrete
 import Agm.Proofs.IssuanceHistory
 import Agm.Proofs.PresentationUnforge
 import Agm.Proofs.KeyedSigning
+import Agm.Proofs.RawPresentation

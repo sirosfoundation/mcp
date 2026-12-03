@@ -22,6 +22,10 @@ Socket.unforge                 # unforgeStatement X … (U): ends at a)–c), na
 Socket.s1                      # s1Statement h δ (S1): ≥ 1 − Σ δ_i, every oracle function
 # S3, S3′ (Socket/Prover.lean, Socket/Statements/S3.lean, S3Prime.lean): M2, WP3, WP3′
 Socket.privOfChallenge         # privOfChallengeStatement ep hashIn: per challenge → per state
+Socket.wiPerChallenge_of_uniformTranscript # a uniform transcript image supplies the local contract
+Socket.commitmentOpening_uniform # NP-2 equations give a uniform shared nonidentity commitment
+Socket.jointAttemptAt_commitment # joint fixed-challenge law with the same commitment in both entries
+Socket.sharedOpening_public    # public-data premise of S3 from one shared opening
 Socket.s3                      # s3Statement h Adm priv Qp (S3): oracle form, q_p·Σ b_i
 Socket.s3Prime                 # s3PrimeStatement Z ζ β Qp (S3′): simulation, programming term
 # slot 3 (Socket/Statements/S2Tree.lean): M3, WP2c

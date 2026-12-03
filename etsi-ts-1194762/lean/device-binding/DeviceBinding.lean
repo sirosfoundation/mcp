@@ -103,3 +103,5 @@ import DeviceBinding.SharedShaAuthenticationRepresentativeProjection
 import DeviceBinding.SharedShaAuthenticationRepresentativeJoint
 import DeviceBinding.SharedShaReplaySnapshot
 import DeviceBinding.SharedShaSigningRead
+import DeviceBinding.SharedShaByteForger
+import DeviceBinding.SharedShaProtectedMessages

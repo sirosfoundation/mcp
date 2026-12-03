@@ -241,3 +241,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.registeredPass_sharedSnapshot_noDeviceFork
 #print axioms DeviceBinding.SharedShaReplay.SigningRead.priorAgreement_requires_cached
 #print axioms DeviceBinding.SharedShaReplay.SigningRead.comparison
+#print axioms DeviceBinding.SharedShaReplay.SigningRead.virtualWin_le_byteForge
+#print axioms DeviceBinding.SharedShaReplay.SigningRead.byteForger_signBudget
+#print axioms DeviceBinding.SharedShaReplay.ProtectedMessages.liveSigner_sharedSHA
+#print axioms DeviceBinding.SharedShaReplay.ProtectedMessages.programTarget_preserves

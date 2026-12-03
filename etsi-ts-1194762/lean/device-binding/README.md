@@ -60,6 +60,17 @@ outer presentation and the retained message and proof. Concrete G1 and Tom
 decoding, BBS extraction soundness, and scalar-plugin wiring remain premises.
 [Wire authentication](DeviceBinding/AcceptedWireLiveAuthentication.lean)
 
+`WirePorts.verifierReadsCredential` recovers the outer `ctx` and the selected
+credential's `issuer_pk`, serialized `header` and serialized `disclosed` values
+from the same retained environment as the core commitments. `frameEnvelope`
+and `frameCredential` produce the A.7.1.8 field framing with readback proofs
+for values that fit their wire lengths.
+`scopedWireLiveCredentialAuthentication` applies the live credential bound
+to a verifier that also checks the retained context and issuer-key bytes. The
+caller supplies the expected request context and encoding of the typed BBS
+issuer key. The readback leaves the interpretation of the serialized header
+and disclosure values to the caller's BBS ports.
+
 The separate-oracle theorem addresses the root by a logical device key.
 Relating it to the wire input containing the inner message digest requires a
 further composition. The [ACL2 device books](../../acl2/a7/device-binding)
@@ -93,6 +104,12 @@ Run these commands from this package directory with the pinned Lean toolchain.
 lake build
 lake env lean scripts/AxiomAuditDevice.lean
 ```
+
+`lake env lean --run scripts/CheckVerifierReadback.lean FIXTURE_BINARY_DIRECTORY`
+checks the device message, nonce, EPH proof and BBS commitments of Annex fixture
+001 and compares the four readback fields to its independent fixture values.
+It also runs the two-credential selector, wrong-scope and malformed framing
+controls. The script names the required binary files.
 
 At proof commit `8ec86a0`, the Mac source rebuild and independent circuit
 build audited 3,293 declarations in 102 modules for the separate-oracle

@@ -44,7 +44,15 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
     core.committed == selected.credential.core.committed) "fixture existing core projection changed"
   require (frameCredential selected.credential == outer.credentials.head! &&
     frameEnvelope outer == fields.env) "fixture framing does not round-trip exact bytes"
+  let differentCtx : ByteArray := ⟨ctx.data.set! 0 (ctx.data[0]! + 1)⟩
+  let differentPk : ByteArray := ⟨pk.data.set! 0 (pk.data[0]! + 1)⟩
+  require (checkCredentialScope request.credentialIndex ctx pk statement.val &&
+    !(checkCredentialScope request.credentialIndex differentCtx pk statement.val) &&
+    !(checkCredentialScope request.credentialIndex ctx differentPk statement.val) &&
+    !(checkCredentialScope 1 ctx pk statement.val))
+    "scope check accepted altered context, issuer key, or credential selector"
   IO.println s!"fixture retained readback: verified ctx ({ctx.size}), issuer_pk ({pk.size}), header ({header.size}), disclosed ({disclosed.size}) and unchanged 8 × 48-byte D; original framing reproduced exactly"
+  IO.println "fixture scope check: accepted expected context and issuer_pk, rejected a one-byte change in either and rejected the absent credential selector"
 
 private def checkControls : IO Unit := do
   let c₀ : CredentialReadback := ⟨[1], [2], [3], ⟨11, [0,3], [4]⟩⟩

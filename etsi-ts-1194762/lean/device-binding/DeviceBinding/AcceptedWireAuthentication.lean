@@ -108,6 +108,36 @@ theorem WirePorts.verifierReadsCredential (p : WirePorts I pg cfg request nonce 
   change found.coreCommitments = parsed.coreCommitments
   rw [heq]
 
+/-- Restrict the same wire verifier to the independently supplied request
+    context and the encoded public key used by its BBS core port. -/
+def WirePorts.withCredentialScope (p : WirePorts I pg cfg request nonce g1 tom Out)
+    (context : ByteArray) (encodeIssuer : I.PK → ByteArray) :
+    WirePorts I pg cfg request nonce g1 tom Out :=
+  let acceptable (o : Out) :=
+    let scalarStatement := (p.scalar 0).statement o
+    let issuerPk := encodeIssuer (p.bbs.pk scalarStatement)
+    let message := (p.statement scalarStatement).val
+    p.acceptable o && checkCredentialScope request.credentialIndex context issuerPk message
+  { p with acceptable := acceptable }
+
+theorem WirePorts.credentialScope_readback (p : WirePorts I pg cfg request nonce g1 tom Out)
+    (context : ByteArray) (encodeIssuer : I.PK → ByteArray) (k : I.K) (o : Out)
+    (haccept : (p.withCredentialScope context encodeIssuer).acceptable o = true)
+    (hkey : p.bbs.pk ((p.scalar 0).statement o) = I.pk k) :
+    let s := p.statement ((p.scalar 0).statement o)
+    ∃ fields selected, readMessageFields s.val = some fields ∧
+      readSelectedCredential request.credentialIndex fields.env = some selected ∧
+      bytes selected.context = context ∧ bytes selected.credential.issuerPk = encodeIssuer (I.pk k) := by
+  have h := (Bool.and_eq_true_iff.mp haccept).2
+  rw [hkey] at h
+  exact checkCredentialScope_spec.mp h
+
+theorem WirePorts.credentialScope_scalarWired (p : WirePorts I pg cfg request nonce g1 tom Out)
+    (context : ByteArray) (encodeIssuer : I.PK → ByteArray) (hwired : p.retained.ScalarWired) :
+    (p.withCredentialScope context encodeIssuer).retained.ScalarWired := by
+  intro o h i
+  exact hwired o (Bool.and_eq_true_iff.mp h).1 i
+
 private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
 variable [AddCommGroup Tom] [Module TomScalar Tom] [DecidableEq G1] [DecidableEq Tom] [SampleableType Nonce]
 

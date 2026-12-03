@@ -134,7 +134,7 @@ structure SelectedCredential where
   context : Octets
   credential : CredentialReadback
 
-/-- Read the values of the original framed A.7.1.7 fields. `header` and
+/-- Read the values of the original framed A.7.1.8 credential fields. `header` and
 `disclosed` are the serialized field values, before any inner interpretation. -/
 def readCredentialFields (input : Octets) : Option CredentialReadback := do
   let rest ← readLabel (frameworkPrefix ++ "credential-statement") input
@@ -186,6 +186,30 @@ theorem readCredential_selection {credential : Nat} {env : Octets} {core : Crede
     ∃ selected, readSelectedCredential credential env = some selected ∧
       selected.credential.core = core :=
   Option.map_eq_some_iff.mp h
+
+/-- Compare the expected outer context and issuer-key bytes against the
+    selected credential of the retained device message. -/
+def checkCredentialScope (credential : Nat) (context issuerPk message : ByteArray) : Bool :=
+  match readMessageFields message with
+  | none => false
+  | some fields =>
+    match readSelectedCredential credential fields.env with
+    | none => false
+    | some selected => decide (bytes selected.context = context ∧
+        bytes selected.credential.issuerPk = issuerPk)
+
+theorem checkCredentialScope_spec {credential : Nat} {context issuerPk message : ByteArray} :
+    checkCredentialScope credential context issuerPk message = true ↔
+      ∃ fields selected, readMessageFields message = some fields ∧
+        readSelectedCredential credential fields.env = some selected ∧
+        bytes selected.context = context ∧ bytes selected.credential.issuerPk = issuerPk := by
+  unfold checkCredentialScope
+  cases hfields : readMessageFields message with
+  | none => simp
+  | some fields =>
+    cases hselect : readSelectedCredential credential fields.env with
+    | none => simp [hselect]
+    | some selected => simp [hselect]
 
 private def frameUint : Nat → Nat → Octets
   | 0, _ => []
@@ -263,7 +287,7 @@ private theorem fields_framed (name : String) (entries : List Octets)
       have hrest := ih (fun entry he => h entry (List.mem_cons_of_mem _ he))
       simp [fields, field_framed name first _ hn hfirst, hrest]
 
-/-- A.7.1.7 framing on already serialized public field values. Widths of
+/-- A.7.1.8 credential framing on already serialized public field values. Widths of
     caller-supplied values are the side conditions of the readback lemma. -/
 def frameCredential (c : CredentialReadback) : Octets :=
   framedLabel (frameworkPrefix ++ "credential-statement") ++

@@ -26,24 +26,14 @@ variable {request : RegisteredRequest limbs coreCount L}
 variable {g1 : ByteArray → Option G1} {tom : ByteArray → Option Tom}
 local notation "Answer" => MixedChallenge profile limbs cfg.reps cfg.bc
 
-theorem parsedWireLiveCredentialAuthentication (messageHash : ByteArray → P256Scalar) (GT HT : Tom)
+/-- The live credential authentication bound for a choice of concrete wire ports. -/
+def wireLiveCredentialAuthenticationBound (messageHash : ByteArray → P256Scalar) (GT HT : Tom)
     (valid : cfg.Valid) (encodeNonce : Nonce ↪ ByteArray)
     (layout : ∀ n : Nonce, WirePorts I pg cfg request (encodeNonce n) g1 tom Out)
-    (scalarWired : ∀ n, (layout n).retained.ScalarWired)
-    (sg : SigGens G1 L) (fixedGenerators : ∀ n, (layout n).bbs.sg = sg)
-    (width : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
+    (sg : SigGens G1 L) (width : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
     (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
     (client : State → Nonce → I.PK → LiveSeparateDeviceProver limbs cfg.reps G1 Out L)
-    (qH qG qS T per : ℕ) (hT : 0 < T)
-    (hH : ∀ (k : I.K) (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (client st n (I.pk k) (d.val • p256Generator))
-      (fun t => t.elim (baseCost rootCost) (fun _ => false) = true) qH)
-    (hG : ∀ (k : I.K) (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (client st n (I.pk k) (d.val • p256Generator))
-      (fun t => t.elim (baseCost derivationCost) (fun _ => false) = true) qG)
-    (hS : ∀ (k : I.K) (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (client st n (I.pk k) (d.val • p256Generator))
-      (fun t => t.elim (auxCost (fun a => a matches .inl _)) (fun _ => false) = true) qS)
-    (hp : ∀ (k : I.K) (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (client st n (I.pk k) (d.val • p256Generator))
-      (fun t => t.elim (auxCost Sum.isRight) (fun _ => false) = true) per)
-    (fallback : ByteArray) :
+    (qH qG qS T per : ℕ) (fallback : ByteArray) : Prop :=
     let verifier := fun n => (layout n).retained.verifier
     let signedIndex := request.layout.limbsSignedIndex
     let keys := Signing.sampleSigningKey P256Scalar
@@ -75,7 +65,29 @@ theorem parsedWireLiveCredentialAuthentication (messageHash : ByteArray → P256
     Pr{let b ← I.keyGen >>= fun k => keys >>= source k}[b = true] ≤
       Pr{let b ← I.keyGen >>= fun k => keys >>= residual k}[b = true] +
       Pr{let b ← forgeExp I sg bbs}[b = true] + loss +
-      Pr{let b ← Signing.strongForgeExperiment p256XModOrder p256Generator messageHash device}[b = true] + hop := by
+      Pr{let b ← Signing.strongForgeExperiment p256XModOrder p256Generator messageHash device}[b = true] + hop
+
+theorem parsedWireLiveCredentialAuthentication (messageHash : ByteArray → P256Scalar) (GT HT : Tom)
+    (valid : cfg.Valid) (encodeNonce : Nonce ↪ ByteArray)
+    (layout : ∀ n : Nonce, WirePorts I pg cfg request (encodeNonce n) g1 tom Out)
+    (scalarWired : ∀ n, (layout n).retained.ScalarWired)
+    (sg : SigGens G1 L) (fixedGenerators : ∀ n, (layout n).bbs.sg = sg)
+    (width : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
+    (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (client : State → Nonce → I.PK → LiveSeparateDeviceProver limbs cfg.reps G1 Out L)
+    (qH qG qS T per : ℕ) (hT : 0 < T)
+    (hH : ∀ (k : I.K) (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (client st n (I.pk k) (d.val • p256Generator))
+      (fun t => t.elim (baseCost rootCost) (fun _ => false) = true) qH)
+    (hG : ∀ (k : I.K) (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (client st n (I.pk k) (d.val • p256Generator))
+      (fun t => t.elim (baseCost derivationCost) (fun _ => false) = true) qG)
+    (hS : ∀ (k : I.K) (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (client st n (I.pk k) (d.val • p256Generator))
+      (fun t => t.elim (auxCost (fun a => a matches .inl _)) (fun _ => false) = true) qS)
+    (hp : ∀ (k : I.K) (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (client st n (I.pk k) (d.val • p256Generator))
+      (fun t => t.elim (auxCost Sum.isRight) (fun _ => false) = true) per)
+    (fallback : ByteArray) :
+    wireLiveCredentialAuthenticationBound (profile := profile) messageHash GT HT valid
+      encodeNonce layout sg width pre client qH qG qS T per fallback := by
+  unfold wireLiveCredentialAuthenticationBound
   let verifier := fun n => (layout n).retained.verifier
   refine randomKeyLiveSeparateCredentialAuthentication (profile := profile) pg messageHash GT HT valid verifier
     encodeNonce (fun _ => rfl) sg fixedGenerators request.deviceAttribute.bits width request.layout.limbsSignedIndex
@@ -90,6 +102,47 @@ theorem parsedWireLiveCredentialAuthentication (messageHash : ByteArray → P256
     let p := (layout n).retained
     exact preNonceVerifier_positions request (encodeNonce n) g1 tom _ p.scalar p.statement p.bbs
       p.first p.responses p.plugins p.acceptable o
+
+/-- For the verifier that compares the independently supplied request context
+and issuer-key encoding, both the existing authentication bound and exact
+readback of those accepted fields hold. -/
+theorem scopedWireLiveCredentialAuthentication (messageHash : ByteArray → P256Scalar) (GT HT : Tom)
+    (valid : cfg.Valid) (encodeNonce : Nonce ↪ ByteArray)
+    (layout : ∀ n : Nonce, WirePorts I pg cfg request (encodeNonce n) g1 tom Out)
+    (context : Nonce → ByteArray) (encodeIssuer : I.PK → ByteArray)
+    (scalarWired : ∀ n, (layout n).retained.ScalarWired)
+    (sg : SigGens G1 L) (fixedGenerators : ∀ n, (layout n).bbs.sg = sg)
+    (width : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
+    (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (client : State → Nonce → I.PK → LiveSeparateDeviceProver limbs cfg.reps G1 Out L)
+    (qH qG qS T per : ℕ) (hT : 0 < T)
+    (hH : ∀ (k : I.K) (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (client st n (I.pk k) (d.val • p256Generator))
+      (fun t => t.elim (baseCost rootCost) (fun _ => false) = true) qH)
+    (hG : ∀ (k : I.K) (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (client st n (I.pk k) (d.val • p256Generator))
+      (fun t => t.elim (baseCost derivationCost) (fun _ => false) = true) qG)
+    (hS : ∀ (k : I.K) (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (client st n (I.pk k) (d.val • p256Generator))
+      (fun t => t.elim (auxCost (fun a => a matches .inl _)) (fun _ => false) = true) qS)
+    (hp : ∀ (k : I.K) (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (client st n (I.pk k) (d.val • p256Generator))
+      (fun t => t.elim (auxCost Sum.isRight) (fun _ => false) = true) per)
+    (fallback : ByteArray) :
+    let checkedLayout := fun n => (layout n).withCredentialScope (context n) encodeIssuer
+    wireLiveCredentialAuthenticationBound (profile := profile) messageHash GT HT valid
+      encodeNonce checkedLayout sg width pre client qH qG qS T per fallback ∧
+    ∀ n (k : I.K) o,
+      (checkedLayout n).retained.verifier.ok o = true →
+      (layout n).bbs.pk (((layout n).scalar 0).statement o) = I.pk k →
+      ∃ fields selected,
+        readMessageFields ((checkedLayout n).retained.verifier.device.statement o).val = some fields ∧
+        readSelectedCredential request.credentialIndex fields.env = some selected ∧
+        bytes selected.context = context n ∧ bytes selected.credential.issuerPk = encodeIssuer (I.pk k) := by
+  dsimp only
+  constructor
+  · exact parsedWireLiveCredentialAuthentication (profile := profile) messageHash GT HT valid encodeNonce
+      (fun n => (layout n).withCredentialScope (context n) encodeIssuer)
+      (fun n => (layout n).credentialScope_scalarWired (context n) encodeIssuer (scalarWired n))
+      sg fixedGenerators width pre client qH qG qS T per hT hH hG hS hp fallback
+  · intro n k o haccept hkey
+    exact (layout n).credentialScope_readback (context n) encodeIssuer k o haccept hkey
 
 /-- The shared-bit fixture registers eight 64-bit limbs at signed positions
 3 through 10 in an 11-message credential. The registration guard succeeds

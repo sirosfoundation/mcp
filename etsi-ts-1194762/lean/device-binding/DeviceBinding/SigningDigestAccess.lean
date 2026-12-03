@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.SigningDigestReplay
 import DeviceBinding.SigningLateGame
+import DeviceBinding.ReplayAuxiliary
 
 /-! # Replay clients that can read the shared digest table
 
@@ -126,5 +127,29 @@ theorem lower_signingBudget (digests : Msg → BindingDigest) (P : OracleComp (A
     · exact (isQueryBoundP_query_iff _ _ 0).2 (by simp)
     · exact isQueryBoundP_pure _ _ 0
     · exact (ht rfl).elim
+
+omit [Field F] [Fintype F] in
+/-- Route the generic replay auxiliary port into the common digest and signing
+handler, leaving each individual request and its exact bytes intact. -/
+def fromOpen (P : OracleComp (SigningSpec F Msg + (Msg →ₒ BindingDigest)) Out) : OracleComp (Access F Msg) Out :=
+  simulateQ (spec := SigningSpec F Msg + (Msg →ₒ BindingDigest)) (fun t => match t with
+    | .inl (.inl n) => (Access F Msg).query (.inl (.inl n))
+    | .inl (.inr msg) => (Access F Msg).query (.inr msg)
+    | .inr msg => (Access F Msg).query (.inl (.inr msg))) P
+
+omit [Field F] [Fintype F] in
+theorem fromOpen_fixed (digests : Msg → BindingDigest)
+    (P : OracleComp (SigningSpec F Msg + (Msg →ₒ BindingDigest)) Out) :
+    simulateQ (lowerImpl digests) (fromOpen P) =
+      simulateQ (ReplayAuxiliary.resolve (Aux := (Msg →ₒ BindingDigest)) digests) P := by
+  induction P using OracleComp.inductionOn with
+  | pure _ => rfl
+  | query_bind t next ih =>
+    simp only [fromOpen, simulateQ_bind, simulateQ_spec_query] at ih ⊢
+    rcases t with (n | msg) | msg <;> simp only [simulateQ_spec_query, lowerImpl, ReplayAuxiliary.resolve]
+    · exact bind_congr ih
+    · exact bind_congr ih
+    · simp only [pure_bind]
+      exact ih (digests msg)
 
 end DeviceBinding.Signing.DigestReplay

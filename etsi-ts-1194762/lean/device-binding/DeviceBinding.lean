@@ -22,6 +22,7 @@ import DeviceBinding.InnerDigestNativeVerify
 import DeviceBinding.InnerDigestNativeFixed
 import DeviceBinding.DigestReplayCoverage
 import DeviceBinding.SigningDigestAccess
+import DeviceBinding.InnerDigestNativeChecks
 import DeviceBinding.InnerDigestNativeOpen
 import DeviceBinding.SharedShaXmd
 import DeviceBinding.InnerDigestRegistered

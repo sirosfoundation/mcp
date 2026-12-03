@@ -1,5 +1,6 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
+import DeviceBinding.InnerDigestNativeChecks
 import DeviceBinding.InnerDigestNativeFixed
 import DeviceBinding.DerivedAuthentication
 
@@ -173,24 +174,6 @@ theorem forwardedSharedDigestSigningAdversary_budget
     rintro (((i | key) | derivation) | (scalar | msg)) <;> rfl
 
 
-private theorem parsedDeviceVerify_congr_hash
-    (f g : ByteArray → P256Scalar) (stmt : PublicStatement G1)
-    (first : DeviceAnnouncements G1 Tom stmt.commitments.length cfg.reps)
-    (words : ChallengeWords profile stmt.commitments.length cfg.reps cfg.bc)
-    (reply : DeviceResponses stmt.commitments.length cfg.reps)
-    (h : f stmt.message = g stmt.message) :
-    ParsedDeviceVerify p256_order_annihilates f pg.Y0 pg.Y1 GT HT cfg stmt first words reply ↔
-      ParsedDeviceVerify p256_order_annihilates g pg.Y0 pg.Y1 GT HT cfg stmt first words reply := by
-  constructor
-  · intro hv
-    exact ⟨hv.bitsFromRequest, hv.bitsAllowed, hv.validTransferConfig, hv.viewCount, hv.noncePointFinite,
-      by simpa only [← h] using hv.messageHashNonzero, hv.nonceXNonzero,
-      by simpa only [← h] using hv.linkCheck, hv.transferChecks, hv.onCurveCheck, hv.smChecks⟩
-  · intro hv
-    exact ⟨hv.bitsFromRequest, hv.bitsAllowed, hv.validTransferConfig, hv.viewCount, hv.noncePointFinite,
-      by simpa only [h] using hv.messageHashNonzero, hv.nonceXNonzero,
-      by simpa only [h] using hv.linkCheck, hv.transferChecks, hv.onCurveCheck, hv.smChecks⟩
-
 private theorem nativeAccepts_congr_hash (f g : ByteArray → P256Scalar) (o : Out)
     (replies : Fin 4 → Nat ⊕ DeviceAnswer profile limbs cfg.reps cfg.bc) (admissible : Out → Prop)
     (h : f (innerMessage pg v o) = g (innerMessage pg v o)) :
@@ -220,7 +203,7 @@ private theorem nativeAccepts_congr_hash (f g : ByteArray → P256Scalar) (o : O
       have he : nativeDeviceChecks p256_order_annihilates f pg GT HT stmt (body, a) ↔
           nativeDeviceChecks p256_order_annihilates g pg GT HT stmt (body, a) := by
         unfold nativeDeviceChecks
-        exact parsedDeviceVerify_congr_hash pg GT HT f g stmt.val _ _ _ h
+        exact parsedDeviceVerify_congr_hash p256_order_annihilates pg GT HT f g stmt.val _ _ _ h
       by_cases good : nativeDeviceChecks p256_order_annihilates f pg GT HT stmt (body, a)
       · have good' := he.mp good
         simp [good, good']

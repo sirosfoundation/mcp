@@ -304,6 +304,43 @@ theorem lazyRepresentativeLate_sha_coverage (secret : P256Scalar) (shake : ByteA
     externalRepresentativeLate_sha_coverage _ secret shake client fallback Q table z hit message representative
       signature candidate⟩
 
+private theorem endpointAuditCover {A B : Type} (secret : P256Scalar)
+    (endpoint : OracleComp TargetRepresentative A) (audit : OracleComp TargetPort B) :
+    ∃ keys : List TargetKey, IsQueryBoundP (closed secret endpoint [])
+        (fun t => Signing.Table.outside keys t = true) 0 ∧
+      IsQueryBoundP audit (fun t => Signing.Table.outside keys t = true) 0 := by
+  obtain ⟨endpointKeys, hend⟩ := Signing.Table.finiteKeys (closed secret endpoint [])
+  obtain ⟨auditKeys, haudit⟩ := Signing.Table.finiteKeys audit
+  exact ⟨endpointKeys ++ auditKeys,
+    outsideCover_mono (closed secret endpoint []) (fun _ hk => List.mem_append_left _ hk) hend,
+    outsideCover_mono audit (fun _ hk => List.mem_append_right _ hk) haudit⟩
+
+/-- In the actual on-demand representative experiment, a successful
+candidate can alias a different logged signing message only with the ordinary
+full-run SHA birthday probability plus one target programming loss. -/
+theorem lazyRepresentativeLate_alias_le (secret : P256Scalar) (shake : ByteArray → Prefix128)
+    (client : ReplayClient) (fallback : ByteArray) (qOriginal qReplays : Nat)
+    (hOriginal : PFunctor.FreeM.IsChargeBound
+      (client.original (secret • p256Generator)) clientShaCharge qOriginal)
+    (hReplays : ∀ state, PFunctor.FreeM.IsChargeBound
+      (client.replays (secret • p256Generator) state) clientShaCharge qReplays) :
+    let Q := secret • p256Generator
+    let q := qOriginal + qReplays + 1
+    Pr{let z ← runLazyRepresentativeLate secret shake client fallback (fun _ => none) Q}[
+      representativeLateAlias z.1] ≤
+        ((q * (q - 1) / 2 : Nat) : ℝ≥0∞) * (2 * (2 ^ 256 : ℝ≥0∞)⁻¹) +
+        (q : ℝ≥0∞) * stageLoss (4 * q) 0 := by
+  intro Q q
+  let endpoint := externalRepresentativeLate shake client fallback Q (fun _ => none)
+  let audit := targetClient readAuthenticationB0 (auditedLateRaw secret shake client fallback Q) (fun _ => none)
+  obtain ⟨keys, endpointCover, auditCover⟩ := endpointAuditCover secret endpoint audit
+  have equivalent : averagedRepresentativeLate keys secret shake client fallback Q (fun _ => none) =ᵈ
+      runLazyRepresentativeLate secret shake client fallback (fun _ => none) Q :=
+    lazy_endpoint_law keys secret endpoint [] endpointCover
+  rw [← equivalent.prEvent_eq]
+  exact averagedRepresentativeLate_alias_le keys secret shake client fallback Q q
+    (auditedLateRaw_sha_budget secret shake client fallback qOriginal qReplays hOriginal hReplays) auditCover
+
 /-- Bound the actual ordinary one-SHA late original score by the specified
 identity-hash representative signing experiment, with XMD targets sampled
 on demand. The representative signer receives no byte messages. The alias
@@ -328,15 +365,9 @@ theorem lateProgram_original_le_lazyIdentityRepresentative
         ((q * (q - 1) / 2 : Nat) : ℝ≥0∞) * (2 * (2 ^ 256 : ℝ≥0∞)⁻¹) +
         2 * ((q : ℝ≥0∞) * stageLoss (4 * q) 0) + qReplaySign * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞)) := by
   intro Q q trial strong
-  let endpoint := closed secret (targetLateCandidate shake client fallback (fun _ => none) Q) []
+  let endpoint := targetLateCandidate shake client fallback (fun _ => none) Q
   let audited := targetClient readAuthenticationB0 (auditedLateRaw secret shake client fallback Q) (fun _ => none)
-  obtain ⟨endpointKeys, hend⟩ := Signing.Table.finiteKeys endpoint
-  obtain ⟨auditKeys, haudit⟩ := Signing.Table.finiteKeys audited
-  let keys := endpointKeys ++ auditKeys
-  have endpointCover := outsideCover_mono endpoint (small := endpointKeys) (large := keys)
-    (fun _ hk => List.mem_append_left _ hk) hend
-  have auditCover := outsideCover_mono audited (small := auditKeys) (large := keys)
-    (fun _ hk => List.mem_append_right _ hk) haudit
+  obtain ⟨keys, endpointCover, auditCover⟩ := endpointAuditCover secret endpoint audited
   have exactScore := (lazy_presampled_score keys secret shake client fallback (fun _ => none) Q endpointCover).prEvent_eq
     (fun z => Signing.StrongWin p256XModOrder p256Generator Q id z.2 z.1.1 z.1.2)
   change _ ≤ Pr{let z ← (simulateQ (Signing.signingImpl p256XModOrder p256Generator id secret)

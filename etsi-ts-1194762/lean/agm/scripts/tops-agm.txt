@@ -180,3 +180,6 @@ Agm.Bbs.forwardDenied_publicRawAlgRun
 Agm.Bbs.forwardDenied_issuerBudget
 Agm.Bbs.guardedOrdinaryProfilePresentationTrial_law
 Agm.Bbs.coreSignProfileAnnexPresentationUnforgeability
+Agm.Bbs.coreSignTyped_run_denied
+Agm.Bbs.coreSign_issuanceIngress_law
+Agm.Bbs.coreSignProfilePresentationTrial_eq_public

@@ -37,3 +37,4 @@ import Agm.Proofs.PublicRawGame
 import Agm.Proofs.PublicCorePresentation
 import Agm.Proofs.ForwardDeniedCoreSign
 import Agm.Proofs.ProfileCorePresentation
+import Agm.Proofs.CoreSignIngress

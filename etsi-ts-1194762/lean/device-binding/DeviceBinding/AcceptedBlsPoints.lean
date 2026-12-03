@@ -190,4 +190,144 @@ theorem readBlsIssuerKey_checked {input : ByteArray} {point : BlsG2}
   obtain ⟨_, _, hfinish⟩ := Option.bind_eq_some_iff.mp h
   exact ⟨(finishBlsPoint_checked hfinish).1, (finishBlsPoint_checked hfinish).2 rfl, point.property⟩
 
+private theorem unsigned_foldl (word : Octets) (initial : Nat) :
+    word.foldl (fun value byte => 256 * value + byte.toNat) initial =
+      initial * 256 ^ word.length + unsigned word := by
+  induction word generalizing initial with
+  | nil => simp [unsigned]
+  | cons first tail ih =>
+    simp only [List.foldl_cons, List.length_cons]
+    rw [ih, show unsigned (first :: tail) = first.toNat * 256 ^ tail.length + unsigned tail by
+      simpa only [unsigned, List.foldl_cons, Nat.mul_zero, Nat.zero_add] using ih first.toNat, pow_succ]
+    ring
+
+private theorem unsigned_cons (first : UInt8) (tail : Octets) :
+    unsigned (first :: tail) = first.toNat * 256 ^ tail.length + unsigned tail := by
+  simpa only [unsigned, List.foldl_cons, Nat.mul_zero, Nat.zero_add] using unsigned_foldl tail first.toNat
+
+private theorem blsCoordinate_fits (x : BlsBase) : x.val < 256 ^ 48 :=
+  x.val_lt.trans (by decide)
+
+private theorem blsCoordinate_frame (x : BlsBase) :
+    ∃ (first : UInt8) (tail : Octets), frameUint 48 x.val = first :: tail ∧ first.toNat < 32 := by
+  have hlen := frameUint_length 48 x.val
+  cases h : frameUint 48 x.val with
+  | nil => simp [h] at hlen
+  | cons first tail =>
+    have ht : tail.length = 47 := by
+      rw [h, List.length_cons] at hlen
+      omega
+    have hu := unsigned_frameUint 48 x.val (blsCoordinate_fits x)
+    rw [h, unsigned_cons, ht] at hu
+    refine ⟨first, tail, rfl, ?_⟩
+    by_contra! contra
+    have hb := Nat.mul_le_mul_right (256 ^ 47) contra
+    have hp : blsBasePrime ≤ 32 * 256 ^ 47 := by decide
+    exact (not_le_of_gt x.val_lt) (hp.trans (hb.trans (hu ▸ Nat.le_add_right _ _)))
+
+private theorem flagNumber_lt (greatest : Bool) {octet : UInt8} (h : octet.toNat < 32) :
+    128 + (if greatest then 32 else 0) + octet.toNat < 192 := by
+  cases greatest <;> simp <;> omega
+
+private theorem putBlsFlags_eq {left right : Bool} {a b : UInt8} {leftTail rightTail : Octets}
+    (ha : a.toNat < 32) (hb : b.toNat < 32)
+    (h : putBlsFlags left (a :: leftTail) = putBlsFlags right (b :: rightTail)) :
+    left = right ∧ a :: leftTail = b :: rightTail := by
+  have ho := congrArg octets h
+  simp only [putBlsFlags, bytes, octets, List.toList_toArray] at ho
+  obtain ⟨hFlag, hTail⟩ := List.cons.inj ho
+  have hNumber := congrArg UInt8.toNat hFlag
+  rw [UInt8.toNat_ofNat_of_lt' ((flagNumber_lt left ha).trans (by decide : 192 < UInt8.size)),
+    UInt8.toNat_ofNat_of_lt' ((flagNumber_lt right hb).trans (by decide : 192 < UInt8.size))] at hNumber
+  have hSign : left = right := by
+    cases left <;> cases right <;> simp at hNumber ⊢ <;> omega
+  subst right
+  have hByte : a = b := UInt8.toNat_inj.mp (by omega)
+  exact ⟨rfl, hByte ▸ hTail ▸ rfl⟩
+
+private theorem putBlsFlags_ne_infinity {greatest : Bool} {first : UInt8} {tail : Octets}
+    (h : first.toNat < 32) : putBlsFlags greatest (first :: tail) ≠ bytes (192 :: List.replicate 95 0) := by
+  intro hBytes
+  have ho := congrArg octets hBytes
+  simp only [putBlsFlags, bytes, octets, List.toList_toArray] at ho
+  have hNumber := congrArg UInt8.toNat (List.cons.inj ho).1
+  have hf := flagNumber_lt greatest h
+  rw [UInt8.toNat_ofNat_of_lt' (hf.trans (by decide : 192 < UInt8.size))] at hNumber
+  change _ = 192 at hNumber
+  omega
+
+private theorem blsGreatestBase_neg {x : BlsBase} (h : x ≠ 0) :
+    blsGreatestBase (-x) ≠ blsGreatestBase x := by
+  let _ : NeZero x := ⟨h⟩
+  have hv := ZMod.val_neg_of_ne_zero x
+  have hlt : x.val < blsBasePrime := x.val_lt
+  have hpos : 0 < x.val := Nat.pos_of_ne_zero (fun hz => h (ZMod.val_injective _ (hz.trans ZMod.val_zero.symm)))
+  have hHalf : blsBasePrime = 2 * ((blsBasePrime - 1) / 2) + 1 := by decide
+  intro heq
+  unfold blsGreatestBase at heq
+  rw [hv, decide_eq_decide] at heq
+  omega
+
+private theorem blsGreatestExtension_neg {x : BlsExtension} (h : x ≠ 0) :
+    blsGreatestExtension (-x) ≠ blsGreatestExtension x := by
+  have him : (-x).im = -x.im := rfl
+  have hre : (-x).re = -x.re := rfl
+  by_cases hx : x.im = 0
+  · have hn : x.re ≠ 0 := by
+      intro hr
+      apply h
+      exact QuadraticAlgebra.ext hr hx
+    simpa only [blsGreatestExtension, him, hre, hx, neg_zero, ite_true] using blsGreatestBase_neg hn
+  · simpa only [blsGreatestExtension, him, neg_eq_zero, ite_eq_right hx] using blsGreatestBase_neg hx
+
+private theorem blsG2Payload_eq {x y : BlsExtension}
+    (h : frameUint 48 x.im.val ++ frameUint 48 x.re.val =
+      frameUint 48 y.im.val ++ frameUint 48 y.re.val) : x = y := by
+  obtain ⟨hi, hr⟩ := List.append_inj h ((frameUint_length 48 x.im.val).trans (frameUint_length 48 y.im.val).symm)
+  have hRe := congrArg unsigned hr
+  have hIm := congrArg unsigned hi
+  rw [unsigned_frameUint _ _ (blsCoordinate_fits x.re), unsigned_frameUint _ _ (blsCoordinate_fits y.re)] at hRe
+  rw [unsigned_frameUint _ _ (blsCoordinate_fits x.im), unsigned_frameUint _ _ (blsCoordinate_fits y.im)] at hIm
+  exact QuadraticAlgebra.ext (ZMod.val_injective _ hRe) (ZMod.val_injective _ hIm)
+
+/-- Canonical compressed bytes identify the actual E2 curve point. -/
+theorem encodeBlsG2Point_injective : Function.Injective encodeBlsG2Point := by
+  intro P Q h
+  cases P with
+  | zero =>
+    cases Q with
+    | zero => rfl
+    | some x y hQ =>
+      obtain ⟨first, rest, hx, hFirst⟩ := blsCoordinate_frame x.im
+      simp only [encodeBlsG2Point, hx, List.cons_append] at h
+      exact (putBlsFlags_ne_infinity hFirst h.symm).elim
+  | some x₁ y₁ h₁ =>
+    obtain ⟨a, leftTail, hx₁, ha⟩ := blsCoordinate_frame x₁.im
+    cases Q with
+    | zero =>
+      simp only [encodeBlsG2Point, hx₁, List.cons_append] at h
+      exact (putBlsFlags_ne_infinity ha h).elim
+    | some x₂ y₂ h₂ =>
+      obtain ⟨b, rightTail, hx₂, hb⟩ := blsCoordinate_frame x₂.im
+      simp only [encodeBlsG2Point, hx₁, hx₂, List.cons_append] at h
+      obtain ⟨hSign, hPayload⟩ := putBlsFlags_eq ha hb h
+      have hx : x₁ = x₂ := blsG2Payload_eq (by simpa only [hx₁, hx₂, List.cons_append] using hPayload)
+      have hy : y₁ = y₂ := by
+        rcases blsG2Curve.Y_eq_of_X_eq h₁.1 h₂.1 hx with hy | hy
+        · exact hy
+        · simp only [WeierstrassCurve.Affine.negY, blsG2Curve, shortCurve, zero_mul, sub_zero] at hy
+          by_cases hZero : y₂ = 0
+          · simpa [hZero] using hy
+          · rw [hy] at hSign
+            exact (blsGreatestExtension_neg hZero hSign).elim
+      subst x₂
+      subst y₂
+      rfl
+
+/-- If the issuer decoder accepts a point's canonical encoding, it returns
+    that exact subgroup element. -/
+theorem readBlsIssuerKey_eq_of_encode {expected point : BlsG2}
+    (h : readBlsIssuerKey (encodeBlsG2Point expected.val) = some point) : point = expected :=
+  Subtype.ext (encodeBlsG2Point_injective (readBlsIssuerKey_checked h).1)
+
 end DeviceBinding.AcceptedTranscript

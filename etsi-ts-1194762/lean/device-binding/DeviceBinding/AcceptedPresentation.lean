@@ -413,4 +413,18 @@ theorem WirePorts.verifierReadsPresentation {limbs coreCount L : Nat} {Out : Typ
       (p.statement ((p.scalar 0).statement o))
     exact congrArg List.ofFn parsed.indexMatch
 
+/-- The selected original presentation's concrete issuer is the same point
+    as the native BBS port's scope-checked public key. -/
+theorem WirePorts.presentation_issuerPoint {limbs coreCount L : Nat} {Out : Type}
+    {I : Issuer BLSScalar BlsG1 L} {pg : PedGens BlsG1} {cfg : TransferConfig}
+    {request : RegisteredRequest limbs coreCount L} {nonce input : ByteArray} {scope : PresentationScope L}
+    {disclosureMap : DisclosureScalarMap L} {envelope : Octets}
+    (r : RetainedPresentationEPH cfg request nonce scope disclosureMap envelope input)
+    (p : ConcreteWirePorts I pg cfg request nonce Out) (o : Out) (issuerPoint : I.PK → BlsG2)
+    (hStatement : p.statement ((p.scalar 0).statement o) = r.retained.2.statement)
+    (hAccept : (p.withCredentialScope (bytes scope.context)
+      (fun key => encodeBlsG2Point (issuerPoint key).val)).acceptable o = true) :
+    r.retained.2.issuer = issuerPoint (p.bbs.pk ((p.scalar 0).statement o)) :=
+  p.credentialScope_issuerPoint o issuerPoint (hStatement ▸ r.retained.2.issuerRead) hAccept
+
 end DeviceBinding.AcceptedTranscript

@@ -179,6 +179,28 @@ theorem WirePorts.verifierReadsConcreteEnvelope {limbs coreCount L : Nat} {Out :
   · rwa [← hEnv, hFields]
   · rw [hCommitments, hD]
 
+/-- For concrete E2 keys the existing accepted byte comparison identifies
+    the very issuer point used by the BBS port. -/
+theorem WirePorts.credentialScope_issuerPoint {limbs coreCount L : Nat} {Out : Type}
+    {I : Issuer BLSScalar BlsG1 L} {pg : PedGens BlsG1} {cfg : TransferConfig}
+    {request : RegisteredRequest limbs coreCount L} {nonce context : ByteArray}
+    (p : ConcreteWirePorts I pg cfg request nonce Out) (o : Out) (issuerPoint : I.PK → BlsG2)
+    {issuer : BlsG2}
+    (hRead : readCredentialIssuerKey request.credentialIndex (p.statement ((p.scalar 0).statement o)).val =
+      some issuer)
+    (hAccept : (p.withCredentialScope context (fun key => encodeBlsG2Point (issuerPoint key).val)).acceptable o = true) :
+    issuer = issuerPoint (p.bbs.pk ((p.scalar 0).statement o)) := by
+  obtain ⟨fields, selected, hFields, hSelected, _, hKey⟩ :=
+    checkCredentialScope_spec.mp (Bool.and_eq_true_iff.mp hAccept).2
+  unfold readCredentialIssuerKey at hRead
+  rw [hFields] at hRead
+  change (readSelectedCredential request.credentialIndex fields.env >>= fun entry =>
+    readBlsIssuerKey (bytes entry.credential.issuerPk)) = some issuer at hRead
+  rw [hSelected] at hRead
+  change readBlsIssuerKey (bytes selected.credential.issuerPk) = some issuer at hRead
+  rw [hKey] at hRead
+  exact readBlsIssuerKey_eq_of_encode hRead
+
 /-- Specialize the scoped live credential bound to the concrete wire readers
     and registered Tom-256 generators. BBS and scalar extraction still use
     the hypotheses of the existing verifier ports. -/

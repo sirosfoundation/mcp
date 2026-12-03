@@ -190,6 +190,11 @@ private def checkFixture (root : System.FilePath)
     throw (IO.userError "retained fixture issuer key rejected by G2 decoder")
   require (encodeBlsG2Point issuer.val == pk)
     "decoded G2 issuer key did not re-encode to the original public key bytes"
+  let oppositeKey : ByteArray := ⟨pk.data.modify 0 (· ^^^ 32)⟩
+  let some oppositeIssuer := readBlsIssuerKey oppositeKey |
+    throw (IO.userError "issuer key with the opposite canonical sign did not decode")
+  require (oppositeIssuer == -issuer && oppositeIssuer != issuer)
+    "issuer points with identical x and opposite signs did not decode distinctly"
   let bareOnCurveG1 := bytes (128 :: List.replicate 47 0)
   let g1Identity := bytes (192 :: List.replicate 47 0)
   let g2Identity := bytes (192 :: List.replicate 95 0)

@@ -216,12 +216,12 @@ def frameUint : Nat → Nat → Octets
   | 0, _ => []
   | width + 1, n => frameUint width (n / 256) ++ [UInt8.ofNat n]
 
-private theorem frameUint_length (width n : Nat) : (frameUint width n).length = width := by
+theorem frameUint_length (width n : Nat) : (frameUint width n).length = width := by
   induction width generalizing n with
   | zero => rfl
   | succ width ih => simp [frameUint, ih]
 
-private theorem unsigned_frameUint (width n : Nat) (h : n < 256 ^ width) :
+theorem unsigned_frameUint (width n : Nat) (h : n < 256 ^ width) :
     unsigned (frameUint width n) = n := by
   induction width generalizing n with
   | zero => have hn : n = 0 := by simpa using h

@@ -96,6 +96,8 @@ The E1 and E2 readers use the concrete BLS12-381 curves over the certified
 base field and its quadratic extension. They check `[r]P = 0` and exact
 re-encoding before returning a subgroup element. The E1 caller chooses its
 identity policy, and the E2 issuer-key reader always excludes the identity.
+E2 compression is injective, so an accepted comparison with the native
+BBS port's compressed issuer key identifies the same subgroup point.
 `retainConcreteAnnexEPH` produces a `CheckedEPH` for the verifier wire port
 and decodes the selected credential's E2 key. For any successful retained
 output, `ConcreteRetainedEPH.blsInputs_exact` recovers the original selected

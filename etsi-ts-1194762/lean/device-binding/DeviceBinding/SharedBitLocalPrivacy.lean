@@ -84,7 +84,8 @@ def limbCoordinates (C : Context G1 Tom cfg) (w : Witness C) : TomScalar × TomS
 private def foldedBlinders (C : Context G1 Tom cfg) (w : Witness C) (rho : Rho C) : TomScalar × TomScalar :=
   transferFoldedBlindings cfg.bx (C.stmt.commitments.length / 2) (List.ofFn fun j => (w.m j, rho j))
 
-private def selectedWords (C : Context G1 Tom cfg) (tape : List (Words C)) (tr : TransferSelectionView G1 Tom) : Words C :=
+/-- Read the words of the selected set, or the fallback after all sets fail. -/
+def selectedWords (C : Context G1 Tom cfg) (tape : List (Words C)) (tr : TransferSelectionView G1 Tom) : Words C :=
   if tr.selected.isSome then (tape[tr.entered.length - 1]?).getD C.fallback else C.fallback
 
 omit [AddCommGroup G1] [Module BLSScalar G1] in
@@ -492,13 +493,9 @@ structure Prepared (G1 Tom : Type) (cfg : TransferConfig) (limbs : Nat) where
 abbrev PreparedInput (G1 Tom : Type) (cfg : TransferConfig) (limbs : Nat) :=
   (Fin limbs → Tom) × Option (Prepared G1 Tom cfg limbs)
 
-/-- The exact local prefix before any binding query. It does not read the
-challenge tape in the context. -/
-noncomputable def prepare (C : Context G1 Tom cfg) (w : Witness C) :
-    ProbComp (PreparedInput G1 Tom cfg C.stmt.commitments.length) := do
-  let rho ← $ᵗ Rho C
+private noncomputable def prepareWithTransfers (C : Context G1 Tom cfg) (w : Witness C) (rho : Rho C)
+    (transfers : TransferReady C) : ProbComp (PreparedInput G1 Tom cfg C.stmt.commitments.length) := do
   let T := tomValues C w rho
-  let transfers ← prepareTransfers C w rho
   let oc ← prepareOC C w rho
   match ← signature C w rho with
   | none => pure (T, none)
@@ -508,6 +505,14 @@ noncomputable def prepare (C : Context G1 Tom cfg) (w : Witness C) :
     let W := Q + deviceH p256_order_annihilates h K
     let link ← LinkSMPrivacy.prepare C.GT C.HT (tomFold C T) Q W K h zeta (foldedBlinders C w rho)
     pure (T, some ⟨salt, K, transfers, oc, link⟩)
+
+/-- The exact local prefix before any binding query. It does not read the
+challenge tape in the context. -/
+noncomputable def prepare (C : Context G1 Tom cfg) (w : Witness C) :
+    ProbComp (PreparedInput G1 Tom cfg C.stmt.commitments.length) := do
+  let rho ← $ᵗ Rho C
+  let transfers ← prepareTransfers C w rho
+  prepareWithTransfers C w rho transfers
 
 /-- Read the fixed tape after preparation and return exactly the local view. -/
 def finalize (C : Context G1 Tom cfg) (p : PreparedInput G1 Tom cfg C.stmt.commitments.length) :
@@ -525,11 +530,109 @@ def finalize (C : Context G1 Tom cfg) (p : PreparedInput G1 Tom cfg C.stmt.commi
 changing the real branch's fixed-tape law. -/
 theorem real_eq_prepared (C : Context G1 Tom cfg) (w : Witness C) :
     real C w = finalize C <$> prepare C w := by
-  unfold real prepare
+  unfold real prepare prepareWithTransfers
   simp only [map_bind]
   refine bind_congr fun rho => bind_congr fun transfers => bind_congr fun oc => bind_congr fun reply => ?_
   rcases reply with _ | ⟨salt, K, zeta⟩
   · simp [finishReal, finalize]
   · simp [finishReal, finalize]
+
+/-- The public signature point from a prepared run, if the signature stage succeeded. -/
+def preparedSignature {G1 Tom : Type} {cfg : TransferConfig} {limbs : Nat}
+    (p : PreparedInput G1 Tom cfg limbs) : Option (DeviceSignatureSalt × P256Point) :=
+  p.2.map fun st => (st.salt, st.K)
+
+/-- Discarding the other preparation draws recovers the exact capped public
+signature distribution, mixed only over the already sampled `T`. -/
+theorem prepare_signature_projection (C : Context G1 Tom cfg) (w : Witness C) :
+    preparedSignature <$> prepare C w =ᵈ
+      (($ᵗ Rho C) >>= fun rho => cappedDeviceSignature
+        (saltedSignatureAttempt (deviceSignaturePointAttempt w.d) (C.message (tomValues C w rho)) C.digest) C.cap) := by
+  unfold prepare prepareWithTransfers
+  simp only [map_bind]
+  refine EvalDistEq.rfl.bind fun rho => ?_
+  rw [← cappedDeviceSignatureWithScale_projection, map_eq_bind_pure_comp]
+  refine (EvalDistEq.rfl.bind fun transfers => ?_).trans (OracleComp.EvalDistEq.bind_const _ _)
+  refine (EvalDistEq.rfl.bind fun oc => ?_).trans (OracleComp.EvalDistEq.bind_const _ _)
+  refine EvalDistEq.rfl.bind fun reply => ?_
+  rcases reply with _ | ⟨salt, K, zeta⟩
+  · simp [preparedSignature]
+  · simp only [map_bind, map_pure, preparedSignature, Option.map_some]
+    exact OracleComp.EvalDistEq.bind_const _ _
+
+/-- A fixed prior list of points can match the fully prepared device prefix
+only with the capped signature point's guessing probability. -/
+theorem prepare_signature_known_le (C : Context G1 Tom cfg) (w : Witness C) (hd : w.d ≠ 0)
+    (known : List P256Point) :
+    Pr{let p ← prepare C w}[deviceSignaturePointIn known (preparedSignature p)] ≤
+      known.length / ((p256Order - 5 : Nat) : ℝ≥0∞) + C.cap * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) := by
+  have he := (prepare_signature_projection C w).prEvent_eq (deviceSignaturePointIn known)
+  rw [prEvent_map] at he
+  rw [he]
+  exact prEvent_bind_le_of_forall_le _ _ _
+    (fun rho => cappedDeviceSignaturePoint_known_le hd (C.message (tomValues C w rho)) C.digest known C.cap)
+
+/-- A repeated first Tom coordinate in the actual prepared prefix has the
+same birthday bound as the pre-sampled spare sets. Signature cap exhaustion
+cannot produce a candidate with a duplicate address. -/
+theorem prepare_marker_collision_le (C : Context G1 Tom cfg) (w : Witness C)
+    (hHT : C.HT ≠ 0) (hEntries : 0 < C.stmt.commitments.length * cfg.reps) :
+    Pr{let p ← prepare C w}[∃ st, p.2 = some st ∧ ¬ (st.transfers.map preparedTomMarker).Nodup] ≤
+      ∑ j ∈ Finset.range C.sets, (j : ℝ≥0∞) * (tomOrder : ℝ≥0∞)⁻¹ := by
+  unfold prepare
+  refine prEvent_bind_le_of_forall_le _ _ _ (fun rho => ?_)
+  refine (prEvent_bind_le_prEvent_of_support (prepareTransfers C w rho) (prepareWithTransfers C w rho)
+    (fun tr => ¬ (tr.map preparedTomMarker).Nodup) _ ?_).trans ?_
+  · intro tr _ hnodup
+    refine prEvent_eq_zero_of_forall_mem_support _ _ fun out ho ⟨st, hs, hst⟩ => ?_
+    unfold prepareWithTransfers at ho
+    simp only [mem_support_bind_iff] at ho
+    obtain ⟨oc, _, reply, _, ho⟩ := ho
+    rcases reply with _ | ⟨salt, K, zeta⟩
+    · simp at ho
+      subst out
+      cases hs
+    · simp only [mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at ho
+      obtain ⟨link, _, rfl⟩ := ho
+      have he := Option.some.inj hs
+      rw [← he] at hst
+      exact hnodup hst
+  · exact prepareTransferSets_marker_collision_le C.Y0 C.Y1 C.GT C.HT
+      (fun i => w.m (finProdFinEquiv.symm i).1) (fun i => w.s (finProdFinEquiv.symm i).1)
+      (fun i => rho (finProdFinEquiv.symm i).1) hEntries hHT C.sets
+
+private theorem mapM_support_length {A B : Type} (f : A → ProbComp B) (xs : List A) {ys : List B}
+    (hy : ys ∈ support (xs.mapM f)) : ys.length = xs.length := by
+  induction xs generalizing ys with
+  | nil =>
+    simp only [List.mapM_nil, support_pure, Set.mem_singleton_iff] at hy
+    simp [hy]
+  | cons x tail ih =>
+    simp only [List.mapM_cons, mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at hy
+    obtain ⟨y, _, rest, hrest, rfl⟩ := hy
+    simp only [List.length_cons, ih hrest]
+
+/-- On signature success, the preparation contains precisely the configured
+spare sets and all 128 round first messages, prior to any challenge. -/
+theorem prepare_counts (C : Context G1 Tom cfg) (w : Witness C) {input : PreparedInput G1 Tom cfg C.stmt.commitments.length}
+    (hi : input ∈ support (prepare C w)) {p : Prepared G1 Tom cfg C.stmt.commitments.length}
+    (hp : input.2 = some p) : p.transfers.length = C.sets ∧ p.link.rounds.length = 128 := by
+  unfold prepare prepareWithTransfers at hi
+  simp only [mem_support_bind_iff] at hi
+  obtain ⟨rho, _, tr, htr, oc, _, reply, _, hi⟩ := hi
+  rcases reply with _ | ⟨salt, K, zeta⟩
+  · simp at hi
+    subst input
+    cases hp
+  · simp only [mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at hi
+    obtain ⟨link, hlink, rfl⟩ := hi
+    obtain rfl := Option.some.inj hp
+    constructor
+    · unfold prepareTransfers prepareTransferSets at htr
+      exact (mapM_support_length _ _ htr).trans List.length_replicate
+    · unfold LinkSMPrivacy.prepare at hlink
+      simp only [mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at hlink
+      obtain ⟨rw, _, pa, _, rounds, hrounds, rfl⟩ := hlink
+      exact (mapM_support_length _ _ hrounds).trans List.length_replicate
 
 end DeviceBinding.SharedBitLocalPrivacy

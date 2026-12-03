@@ -161,8 +161,20 @@ enrollment at the wired BBS commitments.
 [`RootProgramming.drive_programmed_tv`](DeviceBinding/DeviceRootProgramming.lean)
 proves the local cache switch for any prepared list, retaining the exact
 prior and new cache entries away from a prior hit or a duplicate address.
-The device-specific challenge and cache composition still has to connect
-that switch to its canonical query addresses and public-data simulator.
+[`SharedBitFSPrivacy.real_sim_tv`](DeviceBinding/SharedBitFSPrivacy.lean)
+uses that switch for the native shared-bit root oracle, which returns an
+independent raw root and derivation table at every fresh logical address.
+The real device reads the lazy cache. The simulator samples raw tuples,
+simulates the public view with those challenge projections, and installs
+each entered reply at its proof address. The two distributions include the
+final raw cache and the ordered lookups, including those from failed sets.
+For `q` prior addresses and `a` prepared transfer sets, the bound is
+`(q + 16N)/(n − 5) + 256/(n − 1) + a(a−1)/(2p)`, where the encoder must
+read back `K` and the first Tom transfer announcement. The result also
+applies to a probabilistic continuation with access to that output. It
+uses the bounded raw-signature policy stated above and ideal native raw
+tuples. Wire encoding and shared-primitive correspondence require their
+own composition.
 
 ## Reproduce the Lean audit
 

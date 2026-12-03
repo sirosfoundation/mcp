@@ -556,4 +556,60 @@ theorem prepareTransferSets_finalize {entries bound : Nat}
         ih.map (fun v => (⟨ready.map Prod.fst :: v.entered, v.selected⟩ : TransferSelectionView G1 Tom))
     | some result => exact OracleComp.EvalDistEq.map_const _ _
 
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+/-- The selected collision marker is the first row's Tom announcement. -/
+def preparedTomMarker {Chal : Type} (ready : List (TransferPrepared G1 Tom Chal)) : Option Tom :=
+  ready.head?.map fun p => p.1.2
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+private theorem prepareTransferSet_marker {n bound : Nat}
+    (entry : Fin (n + 1) → ProbComp (TransferPrepared G1 Tom (Fin bound))) :
+    preparedTomMarker <$> prepareTransferSet entry =ᵈ (fun p => some p.1.2) <$> entry 0 := by
+  simp only [prepareTransferSet, List.finRange_succ, List.mapM_cons, map_bind, bind_map_left, bind_pure_comp,
+    Functor.map_map, preparedTomMarker, List.head?_cons, Option.map_some]
+  rw [map_eq_bind_pure_comp]
+  refine EvalDistEq.rfl.bind fun p => ?_
+  exact OracleComp.EvalDistEq.map_const _ _
+
+private theorem replicatePrepared_eq (cfg : TransferConfig) (GT HT : Tom) (n : Nat) :
+    ((List.replicate n ()).mapM fun _ => transferPreparedTomFirst cfg GT HT) =ᵈ
+      prepareTransferTomFirsts cfg GT HT n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [List.replicate_succ, List.mapM_cons, prepareTransferTomFirsts]
+    exact (OracleComp.EvalDistEq.bind_bind_swap _ _ fun x prior => pure (x :: prior)).trans
+      (ih.bind_left fun prior => transferPreparedTomFirst cfg GT HT >>= fun x => pure (x :: prior))
+
+/-- The first Tom announcement of each actual prepared spare set has the
+independent collision experiment's law, with no missing first entry. -/
+theorem prepareTransferSets_marker_eq {entries : Nat} {cfg : TransferConfig}
+    (Y0 Y1 : G1) (GT HT : Tom) (m : Fin entries → Nat) (s : Fin entries → BLSScalar)
+    (rho : Fin entries → TomScalar) (hentries : 0 < entries) (n : Nat) :
+    List.map preparedTomMarker <$> prepareTransferSets
+        (fun i => prepareTransferEntry cfg Y0 Y1 GT HT (m i) (s i) (rho i)) n =ᵈ
+      List.map some <$> prepareTransferTomFirsts cfg GT HT n := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hentries.ne'
+  unfold prepareTransferSets
+  rw [map_mapM_result]
+  refine (listMapM_eq (g := fun (_ : Unit) => some <$> transferPreparedTomFirst cfg GT HT)
+    (fun _ => ?_) (List.replicate n ())).trans ?_
+  · refine (prepareTransferSet_marker _).trans ?_
+    rw [prepareTransferEntry, transferPreparedTomFirst, Functor.map_map, Functor.map_map]
+  · rw [← map_mapM_result]
+    exact (replicatePrepared_eq cfg GT HT n).map (List.map some)
+
+/-- The selected marker birthday bound holds on the actual prepared transfer
+sets used by the local proof rather than on a separate sampler. -/
+theorem prepareTransferSets_marker_collision_le {entries : Nat} {cfg : TransferConfig}
+    (Y0 Y1 : G1) (GT HT : Tom) (m : Fin entries → Nat) (s : Fin entries → BLSScalar)
+    (rho : Fin entries → TomScalar) (hentries : 0 < entries) (hHT : HT ≠ 0) (n : Nat) :
+    Pr{let ready ← prepareTransferSets (fun i => prepareTransferEntry cfg Y0 Y1 GT HT (m i) (s i) (rho i)) n}[
+      ¬ (ready.map preparedTomMarker).Nodup] ≤ ∑ j ∈ Finset.range n, (j : ℝ≥0∞) * (tomOrder : ℝ≥0∞)⁻¹ := by
+  have he := (prepareTransferSets_marker_eq (cfg := cfg) Y0 Y1 GT HT m s rho hentries n).prEvent_eq
+    (fun markers => ¬ markers.Nodup)
+  rw [prEvent_map, prEvent_map] at he
+  rw [he]
+  simpa only [List.nodup_map_iff (Option.some_injective Tom)] using prepareTransferTomFirsts_collision_le cfg GT HT hHT n
+
 end DeviceBinding

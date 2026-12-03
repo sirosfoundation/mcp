@@ -27,7 +27,8 @@ structure Result (Key Answer Proof : Type) where
 
 variable {Key Answer Proof : Type} [DecidableEq Key]
 
-private def extend (c : Candidate Key Answer Proof) (a : Answer) (out : Result Key Answer Proof) :
+/-- Append the just visited candidate in front of the continuation trace. -/
+def extend (c : Candidate Key Answer Proof) (a : Answer) (out : Result Key Answer Proof) :
     Result Key Answer Proof := { out with entered := (c.key, a) :: out.entered }
 
 /-- Evaluate candidates with a pre-sampled tape. The lazy version reuses
@@ -155,5 +156,45 @@ theorem drive_programmed_tv {Meta View : Type} [MeasurableSpace View]
         | some a => exact (hgood (Or.inl ⟨c, hc, by simp [hlookup]⟩)).elim
       · exact Classical.not_not.mp (fun h => hgood (Or.inr h)))
   simpa only [id_map, measureETVDist_self, zero_add, bad] using h
+
+/-- Install the raw values for all entered addresses in their original order. -/
+def install (cache : Socket.Cache Key Answer) (entered : List (Key × Answer)) : Socket.Cache Key Answer :=
+  entered.foldl (fun s q => Function.update s q.1 (some q.2)) cache
+
+/-- The returned cache is precisely the initial cache extended by the visible
+lookup trace. This also covers repeated entries in the actual cached run. -/
+theorem drive_cache (reuse : Bool) (cs : List (Candidate Key Answer Proof)) (raw : List Answer)
+    (cache : Socket.Cache Key Answer) :
+    (drive reuse cs raw cache).cache = install cache (drive reuse cs raw cache).entered := by
+  induction cs generalizing raw cache with
+  | nil => rfl
+  | cons c tail ih =>
+    cases raw with
+    | nil => rfl
+    | cons fresh rest =>
+      cases hreply : c.respond (if reuse then (cache c.key).getD fresh else fresh) with
+      | none =>
+        simp only [drive, hreply, extend, install, List.foldl_cons]
+        exact ih rest _
+      | some proof => simp [drive, hreply, install]
+
+/-- With fresh tape cells, the recorded root calls are exactly an initial
+segment of the prepared addresses paired with successive raw cells. -/
+theorem drive_false_entered (cs : List (Candidate Key Answer Proof)) (raw : List Answer)
+    (cache : Socket.Cache Key Answer) :
+    let r := drive false cs raw cache
+    r.entered = ((cs.map Candidate.key).take r.entered.length).zip raw := by
+  induction cs generalizing raw cache with
+  | nil => rfl
+  | cons c tail ih =>
+    cases raw with
+    | nil => rfl
+    | cons a rest =>
+      simp only [drive, Bool.false_eq_true, ite_false]
+      cases hreply : c.respond a with
+      | some proof => simp
+      | none =>
+        simp only [extend, List.length_cons, List.map_cons, List.zip_cons_cons, List.take_succ_cons]
+        exact congrArg ((c.key, a) :: ·) (ih rest _)
 
 end DeviceBinding.RootProgramming

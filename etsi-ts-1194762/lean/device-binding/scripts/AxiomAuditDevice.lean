@@ -121,3 +121,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedBitLocalPrivacy.real_eq_prepared
 #print axioms DeviceBinding.RootProgramming.drive_true_eq_lazy
 #print axioms DeviceBinding.RootProgramming.drive_programmed_tv
+#print axioms DeviceBinding.prepareTransferSets_marker_collision_le
+#print axioms DeviceBinding.SharedBitFSPrivacy.real_eq_cachedTape
+#print axioms DeviceBinding.SharedBitFSPrivacy.real_programmedTape_tv
+#print axioms DeviceBinding.SharedBitFSPrivacy.real_sim_tv
+#print axioms DeviceBinding.SharedBitFSPrivacy.real_sim_observer_tv

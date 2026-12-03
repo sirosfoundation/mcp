@@ -165,3 +165,6 @@ Agm.Bbs.checkedSplit_eligible
 Agm.Bbs.coreSignTypedTrial_early
 Agm.Bbs.guardedRawAlgRun
 Agm.Bbs.rawAlgRun_issuerBudget
+Agm.Bbs.forwardHashClient_signingBudget
+Agm.Bbs.splitZeroRefusal_loss
+Agm.Bbs.coreSignTypedTrial_ordinary

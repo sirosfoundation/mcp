@@ -30,3 +30,4 @@ import Agm.Proofs.CachedSignerRefusals
 import Agm.Proofs.ProjectedCoreSign
 import Agm.Proofs.GuardedRawGame
 import Agm.Proofs.RawIssuerBudget
+import Agm.Proofs.GuardedPublicSigning

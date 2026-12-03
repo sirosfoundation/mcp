@@ -63,6 +63,8 @@ Socket.BbsDate.Profile.holderWordRun_uniform_online_eq # the uniform word tape i
 Socket.BbsDate.Profile.holder48octets_adaptive_tv # bounded adaptive holder calls with the original 48-octet sampler
 Socket.OracleObservation.discard # unobserved lazy oracle calls and any public continuation
 Socket.BbsDate.Profile.early48octets_fresh_abort_le # Annex abort order and 48-octet sampler, averaged completeness
+Socket.BbsDate.Profile.wordHolder_zeroKnowledge # early-return joint holder with uniform 48-octet draws vs joint simulator
+Socket.BbsDate.Profile.wordHolder_unlinkability # adaptive choice of two valid presentations using original word sampler
 Socket.BbsDate.Profile.wordHolder_conditioned_tv # unfiltered opening and modulo-sampled whole holder
 Socket.BbsDate.Profile.earlyPresent_observational # stop immediately upon a BBS failure
 Socket.BbsDate.Profile.earlyReturn_unlinkability # adaptive chosen credentials, conditional nonidentity opening

@@ -12,8 +12,7 @@ import Socket.Proofs.Toy.Present
 import Socket.Proofs.Priv.Stat
 import Socket.Proofs.Priv.BbsDateResampling
 import Socket.Proofs.Priv.BbsDateProfileUnlink
-import Socket.Proofs.Priv.BbsDateEarlyTape
-import Socket.Proofs.Priv.BbsDateOpeningCost
+import Socket.Proofs.Priv.BbsDateWordUnlink
 import Socket.Proofs.Priv.BbsDateWordGame
 import Socket.Proofs.Priv.ScalarSampling
 import Socket.Proofs.Derived.Bridge

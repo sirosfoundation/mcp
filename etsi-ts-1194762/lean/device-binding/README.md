@@ -147,9 +147,18 @@ transfer selection. Given the public BBS commitment list, its simulator
 jointly produces `T`, the public `(nh, K)` and every entered transfer set's
 announcements, together with the released response vector or the applicable
 failure. The distance is at most `8N/(n − 5)`. The tape may depend on the
-public `T`, `nh` and `K`. A whole-proof privacy argument requires composing
-the local bodies with the signature and transfer projection and deriving the
-challenges from the actual announcements with their oracle state.
+public `T`, `nh` and `K`.
+
+[`SharedBitLocalPrivacy.real_sim_tv`](DeviceBinding/SharedBitLocalPrivacy.lean)
+combines the entire local view at the same fixed tape. The real branch
+prepares shared first messages before choosing any challenge. It retains
+signature-cap exhaustion and all-transfer failure, including the first
+messages that could already be exposed to the root oracle. The joint
+simulator has distance at most `8N/(n − 5) + 256/(n − 1)`. It uses the
+public BBS commitments and the exact message and challenge inputs.
+`admitted_of_enrollment` reads the limb coordinates from the canonical
+enrollment at the wired BBS commitments. The concrete derived challenge
+lookups and their public oracle state still require composition.
 
 ## Reproduce the Lean audit
 

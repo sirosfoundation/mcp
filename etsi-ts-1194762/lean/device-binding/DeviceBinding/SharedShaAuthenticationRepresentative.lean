@@ -383,4 +383,117 @@ theorem externalRepresentativeLate_messageWin_le_strong_plus_alias
         representativeStrongWin_of_messageWin Q z.1.fullTrace msg representative signature hwin hAlias
   exact (prEvent_mono_of_support run _ _ hcover).trans (prEvent_or_le run _ _)
 
+private noncomputable def auditedRawImpl (secret : P256Scalar) :
+    QueryImpl PublicPhysical (StateT RepresentativeTrace (OracleComp Raw))
+  | .inl (.inl n) => StateT.lift (Raw.query (.inl n))
+  | .inl (.inr message) => fun trace => do
+      let digest ← raw message
+      let representative := InnerDigestSigning.p256Representative digest
+      let reply ← liftComp (Signing.randomizedSign p256XModOrder p256Generator secret representative) Raw
+      pure (reply, recordRepresentative trace message representative reply)
+  | .inr key => StateT.lift (raw key)
+
+/-- The ordinary raw client with an audit of which representative each
+successful original byte-message signing request actually used. -/
+noncomputable def auditedRawClient {A : Type} (secret : P256Scalar) (P : OracleComp PublicPhysical A)
+    (trace : RepresentativeTrace) : OracleComp Raw (A × RepresentativeTrace) :=
+  (simulateQ (auditedRawImpl secret) P).run trace
+
+private theorem externalTarget_coin {A : Type} (classify : B0Classifier)
+    (n : Nat) (next : Fin (n + 1) → OracleComp Raw A) (table : Cache) :
+    targetClient classify (Raw.query (.inl n) >>= next) table =
+      (TargetPort.query (.inl n) : OracleComp TargetPort _) >>= fun a => targetClient classify (next a) table := by
+  change (liftComp (directStep (.inl n) table) TargetPort >>= fun z =>
+      match z.1 with
+      | none => pure (none, z.2)
+      | some v => targetClient classify (next v) z.2) = _
+  have h : directStep (.inl n) table =
+      (fun a => (some a, table)) <$> (unifSpec.query n : ProbComp (Fin (n + 1))) := rfl
+  rw [h, liftComp_map, liftComp_liftM_query, bind_map_left]
+  rfl
+
+private theorem externalTarget_coins {A B : Type} (classify : B0Classifier)
+    (P : ProbComp A) (next : A → OracleComp Raw B) (table : Cache) :
+    targetClient classify (liftComp P Raw >>= next) table =
+      liftComp P TargetPort >>= fun a => targetClient classify (next a) table := by
+  induction P using OracleComp.inductionOn with
+  | pure a => simp
+  | query_bind n tail ih =>
+      simp only [liftComp_bind, liftComp_liftM_query, bind_assoc]
+      change targetClient classify ((Raw.query (.inl n) : OracleComp Raw _) >>= fun a =>
+        liftComp (tail a) Raw >>= next) table =
+        ((TargetPort.query (.inl n) : OracleComp TargetPort _) >>= fun a =>
+          liftComp (tail a) TargetPort >>= fun b => targetClient classify (next b) table)
+      rw [externalTarget_coin]
+      exact bind_congr ih
+
+private theorem fixedTarget_coins {A : Type} (targets : TargetKey → Word48) (P : ProbComp A) :
+    simulateQ (Signing.Table.fixed targets) (liftComp P TargetPort) = P := by
+  induction P using OracleComp.inductionOn with
+  | pure out => rfl
+  | query_bind n next ih =>
+      rw [liftComp_bind, liftComp_liftM_query, simulateQ_bind]
+      change simulateQ (Signing.Table.fixed targets) (liftM (TargetPort.query (.inl n))) >>= _ = _
+      rw [simulateQ_spec_query]
+      exact bind_congr ih
+
+private theorem auditedRaw_query {A : Type} (secret : P256Scalar) (t : PublicPhysical.Domain)
+    (next : PublicPhysical.Range t → OracleComp PublicPhysical A) (trace : RepresentativeTrace) :
+    auditedRawClient secret (PublicPhysical.query t >>= next) trace =
+      (auditedRawImpl secret t).run trace >>= fun z => auditedRawClient secret (next z.1) z.2 := by
+  simp only [auditedRawClient, simulateQ_bind, simulateQ_spec_query, StateT.run_bind]
+
+private def auditedTargetOutput {A : Type}
+    (z : (Option A × Cache × RepresentativeTrace) × Signing.Log P256Scalar P256Scalar) :
+    Option (A × RepresentativeTrace) × Cache :=
+  (z.1.1.map (fun a => (a, z.1.2.2)), z.1.2.1)
+
+/-- At any fixed external target function, interpreting the actual external
+representative signer with its honest randomized rule commutes with the XMD
+target compiler. Both sides preserve every successful byte and
+representative log entry and use the same raw cache. -/
+theorem representativeEndpoint_target_fusion {A : Type} (classify : B0Classifier)
+    (targets : TargetKey → Word48) (secret : P256Scalar) (P : OracleComp PublicPhysical A)
+    (table : Cache) (trace : RepresentativeTrace) (log : Signing.Log P256Scalar P256Scalar) :
+    auditedTargetOutput <$> runRepresentativeEndpoint targets secret
+      (targetRepresentativeClient classify P table trace) log =
+    simulateQ (Signing.Table.fixed targets) (targetClient classify (auditedRawClient secret P trace) table) := by
+  induction P using OracleComp.inductionOn generalizing table trace log with
+  | pure out => rfl
+  | query_bind t next ih =>
+      rw [auditedRaw_query]
+      rcases t with (n | message) | key
+      · change auditedTargetOutput <$> runRepresentativeEndpoint targets secret
+            ((TargetRepresentative.query (.inl (.inl n)) : OracleComp TargetRepresentative _) >>= fun coin =>
+              targetRepresentativeClient classify (next coin) table trace) log = _
+        rw [runEndpoint_bind, runEndpoint_coin, bind_map_left, map_bind]
+        simp only [auditedRawImpl, StateT.run_lift]
+        exact bind_congr fun coin => ih coin table trace log
+      · rw [targetRepresentativeClient_sign, runEndpoint_bind, representativeDigest, runEndpoint_liftTarget,
+          bind_map_left, map_bind]
+        simp only [auditedRawImpl, StateT.run, bind_assoc, pure_bind]
+        rw [targetClient_bind, simulateQ_bind]
+        refine bind_congr fun z => ?_
+        rcases z with ⟨value, nextTable⟩
+        cases value with
+        | none => rfl
+        | some digest =>
+            simp only [runEndpoint_bind, runEndpoint_sign, bind_map_left, map_bind,
+              externalTarget_coins, simulateQ_bind, fixedTarget_coins]
+            exact bind_congr fun reply => ih reply nextTable _ _
+      · change auditedTargetOutput <$> runRepresentativeEndpoint targets secret (do
+            let (value, table) ← representativeDigest classify key table
+            match value with
+            | none => pure (none, table, trace)
+            | some digest => targetRepresentativeClient classify (next digest) table trace) log =
+          simulateQ (Signing.Table.fixed targets)
+            (targetClient classify (raw key >>= fun digest => auditedRawClient secret (next digest) trace) table)
+        rw [runEndpoint_bind, representativeDigest, runEndpoint_liftTarget, bind_map_left, map_bind,
+          targetClient_bind, simulateQ_bind]
+        refine bind_congr fun z => ?_
+        rcases z with ⟨value, nextTable⟩
+        cases value with
+        | none => rfl
+        | some digest => exact ih digest nextTable trace log
+
 end DeviceBinding.SharedShaReplay

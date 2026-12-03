@@ -85,7 +85,7 @@ private def foldedBlinders (C : Context G1 Tom cfg) (w : Witness C) (rho : Rho C
   transferFoldedBlindings cfg.bx (C.stmt.commitments.length / 2) (List.ofFn fun j => (w.m j, rho j))
 
 private def selectedWords (C : Context G1 Tom cfg) (tape : List (Words C)) (tr : TransferSelectionView G1 Tom) : Words C :=
-  (tape[tr.entered.length - 1]?).getD C.fallback
+  if tr.selected.isSome then (tape[tr.entered.length - 1]?).getD C.fallback else C.fallback
 
 omit [AddCommGroup G1] [Module BLSScalar G1] in
 private theorem foldOpens (C : Context G1 Tom cfg) (w : Witness C) (rho : Rho C) :
@@ -478,5 +478,58 @@ theorem real_sim_tv (C : Context G1 Tom cfg) (w : Witness C) (adm : Admitted C w
       (cappedDeviceSignaturePoint_tv adm.secretNonzero (C.message (tomValues C w rho)) C.digest C.cap)
   rw [add_comm]
   exact (measureETVDist_triangle _ _ _).trans (add_le_add hBody hSign)
+
+/-- The state after signature success and before the first binding lookup.
+All candidates share its point, on-curve first message, link and SM rounds. -/
+structure Prepared (G1 Tom : Type) (cfg : TransferConfig) (limbs : Nat) where
+  salt : DeviceSignatureSalt
+  K : P256Point
+  transfers : List (List (TransferPrepared G1 Tom (Fin (limbs * cfg.reps) → Fin cfg.challengeBound)))
+  oc : OnCurve.Prepared Tom
+  link : LinkSMPrivacy.Prepared Tom
+
+/-- The already sampled public `T` and the private pre-lookup state. -/
+abbrev PreparedInput (G1 Tom : Type) (cfg : TransferConfig) (limbs : Nat) :=
+  (Fin limbs → Tom) × Option (Prepared G1 Tom cfg limbs)
+
+/-- The exact local prefix before any binding query. It does not read the
+challenge tape in the context. -/
+noncomputable def prepare (C : Context G1 Tom cfg) (w : Witness C) :
+    ProbComp (PreparedInput G1 Tom cfg C.stmt.commitments.length) := do
+  let rho ← $ᵗ Rho C
+  let T := tomValues C w rho
+  let transfers ← prepareTransfers C w rho
+  let oc ← prepareOC C w rho
+  match ← signature C w rho with
+  | none => pure (T, none)
+  | some (salt, K, zeta) =>
+    let h := deviceSignatureRepresentative (C.digest (C.message T salt))
+    let Q := w.d • p256Generator
+    let W := Q + deviceH p256_order_annihilates h K
+    let link ← LinkSMPrivacy.prepare C.GT C.HT (tomFold C T) Q W K h zeta (foldedBlinders C w rho)
+    pure (T, some ⟨salt, K, transfers, oc, link⟩)
+
+/-- Read the fixed tape after preparation and return exactly the local view. -/
+def finalize (C : Context G1 Tom cfg) (p : PreparedInput G1 Tom cfg C.stmt.commitments.length) :
+    View G1 Tom C.stmt.commitments.length :=
+  match p with
+  | (T, none) => (T, none)
+  | (T, some p) =>
+    let tape := List.ofFn (C.tape T p.salt p.K)
+    let tr := finalizeTransferSets p.transfers (sharedBitTransferTape tape)
+    let chosen := selectedWords C tape tr
+    (T, some (p.salt, p.K, tr, bodyView tr.selected.isSome
+      (OnCurve.finalize (fieldChallenge chosen.onCurve : TomScalar) p.oc) (LinkSMPrivacy.finalize chosen p.link)))
+
+/-- The exact preparation can be coupled to the native root lookup without
+changing the real branch's fixed-tape law. -/
+theorem real_eq_prepared (C : Context G1 Tom cfg) (w : Witness C) :
+    real C w = finalize C <$> prepare C w := by
+  unfold real prepare
+  simp only [map_bind]
+  refine bind_congr fun rho => bind_congr fun transfers => bind_congr fun oc => bind_congr fun reply => ?_
+  rcases reply with _ | ⟨salt, K, zeta⟩
+  · simp [finishReal, finalize]
+  · simp [finishReal, finalize]
 
 end DeviceBinding.SharedBitLocalPrivacy

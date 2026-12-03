@@ -118,3 +118,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.prepareTransferSets_finalize
 #print axioms DeviceBinding.SharedBitLocalPrivacy.admitted_of_enrollment
 #print axioms DeviceBinding.SharedBitLocalPrivacy.real_sim_tv
+#print axioms DeviceBinding.SharedBitLocalPrivacy.real_eq_prepared
+#print axioms DeviceBinding.RootProgramming.drive_true_eq_lazy
+#print axioms DeviceBinding.RootProgramming.drive_programmed_tv

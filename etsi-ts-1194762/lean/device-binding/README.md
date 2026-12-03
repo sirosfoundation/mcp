@@ -157,8 +157,12 @@ messages that could already be exposed to the root oracle. The joint
 simulator has distance at most `8N/(n − 5) + 256/(n − 1)`. It uses the
 public BBS commitments and the exact message and challenge inputs.
 `admitted_of_enrollment` reads the limb coordinates from the canonical
-enrollment at the wired BBS commitments. The concrete derived challenge
-lookups and their public oracle state still require composition.
+enrollment at the wired BBS commitments.
+[`RootProgramming.drive_programmed_tv`](DeviceBinding/DeviceRootProgramming.lean)
+proves the local cache switch for any prepared list, retaining the exact
+prior and new cache entries away from a prior hit or a duplicate address.
+The device-specific challenge and cache composition still has to connect
+that switch to its canonical query addresses and public-data simulator.
 
 ## Reproduce the Lean audit
 

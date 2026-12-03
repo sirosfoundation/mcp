@@ -496,4 +496,58 @@ theorem representativeEndpoint_target_fusion {A : Type} (classify : B0Classifier
         | none => rfl
         | some digest => exact ih digest nextTable trace log
 
+abbrev AuditedLateCandidate := (ByteArray × P256Scalar × Signing.Signature P256Scalar) × RepresentativeTrace
+
+private def auditedLateOutput (z : RepresentativeLateResult × Signing.Log P256Scalar P256Scalar) :
+    Option AuditedLateCandidate × Cache :=
+  (z.1.candidate.map (fun candidate => (candidate, z.1.fullTrace)), z.1.rawTable)
+
+private def rawLateCandidate (candidate : ByteArray × Signing.Signature P256Scalar)
+    (trace : RepresentativeTrace) : OracleComp Raw AuditedLateCandidate := do
+  let digest ← raw candidate.1
+  pure ((candidate.1, InnerDigestSigning.p256Representative digest, candidate.2), trace)
+
+/-- Ordinary shared-SHA execution of the actual original and replay
+callbacks with an audit of every successful representative signing request. -/
+noncomputable def auditedLateRaw (secret : P256Scalar) (shake : ByteArray → Prefix128) (client : ReplayClient)
+    (fallback : ByteArray) (Q : P256Point) : OracleComp Raw AuditedLateCandidate := do
+  let ((target, state), originalTrace) ← auditedRawClient secret (lowerExternal shake (client.original Q)) []
+  let (signature, fullTrace) ← auditedRawClient secret (lowerExternal shake (client.replays Q state)) originalTrace
+  rawLateCandidate (Signing.lateSignatureOutput fallback target signature) fullTrace
+
+/-- The complete replay client, including its final digest query, has the
+same successful candidate and audit in the fixed-target representative
+experiment and the target compilation of ordinary audited raw execution. -/
+theorem externalRepresentativeLate_fusion_fixed (targets : TargetKey → Word48) (secret : P256Scalar)
+    (shake : ByteArray → Prefix128) (client : ReplayClient) (fallback : ByteArray)
+    (Q : P256Point) (table : Cache) :
+    auditedLateOutput <$> runRepresentativeEndpoint targets secret
+      (externalRepresentativeLate shake client fallback Q table) [] =
+    simulateQ (Signing.Table.fixed targets) (targetClient readAuthenticationB0
+      (auditedLateRaw secret shake client fallback Q) table) := by
+  unfold externalRepresentativeLate auditedLateRaw
+  rw [runEndpoint_bind, map_bind, targetClient_bind, simulateQ_bind,
+    ← representativeEndpoint_target_fusion readAuthenticationB0 targets secret
+      (lowerExternal shake (client.original Q)) table [] [], bind_map_left]
+  refine bind_congr fun z => ?_
+  rcases z with ⟨⟨value, firstTable, originalTrace⟩, originalLog⟩
+  cases value with
+  | none => rfl
+  | some original =>
+      obtain ⟨target, state⟩ := original
+      simp only [auditedTargetOutput, Option.map_some, runEndpoint_bind, map_bind]
+      rw [targetClient_bind, simulateQ_bind, ← representativeEndpoint_target_fusion readAuthenticationB0 targets secret
+        (lowerExternal shake (client.replays Q state)) firstTable originalTrace originalLog, bind_map_left]
+      refine bind_congr fun z => ?_
+      rcases z with ⟨⟨value, replayTable, fullTrace⟩, fullLog⟩
+      cases value with
+      | none => rfl
+      | some signature =>
+          simp only [auditedTargetOutput, Option.map_some, rawLateCandidate]
+          rw [runEndpoint_bind, representativeDigest, runEndpoint_liftTarget, bind_map_left, map_bind,
+            targetClient_bind, simulateQ_bind]
+          refine bind_congr fun z => ?_
+          rcases z with ⟨digest, finalTable⟩
+          cases digest <;> rfl
+
 end DeviceBinding.SharedShaReplay

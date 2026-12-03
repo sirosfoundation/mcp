@@ -168,3 +168,7 @@ Agm.Bbs.rawAlgRun_issuerBudget
 Agm.Bbs.forwardHashClient_signingBudget
 Agm.Bbs.splitZeroRefusal_loss
 Agm.Bbs.coreSignTypedTrial_ordinary
+Agm.Bbs.guardedKeyedAnnexPresentationUnforgeability
+Agm.Bbs.compilePublic_algebraic
+Agm.Bbs.compilePublic_budget
+Agm.Bbs.coinScalar_law

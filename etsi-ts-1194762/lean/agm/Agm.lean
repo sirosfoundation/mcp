@@ -31,3 +31,5 @@ import Agm.Proofs.ProjectedCoreSign
 import Agm.Proofs.GuardedRawGame
 import Agm.Proofs.RawIssuerBudget
 import Agm.Proofs.GuardedPublicSigning
+import Agm.Proofs.GuardedKeyedUnforge
+import Agm.Proofs.PublicRawClient

@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.InnerDigestNativeOpen
 import DeviceBinding.InnerDigestNativeChecks
-import DeviceBinding.ReplayAuxiliarySchedule
+import DeviceBinding.ReplayAuxiliaryTapeSchedule
 import DeviceBinding.SigningDigestAccess
 
 /-! # The real bounded native extraction reads the digest table lazily -/
@@ -190,6 +190,104 @@ theorem nativeStrongOpen_fixed (valid : cfg.Valid) (digests : ByteArray → Bind
   simp only [simulateQ_bind, DigestReplay.access_fixed, DigestReplay.fromOpen_fixed, nativeSigningAdversaryOpen_fixed,
     simulateQ_spec_query, Signing.Table.fixed, pure_bind, simulateQ_pure]
   rw [map_eq_bind_pure_comp]
+  rfl
+
+local notation "Addressed" => Table.ReplySpec P256Scalar ByteArray
+
+private noncomputable def openExtract (valid : cfg.Valid)
+    (P : P256Point → OracleComp (InnerDigestNative.Source limbs cfg.reps) Out) (q : Nat) (Q : P256Point) :
+    OracleComp (Addressed + DigestPort) (Retained × Nat) := tapeCountOpen
+  (fun c => ReplayAuxiliary.signedPosRun Scene(rawHash 0)
+    (decorateOpen (keys v.codec v.scalar v.device) (restoreOpen (profile := profile) valid (P Q))) q c)
+  (do
+    let c ← embed (liftComp ($ᵗ (Fin (q + 4) → Answer)) (LookupSpec (q + 4) Answer (RunOut 4 q Candidate)))
+    let original ← embed (look c)
+    openRest (profile := profile) pg GT HT v q c original)
+
+private theorem openExtract_fixed (valid : cfg.Valid) (digests : ByteArray → BindingDigest)
+    (P : P256Point → OracleComp (InnerDigestNative.Source limbs cfg.reps) Out) (q : Nat) (Q : P256Point) :
+    simulateQ (resolve (Aux := DigestPort) digests) (openExtract (profile := profile) pg GT HT v valid P q Q) =
+      Signing.signingExtract Scene(fixedHash digests) Slots
+        (Signing.decorateSignedMixed (keys v.codec v.scalar v.device)
+          (restoreSeparateDeviceProver (profile := profile) valid (fun Q => forward digests (P Q)) Q)) q := by
+  simp only [openExtract, tapeCountOpen_fixed, ReplayAuxiliary.signedPosRun_fixed, decorateOpen_fixed, restoreOpen_fixed,
+    simulateQ_bind, resolve_embed, openRest_fixed, Signing.signingExtract]
+  rw [firstAccepting_alg_split]
+  simp only [Signing.signedPosRun, Signing.signedPosProgram, posTail_fixed_hash (profile := profile) pg GT HT v
+    (rawHash 0) (fixedHash digests)]
+  rfl
+
+private theorem authenticationBad_hash (f g : ByteArray → P256Scalar) (k : I.K)
+    (issued : List (PresentationIssuance L)) (o : Output) (π₂ : ReplayProofAt v.codec v.scalar profile)
+    (h : f (v.device.statement o.1).val = g (v.device.statement o.1).val) :
+    AuthenticationBad (profile := profile) v.device v.scalar f pg GT HT v.ok v.core v.plugins k issued o π₂ ↔
+      AuthenticationBad (profile := profile) v.device v.scalar g pg GT HT v.ok v.core v.plugins k issued o π₂ := by
+  unfold AuthenticationBad selectedSigningBreak
+  rw [selectedDeviceResult_congr_message_hash p256_order_annihilates pg GT HT f g v.device v.scalar v.ok
+    v.core v.plugins o π₂ h]
+  rfl
+
+open Classical in
+private noncomputable def openBreakProgram (valid : cfg.Valid)
+    (P : P256Point → OracleComp (InnerDigestNative.Source limbs cfg.reps) Out) (Q : P256Point)
+    (k : I.K) (issued : List (PresentationIssuance L)) (q : Nat) : OracleComp (Addressed + DigestPort) Bool := do
+  let (result, _) ← openExtract (profile := profile) pg GT HT v valid P (q + 4) Q
+  match result with
+  | none => pure false
+  | some (o, proofs) =>
+    let digest ← (Addressed + DigestPort).query (.inr (v.device.statement o.1.1).val)
+    pure (decide (AuthenticationBad (profile := profile) v.device v.scalar (rawHash digest)
+      pg GT HT v.ok v.core v.plugins k issued o.1 proofs))
+
+open Classical in
+private theorem openBreakProgram_fixed (valid : cfg.Valid) (digests : ByteArray → BindingDigest)
+    (P : P256Point → OracleComp (InnerDigestNative.Source limbs cfg.reps) Out) (Q : P256Point)
+    (k : I.K) (issued : List (PresentationIssuance L)) (q : Nat) :
+    simulateQ (resolve (Aux := DigestPort) digests) (openBreakProgram (profile := profile) pg GT HT v valid P Q k issued q) =
+      (fun z => decide (Signing.pairBreak
+        (AuthenticationBad (profile := profile) v.device v.scalar (fixedHash digests) pg GT HT v.ok v.core v.plugins k issued) z.1)) <$>
+        Signing.signingExtract Scene(fixedHash digests) Slots
+          (Signing.decorateSignedMixed (keys v.codec v.scalar v.device)
+            (restoreSeparateDeviceProver (profile := profile) valid (fun Q => forward digests (P Q)) Q)) (q + 4) := by
+  unfold openBreakProgram
+  simp only [simulateQ_bind, openExtract_fixed, map_eq_bind_pure_comp]
+  apply bind_congr
+  rintro ⟨result, n⟩
+  rcases result with none | ⟨o, proofs⟩
+  · simp [Signing.pairBreak]
+  · simp only [simulateQ_bind, simulateQ_spec_query, resolve, pure_bind, simulateQ_pure, Function.comp_apply,
+      Signing.pairBreak, Option.some.injEq, Prod.mk.injEq]
+    have he := authenticationBad_hash (profile := profile) pg GT HT v
+      (rawHash (digests (v.device.statement o.1.1).val)) (fixedHash digests) k issued o.1 proofs rfl
+    by_cases h : AuthenticationBad (profile := profile) v.device v.scalar (fixedHash digests) pg GT HT
+        v.ok v.core v.plugins k issued o.1 proofs
+    · simp [h, he.mpr h]
+    · simp [h, mt he.mp h]
+
+/-- The actual native named-break experiment, including all complete callbacks
+and the original issuance log, reads from the one lazy digest port. -/
+noncomputable def nativeBreakOpen (valid : cfg.Valid)
+    (P : P256Point → OracleComp (InnerDigestNative.Source limbs cfg.reps) Out) (secret : P256Scalar)
+    (k : I.K) (issued : List (PresentationIssuance L)) (q : Nat) : OracleComp (Signing.Table.Spec ByteArray BindingDigest) Bool :=
+  let p := (simulateQ (relay Signing.Table.forward)
+    (openBreakProgram (profile := profile) pg GT HT v valid P (secret • p256Generator) k issued q)).run (fun _ => none)
+  (fun z => z.1.1) <$> (simulateQ
+    (DigestReplay.accessImpl p256XModOrder p256Generator InnerDigestSigning.p256Representative secret)
+    (DigestReplay.fromOpen p)).run []
+
+/-- No qualitative change is made to the named break when the shared digest
+table is fixed. The same replay count, issued context and signing cache apply. -/
+theorem nativeBreakOpen_fixed (valid : cfg.Valid) (digests : ByteArray → BindingDigest)
+    (P : P256Point → OracleComp (InnerDigestNative.Source limbs cfg.reps) Out) (secret : P256Scalar)
+    (k : I.K) (issued : List (PresentationIssuance L)) (q : Nat) :
+    simulateQ (Signing.Table.fixed digests) (nativeBreakOpen (profile := profile) pg GT HT v valid P secret k issued q) =
+      preNonceNativeBreak (profile := profile) pg (fixedHash digests) GT HT v
+        (restoreSeparateDeviceProver (profile := profile) valid (fun Q => forward digests (P Q))) secret k issued q := by
+  have hs : (socket (profile := profile) v.codec v.scalar v.device p256_order_annihilates (fixedHash digests) pg GT HT
+    v.ok v.core v.plugins).slot = Slots := rfl
+  unfold nativeBreakOpen preNonceNativeBreak Signing.deviceRun Signing.Table.live
+  simp only [simulateQ_map, DigestReplay.access_fixed, DigestReplay.fromOpen_fixed, relay_fixed, openBreakProgram_fixed,
+    StateT.run_map, Functor.map_map, hs]
   rfl
 
 end DeviceBinding.CanonicalFourSlot

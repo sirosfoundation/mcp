@@ -113,3 +113,4 @@ import DeviceBinding.SharedShaShakeProjection
 import DeviceBinding.SharedShaVerifierProjection
 import DeviceBinding.ShakeForkChord
 import DeviceBinding.ShakeForkReplay
+import DeviceBinding.ShakeForkCandidate

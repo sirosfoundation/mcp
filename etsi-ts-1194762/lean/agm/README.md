@@ -370,3 +370,5 @@ Result of one run at the final commit (the module timings vary slightly from run
 
 In `.build/axioms.log`, every top theorem of `scripts/tops-agm.txt` prints
 `[propext, Classical.choice, Quot.sound]`, or a subset of it for a few intermediate lemmas.
+
+`rawAnnexPresentationUnforgeability` lets an algebraic prover request typed credential vectors throughout the BBS-plus-date presentation. It records every issuer reply. If no single successfully issued raw vector explains all accepted disclosures and ranges, the scalar security bound applies with one additional event: the reduction finds an unequal issued and disclosed attribute at the same schema index with the same encoding. The public disclosure to scalar correspondence is explicit. The signer here is the cached-scalar AGM issuer.

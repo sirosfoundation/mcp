@@ -17,3 +17,4 @@ import Agm.Proofs.PresentationUnforge
 import Agm.Proofs.KeyedSigning
 import Agm.Proofs.RawPresentation
 import Agm.Proofs.RawClient
+import Agm.Proofs.RawPresentationUnforge

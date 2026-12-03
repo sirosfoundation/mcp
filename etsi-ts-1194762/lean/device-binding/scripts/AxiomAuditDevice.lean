@@ -98,3 +98,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.PointAdditionPrivacy.sim_verify
 #print axioms DeviceBinding.smResponseScalar_tv
 #print axioms DeviceBinding.smResponseScalar_supported
+#print axioms DeviceBinding.SMPrivacy.real_sim_tv
+#print axioms DeviceBinding.SMPrivacy.sharedBitRounds_tv
+#print axioms DeviceBinding.SMPrivacy.sharedBitRound_verify

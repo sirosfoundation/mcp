@@ -107,7 +107,11 @@ the parsed point-addition checks. [`smResponseScalar_tv`](DeviceBinding/NoncePoi
 bounds the shared-bit scalar response marginal by `2/(n − 1)` from a
 uniform nonzero scalar, using the three exact `SMCommit` exclusions. The
 real marginal gives the canonical nonzero scalar and finite opened point
-checked by `SMRoundVerify`.
+checked by `SMRoundVerify`. [`SMPrivacy.real_sim_tv`](DeviceBinding/SMPrivacy.lean)
+lifts that same distance to the complete fixed-challenge round, including both
+point commitments, the selected opening and the PA transcript. Every simulated
+round satisfies the exact parsed shared-bit checks. For the 128 rounds at a
+fixed shared-bit challenge vector, the distance is at most `256/(n − 1)`.
 
 [`sharedBitSignatureTransfer_tv`](DeviceBinding/SharedBitPrivacyPrefix.lean)
 combines fresh Tom commitment blinding, the capped signature stage and
@@ -116,8 +120,8 @@ jointly produces `T`, the public `(nh, K)` and every entered transfer set's
 announcements, together with the released response vector or the applicable
 failure. The distance is at most `8N/(n − 5)`. The tape may depend on the
 public `T`, `nh` and `K`. A whole-proof privacy argument requires composing
-the link and the 128 scalar-multiplication rounds and deriving the challenges
-from the actual announcements with their oracle state.
+the local bodies with the signature and transfer projection and deriving the
+challenges from the actual announcements with their oracle state.
 
 ## Reproduce the Lean audit
 

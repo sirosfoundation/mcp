@@ -19,6 +19,7 @@ import DeviceBinding.InnerDigestLogicalLazy
 import DeviceBinding.InnerDigestLogicalFixed
 import DeviceBinding.InnerDigestNative
 import DeviceBinding.InnerDigestNativeVerify
+import DeviceBinding.InnerDigestRegistered
 import DeviceBinding.SigningDigestReplay
 import DeviceBinding.MixedStar
 import DeviceBinding.MixedRawChallenge

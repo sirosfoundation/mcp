@@ -147,5 +147,103 @@ theorem separateSignedVerify_fixed (scalarKey : Fin n → Out → ScalarKey) (ro
   simp only [simulateQ_bind, simulateQ_pure, openSignedImpl_fixed, Signing.fixed_coins, map_bind, map_pure,
     List.mapM_cons, List.mapM_nil, StateT.run_bind, StateT.run_pure, bind_assoc, pure_bind]
 
+
+section Physical
+
+variable {Point : Type} [DecidableEq Msg] [Field F] [Fintype F] [AddCommGroup Point] [Module F Point]
+variable (xModOrder : Point → F) (G : Point) (hash : Msg → F) (d : F)
+
+/-- The non-replaying physical signing port, with the pass ordinal and original
+message log recorded together. Every request draws fresh signing randomness. -/
+noncomputable def liveSignedAux :
+    QueryImpl (SignedAuxSpec ScalarKey F Msg) (StateT (SignedAuxState ScalarKey F Msg) ProbComp)
+  | .inl key => fun st => (fun r => (bbsScalarView r.1, st.1, r.2)) <$> (Socket.roStep key).run st.2
+  | .inr msg => fun st => (fun v => (v, Signing.advanceLog st.1 msg v, st.2)) <$>
+      Signing.randomizedSign xModOrder G d (hash msg)
+
+private theorem separateCoins {A : Type} (P : ProbComp A) (cache : Signing.SigningCache F Msg) :
+    (simulateQ (Signing.Table.impl (Signing.Table.drawAt xModOrder G hash d))
+      (simulateQ Signing.coinsOpen P)).run cache = (fun a => (a, cache)) <$> P := by
+  induction P using OracleComp.inductionOn with
+  | pure _ => simp
+  | query_bind n next ih =>
+    simp only [simulateQ_bind, simulateQ_spec_query, Signing.coinsOpen, StateT.run_bind, map_bind]
+    change ((Signing.Table.impl (Signing.Table.drawAt xModOrder G hash d) (.inl n)).run cache >>= _) = _
+    simp only [Signing.Table.impl, StateT.run_lift, bind_assoc, pure_bind]
+    exact bind_congr ih
+
+omit [Fintype Index] [Inhabited Word] in
+private theorem separatedFirstPass
+    (p : OracleComp (SignedSource (ScalarKey := ScalarKey) (H := H) (Root := Root) (Index := Index)
+      (Word := Word) (F := F) (Msg := Msg)) Out)
+    (st : SignedState ScalarKey H Root Index Word F Msg) (cache : Signing.SigningCache F Msg)
+    (hf : Signing.EmptyAfter cache st.1.1.1) :
+    Signing.Table.run (Signing.Table.drawAt xModOrder G hash d) ((simulateQ openSignedImpl p).run st) cache =
+      (simulateQ (separateDerived (liveSignedAux xModOrder G hash d)) p).run st := by
+  induction p using OracleComp.inductionOn generalizing st cache with
+  | pure _ => simp [Signing.Table.run]
+  | query_bind t next ih =>
+    simp only [Signing.Table.run, simulateQ_bind, simulateQ_spec_query, StateT.run_bind, map_bind] at ih ⊢
+    rcases t with t | (key | msg)
+    · have hOpen : (openSignedImpl (.inl t)).run st = (fun r => (r.1, st.1, r.2)) <$>
+        simulateQ Signing.coinsOpen ((Socket.twoImpl t).run st.2) := rfl
+      have hDirect : (separateDerived (liveSignedAux xModOrder G hash d) (.inl t)).run st =
+          (fun r => (r.1, st.1, r.2)) <$> (Socket.twoImpl t).run st.2 := rfl
+      simp only [hOpen, hDirect, simulateQ_map, StateT.run_map, separateCoins, Functor.map_map, bind_map_left]
+      exact bind_congr fun z => ih z.1 (st.1, z.2) cache hf
+    · have hOpen : (openSignedImpl (.inr (.inl key))).run st =
+          (fun r => (bbsScalarView r.1, (st.1.1, r.2), st.2)) <$>
+            simulateQ Signing.coinsOpen ((Socket.roStep key).run st.1.2) := rfl
+      have hDirect : (separateDerived (liveSignedAux xModOrder G hash d) (.inr (.inl key))).run st =
+          (fun r => (bbsScalarView r.1, (st.1.1, r.2), st.2)) <$> (Socket.roStep key).run st.1.2 := by
+        simp [separateDerived, separateImpl, liveSignedAux, StateT.run, Functor.map_map]
+      simp only [hOpen, hDirect, simulateQ_map, StateT.run_map, separateCoins, Functor.map_map, bind_map_left]
+      exact bind_congr fun z => ih (bbsScalarView z.1) ((st.1.1, z.2), st.2) cache hf
+    · have hOpen : (openSignedImpl (.inr (.inr msg))).run st =
+          (fun v => (v, (Signing.advanceLog st.1.1 msg v, st.1.2), st.2)) <$>
+            (liftM ((Signing.Table.ReplySpec F Msg).query (.inr (st.1.1.1, msg))) : OracleComp (Signing.Table.ReplySpec F Msg) _) := rfl
+      have hDirect : (separateDerived (liveSignedAux xModOrder G hash d) (.inr (.inr msg))).run st =
+          (fun v => (v, (Signing.advanceLog st.1.1 msg v, st.1.2), st.2)) <$>
+            Signing.randomizedSign xModOrder G d (hash msg) := by
+        simp [separateDerived, separateImpl, liveSignedAux, StateT.run, Functor.map_map]
+      have hMiss : (Signing.Table.impl (Signing.Table.drawAt xModOrder G hash d) (.inr (st.1.1.1, msg))).run cache =
+          (fun v => (v, Function.update cache (st.1.1.1, msg) (some v))) <$> Signing.randomizedSign xModOrder G d (hash msg) := by
+        simp only [Signing.Table.impl, StateT.run, hf st.1.1.1 msg le_rfl, Signing.Table.drawAt]
+        rfl
+      simp only [hOpen, hDirect, simulateQ_map, StateT.run_map, simulateQ_spec_query, hMiss, Functor.map_map, bind_map_left]
+      apply bind_congr
+      intro reply
+      apply ih
+      intro j m h
+      have hd : (j, m) ≠ (st.1.1.1, msg) := by
+        intro he
+        have his := congrArg Prod.fst he
+        change st.1.1.1 + 1 ≤ j at h
+        omega
+      rw [Function.update_of_ne hd, hf _ _ (by change st.1.1.1 + 1 ≤ j at h; omega)]
+
+/-- The addressed signing adapter and the direct physical randomized signer
+produce the same scored original trial. The local log records every original
+successful response in order, even when message bytes repeat. -/
+theorem separateSignedVerify_live (scalarKey : Fin n → Out → ScalarKey) (rootKey : Out → H)
+    (p : OracleComp (Source H Root Index Word (SignedAuxSpec ScalarKey F Msg)) Out)
+    (score : RawSignedScore ScalarKey Root Index Word F Msg Out n) :
+    Signing.deviceRun xModOrder G hash d (separateSignedVerify scalarKey rootKey p score) =
+      score <$> originalExperiment (fun z => [rootKey z.1.1]) (liveSignedAux xModOrder G hash d)
+        (withScalarSuffix scalarKey p) emptySignedAuxState := by
+  rw [Signing.deviceRun, Signing.Table.live_output]
+  unfold separateSignedVerify originalExperiment
+  simp only [Signing.Table.run, simulateQ_bind, StateT.run_bind, map_bind, simulateQ_pure, StateT.run_pure,
+    separateCoins, List.mapM_cons, List.mapM_nil, bind_assoc, pure_bind]
+  have he := separatedFirstPass xModOrder G hash d (withScalarSuffix scalarKey p)
+    (emptySignedAuxState, fun _ => none, fun _ => none) (fun _ => none) (fun _ _ _ => rfl)
+  unfold Signing.Table.run at he
+  rw [← he, bind_map_left]
+  apply bind_congr
+  intro z
+  simp only [bind_map_left, map_pure]
+
+end Physical
+
 end Scan
 end DeviceBinding.DerivedAuxiliary

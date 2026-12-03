@@ -120,4 +120,71 @@ theorem auditedLateRaw_byteWin_eq_ordinary (secret : P256Scalar) (shake : ByteAr
   unfold auditedCandidateByteWin observedStrongWin
   simpa only [prEvent_map, projected, attachByteLog, lateByteOutput] using eq
 
+/-- The complete ordinary one-SHA late execution projects to the audited
+game. Its strong score is bounded by the identity-hash representative game
+plus the explicit adaptive alias cost and two programming losses. The
+representative game's final output is a scalar and a signature. -/
+theorem lateProgram_strong_le_identityRepresentative
+    (keys : List TargetKey) (secret : P256Scalar) (shake : ByteArray → Prefix128)
+    (client : ReplayClient) (fallback : ByteArray) (qOriginal qReplays : Nat)
+    (hOriginal : PFunctor.FreeM.IsChargeBound
+      (client.original (secret • p256Generator)) clientShaCharge qOriginal)
+    (hReplays : ∀ state, PFunctor.FreeM.IsChargeBound
+      (client.replays (secret • p256Generator) state) clientShaCharge qReplays)
+    (covered : IsQueryBoundP (targetClient readAuthenticationB0
+      (auditedLateRaw secret shake client fallback (secret • p256Generator)) (fun _ => none))
+      (fun t => Signing.Table.outside keys t = true) 0) :
+    let Q := secret • p256Generator
+    let q := qOriginal + qReplays + 1
+    let trial := Signing.Table.run (fun _ => $ᵗ BindingDigest) (lateProgram secret shake client fallback) (fun _ => none)
+    let strong := (simulateQ (Signing.signingImpl p256XModOrder p256Generator id secret)
+      (presampledRepresentativeAdversary keys shake client fallback (fun _ => none) Q)).run []
+    Pr{let z ← trial}[observedStrongWin secret fallback z] ≤
+      Pr{let z ← strong}[Signing.StrongWin p256XModOrder p256Generator Q id z.2 z.1.1 z.1.2] +
+        ((q * (q - 1) / 2 : Nat) : ℝ≥0∞) * (2 * (2 ^ 256 : ℝ≥0∞)⁻¹) +
+        2 * ((q : ℝ≥0∞) * stageLoss (4 * q) 0) := by
+  dsimp only
+  rw [← auditedLateRaw_byteWin_eq_ordinary]
+  exact ordinaryAuditedLate_byteWin_le_identityStrong keys secret shake client fallback _
+    (auditedLateRaw_sha_budget secret shake client fallback qOriginal qReplays hOriginal hReplays) covered
+
+private theorem fullWin_observedStrong (secret : P256Scalar) (fallback : ByteArray)
+    (z : LateObservation) (win : observedFullWin secret z) : observedStrongWin secret fallback z := by
+  rcases win with ⟨target, signature, ht, hs, win⟩
+  simpa only [observedStrongWin, ht, hs, Signing.lateSignatureOutput] using win.2
+
+/-- The original chronological win in the actual one-SHA client is bounded
+by the specified identity-hash representative experiment. This uses the
+ordinary full-run table to control aliases, and the physical replay signing
+budget to control the original-log to full-log transition. -/
+theorem lateProgram_original_le_identityRepresentative
+    (keys : List TargetKey) (secret : P256Scalar) (hSecret : secret ≠ 0)
+    (shake : ByteArray → Prefix128) (client : ReplayClient) (fallback : ByteArray)
+    (qOriginal qReplays qReplaySign : Nat)
+    (hOriginal : PFunctor.FreeM.IsChargeBound
+      (client.original (secret • p256Generator)) clientShaCharge qOriginal)
+    (hReplays : ∀ state, PFunctor.FreeM.IsChargeBound
+      (client.replays (secret • p256Generator) state) clientShaCharge qReplays)
+    (hSigns : ∀ state, IsQueryBoundP (client.replays (secret • p256Generator) state)
+      (fun t => physicalSignCost t = true) qReplaySign)
+    (covered : IsQueryBoundP (targetClient readAuthenticationB0
+      (auditedLateRaw secret shake client fallback (secret • p256Generator)) (fun _ => none))
+      (fun t => Signing.Table.outside keys t = true) 0) :
+    let Q := secret • p256Generator
+    let q := qOriginal + qReplays + 1
+    let trial := Signing.Table.run (fun _ => $ᵗ BindingDigest) (lateProgram secret shake client fallback) (fun _ => none)
+    let strong := (simulateQ (Signing.signingImpl p256XModOrder p256Generator id secret)
+      (presampledRepresentativeAdversary keys shake client fallback (fun _ => none) Q)).run []
+    Pr{let z ← trial}[observedOriginalWin secret z] ≤
+      Pr{let z ← strong}[Signing.StrongWin p256XModOrder p256Generator Q id z.2 z.1.1 z.1.2] +
+        ((q * (q - 1) / 2 : Nat) : ℝ≥0∞) * (2 * (2 ^ 256 : ℝ≥0∞)⁻¹) +
+        2 * ((q : ℝ≥0∞) * stageLoss (4 * q) 0) + qReplaySign * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞)) := by
+  dsimp only
+  have original := lateProgram_original_le_full secret hSecret shake client fallback (fun _ => none) qReplaySign hSigns
+  have full := prEvent_mono (Signing.Table.run (fun _ => $ᵗ BindingDigest)
+      (lateProgram secret shake client fallback) (fun _ => none)) _ _ (fullWin_observedStrong secret fallback)
+  have strong := lateProgram_strong_le_identityRepresentative keys secret shake client fallback qOriginal qReplays
+    hOriginal hReplays covered
+  exact original.trans (add_le_add (full.trans strong) le_rfl)
+
 end DeviceBinding.SharedShaReplay

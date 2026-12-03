@@ -253,6 +253,16 @@ private theorem runPresampledCandidate (keys : List TargetKey) (secret : P256Sca
     fixedTargetRepresentativeAdversary, simulateQ_map]
   rfl
 
+private theorem lazy_endpoint_law {A : Type} (keys : List TargetKey) (secret : P256Scalar)
+    (P : OracleComp TargetRepresentative A) (log : RepresentativeSigningLog)
+    (covered : IsQueryBoundP (closed secret P log) (fun t => Signing.Table.outside keys t = true) 0) :
+    (Signing.Table.prefill (fun _ => $ᵗ Word48) keys (fun _ => none) >>= fun sampled =>
+      runRepresentativeEndpoint (fun key => (sampled key).getD default) secret P log) =ᵈ
+      lazyEndpoint secret P log (fun _ => none) := by
+  have equivalent := Signing.Table.fixedTable (fun _ => $ᵗ Word48) (closed secret P log) keys default covered
+  rw [← close_then_lazy]
+  simpa only [close_then_fix] using equivalent
+
 private theorem lazy_presampled_score (keys : List TargetKey) (secret : P256Scalar)
     (shake : ByteArray → Prefix128) (client : ReplayClient) (fallback : ByteArray) (table : Cache) (Q : P256Point)
     (covered : IsQueryBoundP (closed secret (targetLateCandidate shake client fallback table Q) [])
@@ -262,11 +272,37 @@ private theorem lazy_presampled_score (keys : List TargetKey) (secret : P256Scal
       (simulateQ (Signing.signingImpl p256XModOrder p256Generator id secret)
         (lazyRepresentativeAdversary shake client fallback table Q)).run [] := by
   rw [runPresampledCandidate]
-  let candidate := targetLateCandidate shake client fallback table Q
-  have equivalent := Signing.Table.fixedTable (fun _ => $ᵗ Word48) (closed secret candidate []) keys default covered
-  change _ =ᵈ lazyEndpoint secret candidate [] (fun _ => none)
-  rw [← close_then_lazy]
-  simpa only [close_then_fix] using equivalent
+  exact lazy_endpoint_law keys secret (targetLateCandidate shake client fallback table Q) [] covered
+
+/-- Retain the SHA table and the chronology as well as the candidate when
+running the representative experiment with on-demand targets. -/
+noncomputable def runLazyRepresentativeLate (secret : P256Scalar) (shake : ByteArray → Prefix128)
+    (client : ReplayClient) (fallback : ByteArray) (table : Cache) (Q : P256Point) :
+    ProbComp (RepresentativeLateResult × RepresentativeSigningLog) :=
+  lazyEndpoint secret (externalRepresentativeLate shake client fallback Q table) [] (fun _ => none)
+
+/-- A successful on-demand run obtains every logged representative and its
+final candidate representative from the corresponding byte message's held
+digest. The audit's chronological representative log is the actual signer's
+log. All digest statements refer to the branch's same final raw table. -/
+theorem lazyRepresentativeLate_sha_coverage (secret : P256Scalar) (shake : ByteArray → Prefix128)
+    (client : ReplayClient) (fallback : ByteArray) (table : Cache) (Q : P256Point)
+    (z : RepresentativeLateResult × RepresentativeSigningLog)
+    (hit : z ∈ support (runLazyRepresentativeLate secret shake client fallback table Q))
+    (message : ByteArray) (representative : P256Scalar) (signature : Signing.Signature P256Scalar)
+    (candidate : z.1.candidate = some (message, representative, signature)) :
+    z.2 = representativeLog z.1.fullTrace ∧ z.1.originalTrace.Covered z.1.rawTable ∧
+      z.1.fullTrace.Covered z.1.rawTable ∧
+      ∃ word, z.1.rawTable message = some word ∧ representative = InnerDigestSigning.p256Representative word := by
+  let endpoint := externalRepresentativeLate shake client fallback Q table
+  obtain ⟨keys, covers⟩ := Signing.Table.finiteKeys (closed secret endpoint [])
+  have law := support_eq_of_evalDistEq (lazy_endpoint_law keys secret endpoint [] covers)
+  change z ∈ support (lazyEndpoint secret endpoint [] (fun _ => none)) at hit
+  rw [← law, mem_support_bind_iff] at hit
+  obtain ⟨targets, _, hit⟩ := hit
+  exact ⟨externalRepresentativeLate_log _ secret shake client fallback Q table z hit,
+    externalRepresentativeLate_sha_coverage _ secret shake client fallback Q table z hit message representative
+      signature candidate⟩
 
 /-- Bound the actual ordinary one-SHA late original score by the specified
 identity-hash representative signing experiment, with XMD targets sampled

@@ -266,6 +266,91 @@ private theorem runEndpoint_digest_log (classify : B0Classifier) (targets : Targ
   obtain ⟨_, _, rfl⟩ := hz
   rfl
 
+def RepresentativeTrace.Covered (trace : RepresentativeTrace) (table : Cache) : Prop :=
+  ∀ entry ∈ trace, ∃ word, table entry.message = some word ∧
+    entry.representative = InnerDigestSigning.p256Representative word
+
+private theorem traceCovered_extends {trace : RepresentativeTrace} {table next : Cache}
+    (covered : trace.Covered table) (grows : Extends table next) : trace.Covered next := by
+  intro entry found
+  obtain ⟨word, cell, equal⟩ := covered entry found
+  exact ⟨word, grows _ _ cell, equal⟩
+
+private theorem traceCovered_record {trace : RepresentativeTrace} {table : Cache}
+    (covered : trace.Covered table) (message : ByteArray) (word : BindingDigest)
+    (held : table message = some word) (reply : Option (Signing.Signature P256Scalar)) :
+    (recordRepresentative trace message (InnerDigestSigning.p256Representative word) reply).Covered table := by
+  cases reply with
+  | none => exact covered
+  | some signature =>
+      intro entry found
+      simp only [recordRepresentative, List.mem_append, List.mem_singleton] at found
+      rcases found with old | rfl
+      · exact covered entry old
+      · exact ⟨word, held, rfl⟩
+
+private theorem runEndpoint_digest_cell (classify : B0Classifier) (targets : TargetKey → Word48)
+    (secret : P256Scalar) (key : ByteArray) (table table' : Cache) (word : BindingDigest)
+    (log log' : Signing.Log P256Scalar P256Scalar)
+    (hit : ((some word, table'), log') ∈ support (runRepresentativeEndpoint targets secret
+      (representativeDigest classify key table) log)) : Extends table table' ∧ table' key = some word := by
+  rw [representativeDigest, runEndpoint_liftTarget, support_map] at hit
+  obtain ⟨answer, answered, eq⟩ := hit
+  have hitAnswer : answer = (some word, table') := congrArg Prod.fst eq
+  subst answer
+  exact targetClient_read_cell classify targets key table word table' answered
+
+private theorem targetRepresentativeClient_covered {A : Type} (classify : B0Classifier)
+    (targets : TargetKey → Word48) (secret : P256Scalar) (P : OracleComp PublicPhysical A)
+    (table : Cache) (trace : RepresentativeTrace) (covered : trace.Covered table)
+    (log : Signing.Log P256Scalar P256Scalar)
+    (z : (Option A × Cache × RepresentativeTrace) × Signing.Log P256Scalar P256Scalar)
+    (hit : z ∈ support (runRepresentativeEndpoint targets secret (targetRepresentativeClient classify P table trace) log))
+    (accepted : z.1.1 ≠ none) : Extends table z.1.2.1 ∧ z.1.2.2.Covered z.1.2.1 := by
+  induction P using OracleComp.inductionOn generalizing table trace log z with
+  | pure out =>
+      change z ∈ support (runRepresentativeEndpoint targets secret (pure (some out, table, trace)) log) at hit
+      rw [runEndpoint_pure, support_pure, Set.mem_singleton_iff] at hit
+      subst z
+      exact ⟨fun _ _ h => h, covered⟩
+  | query_bind t next ih =>
+      rcases t with (n | message) | key
+      · change z ∈ support (runRepresentativeEndpoint targets secret
+          ((TargetRepresentative.query (.inl (.inl n)) : OracleComp TargetRepresentative _) >>= fun coin =>
+            targetRepresentativeClient classify (next coin) table trace) log) at hit
+        rw [runEndpoint_bind, runEndpoint_coin, bind_map_left, mem_support_bind_iff] at hit
+        obtain ⟨coin, _, nextHit⟩ := hit
+        exact ih coin table trace covered log z nextHit accepted
+      · rw [targetRepresentativeClient_sign, runEndpoint_bind, mem_support_bind_iff] at hit
+        obtain ⟨⟨⟨value, nextTable⟩, nextLog⟩, digestHit, nextHit⟩ := hit
+        cases value with
+        | none =>
+            simp only [runEndpoint_pure, support_pure, Set.mem_singleton_iff] at nextHit
+            exact (accepted (congrArg (fun x => x.1.1) nextHit)).elim
+        | some digest =>
+            obtain ⟨grows, held⟩ := runEndpoint_digest_cell _ _ _ _ _ _ _ _ _ digestHit
+            simp only [runEndpoint_bind, runEndpoint_sign, bind_map_left, mem_support_bind_iff] at nextHit
+            obtain ⟨reply, _, remaining⟩ := nextHit
+            have ready := traceCovered_record (traceCovered_extends covered grows) message digest held reply
+            obtain ⟨finalGrows, finalCoverage⟩ := ih reply nextTable _ ready _ z remaining accepted
+            exact ⟨fun k x h => finalGrows k x (grows k x h), finalCoverage⟩
+      · change z ∈ support (runRepresentativeEndpoint targets secret (do
+          let (value, table) ← representativeDigest classify key table
+          match value with
+          | none => pure (none, table, trace)
+          | some digest => targetRepresentativeClient classify (next digest) table trace) log) at hit
+        rw [runEndpoint_bind, mem_support_bind_iff] at hit
+        obtain ⟨⟨⟨value, nextTable⟩, nextLog⟩, digestHit, nextHit⟩ := hit
+        cases value with
+        | none =>
+            simp only [runEndpoint_pure, support_pure, Set.mem_singleton_iff] at nextHit
+            exact (accepted (congrArg (fun x => x.1.1) nextHit)).elim
+        | some digest =>
+            obtain ⟨grows, _⟩ := runEndpoint_digest_cell _ _ _ _ _ _ _ _ _ digestHit
+            obtain ⟨finalGrows, finalCoverage⟩ := ih digest nextTable trace (traceCovered_extends covered grows)
+              nextLog z nextHit accepted
+            exact ⟨fun k x h => finalGrows k x (grows k x h), finalCoverage⟩
+
 /-- Every successful entry in the audit corresponds to the same entry in the
 standard endpoint log, in the same order. Refusal or abort adds no entry. -/
 theorem targetRepresentativeClient_log {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
@@ -357,6 +442,52 @@ theorem externalRepresentativeLate_log (targets : TargetKey → Word48) (secret 
           simp only [runEndpoint_pure, support_pure, Set.mem_singleton_iff] at hz
           subst z
           rfl
+
+/-- On every successful extraction, both chronological audit snapshots and
+the final candidate use the digest words stored at their exact byte addresses
+in the simulator's final raw SHA table. This statement holds for every
+fixed target function and every initial raw table. -/
+theorem externalRepresentativeLate_sha_coverage (targets : TargetKey → Word48) (secret : P256Scalar)
+    (shake : ByteArray → Prefix128) (client : ReplayClient) (fallback : ByteArray) (Q : P256Point) (table : Cache)
+    (z : RepresentativeLateResult × Signing.Log P256Scalar P256Scalar)
+    (hit : z ∈ support (runRepresentativeEndpoint targets secret (externalRepresentativeLate shake client fallback Q table) []))
+    (message : ByteArray) (representative : P256Scalar) (signature : Signing.Signature P256Scalar)
+    (candidate : z.1.candidate = some (message, representative, signature)) :
+    z.1.originalTrace.Covered z.1.rawTable ∧ z.1.fullTrace.Covered z.1.rawTable ∧
+      ∃ word, z.1.rawTable message = some word ∧ representative = InnerDigestSigning.p256Representative word := by
+  rw [externalRepresentativeLate, runEndpoint_bind, mem_support_bind_iff] at hit
+  obtain ⟨⟨⟨original, table₁, originalTrace⟩, originalLog⟩, originalHit, state⟩ := hit
+  cases original with
+  | none =>
+      simp only [runEndpoint_pure, support_pure, Set.mem_singleton_iff] at state
+      subst z
+      simp at candidate
+  | some original =>
+      obtain ⟨target, sourceState⟩ := original
+      have initialCovered : RepresentativeTrace.Covered [] table := by simp [RepresentativeTrace.Covered]
+      have originalCovered := (targetRepresentativeClient_covered _ _ _ _ _ _ initialCovered _ _ originalHit (by simp)).2
+      simp only [runEndpoint_bind, mem_support_bind_iff] at state
+      obtain ⟨⟨⟨replay, table₂, fullTrace⟩, allLog⟩, replayHit, final⟩ := state
+      cases replay with
+      | none =>
+          simp only [runEndpoint_pure, support_pure, Set.mem_singleton_iff] at final
+          subst z
+          simp at candidate
+      | some found =>
+          obtain ⟨replayGrows, replayCovered⟩ := targetRepresentativeClient_covered _ _ _ _ _ _ originalCovered _ _
+            replayHit (by simp)
+          simp only [runEndpoint_bind, mem_support_bind_iff] at final
+          obtain ⟨⟨⟨value, finalTable⟩, finalLog⟩, digestHit, final⟩ := final
+          simp only [runEndpoint_pure, support_pure, Set.mem_singleton_iff] at final
+          subst z
+          cases value with
+          | none => simp at candidate
+          | some word =>
+              simp only [Option.map_some, Option.some.injEq, Prod.mk.injEq] at candidate
+              obtain ⟨rfl, rfl, rfl⟩ := candidate
+              obtain ⟨finalGrows, held⟩ := runEndpoint_digest_cell _ _ _ _ _ _ _ _ _ digestHit
+              exact ⟨traceCovered_extends (traceCovered_extends originalCovered replayGrows) finalGrows,
+                traceCovered_extends replayCovered finalGrows, ⟨word, held, rfl⟩⟩
 
 private def representativeCandidate (out : RepresentativeLateResult) :
     P256Scalar × Signing.Signature P256Scalar :=

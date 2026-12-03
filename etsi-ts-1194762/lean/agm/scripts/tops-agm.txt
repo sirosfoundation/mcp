@@ -175,3 +175,4 @@ Agm.Bbs.coinScalar_law
 Agm.Bbs.publicRawAlgRun_issuerBudget
 Agm.Bbs.coreSignPublicPresentation_rawWin
 Agm.Bbs.coreSignPublicPresentation_scalarLoss
+Agm.Bbs.publicRawAlgRun_split

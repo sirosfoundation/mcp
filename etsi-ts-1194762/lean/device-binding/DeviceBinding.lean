@@ -65,3 +65,4 @@ import DeviceBinding.LiveIssuerCandidateLaw
 import DeviceBinding.LiveIssuerAttribution
 import DeviceBinding.LiveIssuerForgedPresentation
 import DeviceBinding.LiveIssuerMixture
+import DeviceBinding.LiveSeparateCredentialAuthentication

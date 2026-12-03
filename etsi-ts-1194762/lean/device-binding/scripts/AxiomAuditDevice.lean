@@ -116,3 +116,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.CanonicalFourSlot.enrolledPresentationBreak_forge
 #print axioms DeviceBinding.CanonicalFourSlot.forgeExp_mixture
 #print axioms DeviceBinding.CanonicalFourSlot.randomDevicePresentationBreak_forge
+#print axioms DeviceBinding.CanonicalFourSlot.serving_openSeparateProver
+#print axioms DeviceBinding.CanonicalFourSlot.strongForgeExperiment_mixture
+#print axioms DeviceBinding.CanonicalFourSlot.randomKeyLiveSeparateCredentialAuthentication

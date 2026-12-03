@@ -399,6 +399,30 @@ noncomputable def auditedRawClient {A : Type} (secret : P256Scalar) (P : OracleC
     (trace : RepresentativeTrace) : OracleComp Raw (A × RepresentativeTrace) :=
   (simulateQ (auditedRawImpl secret) P).run trace
 
+theorem auditedRawClient_bind {A B : Type} (secret : P256Scalar) (P : OracleComp PublicPhysical A)
+    (next : A → OracleComp PublicPhysical B) (trace : RepresentativeTrace) :
+    auditedRawClient secret (P >>= next) trace = auditedRawClient secret P trace >>= fun z =>
+      auditedRawClient secret (next z.1) z.2 := by
+  simp only [auditedRawClient, simulateQ_bind, StateT.run_bind]
+
+theorem auditedRawClient_coin (secret : P256Scalar) (n : Nat) (trace : RepresentativeTrace) :
+    auditedRawClient secret (PublicPhysical.query (.inl (.inl n))) trace =
+      (fun coin => (coin, trace)) <$> (Raw.query (.inl n) : OracleComp Raw (Fin (n + 1))) := rfl
+
+theorem auditedRawClient_sha (secret : P256Scalar) (key : ByteArray) (trace : RepresentativeTrace) :
+    auditedRawClient secret (PublicPhysical.query (.inr key)) trace =
+      (fun digest => (digest, trace)) <$> raw key := rfl
+
+theorem auditedRawClient_sign (secret : P256Scalar) (message : ByteArray) (trace : RepresentativeTrace) :
+    auditedRawClient secret (PublicPhysical.query (.inl (.inr message))) trace = (do
+      let digest ← raw message
+      let representative := InnerDigestSigning.p256Representative digest
+      let reply ← liftComp (Signing.randomizedSign p256XModOrder p256Generator secret representative) Raw
+      pure (reply, recordRepresentative trace message representative reply) :
+      OracleComp Raw (Option (Signing.Signature P256Scalar) × RepresentativeTrace)) := by
+  rw [auditedRawClient, simulateQ_spec_query]
+  rfl
+
 private theorem externalTarget_coin {A : Type} (classify : B0Classifier)
     (n : Nat) (next : Fin (n + 1) → OracleComp Raw A) (table : Cache) :
     targetClient classify (Raw.query (.inl n) >>= next) table =

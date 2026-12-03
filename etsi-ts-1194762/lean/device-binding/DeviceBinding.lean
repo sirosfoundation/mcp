@@ -51,3 +51,4 @@ import DeviceBinding.PreNonceAuthentication
 import DeviceBinding.PreNonceKeyAverage
 import DeviceBinding.DerivedAuthentication
 import DeviceBinding.ConcreteChallengeProjection
+import DeviceBinding.AcceptedTranscriptSocket

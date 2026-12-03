@@ -104,3 +104,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.fullSchedule_resolve
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.fullExtract_resolve
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.withDevice_resolve
+#print axioms DeviceBinding.Signing.ReplayAuxiliary.decorateOpen_fixed
+#print axioms DeviceBinding.CanonicalFourSlot.openCredentialExtract_resolve
+#print axioms DeviceBinding.CanonicalFourSlot.externalCredential_output

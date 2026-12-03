@@ -59,3 +59,4 @@ import DeviceBinding.LiveIssuerKeyAverage
 import DeviceBinding.LiveSeparateAuthentication
 import DeviceBinding.LiveIssuerForge
 import DeviceBinding.LiveIssuerExtract
+import DeviceBinding.LiveIssuerNativeExtract

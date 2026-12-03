@@ -177,3 +177,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaXmd.sharedScalarProbe_certain
 #print axioms DeviceBinding.SharedShaXmd.original_probe_bound
 #print axioms DeviceBinding.SharedShaXmd.registeredP7_recomputation_gap
+#print axioms DeviceBinding.CanonicalFourSlot.registeredSharedCallbacks_fromCache

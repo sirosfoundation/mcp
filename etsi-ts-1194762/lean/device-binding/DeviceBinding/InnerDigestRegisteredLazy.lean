@@ -107,10 +107,12 @@ private def jointPrefill (keys : List ByteArray) : ProbComp (Signing.Table.Cache
 private def prefixedTrial (keys : List ByteArray) (pc : OracleComp DigestWorld Bool) : ProbComp Bool :=
   jointPrefill keys >>= fun c => simulateQ (Signing.Table.fixed (fun msg => (c msg).getD 0)) pc
 
-private theorem rewindCovers (original : List ByteArray) (breaks strong : OracleComp DigestWorld Bool) :
-    ∃ extra : List ByteArray,
-      prefixedTrial (original ++ extra) breaks =ᵈ digestTrial breaks ∧
-      prefixedTrial (original ++ extra) strong =ᵈ digestTrial strong := by
+private theorem rewindCoversFrom {A : Type} (original : List ByteArray)
+    (initial : Signing.Table.Cache ByteArray BindingDigest) (breaks strong : OracleComp DigestWorld A) :
+    ∃ extra : List ByteArray, let prefill := Signing.Table.prefill (fun _ => $ᵗ BindingDigest) (original ++ extra) initial
+      let runFixed := fun pc => prefill >>= fun c => simulateQ (Signing.Table.fixed (fun msg => (c msg).getD 0)) pc
+      let runLazy := fun pc => Signing.Table.run (fun _ => $ᵗ BindingDigest) pc initial
+      runFixed breaks =ᵈ runLazy breaks ∧ runFixed strong =ᵈ runLazy strong := by
   obtain ⟨breakKeys, hBreak⟩ := Signing.Table.finiteKeys (K := ByteArray) (V := BindingDigest) breaks
   obtain ⟨strongKeys, hStrong⟩ := Signing.Table.finiteKeys (K := ByteArray) (V := BindingDigest) strong
   let keys := original ++ (breakKeys ++ strongKeys)
@@ -123,8 +125,39 @@ private theorem rewindCovers (original : List ByteArray) (breaks strong : Oracle
     intro msg mem
     exact List.mem_append_right original (List.mem_append_right breakKeys mem)
   exact ⟨breakKeys ++ strongKeys,
-    Signing.Table.fixedTable (K := ByteArray) (V := BindingDigest) (fun _ => $ᵗ BindingDigest) breaks keys 0 coveredBreak,
-    Signing.Table.fixedTable (K := ByteArray) (V := BindingDigest) (fun _ => $ᵗ BindingDigest) strong keys 0 coveredStrong⟩
+    Signing.Table.fixedTableFrom (K := ByteArray) (V := BindingDigest) (fun _ => $ᵗ BindingDigest) breaks keys 0 initial coveredBreak,
+    Signing.Table.fixedTableFrom (K := ByteArray) (V := BindingDigest) (fun _ => $ᵗ BindingDigest) strong keys 0 initial coveredStrong⟩
+
+private theorem rewindCovers (original : List ByteArray) (breaks strong : OracleComp DigestWorld Bool) :
+    ∃ extra : List ByteArray,
+      prefixedTrial (original ++ extra) breaks =ᵈ digestTrial breaks ∧
+      prefixedTrial (original ++ extra) strong =ᵈ digestTrial strong :=
+  rewindCoversFrom original (fun _ => none) breaks strong
+
+omit [DecidableEq G1] [DecidableEq Tom] in
+/-- An adaptive raw-digest prefix and the actual registered bounded callbacks
+can use one common fixed digest table, sampled from any initial cache. Both
+marginals retain the prefix result. Scalar and derivation roles retain their
+existing P7 interpretation in the actual callback programs. -/
+theorem registeredSharedCallbacks_fromCache {Seen : Type} (valid : cfg.Valid)
+    (verifier : Nonce → PreNonceVerifier G1 Tom Out limbs coreCount L cfg I pg)
+    (k : I.K) (width : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128) (signedIndex : Fin limbs → Fin L)
+    (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (P : State → Nonce → SharedDeviceProver limbs cfg.reps Out) (q T : Nat) (fallback : ByteArray)
+    (priorKeys : List ByteArray) (initial : Signing.Table.Cache ByteArray BindingDigest)
+    (publicQueries : OracleComp DigestWorld Seen) :
+    let breaks := registeredSharedBreakOpen (profile := profile) pg GT HT valid verifier k width signedIndex pre P q
+    let strong := registeredSharedStrongOpen (profile := profile) pg GT HT valid verifier k width signedIndex pre P q T fallback
+    let withPrefix := fun pc : OracleComp DigestWorld Bool => do
+      let seen ← publicQueries
+      let won ← pc
+      pure (seen, won)
+    ∃ extra : List ByteArray, let prefill := Signing.Table.prefill (fun _ => $ᵗ BindingDigest) (priorKeys ++ extra) initial
+      let runFixed := fun pc => prefill >>= fun c => simulateQ (Signing.Table.fixed (fun msg => (c msg).getD 0)) (withPrefix pc)
+      let runLazy := fun pc => Signing.Table.run (fun _ => $ᵗ BindingDigest) (withPrefix pc) initial
+      runFixed breaks =ᵈ runLazy breaks ∧ runFixed strong =ᵈ runLazy strong := by
+  intro breaks strong withPrefix
+  exact rewindCoversFrom priorKeys initial (withPrefix breaks) (withPrefix strong)
 
 /-- The registered device-authentication inequality holds with a genuinely
 lazy digest table in the original, in the complete named-break experiment,

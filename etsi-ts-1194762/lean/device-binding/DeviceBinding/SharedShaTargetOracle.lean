@@ -158,6 +158,67 @@ theorem readExpanded_accepts (key : ByteArray) (expansion : ExpansionResult)
     have hr : z ∈ support (directStep (.inr key) expansion.2) := by simpa only [readExpanded, h] using hz
     exact ⟨by simp, directStep_extends _ _ _ hr, direct_cell _ _ _ hr⟩
 
+private theorem direct_read_cell (key : ByteArray) (table updated : Cache) (word : BindingDigest)
+    (hit : (some word,updated) ∈ support (directStep (.inr key) table)) : updated key = some word := by
+  cases old : table key with
+  | some d =>
+    have eq : (some word,updated) = (some d,table) := by
+      simpa [directStep, runPublic, Signing.Table.impl, StateT.run, old] using hit
+    rcases eq with ⟨⟩
+    exact old
+  | none =>
+    simp [directStep, runPublic, Signing.Table.impl, StateT.run, old] at hit
+    obtain ⟨d, _, hd, ht⟩ := hit
+    exact Function.update_self ..
+
+private theorem readExpanded_cell (key : ByteArray) (expansion : ExpansionResult) (word : BindingDigest)
+    (updated : Cache) (hit : (some word,updated) ∈ support (readExpanded key expansion)) :
+    updated key = some word := by
+  cases he : expansion.1 with
+  | none => simp [readExpanded, he] at hit
+  | some _ => exact direct_read_cell key expansion.2 updated word (by simpa only [readExpanded, he] using hit)
+
+private theorem fixedTarget_coins {A : Type} (targets : TargetKey → Word48) (P : ProbComp A) :
+    simulateQ (Signing.Table.fixed targets) (liftComp P TargetPort) = P := by
+  induction P using OracleComp.inductionOn with
+  | pure o => simp
+  | query_bind n next ih =>
+    simp only [liftComp_bind, liftComp_liftM_query, simulateQ_bind, ih]
+    rfl
+
+/-- Every successful raw read returns the exact digest retained in its
+snapshot and preserves earlier cells. This holds for arbitrary fixed XMD
+replies, including a public initial-block query made before any signing. -/
+theorem targetClient_read_cell (classify : B0Classifier) (targets : TargetKey → Word48)
+    (key : ByteArray) (table : Cache) (word : BindingDigest) (updated : Cache)
+    (hit : (some word,updated) ∈ support (simulateQ (Signing.Table.fixed targets)
+      (targetClient classify (raw key) table))) : Extends table updated ∧ updated key = some word := by
+  have single : targetClient classify (raw key) table = (describeStep classify (.inr key) table).asPublic := by
+    rw [← bind_pure (raw key), raw, target_query_bind]
+    conv_rhs => rw [← bind_pure (TargetStep.asPublic _)]
+    apply bind_congr
+    rintro ⟨answer,cache⟩
+    cases answer <;> rfl
+  rw [single] at hit
+  cases hc : classify key with
+  | none =>
+    simp only [describeStep, hc, TargetStep.asPublic, fixedTarget_coins] at hit
+    exact ⟨directStep_extends _ _ _ hit, direct_read_cell _ _ _ _ hit⟩
+  | some site =>
+    obtain ⟨dst,msg⟩ := site
+    by_cases missing : table (b0Key msg dst) = none
+    · simp only [describeStep, hc, missing, ite_true, TargetStep.asPublic, simulateQ_bind,
+        simulateQ_spec_query, Signing.Table.fixed, pure_bind, fixedTarget_coins] at hit
+      obtain ⟨r, hr, hz⟩ := (mem_support_bind_iff _ _ _).mp hit
+      obtain ⟨accept,grows,_⟩ := readExpanded_accepts key r _ hz (by simp)
+      have first := (programTarget_success hr accept 0).2.1
+      exact ⟨fun k x h => grows k x (first k x h), readExpanded_cell _ _ _ _ hz⟩
+    · simp only [describeStep, hc, missing, ite_false, TargetStep.asPublic, fixedTarget_coins] at hit
+      obtain ⟨r, hr, hz⟩ := (mem_support_bind_iff _ _ _).mp hit
+      obtain ⟨_,grows,_⟩ := readExpanded_accepts key r _ hz (by simp)
+      have first := lazyExpansion_extends _ _ _ _ hr
+      exact ⟨fun k x h => grows k x (first k x h), readExpanded_cell _ _ _ _ hz⟩
+
 private theorem step_preserves (classify : B0Classifier)
     (sound : ∀ key dst msg, classify key = some (dst, msg) → key = b0Key msg dst)
     (t : Raw.Domain) (table : Cache) : preserves table (describeStep classify t table) := by

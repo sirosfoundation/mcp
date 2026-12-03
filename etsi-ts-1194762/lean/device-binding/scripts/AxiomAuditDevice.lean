@@ -107,3 +107,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.decorateOpen_fixed
 #print axioms DeviceBinding.CanonicalFourSlot.openCredentialExtract_resolve
 #print axioms DeviceBinding.CanonicalFourSlot.externalCredential_output
+#print axioms DeviceBinding.CanonicalFourSlot.extractedCredential_sig
+#print axioms DeviceBinding.CanonicalFourSlot.acrossNonceCandidate_forge

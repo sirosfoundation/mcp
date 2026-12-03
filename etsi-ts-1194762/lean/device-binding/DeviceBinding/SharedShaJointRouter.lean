@@ -78,19 +78,22 @@ private theorem covers_insert {K : Type} [DecidableEq K] {address : K → ByteAr
 private noncomputable def run {K A : Type} [DecidableEq K] (P : OracleComp (Signing.Table.Spec K Word48) A)
     (c : Signing.Table.Cache K Word48) : ProbComp A := Signing.Table.run (fun _ => $ᵗ Word48) P c
 
+private theorem liftTable {K A : Type} [DecidableEq K] (U : ProbComp A)
+    (c : Signing.Table.Cache K Word48) :
+    (simulateQ (Signing.Table.impl (fun _ : K => $ᵗ Word48))
+      (liftComp U (Signing.Table.Spec K Word48))).run c = (fun a => (a,c)) <$> U := by
+  apply QueryImpl.Stateful.simulateQ_liftComp_run_of_query
+  intro t σ
+  rw [OracleComp.liftComp_query]
+  change (simulateQ (Signing.Table.impl (fun _ => $ᵗ Word48))
+    (liftM ((Signing.Table.Spec K Word48).query (.inl t)) : OracleComp _ (unifSpec.Range t))).run σ = _
+  rw [simulateQ_spec_query]
+  simp [Signing.Table.impl, StateT.run_lift]
+
 private theorem liftThen {K A B : Type} [DecidableEq K] (U : ProbComp A)
     (next : A → OracleComp (Signing.Table.Spec K Word48) B) (c : Signing.Table.Cache K Word48) :
     run (liftComp U _ >>= next) c = (U >>= fun a => run (next a) c) := by
-  have move : (simulateQ (Signing.Table.impl (fun _ : K => $ᵗ Word48))
-      (liftComp U (Signing.Table.Spec K Word48))).run c = (fun a => (a,c)) <$> U := by
-    apply QueryImpl.Stateful.simulateQ_liftComp_run_of_query
-    intro t σ
-    rw [OracleComp.liftComp_query]
-    change (simulateQ (Signing.Table.impl (fun _ => $ᵗ Word48))
-      (liftM ((Signing.Table.Spec K Word48).query (.inl t)) : OracleComp _ (unifSpec.Range t))).run σ = _
-    rw [simulateQ_spec_query]
-    simp [Signing.Table.impl, StateT.run_lift]
-  simp only [run, Signing.Table.run, simulateQ_bind, StateT.run_bind, move, bind_map_left, map_bind]
+  simp only [run, Signing.Table.run, simulateQ_bind, StateT.run_bind, liftTable, bind_map_left, map_bind]
 
 private theorem missThen {K A : Type} [DecidableEq K] (site : K)
     (next : Word48 → OracleComp (Signing.Table.Spec K Word48) A) (c : Signing.Table.Cache K Word48)
@@ -308,5 +311,126 @@ theorem jointClient_queryBound {limbs reps : Nat} {A : Type} (P : OracleComp Raw
       · exact isQueryBoundP_pure _ _ _
       · rename_i a ha
         exact ih a (q-1) (by simpa only [rawShaQuery, ite_true] using queries.2 a) z.2
+
+/-- Physical readback of an external word. A single SHA role takes its first
+256 bits. An XMD role must reproduce the entire word on its registered
+three SHA addresses, including after any extension of the table. -/
+def Represents {limbs reps : Nat} (physical : Cache) : Site limbs reps → Word48 → Prop
+  | .inr role, w => physical (directAddress role) = some w.1
+  | .inl (dst,msg), w =>
+      (∃ first, physical (b0Key msg dst) = some first) ∧
+        ∀ later, Extends physical later → runPublic (expand msg dst) later = pure (w,later)
+
+private theorem Represents.occupied {limbs reps : Nat} {c : Cache} {site : Site limbs reps} {w : Word48}
+    (h : Represents c site w) : ∃ v, c (anchor site) = some v := by
+  rcases site with ⟨dst,msg⟩ | role
+  · exact h.1
+  · exact ⟨_,h⟩
+
+private theorem Represents.extends {limbs reps : Nat} {c later : Cache} {site : Site limbs reps} {w : Word48}
+    (h : Represents c site w) (grows : Extends c later) : Represents later site w := by
+  rcases site with ⟨dst,msg⟩ | role
+  · obtain ⟨⟨word, first⟩, read⟩ := h
+    exact ⟨⟨word,grows _ _ first⟩, fun last more => read last (fun k v old => more k v (grows k v old))⟩
+  · exact grows _ _ h
+
+/-- Every word drawn from the external table in a successful execution
+remains publicly readable in the completed SHA cache. -/
+def CacheAgreement {limbs reps : Nat} (physical : Cache)
+    (external : Signing.Table.Cache (Site limbs reps) Word48) : Prop :=
+  ∀ site w, external site = some w → Represents physical site w
+
+private def Step.Installs {limbs reps : Nat} {A : Type} :
+    Step (Site limbs reps) (Option A × Cache) → Prop
+  | .coins _ => True
+  | .word site answer => ∀ w z, z ∈ support (answer w) → z.1 ≠ none → Represents z.2 site w
+
+private theorem registered_installs {limbs reps : Nat} (fits : limbs * reps ≤ 65536) (t : Raw.Domain)
+    (table : Cache) : (registeredStep limbs reps t table).Installs := by
+  cases t with
+  | inl n => trivial
+  | inr key =>
+    cases hd : readDirect limbs reps key with
+    | some role =>
+      have hk := readDirect_sound fits _ _ hd
+      by_cases miss : table key = none
+      · simp only [registeredStep, hd, miss, ite_true, Step.Installs]
+        intro w z hz _
+        obtain rfl : z = (some w.1, Function.update table key (some w.1)) := by simpa using hz
+        change Function.update table key (some w.1) (directAddress role) = some w.1
+        rw [← hk, Function.update_self]
+      · simp [registeredStep, hd, miss, Step.Installs]
+    | none =>
+      cases hx : readAuthenticationB0 key with
+      | none => simp [registeredStep, hd, hx, Step.Installs]
+      | some site =>
+        obtain ⟨dst,msg⟩ := site
+        have hk := ((readAuthenticationB0_spec key dst msg).mp hx).2
+        by_cases miss : table (b0Key msg dst) = none
+        · simp only [registeredStep, hd, hx, miss, ite_true, Step.Installs]
+          intro w z hz ok
+          obtain ⟨r, hr, hz⟩ := (mem_support_bind_iff _ _ _).mp hz
+          obtain ⟨accept,grows,occupied⟩ := readExpanded_accepts key r z hz ok
+          exact ⟨hk ▸ occupied, fun later more => programTarget_public_requery hr accept
+            (fun k v old => more k v (grows k v old))⟩
+        · simp [registeredStep, hd, hx, miss, Step.Installs]
+
+private theorem agreement_step {limbs reps : Nat} {A : Type}
+    (s : Step (Site limbs reps) (Option A × Cache)) (c : Cache) (tc : Signing.Table.Cache (Site limbs reps) Word48)
+    (safe : s.Safe anchor c) (installs : s.Installs) (agree : CacheAgreement c tc)
+    (out : (Option A × Cache) × Signing.Table.Cache (Site limbs reps) Word48)
+    (hit : out ∈ support ((simulateQ (Signing.Table.impl (fun _ => $ᵗ Word48)) s.external).run tc))
+    (ok : out.1.1 ≠ none) : CacheAgreement out.1.2 out.2 := by
+  cases s with
+  | coins p =>
+    simp only [Step.external, liftTable, support_map] at hit
+    obtain ⟨z,hz,rfl⟩ := hit
+    exact fun site w cell => (agree site w cell).extends (safe z hz ok)
+  | word site answer =>
+    obtain ⟨fresh,survives⟩ := safe
+    have unseen : tc site = none := by
+      cases h : tc site with
+      | none => rfl
+      | some w =>
+        obtain ⟨v,hv⟩ := (agree site w h).occupied
+        simp [fresh] at hv
+    have lookup : ((Signing.Table.impl (fun _ : Site limbs reps => $ᵗ Word48) (.inr site)).run tc) =
+        (fun w => (w,Function.update tc site (some w))) <$> ($ᵗ Word48) := by
+      simp [Signing.Table.impl, StateT.run, unseen]
+      rfl
+    simp only [Step.external, simulateQ_bind, simulateQ_spec_query, StateT.run_bind, lookup, bind_map_left,
+      liftTable, mem_support_bind_iff, support_map] at hit
+    obtain ⟨w,_,z,hz,rfl⟩ := hit
+    intro k word cell
+    by_cases same : k = site
+    · subst k
+      simp only [Function.update_self, Option.some.injEq] at cell
+      subst word
+      exact installs w z hz ok
+    · exact (agree k word (by simpa only [Function.update_of_ne same] using cell)).extends (survives w z hz ok).1
+
+/-- The stateful joint router preserves agreement for every adaptive prefix
+with a successful outcome. This compares the actual completed external
+table and raw table pathwise, including public reads before verification. -/
+theorem jointClient_cacheAgreement {limbs reps : Nat} (fits : limbs * reps ≤ 65536) {A : Type}
+    (P : OracleComp Raw A) (c : Cache) (tc : Signing.Table.Cache (Site limbs reps) Word48)
+    (agree : CacheAgreement c tc) (out : (Option A × Cache) × Signing.Table.Cache (Site limbs reps) Word48)
+    (hit : out ∈ support ((simulateQ (Signing.Table.impl (fun _ => $ᵗ Word48)) (jointClient limbs reps P c)).run tc))
+    (ok : out.1.1 ≠ none) : CacheAgreement out.1.2 out.2 := by
+  induction P using OracleComp.inductionOn generalizing c tc with
+  | pure a =>
+    change out ∈ support (pure ((some a,c),tc) : ProbComp _) at hit
+    have val : out = ((some a,c),tc) := by simpa using hit
+    exact val ▸ agree
+  | query_bind t next ih =>
+    rw [jointClient,execExternal_query, simulateQ_bind, StateT.run_bind, mem_support_bind_iff] at hit
+    obtain ⟨⟨⟨o,c'⟩,tc'⟩,step,tail⟩ := hit
+    cases o with
+    | none =>
+      have failed : out = ((none,c'),tc') := by simpa using tail
+      exact (ok (congrArg (fun z => z.1.1) failed)).elim
+    | some a =>
+      exact ih a c' tc' (agreement_step _ c tc (registered_safe fits t c) (registered_installs fits t c)
+        agree _ step (by simp)) tail
 
 end DeviceBinding.SharedShaReplay.JointRouter

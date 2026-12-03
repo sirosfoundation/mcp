@@ -252,3 +252,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.ProtectedMessages.liveSigner_protected_readback
 #print axioms DeviceBinding.SharedShaReplay.ProtectedMessages.programTarget_overlay
 #print axioms DeviceBinding.SharedShaReplay.ProtectedMessages.unrestrictedSigner_outside_iff
+#print axioms DeviceBinding.SharedShaReplay.JointRouter.jointClient_cacheAgreement
+#print axioms DeviceBinding.SharedShaReplay.ProtectedMessages.publicThenSign_protected_fresh
+#print axioms DeviceBinding.SharedShaReplay.ShakeProjection.publicShake_lazy
+#print axioms DeviceBinding.SharedShaReplay.ShakeProjection.projectedVerifier_eagerLazy
+#print axioms DeviceBinding.SharedShaReplay.ShakeProjection.readDeviceAnswer_fixed_smBit
+#print axioms DeviceBinding.SharedShaReplay.ShakeProjection.publicRead_nativeReadback

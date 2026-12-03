@@ -34,6 +34,14 @@ def mixedAddress (i : Fin 4) (payload : ByteArray) : PresentationHashAddress :=
   | 2 => .hashToScalar nymDST payload
   | 3 => .sha256 payload
 
+/-- The registered DST of each of the three hash-to-scalar slots. -/
+def mixedScalarDST : Fin 3 → ByteArray :=
+  Fin.cases bbsDST (Fin.cases dateDST (fun _ => nymDST))
+
+theorem mixedAddress_scalar (i : Fin 3) (payload : ByteArray) :
+    mixedAddress i.castSucc payload = .hashToScalar (mixedScalarDST i) payload := by
+  fin_cases i <;> rfl
+
 /-- Classify a call using only its primitive and actual DST. -/
 private def addressSlot : PresentationHashAddress → Option (Fin 4)
   | .sha256 _ => some 3

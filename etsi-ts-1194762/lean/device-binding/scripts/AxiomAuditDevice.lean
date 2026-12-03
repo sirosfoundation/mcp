@@ -145,3 +145,10 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaXmd.programmedExpansion_uniformTarget
 #print axioms DeviceBinding.SharedShaXmd.programTarget_success
 #print axioms DeviceBinding.SharedShaXmd.lazyExpansion_target_context_tv
+
+#print axioms DeviceBinding.SharedShaXmd.runPublic_cover
+#print axioms DeviceBinding.SharedShaXmd.expand_queryBound
+#print axioms DeviceBinding.SharedShaXmd.publicPrefix_target_tv
+#print axioms DeviceBinding.SharedShaXmd.evalPublicAddress_registered_scalar
+#print axioms DeviceBinding.SharedShaXmd.evalPublicAddress_device
+#print axioms DeviceBinding.SharedShaXmd.registeredScalar_publicPrefix_tv

@@ -89,6 +89,13 @@ selected-credential framing from any successful use of the existing wire
 reader. The Tom-256 wire decoder uses the concrete affine curve over its
 certified prime field. Successful decoding returns a point whose canonical
 compression reproduces the original bytes, including the identity case.
+The E1 and E2 readers use the concrete BLS12-381 curves over the certified
+base field and its quadratic extension. They check `[r]P = 0` and exact
+re-encoding before returning a subgroup element. The E1 caller chooses its
+identity policy, and the E2 issuer-key reader always excludes the identity.
+The fixture runs the retained reader with these E1 and Tom decoders and
+checks the selected credential's E2 key. Concrete BBS pairing verification
+and its link to scalar extraction still enter through the verifier ports.
 
 The separate-oracle theorem addresses the root by a logical device key.
 Relating it to the wire input containing the inner message digest requires a

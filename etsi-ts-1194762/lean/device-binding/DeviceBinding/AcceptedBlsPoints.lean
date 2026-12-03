@@ -1,0 +1,193 @@
+-- Copyright (c) 2026 The SIROS Foundation
+-- SPDX-License-Identifier: Apache-2.0
+
+import DeviceBinding.BlsBasePrime
+import DeviceBinding.AcceptedTranscript
+import Mathlib.Algebra.QuadraticAlgebra.Basic
+import Mathlib.FieldTheory.Finite.Basic
+
+namespace DeviceBinding.AcceptedTranscript
+
+set_option maxRecDepth 1024
+set_option exponentiation.threshold 1024
+
+abbrev BlsBase := ZMod blsBasePrime
+
+private theorem bls_neg_one_not_square (x : BlsBase) : x ^ 2 ≠ (-1 : BlsBase) + 0 * x := by
+  simp only [zero_mul, add_zero]
+  intro hx
+  have hnonzero : x ≠ 0 := by
+    rintro rfl
+    simp at hx
+  have hf := ZMod.pow_card_sub_one_eq_one hnonzero
+  let n := (blsBasePrime - 3) / 4
+  have hexponent : blsBasePrime - 1 = 2 * (2 * n + 1) := by decide
+  rw [hexponent, pow_mul, hx, pow_add, pow_mul] at hf
+  have heven : (-1 : BlsBase) ^ 2 = 1 := by decide
+  have h : (-1 : BlsBase) ≠ 1 := by decide
+  exact h (by simpa [heven] using hf)
+
+instance : Fact (∀ x : BlsBase, x ^ 2 ≠ (-1 : BlsBase) + 0 * x) := ⟨bls_neg_one_not_square⟩
+
+abbrev BlsExtension := QuadraticAlgebra BlsBase (-1) 0
+
+private def shortCurve {F : Type} [Field F] (b : F) : WeierstrassCurve.Affine F :=
+  ⟨0, 0, 0, 0, b⟩
+
+def blsG1Curve : WeierstrassCurve.Affine BlsBase := shortCurve 4
+def blsG2Curve : WeierstrassCurve.Affine BlsExtension := shortCurve ⟨4, 4⟩
+
+private theorem blsG1_nonsingular : blsG1Curve.Δ ≠ 0 := by decide
+private theorem blsG2_nonsingular : blsG2Curve.Δ ≠ 0 := by decide
+
+private def shortPointOfEquation {F : Type} [Field F] {b : F} (hΔ : (shortCurve b).Δ ≠ 0)
+    (x y : F) (hy : y ^ 2 = x ^ 3 + b) : (shortCurve b).Point :=
+  .some x y ((WeierstrassCurve.Affine.equation_iff_nonsingular_of_Δ_ne_zero hΔ).mp (by
+    apply ((shortCurve b).equation_iff x y).mpr
+    simpa [shortCurve] using hy))
+
+/-- The order-r torsion subgroup of the concrete affine curve. -/
+def blsTorsion (Point : Type) [AddCommGroup Point] : AddSubgroup Point where
+  carrier := {point | blsOrder • point = 0}
+  zero_mem' := by simp
+  add_mem' := by intro x y hx hy; exact (nsmul_add _ _ _).trans (by rw [hx, hy, zero_add])
+  neg_mem' := by
+    intro x hx
+    change blsOrder • x = 0 at hx
+    change blsOrder • (-x) = 0
+    have hsum : blsOrder • (x + -x) = blsOrder • x + blsOrder • (-x) := nsmul_add _ _ _
+    rw [add_neg_cancel, nsmul_zero, hx, zero_add] at hsum
+    exact hsum.symm
+
+abbrev BlsG1 := blsTorsion blsG1Curve.Point
+abbrev BlsG2 := blsTorsion blsG2Curve.Point
+
+instance : Module BLSScalar BlsG1 :=
+  AddCommGroup.zmodModule fun point => Subtype.ext point.property
+
+private def blsBaseRoot (x : BlsBase) : Option BlsBase :=
+  let y : BlsBase := Nat.powMod x.val ((blsBasePrime + 1) / 4) blsBasePrime
+  if y ^ 2 = x then some y else none
+
+private def blsExtensionRoot (x : BlsExtension) : Option BlsExtension := do
+  if x.im = 0 then
+    match blsBaseRoot x.re with
+    | some y => some ⟨y, 0⟩
+    | none => (blsBaseRoot (-x.re)).map fun y => ⟨0, y⟩
+  else
+    let normRoot ← blsBaseRoot (x.re ^ 2 + x.im ^ 2)
+    let y ← (blsBaseRoot ((x.re + normRoot) / 2)).orElse fun _ =>
+      blsBaseRoot ((x.re - normRoot) / 2)
+    if y = 0 then none else some ⟨y, x.im / (2 * y)⟩
+
+private def blsGreatestBase (y : BlsBase) : Bool :=
+  decide ((blsBasePrime - 1) / 2 < y.val)
+
+private def blsGreatestExtension (y : BlsExtension) : Bool :=
+  if y.im = 0 then blsGreatestBase y.re else blsGreatestBase y.im
+
+private inductive BlsCompressed where
+  | infinity
+  | finite (greatest : Bool) (x : Octets)
+
+private def readBlsCompressed (width : Nat) (input : ByteArray) : Option BlsCompressed := do
+  if input.size ≠ width then none else
+  match octets input with
+  | [] => none
+  | first :: rest =>
+      let flags := first.toNat / 32
+      let coordinate := UInt8.ofNat (first.toNat % 32) :: rest
+      if flags = 6 ∧ coordinate = List.replicate width 0 then some .infinity
+      else if flags = 4 ∨ flags = 5 then some (.finite (flags == 5) coordinate)
+      else none
+
+private def putBlsFlags (greatest : Bool) (x : Octets) : ByteArray :=
+  bytes (match x with
+    | [] => []
+    | first :: rest => UInt8.ofNat (128 + (if greatest then 32 else 0) + first.toNat) :: rest)
+
+/-- The canonical compressed BLS12-381 E1 encoding, including infinity. -/
+def encodeBlsG1Point : blsG1Curve.Point → ByteArray
+  | .zero => bytes (192 :: List.replicate 47 0)
+  | .some x y _ => putBlsFlags (blsGreatestBase y) (frameUint 48 x.val)
+
+/-- The canonical compressed BLS12-381 E2 encoding. The imaginary component
+    precedes the real component. -/
+def encodeBlsG2Point : blsG2Curve.Point → ByteArray
+  | .zero => bytes (192 :: List.replicate 95 0)
+  | .some x y _ => putBlsFlags (blsGreatestExtension y)
+      (frameUint 48 x.im.val ++ frameUint 48 x.re.val)
+
+private def finishBlsPoint {Point : Type} [AddCommGroup Point] [DecidableEq Point]
+    (encode : Point → ByteArray) (allowIdentity : Bool) (input : ByteArray) (point : Point) :
+    Option (blsTorsion Point) :=
+  if h : blsOrder • point = 0 then
+    if (allowIdentity = false ∧ point = 0) ∨ encode point ≠ input then none else
+      some ⟨point, h⟩
+  else none
+
+private theorem finishBlsPoint_checked {Point : Type} [AddCommGroup Point] [DecidableEq Point]
+    {encode : Point → ByteArray} {allowIdentity : Bool} {input : ByteArray} {point : Point}
+    {decoded : blsTorsion Point}
+    (h : finishBlsPoint encode allowIdentity input point = some decoded) :
+    encode decoded.val = input ∧ (allowIdentity = false → decoded.val ≠ 0) := by
+  unfold finishBlsPoint at h
+  split at h
+  next hs =>
+    split at h
+    next => cases h
+    next hc =>
+      cases Option.some.inj h
+      obtain ⟨hid, hbytes⟩ := not_or.mp hc
+      exact ⟨not_ne_iff.mp hbytes, fun hi hz => hid ⟨hi, hz⟩⟩
+  next => cases h
+
+private def readBlsG1CurvePoint (input : ByteArray) : Option blsG1Curve.Point := do
+  match ← readBlsCompressed 48 input with
+  | .infinity => some 0
+  | .finite great word =>
+      let xNat := unsigned word
+      if xNat ≥ blsBasePrime then none else
+      let x : BlsBase := xNat
+      let root ← blsBaseRoot (x ^ 3 + 4)
+      let y := if blsGreatestBase root = great then root else -root
+      if hy : y ^ 2 = x ^ 3 + 4 then some (shortPointOfEquation blsG1_nonsingular x y hy) else none
+
+private def readBlsG2CurvePoint (input : ByteArray) : Option blsG2Curve.Point := do
+  match ← readBlsCompressed 96 input with
+  | .infinity => some 0
+  | .finite great word =>
+      let im := unsigned (word.take 48)
+      let re := unsigned (word.drop 48)
+      if re ≥ blsBasePrime ∨ im ≥ blsBasePrime then none else
+      let x : BlsExtension := ⟨re, im⟩
+      let root ← blsExtensionRoot (x ^ 3 + ⟨4, 4⟩)
+      let y := if blsGreatestExtension root = great then root else -root
+      if hy : y ^ 2 = x ^ 3 + ⟨4, 4⟩ then
+        some (shortPointOfEquation blsG2_nonsingular x y hy)
+      else none
+
+/-- The A.6.2.4.7 E1 reader, with the caller's identity policy. -/
+def readBlsG1 (allowIdentity : Bool) (input : ByteArray) : Option BlsG1 := do
+  let point ← readBlsG1CurvePoint input
+  finishBlsPoint encodeBlsG1Point allowIdentity input point
+
+/-- The A.6.2.4.7 issuer key reader excludes the identity in E2. -/
+def readBlsIssuerKey (input : ByteArray) : Option BlsG2 := do
+  let point ← readBlsG2CurvePoint input
+  finishBlsPoint encodeBlsG2Point false input point
+
+theorem readBlsG1_checked {allowIdentity : Bool} {input : ByteArray} {point : BlsG1}
+    (h : readBlsG1 allowIdentity input = some point) :
+    encodeBlsG1Point point.val = input ∧ (allowIdentity = false → point.val ≠ 0) ∧
+      blsOrder • point.val = 0 := by
+  obtain ⟨_, _, hfinish⟩ := Option.bind_eq_some_iff.mp h
+  exact ⟨(finishBlsPoint_checked hfinish).1, (finishBlsPoint_checked hfinish).2, point.property⟩
+
+theorem readBlsIssuerKey_checked {input : ByteArray} {point : BlsG2}
+    (h : readBlsIssuerKey input = some point) :
+    encodeBlsG2Point point.val = input ∧ point.val ≠ 0 ∧ blsOrder • point.val = 0 := by
+  obtain ⟨_, _, hfinish⟩ := Option.bind_eq_some_iff.mp h
+  exact ⟨(finishBlsPoint_checked hfinish).1, (finishBlsPoint_checked hfinish).2 rfl, point.property⟩
+
+end DeviceBinding.AcceptedTranscript

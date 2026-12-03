@@ -3,14 +3,12 @@
 
 import DeviceBinding.AcceptedWireAuthentication
 import DeviceBinding.AcceptedTomPoint
+import DeviceBinding.AcceptedBlsPoints
 
 open DeviceBinding DeviceBinding.AcceptedTranscript
 
 private def require (condition : Bool) (message : String) : IO Unit :=
   unless condition do throw (IO.userError message)
-
-private def encoding (width : Nat) (word : ByteArray) : Option ByteArray :=
-  if word.size = width then some word else none
 
 private def checkFixture (root : System.FilePath) : IO Unit := do
   let message ← IO.FS.readBinFile (root / "device-message.bin")
@@ -30,7 +28,7 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
     throw (IO.userError "failed to construct fixture layout")
   let request : RegisteredRequest 8 8 11 :=
     ⟨0, 0, "device_key".toUTF8, deviceParamsBytes .sharedBit cfg, ⟨64, .inl rfl, by decide⟩, layout⟩
-  let some (statement, _, _) := retainEPH cfg request nonce (encoding 48) readTomCompressed message proof |
+  let some (statement, _, _) := retainEPH cfg request nonce (readBlsG1 true) readTomCompressed message proof |
     throw (IO.userError "fixture did not produce the typed retained statement")
   let some fields := readMessageFields statement.val |
     throw (IO.userError "retained statement fields failed to parse")
@@ -64,7 +62,7 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
     committed (octets points)
   let canonicalEnvelope : EnvelopeReadback :=
     ⟨frameRequestContext (octets audience) (octets body), [frameCredential canonicalCredential]⟩
-  let some (produced, _, _) := retainAnnexEPH cfg request nonce (encoding 48) readTomCompressed
+  let some (produced, _, _) := retainAnnexEPH cfg request nonce (readBlsG1 true) readTomCompressed
       canonicalEnvelope proof |
     throw (IO.userError "constructing the device signing input from verifier data failed")
   require (bytes canonicalEnvelope.context == ctx && produced.val == message)
@@ -90,6 +88,18 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
     (readTomCompressed (bytes (List.replicate 32 0))).isNone)
     "Tom-256 point decoder failed the finite point, tag or identity control"
   IO.println "fixture Tom-256: original compressed points decoded into the curve type; bad tag and short identity rejected"
+  let some issuer := readBlsIssuerKey (bytes selected.credential.issuerPk) |
+    throw (IO.userError "retained fixture issuer key rejected by G2 decoder")
+  require (encodeBlsG2Point issuer.val == pk)
+    "decoded G2 issuer key did not re-encode to the original public key bytes"
+  let bareOnCurveG1 := bytes (128 :: List.replicate 47 0)
+  let g1Identity := bytes (192 :: List.replicate 47 0)
+  let g2Identity := bytes (192 :: List.replicate 95 0)
+  require ((readBlsG1 true g1Identity).isSome && (readBlsG1 false g1Identity).isNone &&
+    (readBlsG1 true bareOnCurveG1).isNone && (readBlsIssuerKey g2Identity).isNone &&
+    (readBlsIssuerKey (pk.push 0)).isNone)
+    "BLS field, subgroup or identity control failed"
+  IO.println "fixture BLS12-381: retained G1 commitments and G2 issuer key decoded; on-curve order-three G1 point, G2 identity and trailing byte rejected"
 
 private def checkControls : IO Unit := do
   let c₀ : CredentialReadback := ⟨[1], [2], [3], ⟨11, [0,3], [4]⟩⟩

@@ -1,6 +1,8 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.SharedShaReplay
+import DeviceBinding.P256Usable
+import DeviceBinding.SigningFacts
 
 namespace DeviceBinding.SharedShaReplay
 
@@ -66,5 +68,30 @@ theorem runClient_sign_cached (secret : P256Scalar) (shake : ByteArray → Prefi
     simp only [runPublic, raw, simulateQ_spec_query, Signing.Table.impl, StateT.run, hit]
   rw [hr, pure_bind]
   exact (map_eq_bind_pure_comp _ _ _).symm
+
+/-- With a nonzero enrolled key, a signing step at a held raw digest returns
+a valid signature and appends the exact message to the physical log. -/
+theorem runClient_sign_cached_valid (secret : P256Scalar) (hSecret : secret ≠ 0)
+    (shake : ByteArray → Prefix128) (msg : ByteArray) (log : SigningLog) (table : Cache) (digest : BindingDigest)
+    (held : table msg = some digest) (z : (Option (Signing.Signature P256Scalar) × SigningLog) × Cache)
+    (hz : z ∈ support (runClient secret shake (sign msg) log table)) :
+    ∃ sig, z = ((some sig, log ++ [(msg, sig)]), table) ∧
+      SignatureValid p256XModOrder p256Generator (secret • p256Generator)
+        (InnerDigestSigning.p256Representative digest) sig.1 sig.2 := by
+  let e := InnerDigestSigning.p256Representative digest
+  have hpos : 0 < Fintype.card ↥(Signing.usableNonces p256XModOrder p256Generator secret e) :=
+    (by decide : 0 < p256Order - 9).trans_le (p256_usableNonces_lower secret e hSecret)
+  have hnonce : (Signing.usableNonces p256XModOrder p256Generator secret e).Nonempty :=
+    Finset.card_pos.mp (by simpa only [Fintype.card_coe] using hpos)
+  rw [runClient_sign_cached _ _ _ _ _ _ held, support_map] at hz
+  obtain ⟨reply, hreply, rfl⟩ := hz
+  change reply ∈ support (Signing.randomizedSign p256XModOrder p256Generator secret e) at hreply
+  rw [Signing.randomizedSign, dite_eq_left hnonce, mem_support_bind_iff] at hreply
+  obtain ⟨nonce, _, hreply⟩ := hreply
+  simp only [support_pure, Set.mem_singleton_iff] at hreply
+  subst reply
+  have husable : Signing.NonceUsable p256XModOrder p256Generator secret e nonce.val := by
+    simpa [Signing.usableNonces] using nonce.property
+  exact ⟨_, rfl, Signing.signatureFromNonce_valid _ _ _ _ _ husable⟩
 
 end DeviceBinding.SharedShaReplay

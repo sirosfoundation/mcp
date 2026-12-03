@@ -91,4 +91,48 @@ theorem lateProgram_original_le_full (secret : P256Scalar) (hSecret : secret ≠
   simpa only [lateProgram_fixed] using lateProgram_fixed_original_le_full secret hSecret
     (fun key => (cache key).getD 0) shake client fallback q hBudget
 
+def observedStrongWin (secret : P256Scalar) (fallback : ByteArray) (z : LateObservation) : Prop :=
+  let candidate := Signing.lateSignatureOutput fallback z.1.target z.1.signature
+  Signing.StrongWin p256XModOrder p256Generator (secret • p256Generator)
+    (fun _ => InnerDigestSigning.p256Representative z.2) z.1.allLog candidate.1 candidate.2
+
+theorem observedStrongWin_ne_fallbackSignature (secret : P256Scalar) (fallback : ByteArray)
+    (z : LateObservation) (hz : observedStrongWin secret fallback z) :
+    (Signing.lateSignatureOutput fallback z.1.target z.1.signature).2 ≠ (0, 0) := by
+  intro he
+  have hr := hz.1.1
+  exact hr (congrArg Prod.fst he)
+
+private theorem originalFull_to_strong (secret : P256Scalar) (fallback : ByteArray) (z : LateObservation)
+    (h : observedFullWin secret z) : observedStrongWin secret fallback z := by
+  rcases h with ⟨target, signature, ht, hs, win⟩
+  simpa only [observedStrongWin, ht, hs, Signing.lateSignatureOutput] using win.2
+
+private theorem strongProgram_win (secret : P256Scalar) (shake : ByteArray → Prefix128)
+    (client : ReplayClient) (fallback : ByteArray) (initial : Cache) :
+    Pr{let z ← Signing.Table.run (fun _ => $ᵗ BindingDigest) (strongProgram secret shake client fallback) initial}[z = true] =
+      Pr{let z ← Signing.Table.run (fun _ => $ᵗ BindingDigest) (lateProgram secret shake client fallback) initial}[observedStrongWin secret fallback z] := by
+  classical
+  have h : strongProgram secret shake client fallback =
+      (fun z => decide (observedStrongWin secret fallback z)) <$> lateProgram secret shake client fallback := by
+    rw [map_eq_bind_pure_comp]
+    rfl
+  rw [h]
+  simp only [Signing.Table.run, simulateQ_map, StateT.run_map, Functor.map_map, decide_eq_true_eq]
+
+/-- The late original win in the actual one-table execution is bounded by the
+same experiment's capped strong trial and the physical replay nonce loss. -/
+theorem lateProgram_original_le_strong (secret : P256Scalar) (hSecret : secret ≠ 0)
+    (shake : ByteArray → Prefix128) (client : ReplayClient) (fallback : ByteArray)
+    (initial : Cache) (q : Nat)
+    (hBudget : ∀ st, IsQueryBoundP (client.replays (secret • p256Generator) st)
+      (fun t => physicalSignCost t = true) q) :
+    Pr{let z ← Signing.Table.run (fun _ => $ᵗ BindingDigest) (lateProgram secret shake client fallback) initial}[observedOriginalWin secret z] ≤
+      Pr{let z ← Signing.Table.run (fun _ => $ᵗ BindingDigest) (strongProgram secret shake client fallback) initial}[z = true] +
+        q * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞)) := by
+  rw [strongProgram_win]
+  apply (lateProgram_original_le_full secret hSecret shake client fallback initial q hBudget).trans
+  exact add_le_add (prEvent_mono (Signing.Table.run (fun _ => $ᵗ BindingDigest)
+    (lateProgram secret shake client fallback) initial) _ _ (originalFull_to_strong secret fallback)) le_rfl
+
 end DeviceBinding.SharedShaReplay

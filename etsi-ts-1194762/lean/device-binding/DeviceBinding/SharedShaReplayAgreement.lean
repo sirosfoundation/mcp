@@ -27,13 +27,13 @@ theorem fixedTargetSha_cached (classify : B0Classifier) (targets : TargetKey →
   simp only [bind_pure, hp] at hit
   rw [fixedTargetSha, hit, simulateQ_pure]
 
-private def physicalCoin (n : Nat) : ProbComp (Fin (n + 1)) := liftM (unifSpec.query n)
+def physicalCoin (n : Nat) : ProbComp (Fin (n + 1)) := liftM (unifSpec.query n)
 
-private noncomputable def digestSign (secret : P256Scalar) (digest : BindingDigest) :
+noncomputable def digestSign (secret : P256Scalar) (digest : BindingDigest) :
     ProbComp (Option (Signing.Signature P256Scalar)) :=
   Signing.randomizedSign p256XModOrder p256Generator secret (InnerDigestSigning.p256Representative digest)
 
-private def appendReply (log : SigningLog) (msg : ByteArray) (reply : Option (Signing.Signature P256Scalar)) : SigningLog :=
+def appendReply (log : SigningLog) (msg : ByteArray) (reply : Option (Signing.Signature P256Scalar)) : SigningLog :=
   (Signing.advanceLog (0, log) msg reply).2
 
 /-- The virtual experiment explicitly queries its own SHA simulator before
@@ -165,7 +165,7 @@ private theorem actualCoin (targets : TargetKey → Word48) (physicalSha : ByteA
   rw [simulateQ_spec_query]
   exact Signing.signingCoins_run _ _ _ _ _ _
 
-private theorem immutable_coin {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
+theorem immutable_coin {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
     (physicalSha : ByteArray → BindingDigest) (secret : P256Scalar) (n : Nat)
     (next : Fin (n + 1) → OracleComp PublicPhysical A) (table : Cache) (log : SigningLog) :
     immutableTargetRun classify targets physicalSha secret
@@ -177,7 +177,7 @@ private theorem immutable_coin {A : Type} (classify : B0Classifier) (targets : T
   rw [runTargetPhysical_bind, actualCoin, bind_map_left]
   rfl
 
-private theorem immutable_sign {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
+theorem immutable_sign {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
     (physicalSha : ByteArray → BindingDigest) (secret : P256Scalar) (msg : ByteArray)
     (next : Option (Signing.Signature P256Scalar) → OracleComp PublicPhysical A) (table : Cache) (log : SigningLog) :
     immutableTargetRun classify targets physicalSha secret
@@ -187,7 +187,7 @@ private theorem immutable_sign {A : Type} (classify : B0Classifier) (targets : T
   rw [immutableTargetRun, targetPhysical_sign, runTargetPhysical_bind, actualSign, bind_map_left]
   rfl
 
-private theorem immutable_sha {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
+theorem immutable_sha {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
     (physicalSha : ByteArray → BindingDigest) (secret : P256Scalar) (key : ByteArray)
     (next : BindingDigest → OracleComp PublicPhysical A) (table : Cache) (log : SigningLog) :
     immutableTargetRun classify targets physicalSha secret ((PublicPhysical.query (.inr key) : OracleComp PublicPhysical _) >>= next)
@@ -206,7 +206,7 @@ private theorem immutable_sha {A : Type} (classify : B0Classifier) (targets : Ta
   · simp only [runTargetPhysical, simulateQ_pure, StateT.run_pure]
   · rfl
 
-private theorem immutable_pure {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
+theorem immutable_pure {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
     (physicalSha : ByteArray → BindingDigest) (secret : P256Scalar) (out : A) (table : Cache) (log : SigningLog) :
     immutableTargetRun classify targets physicalSha secret (pure out) table log = pure ((some out, table), log) := by
   change runTargetPhysical targets physicalSha secret (pure (some out, table)) log = _

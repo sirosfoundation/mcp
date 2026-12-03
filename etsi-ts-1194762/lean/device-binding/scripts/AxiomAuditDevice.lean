@@ -154,3 +154,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.BbsVectorPrivacy.rawCommit_eager_eq
 #print axioms DeviceBinding.BbsVectorPrivacy.rawAttemptAt_eq
 #print axioms DeviceBinding.BbsVectorPrivacy.prove_eq
+#print axioms DeviceBinding.BbsDevicePresentationPrivacy.corePrefix_eq
+#print axioms DeviceBinding.BbsDevicePresentationPrivacy.withDate_eq
+#print axioms DeviceBinding.BbsDevicePresentationPrivacy.bbsDevice_tv
+#print axioms DeviceBinding.BbsDevicePresentationPrivacy.bbsDateDevice_tv

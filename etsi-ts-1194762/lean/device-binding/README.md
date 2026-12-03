@@ -230,6 +230,17 @@ four attempts. A separate local law reconstructs the first-message vector
 from uniform responses at a fixed challenge using the issuer exponent.
 [Full-vector core theorem](DeviceBinding/BbsVectorPrivacy.lean)
 
+The uniform-scalar BBS-plus-device holder comparison combines that exact
+core law with the shared commitment vector and the device stage. For two
+valid holders at the same public core statement and device-context builder,
+its bound is twice the one-holder device loss. The BBS-plus-date-plus-device
+variant inserts the exact date law on the shared selected commitment after
+core success. The model requires that law for the supplied date procedures,
+including their aborts and cache effects. The main core retries and response
+checks are already discharged. The 48-octet core scalar sampler and any
+observable pseudonym or issuer channel must be accounted for at composition.
+[Holder comparison theorems](DeviceBinding/BbsDevicePresentationPrivacy.lean)
+
 ## Reproduce the Lean audit
 
 Run these commands from this package directory with the pinned Lean toolchain.

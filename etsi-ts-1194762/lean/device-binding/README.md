@@ -85,3 +85,5 @@ build audited 3,293 declarations in 102 modules for the separate-oracle
 theorem and the concrete word projections. The audit found only `propext`,
 `Classical.choice` and `Quot.sound`. Human review of the authentication
 theorems and their correspondence to the profile is pending.
+
+`randomKeyLiveIssuerNativeAuthentication` samples the honest device key and the request nonce in the game. The client can request eligible credentials before and after the nonce. The ECDSA reduction forwards at most `(T+1)*per` signing queries. The verifier still has explicit wiring and signed-index premises, and issuance is restricted to the enrolled public key under a fixed BBS issuer.

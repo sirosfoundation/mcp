@@ -54,3 +54,4 @@ import DeviceBinding.PreNonceKeyAverage
 import DeviceBinding.DerivedAuthentication
 import DeviceBinding.ConcreteChallengeProjection
 import DeviceBinding.LiveIssuerAuthentication
+import DeviceBinding.LiveIssuerKeyAverage

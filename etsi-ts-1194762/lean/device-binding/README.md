@@ -84,7 +84,13 @@ public message construction and digest function, the distance is at most
 is the fraction of salts giving representative zero for that fixed digest
 function. The real cap exhaustion probability is at most `α^N + 8N/(n − 5)`.
 The signing policy here uses raw randomized ECDSA without representative
-normalization.
+normalization. A successful capped result supplies the exact public
+signature-stage checks on its returned salt and representative.
+[`cappedSignaturePriorRoot_hit_le`](DeviceBinding/DevicePrivacyPrequery.lean)
+bounds the chance that any candidate root key already appears in a fixed list
+of `q` prior canonical queries by `(q + 8N)/(n − 5)`. Candidate sets share the
+same `K`, so the prior-query term is charged once. Collisions among newly
+emitted candidates and downstream digest reuse still require composition.
 
 [`transferLocalReal_sim`](DeviceBinding/TransferPrivacy.lean) gives an exact
 simulator for one transfer entry at a fixed challenge, given its public

@@ -105,3 +105,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.LinkSMPrivacy.signing_implies_link
 #print axioms DeviceBinding.LinkSMPrivacy.sim_verify
 #print axioms DeviceBinding.sharedBitSimulatedBody_verifies
+#print axioms DeviceBinding.idealNoncePoint_atom_le
+#print axioms DeviceBinding.cappedDeviceSignaturePoint_supported
+#print axioms DeviceBinding.cappedSignaturePriorRoot_hit_le

@@ -152,4 +152,78 @@ theorem cappedDeviceSignaturePoint_abort_le {d : P256Scalar} (hd : d ≠ 0)
   exact add_le_add (cappedIdealDeviceSignaturePoint_abort message digest n).le
     (cappedDeviceSignaturePoint_tv hd message digest n)
 
+/-- A public signature output hits a specified list through its exact point. -/
+def deviceSignaturePointIn (known : List P256Point) : Option (DeviceSignatureSalt × P256Point) → Prop
+  | none => False
+  | some (_, K) => K ∈ known
+
+/-- Retrying a zero representative does not amplify the ideal point's hit
+probability. The public point draw remains independent of the selected salt. -/
+theorem cappedIdealDeviceSignaturePoint_known_le (message : DeviceSignatureSalt → ByteArray)
+    (digest : ByteArray → BindingDigest) (known : List P256Point) (n : Nat) :
+    Pr{let x ← cappedDeviceSignature (saltedSignatureAttempt idealDeviceSignaturePointAttempt message digest) n}[
+      deviceSignaturePointIn known x] ≤ known.length / ((p256Order - 5 : Nat) : ℝ≥0∞) := by
+  induction n with
+  | zero => simp [cappedDeviceSignature, deviceSignaturePointIn]
+  | succ n ih =>
+    unfold cappedDeviceSignature saltedSignatureAttempt
+    rw [bind_assoc]
+    refine prEvent_bind_le_of_forall_le _ _ _ (fun salt => ?_)
+    by_cases hz : deviceSignatureRepresentative (digest (message salt)) = 0
+    · simpa only [saltedSignatureAttempt, idealDeviceSignaturePointAttempt, ite_eq_left hz,
+        map_pure, Option.map_none, pure_bind] using ih
+    · simp only [idealDeviceSignaturePointAttempt, ite_eq_right hz, Functor.map_map, bind_map_left,
+        Option.map_some, prEvent_norm, deviceSignaturePointIn]
+      exact idealNoncePoint_known_le known
+
+/-- A fixed list of prior root-query points can match the real capped signature
+point only with the public guessing probability plus the signature-stage
+statistical loss. This addresses prior queries via their point component. -/
+theorem cappedDeviceSignaturePoint_known_le {d : P256Scalar} (hd : d ≠ 0)
+    (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest)
+    (known : List P256Point) (n : Nat) :
+    Pr{let x ← cappedDeviceSignature (saltedSignatureAttempt (deviceSignaturePointAttempt d) message digest) n}[
+      deviceSignaturePointIn known x] ≤ known.length / ((p256Order - 5 : Nat) : ℝ≥0∞) +
+        n * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) := by
+  let : MeasurableSpace (Option (DeviceSignatureSalt × P256Point)) := ⊤
+  refine (prEvent_le_prEvent_add_measureETVDist _
+    (cappedDeviceSignature (saltedSignatureAttempt idealDeviceSignaturePointAttempt message digest) n)
+    (deviceSignaturePointIn known) Measurable.of_discrete).trans ?_
+  exact add_le_add (cappedIdealDeviceSignaturePoint_known_le message digest known n)
+    (cappedDeviceSignaturePoint_tv hd message digest n)
+
+private theorem cappedSuccess_supported {attempt : ProbComp (Option (DeviceSignatureSalt × P256Point))}
+    {n : Nat} {out : DeviceSignatureSalt × P256Point}
+    (ho : some out ∈ support (cappedDeviceSignature attempt n)) : some out ∈ support attempt := by
+  induction n with
+  | zero => simp [cappedDeviceSignature] at ho
+  | succ n ih =>
+    rw [cappedDeviceSignature, mem_support_bind_iff] at ho
+    obtain ⟨step, hstep, ho⟩ := ho
+    cases step with
+    | none => exact ih ho
+    | some candidate =>
+      have he : some out = some candidate := by simpa only [support_pure, Set.mem_singleton_iff] using ho
+      exact he ▸ hstep
+
+/-- A successful capped output supplies the exact local verifier's public
+signature-stage checks on its own selected salt and digest. -/
+theorem cappedDeviceSignaturePoint_supported {d : P256Scalar} (hd : d ≠ 0)
+    (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest) (n : Nat)
+    {salt : DeviceSignatureSalt} {K : P256Point}
+    (h : some (salt, K) ∈ support
+      (cappedDeviceSignature (saltedSignatureAttempt (deviceSignaturePointAttempt d) message digest) n)) :
+    let h := deviceSignatureRepresentative (digest (message salt))
+    K ≠ 0 ∧ h ≠ 0 ∧ p256XModOrder K ≠ 0 ∧ ¬ signatureChordExceptional d h K := by
+  have h := cappedSuccess_supported h
+  rw [saltedSignatureAttempt, mem_support_bind_iff] at h
+  obtain ⟨nh, _, h⟩ := h
+  rw [support_map] at h
+  obtain ⟨r, hr, he⟩ := h
+  cases r with
+  | none => cases he
+  | some P =>
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj he)
+    exact deviceSignaturePointAttempt_supported hd hr
+
 end DeviceBinding

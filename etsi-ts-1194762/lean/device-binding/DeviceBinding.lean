@@ -60,3 +60,4 @@ import DeviceBinding.PointAdditionPrivacy
 import DeviceBinding.SMPrivacy
 import DeviceBinding.LinkSMPrivacy
 import DeviceBinding.SharedBitVerifierPrivacy
+import DeviceBinding.DevicePrivacyPrequery

@@ -151,6 +151,40 @@ private theorem publicNonceScalars_prEvent_fiber (r : P256Scalar) :
     _ ≤ 4 / (publicNonceScalars.card : ℝ≥0∞) := ENNReal.div_le_div_right (by exact_mod_cast hc) _
     _ ≤ _ := ENNReal.div_le_div_left (by exact_mod_cast publicNonceScalars_lower) _
 
+/-- An eligible ideal nonce point has at most one generator scalar preimage. -/
+theorem idealNoncePoint_atom_le (K : P256Point) :
+    Pr{let x ← idealNoncePoint}[x = K] ≤ 1 / ((p256Order - 5 : Nat) : ℝ≥0∞) := by
+  classical
+  let event (k : ↥publicNonceScalars) := k.val • p256Generator = K
+  have hc : (Finset.univ.filter event).card ≤ 1 := by
+    apply Finset.card_le_one.mpr
+    intro a ha b hb
+    apply Subtype.ext
+    have he := (Finset.mem_filter.mp ha).2.trans (Finset.mem_filter.mp hb).2.symm
+    change a.val • p256Generator = b.val • p256Generator at he
+    have hz : (a.val - b.val) • p256Generator = 0 := by rw [sub_smul, he, sub_self]
+    exact sub_eq_zero.mp ((smul_eq_zero.mp hz).resolve_right p256Generator_ne_zero)
+  rw [idealNoncePoint, prEvent_map]
+  change Pr{let k ← draw publicNonceScalars publicNonceScalars_nonempty}[event k] ≤ _
+  rw [prEvent_draw]
+  calc
+    _ ≤ 1 / (publicNonceScalars.card : ℝ≥0∞) := ENNReal.div_le_div_right (by exact_mod_cast hc) _
+    _ ≤ _ := ENNReal.div_le_div_left (by exact_mod_cast publicNonceScalars_lower) _
+
+/-- Bound the ideal point's probability of matching any fixed prequery point. -/
+theorem idealNoncePoint_known_le (known : List P256Point) :
+    Pr{let x ← idealNoncePoint}[x ∈ known] ≤ known.length / ((p256Order - 5 : Nat) : ℝ≥0∞) := by
+  classical
+  refine (prEvent_mono _ _ (fun x => ∃ K ∈ known.toFinset, x = K) fun x hx =>
+    ⟨x, List.mem_toFinset.mpr hx, rfl⟩).trans ?_
+  refine (prEvent_exists_finset_le _ _ _).trans ?_
+  calc
+    _ ≤ ∑ _K ∈ known.toFinset, 1 / ((p256Order - 5 : Nat) : ℝ≥0∞) :=
+      Finset.sum_le_sum fun K _ => idealNoncePoint_atom_le K
+    _ = _ := by
+      rw [Finset.sum_const, nsmul_eq_mul, ← mul_div_assoc, mul_one]
+    _ ≤ _ := ENNReal.div_le_div_right (by exact_mod_cast List.toFinset_card_le known) _
+
 private theorem usable_of_not_bad {d h : P256Scalar} (hd : d ≠ 0) (k : ↥publicNonceScalars)
     (hgood : p256XModOrder (k.val • p256Generator) ≠ -h / d) : k.val ∈ usable d h := by
   obtain ⟨hn, hr⟩ := (Finset.mem_filter.mp k.property).2

@@ -129,3 +129,8 @@ Agm.Bbs.presentationBasisDL_bound
 Agm.Bbs.presentationKeyRec_bound
 Agm.Bbs.presentationMeaningDL_bound
 Agm.Bbs.annexPresentationUnforgeability
+
+Agm.Bbs.signingFields_injective
+Agm.Bbs.signingSlice_update
+Agm.Bbs.keyedSignImpl_slice
+Agm.Bbs.keyedSigningClient_slice

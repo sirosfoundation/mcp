@@ -146,7 +146,8 @@ def readCredential (credential : Nat) (env : Octets) : Option CredentialFields :
 private def exactVector {α : Type} (size : Nat) (values : List α) : Option (Fin size → α) :=
   if h : values.length = size then some fun i => values[i.val]'(h ▸ i.isLt) else none
 
-private def readVector {α : Type} (decode : Octets → Option α)
+/-- Read a fixed number of fixed-width words, covering all input octets. -/
+def readVector {α : Type} (decode : Octets → Option α)
     (width count : Nat) (input : Octets) : Option (Fin count → α) := do
   let chunks ← words width count input
   let values ← chunks.mapM decode
@@ -162,7 +163,7 @@ private theorem exactVector_ofFn {α : Type} {size : Nat} {values : List α} {ve
     exact List.ofFn_getElem
   next => cases h
 
-private theorem readVector_provenance {α : Type} {decode : Octets → Option α}
+theorem readVector_provenance {α : Type} {decode : Octets → Option α}
     {width count : Nat} {input : Octets} {vec : Fin count → α}
     (h : readVector decode width count input = some vec) :
     ∃ chunks : List Octets, chunks.length = count ∧ chunks.flatten = input ∧

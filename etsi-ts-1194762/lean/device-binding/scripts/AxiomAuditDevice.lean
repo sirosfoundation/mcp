@@ -88,3 +88,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.preNonceVerifier_positions
 #print axioms DeviceBinding.AcceptedTranscript.preNonceVerifier_coreDecoded
 #print axioms DeviceBinding.AcceptedTranscript.preNonceVerifier_socket_wired
+
+#print axioms DeviceBinding.AcceptedTranscript.readP256Compressed_sound
+#print axioms DeviceBinding.AcceptedTranscript.readBindingTailPoints_provenance
+#print axioms DeviceBinding.AcceptedTranscript.bindingCodec_first_readback
+#print axioms DeviceBinding.AcceptedTranscript.retainLogicalKey_exact

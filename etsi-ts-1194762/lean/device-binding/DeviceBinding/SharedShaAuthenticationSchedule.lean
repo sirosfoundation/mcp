@@ -21,6 +21,9 @@ set_option maxHeartbeats 1500000
 This can include both credential scalar and device-field expansions. -/
 abbrev B0Classifier := ByteArray → Option (ByteArray × ByteArray)
 
+/-- Count explicit raw SHA calls and exclude private coin requests. -/
+abbrev rawShaQuery (t : Raw.Domain) : Prop := t matches .inr _
+
 private def rawCost : Raw.Domain → Nat
   | .inl _ => 0
   | .inr _ => 1
@@ -214,7 +217,7 @@ private theorem directStep_cover (t : Raw.Domain) (table : Cache) (keys : Finset
       Covers seen z.2 := by
   rw [directStep, support_map] at hz
   obtain ⟨r, hr, rfl⟩ := hz
-  have hq : IsQueryBoundP (liftM (Raw.query t) : OracleComp Raw (Raw.Range t)) (· matches .inr _)
+  have hq : IsQueryBoundP (liftM (Raw.query t) : OracleComp Raw (Raw.Range t)) rawShaQuery
       (rawCost t) := by
     rw [isQueryBoundP_query_iff]
     cases t <;> simp [rawCost]
@@ -295,7 +298,7 @@ private theorem stageLoss_card_mono {a b : Nat} (h : a ≤ b) :
 Coin queries incur no loss and consume none of that budget. The cache bound
 allows three XMD reads and a final raw read per classified operation. -/
 theorem runAuthenticationSha_tv_bound {Out : Type} (classify : B0Classifier) (P : OracleComp Raw Out)
-    (q limit : Nat) (hq : IsQueryBoundP P (· matches .inr _) q) (table : Cache)
+    (q limit : Nat) (hq : IsQueryBoundP P rawShaQuery q) (table : Cache)
     (keys : Finset ByteArray) (hc : Covers keys table) (hlimit : keys.card + 4 * q ≤ limit) :
     letI : MeasurableSpace (Option Out × Cache) := ⊤
     measureETVDist (runAuthenticationSha classify false P table)
@@ -323,10 +326,10 @@ theorem runAuthenticationSha_tv_bound {Out : Type} (classify : B0Classifier) (P 
         cases ha : z.1 with
         | none => simp [old, new, ha]
         | some a =>
-            have hbudget : IsQueryBoundP (next a) (· matches .inr _) (q - rawCost t) := by
+            have hbudget : IsQueryBoundP (next a) rawShaQuery (q - rawCost t) := by
               cases t with
-              | inl n => simpa [rawCost] using hq.2 a
-              | inr key => simpa [rawCost] using hq.2 a
+              | inl n => simpa [rawShaQuery, rawCost] using hq.2 a
+              | inr key => simpa [rawShaQuery, rawCost] using hq.2 a
             simpa only [old, new, ha] using
               ih a (q - rawCost t) hbudget z.2 seen hcover (by
                 cases t with
@@ -359,7 +362,7 @@ theorem runAuthenticationSha_tv_bound {Out : Type} (classify : B0Classifier) (P 
 /-- Only each raw SHA reply is available to the client. A public success
 event may therefore be stated on its output alone. -/
 theorem authenticationSha_pr_le_program {Out : Type} (classify : B0Classifier)
-    (P : OracleComp Raw Out) (q : Nat) (hq : IsQueryBoundP P (· matches .inr _) q)
+    (P : OracleComp Raw Out) (q : Nat) (hq : IsQueryBoundP P rawShaQuery q)
     (table : Cache) (keys : Finset ByteArray) (hc : Covers keys table) (win : Out → Prop) :
     Pr{let z ← runAuthenticationSha classify false P table}[∃ out, z.1 = some out ∧ win out] ≤
       Pr{let z ← runAuthenticationSha classify true P table}[∃ out, z.1 = some out ∧ win out] +
@@ -381,7 +384,7 @@ private theorem runAuthenticationSha_ordinary_prEvent {Out : Type} (classify : B
 SHA client. Its success probability is defined in the ordinary lazy-table
 experiment, without any visibility into that table. -/
 theorem publicAuthenticationSha_pr_le_program {Out : Type} (classify : B0Classifier)
-    (P : OracleComp Raw Out) (q : Nat) (hq : IsQueryBoundP P (· matches .inr _) q)
+    (P : OracleComp Raw Out) (q : Nat) (hq : IsQueryBoundP P rawShaQuery q)
     (table : Cache) (keys : Finset ByteArray) (hc : Covers keys table) (win : Out → Prop) :
     Pr{let out ← Signing.Table.run (fun _ => $ᵗ BindingDigest) P table}[win out] ≤
       Pr{let z ← runAuthenticationSha classify true P table}[∃ out, z.1 = some out ∧ win out] +
@@ -392,7 +395,7 @@ theorem publicAuthenticationSha_pr_le_program {Out : Type} (classify : B0Classif
 /-- A success event of a programmed callback can be returned to its physical
 raw SHA experiment at the same cost and with the same initial cache. -/
 theorem authenticationSha_program_pr_le_public {Out : Type} (classify : B0Classifier)
-    (P : OracleComp Raw Out) (q : Nat) (hq : IsQueryBoundP P (· matches .inr _) q)
+    (P : OracleComp Raw Out) (q : Nat) (hq : IsQueryBoundP P rawShaQuery q)
     (table : Cache) (keys : Finset ByteArray) (hc : Covers keys table) (win : Out → Prop) :
     Pr{let z ← runAuthenticationSha classify true P table}[∃ out, z.1 = some out ∧ win out] ≤
       Pr{let out ← Signing.Table.run (fun _ => $ᵗ BindingDigest) P table}[win out] +

@@ -60,6 +60,11 @@ open Lean Elab Command
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.signedStarPass_fixed
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.client_fixed
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.client_auxBudget
+#print axioms DeviceBinding.SharedShaXmd.expand_fixed
+#print axioms DeviceBinding.SharedShaXmd.programExpansion_consistent
+#print axioms DeviceBinding.SharedShaXmd.programExpansion_recomputed
+#print axioms DeviceBinding.SharedShaXmd.checkShared_certain
+#print axioms DeviceBinding.SharedShaXmd.checkIndependent_probability
 #print axioms DeviceBinding.CanonicalFourSlot.randomKeySharedDeviceAuthentication_prefilled
 #print axioms DeviceBinding.CanonicalFourSlot.forwardedSharedDigestSigningAdversary_budget
 #print axioms DeviceBinding.DerivedAuxiliary.separateSignedVerify_live

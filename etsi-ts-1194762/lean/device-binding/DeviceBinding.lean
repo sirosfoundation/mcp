@@ -23,6 +23,7 @@ import DeviceBinding.InnerDigestNativeFixed
 import DeviceBinding.DigestReplayCoverage
 import DeviceBinding.SigningDigestAccess
 import DeviceBinding.InnerDigestNativeOpen
+import DeviceBinding.SharedShaXmd
 import DeviceBinding.InnerDigestRegistered
 import DeviceBinding.SigningDigestReplay
 import DeviceBinding.MixedStar

@@ -5,6 +5,15 @@
   {
    "type": "path",
    "scope": "",
+   "name": "agm",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "../agm",
+   "configFile": "lakefile.toml"
+  },
+  {
+   "type": "path",
+   "scope": "",
    "name": "socket",
    "manifestFile": "lake-manifest.json",
    "inherited": false,

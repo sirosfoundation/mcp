@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 import DeviceBinding.AcceptedConcreteDeviceCheck
-import DeviceBinding.AcceptedPresentation
+import DeviceBinding.AcceptedBbsVerification
 
 open DeviceBinding DeviceBinding.AcceptedTranscript Socket
 
@@ -43,8 +43,47 @@ private def checkDeviceEquations (input : System.FilePath) (request : Registered
     "a one-bit transfer response change passed the concrete Lean device equations"
   IO.println "fixture equations: original EPH proof passed all concrete Lean checks; a structurally valid one-bit transfer response change failed"
 
+private def checkBbsPayloads {request : RegisteredRequest 8 8 11} {nonce input : ByteArray}
+    {scope : PresentationScope 11} {disclosureMap : DisclosureScalarMap 11} {envelope : Octets}
+    (directory : System.FilePath)
+    (original : RetainedPresentationEPH fixtureConfig request nonce scope disclosureMap envelope input) : IO Unit := do
+  let parameters ← IO.FS.readBinFile (directory / "fixture-bbs-parameters.bin")
+  let domainPayload ← IO.FS.readBinFile (directory / "fixture-bbs-domain-payload.bin")
+  require (parameters.size == 848) "wrong fixture BBS ciphersuite parameter width"
+  let some g := readVector (fun word => readBlsG1 false (bytes word)) 48 15 (octets (parameters.extract 0 720)) |
+    throw (IO.userError "configured fixture BBS generators did not decode")
+  let some bp2 := readBlsIssuerKey (parameters.extract 720 816) |
+    throw (IO.userError "configured BBS pairing base did not decode")
+  let generators : SigGens BlsG1 11 := ⟨g 0, g 1, fun j => g ⟨j.val + 2, by omega⟩⟩
+  let pedersen : PedGens BlsG1 := ⟨g 13, g 14⟩
+  let domain := (unsigned (octets (parameters.extract 816 848)) : BLSScalar)
+  -- The external fixture hook returns the independent domain only at its exact byte address.
+  let hashDomain : BbsHashToScalar := fun dst payload =>
+    if dst == bbsDomainDst && bytes payload == domainPayload then some domain else none
+  let some prepared := readBbsVerifierInput original generators pedersen hashDomain |
+    throw (IO.userError "native BBS preparation did not request the independently framed domain")
+  require (prepared.statement.cidx == [3,4,5,6,7,8,9,10] &&
+    Agm.Bbs.undisc prepared.statement == [0,1,3,4,5,6,7,8,9,10] &&
+    prepared.proof.mhat.length == 10 && prepared.proof.shat.length == 8 &&
+    frameUint 32 prepared.proof.c.val == original.credential.bbsProof.drop (original.credential.bbsProof.length - 32))
+    "native BBS proof response ordering or original challenge changed"
+  IO.FS.writeBinFile (directory / "lean-bbs-challenge-payload.bin") (bytes prepared.challengePayload)
+  IO.FS.writeBinFile (directory / "lean-bbs-pairing-input.bin") (bytes (prepared.pairingOperands bp2))
+  -- Flip the low bit of the first hidden response, after the three fixed responses.
+  let responseOffset := 18 + 8 + 3 * 48 + 4 * 32 - 1
+  let changed : ByteArray := ⟨input.data.modify responseOffset (· ^^^ 1)⟩
+  let some mutated := retainPresentationEPH fixtureConfig request nonce scope disclosureMap envelope changed |
+    throw (IO.userError "the hidden response control did not retain the unchanged BBS commitments and EPH proof")
+  let some bad := readBbsVerifierInput mutated generators pedersen hashDomain |
+    throw (IO.userError "the canonical hidden response control did not reach typed BBS verification")
+  require (bad.proof.c == prepared.proof.c && bad.pairingOperands bp2 == prepared.pairingOperands bp2 &&
+    bad.challengePayload != prepared.challengePayload && mutated.plugin.proof == original.plugin.proof)
+    "altering the hidden response did not preserve the pairing and EPH inputs or change the challenge payload"
+  IO.FS.writeBinFile (directory / "lean-bbs-altered-payload.bin") (bytes bad.challengePayload)
+  IO.println "fixture BBS equations: native proof responses and signed positions reconstructed; exact hash and pairing inputs exported"
+
 private def checkFixture (root : System.FilePath)
-    (acl2Envelope deviceWords rawPresentation : Option System.FilePath) : IO Unit := do
+    (acl2Envelope deviceWords rawPresentation bbsDirectory : Option System.FilePath) : IO Unit := do
   let message ← IO.FS.readBinFile (root / "device-message.bin")
   let nonce ← IO.FS.readBinFile (root / "nonce.bin")
   let proof ← IO.FS.readBinFile (root / "device-proof.bin")
@@ -155,6 +194,7 @@ private def checkFixture (root : System.FilePath)
       (retainPresentationEPH cfg wrongRequest nonce scope mapDisclosure env presentation).isNone)
       "the concrete reader accepted reordered D, the wrong issuer, or wrong signed positions"
     IO.println "fixture BCDP: original BBS proof and EPH proof selected from untouched presentation; trailing, truncated, reordered D, wrong issuer and wrong index controls rejected"
+    if let some directory := bbsDirectory then checkBbsPayloads directory bound
   let badIssuer := { canonicalCredential with issuerPk := 192 :: List.replicate 95 0 }
   let badEnvelope := { canonicalEnvelope with credentials := [frameCredential badIssuer] }
   require ((retainAnnexEPH cfg request nonce (readBlsG1 true) readTomCompressed badEnvelope proof).isSome &&
@@ -249,12 +289,16 @@ private def checkBbsControls : IO Unit := do
 
 def main (args : List String) : IO Unit := do
   match args with
-  | [root] => checkFixture (System.FilePath.mk root) none none none
-  | [root, envelope] => checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope)) none none
+  | [root] => checkFixture (System.FilePath.mk root) none none none none
+  | [root, envelope] => checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope)) none none none
   | [root, envelope, words] =>
-    checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope)) (some (System.FilePath.mk words)) none
+    checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope)) (some (System.FilePath.mk words)) none none
   | [root, envelope, "--presentation", presentation] =>
-    checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope)) none (some (System.FilePath.mk presentation))
-  | _ => throw (IO.userError "usage: CheckVerifierReadback.lean FIXTURE_DIRECTORY [ACL2_ENVELOPE [DEVICE_WORDS | --presentation PRESENTATION]]")
+    checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope)) none
+      (some (System.FilePath.mk presentation)) none
+  | [root, envelope, "--presentation", presentation, "--bbs", directory] =>
+    checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope)) none
+      (some (System.FilePath.mk presentation)) (some (System.FilePath.mk directory))
+  | _ => throw (IO.userError "usage: CheckVerifierReadback.lean FIXTURE_DIRECTORY [ACL2_ENVELOPE [DEVICE_WORDS | --presentation PRESENTATION [--bbs DIRECTORY]]]")
   checkControls
   checkBbsControls

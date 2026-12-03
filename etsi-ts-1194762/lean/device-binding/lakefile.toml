@@ -13,6 +13,10 @@ warningAsError = true
 name = "socket"
 path = "../socket"
 
+[[require]]
+name = "agm"
+path = "../agm"
+
 [[lean_lib]]
 name = "DeviceBinding"
 roots = ["DeviceBinding", "DeviceBinding.JointDevice", "DeviceBinding.ExecutableCompact", "DeviceBinding.SigningTarget"]

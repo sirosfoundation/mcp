@@ -389,6 +389,10 @@ def frameRequestContext (audience body : Octets) : Octets :=
   framedField "protocol" (ascii frameworkId) ++ framedField "audience" audience ++
   framedField "body" body
 
+/-- A.7.1.7 presentation header used by the BBS proof. -/
+def framePresentationHeader (nonce context : Octets) : Octets :=
+  framedLabel (frameworkPrefix ++ "presentation-header") ++ framedField "nv" nonce ++ framedField "ctx" context
+
 private def frameDeviceStatement (m : MessageFields) : Octets :=
   framedLabel (devicePrefix ++ "statement") ++ framedField "plugin" m.pluginId ++
   framedField "plugin_index" (frameUint 2 m.pluginIndex) ++
@@ -536,7 +540,7 @@ theorem readSelectedCredential_frame {k : Nat} {outer : EnvelopeReadback}
     readSelectedCredential k (frameEnvelope outer) = some ⟨outer.context, c⟩ := by
   simp [readSelectedCredential, houter, hentry, hinner]
 
-private def bbsApiId := ascii "BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_H2G_HM2S_S2S_"
+def bbsApiId : Octets := ascii "BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_H2G_HM2S_S2S_"
 
 /-- A.7.1.5 credential header formed independently from the issuer's encoded
     schema and its signed message count, for the A.5.2.1 SHA-256 suite. -/

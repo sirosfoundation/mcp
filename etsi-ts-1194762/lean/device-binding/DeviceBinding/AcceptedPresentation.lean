@@ -224,21 +224,66 @@ private def nonzeroBlsScalar (word : Octets) : Option BLSScalar :=
   let value := unsigned word
   if value = 0 ∨ value ≥ blsOrder then none else some (value : BLSScalar)
 
+/-- All point and scalar words of the selected A.6.2.4.6 proof. The
+    commitments' original encoding is also retained for the envelope check. -/
+structure BbsProofWords (undisclosed committed : Nat) where
+  firstPoints : Fin 3 → BlsG1
+  responses : Fin (3 + undisclosed) → BLSScalar
+  commitmentBytes : Octets
+  commitments : Fin committed → BlsG1
+  openingsAndChallenge : Fin (committed + 1) → BLSScalar
+
 /-- Read the selected A.6.2.4.6 proof at the dimensions determined by the
-    issuer's message count and the request's disclosed and committed positions.
-    All point and scalar words are canonical and the result is the original
-    ordered commitment bytes. -/
-def readBbsCommitmentBytes (schemaWidth disclosed committed : Nat) (proof : Octets) : Option Octets := do
+    issuer's message count and the request's disclosed and committed positions. -/
+def readBbsProofWords (schemaWidth disclosed committed : Nat) (proof : Octets) :
+    Option (BbsProofWords (schemaWidth - disclosed) committed) := do
   let undisclosed := schemaWidth - disclosed
   if disclosed > schemaWidth ∨ committed > undisclosed ∨ schemaWidth > 128 then none else
   let [count, first, responses, commitments, openings] ←
     wireBlocks [8, 144, 32 * (3 + undisclosed), 48 * committed, 32 * (committed + 1)] proof | none
   if unsigned count ≠ committed then none else
-  let _ ← readVector (fun word => readBlsG1 false (bytes word)) 48 3 first
-  let _ ← readVector nonzeroBlsScalar 32 (3 + undisclosed) responses
-  let _ ← readVector (fun word => readBlsG1 false (bytes word)) 48 committed commitments
-  let _ ← readVector nonzeroBlsScalar 32 (committed + 1) openings
-  pure commitments
+  let firstPoints ← readVector (fun word => readBlsG1 false (bytes word)) 48 3 first
+  let responseValues ← readVector nonzeroBlsScalar 32 (3 + undisclosed) responses
+  let commitmentPoints ← readVector (fun word => readBlsG1 false (bytes word)) 48 committed commitments
+  let openingValues ← readVector nonzeroBlsScalar 32 (committed + 1) openings
+  pure ⟨firstPoints, responseValues, commitments, commitmentPoints, openingValues⟩
+
+/-- The selected `D` words are preserved even after concrete group decoding. -/
+def readBbsCommitmentBytes (schemaWidth disclosed committed : Nat) (proof : Octets) : Option Octets :=
+  (readBbsProofWords schemaWidth disclosed committed proof).map BbsProofWords.commitmentBytes
+
+/-- The proof's first points, responses, commitments, opening responses and
+    challenge use those exact original blocks in their specified order. -/
+theorem readBbsProofWords_exact {schemaWidth disclosed committed : Nat} {proof : Octets}
+    {result : BbsProofWords (schemaWidth - disclosed) committed}
+    (h : readBbsProofWords schemaWidth disclosed committed proof = some result) :
+    let undisclosed := schemaWidth - disclosed
+    ∃ (count first responses openings : Octets),
+      unsigned count = committed ∧
+      wireBlocks [8, 144, 32 * (3 + undisclosed), 48 * committed, 32 * (committed + 1)]
+        proof = some [count, first, responses, result.commitmentBytes, openings] ∧
+      readVector (fun word => readBlsG1 false (bytes word)) 48 3 first = some result.firstPoints ∧
+      readVector nonzeroBlsScalar 32 (3 + undisclosed) responses = some result.responses ∧
+      readVector (fun word => readBlsG1 false (bytes word)) 48 committed result.commitmentBytes = some result.commitments ∧
+      readVector nonzeroBlsScalar 32 (committed + 1) openings = some result.openingsAndChallenge := by
+  unfold readBbsProofWords at h
+  dsimp only at h
+  split at h
+  · cases h
+  · obtain ⟨blocks, hBlocks, hNext⟩ := Option.bind_eq_some_iff.mp h
+    split at hNext
+    next count first responses d openings =>
+      split at hNext
+      · cases hNext
+      · rename_i hCount
+        obtain ⟨_, hFirst, hNext⟩ := Option.bind_eq_some_iff.mp hNext
+        obtain ⟨_, hResponses, hNext⟩ := Option.bind_eq_some_iff.mp hNext
+        obtain ⟨_, hPoints, hNext⟩ := Option.bind_eq_some_iff.mp hNext
+        obtain ⟨_, hOpenings, hResult⟩ := Option.bind_eq_some_iff.mp hNext
+        cases Option.some.inj hResult
+        exact ⟨count, first, responses, openings, not_ne_iff.mp hCount, hBlocks,
+          hFirst, hResponses, hPoints, hOpenings⟩
+    next => cases hNext
 
 /-- The selected commitments occupy precisely the original block between
     the message responses and the opening responses and challenge. -/
@@ -249,23 +294,9 @@ theorem readBbsCommitmentBytes_exact {schemaWidth disclosed committed : Nat} {pr
       wireBlocks [8, 144, 32 * (3 + (schemaWidth - disclosed)), 48 * committed, 32 * (committed + 1)]
         proof = some [count, first, responses, commitments, openings] ∧
       readVector (fun word => readBlsG1 false (bytes word)) 48 committed commitments = some points := by
-  unfold readBbsCommitmentBytes at h
-  dsimp only at h
-  split at h
-  · cases h
-  · obtain ⟨blocks, hBlocks, hNext⟩ := Option.bind_eq_some_iff.mp h
-    split at hNext
-    next count first responses d openings =>
-      split at hNext
-      · cases hNext
-      · rename_i hCount
-        obtain ⟨_, _, hNext⟩ := Option.bind_eq_some_iff.mp hNext
-        obtain ⟨_, _, hNext⟩ := Option.bind_eq_some_iff.mp hNext
-        obtain ⟨points, hPoints, hNext⟩ := Option.bind_eq_some_iff.mp hNext
-        obtain ⟨_, _, hResult⟩ := Option.bind_eq_some_iff.mp hNext
-        cases Option.some.inj hResult
-        exact ⟨count, first, responses, openings, points, not_ne_iff.mp hCount, hBlocks, hPoints⟩
-    next => cases hNext
+  obtain ⟨result, hResult, hBytes⟩ := Option.map_eq_some_iff.mp h
+  obtain ⟨count, first, responses, openings, hCount, hBlocks, _, _, hPoints, _⟩ := readBbsProofWords_exact hResult
+  exact ⟨count, first, responses, openings, result.commitments, hCount, hBytes ▸ hBlocks, hBytes ▸ hPoints⟩
 
 /-- Values obtained independently from the verifier request and selected
     issuer parameters. Both lists are in presentation order. -/

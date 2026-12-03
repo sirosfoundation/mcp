@@ -65,6 +65,9 @@ abbrev BlsG2 := blsTorsion blsG2Curve.Point
 instance : Module BLSScalar BlsG1 :=
   AddCommGroup.zmodModule fun point => Subtype.ext point.property
 
+instance : Module BLSScalar BlsG2 :=
+  AddCommGroup.zmodModule fun point => Subtype.ext point.property
+
 private def blsBaseRoot (x : BlsBase) : Option BlsBase :=
   let y : BlsBase := Nat.powMod x.val ((blsBasePrime + 1) / 4) blsBasePrime
   if y ^ 2 = x then some y else none

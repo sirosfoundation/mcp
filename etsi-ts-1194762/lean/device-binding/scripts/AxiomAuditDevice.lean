@@ -184,6 +184,10 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.checkConcreteEPH_iff
 #print axioms DeviceBinding.AcceptedTranscript.readAnnexPresentation_exact
 #print axioms DeviceBinding.AcceptedTranscript.readBbsCommitmentBytes_exact
+#print axioms DeviceBinding.AcceptedTranscript.readBbsProofWords_exact
+#print axioms DeviceBinding.AcceptedTranscript.readBbsVerifierInput_original
+#print axioms DeviceBinding.AcceptedTranscript.checkBbsVerifierInput_iff
+#print axioms DeviceBinding.AcceptedTranscript.checkRetainedBbs_iff
 #print axioms DeviceBinding.AcceptedTranscript.RetainedPresentationEPH.original
 #print axioms DeviceBinding.AcceptedTranscript.WirePorts.verifierReadsPresentation
 #print axioms DeviceBinding.AcceptedTranscript.readBindingTailPoints_provenance

@@ -119,8 +119,15 @@ before retaining the EPH proof. It checks every raw BBS proof word at the
 selected credential's expected dimensions and uses the original ordered
 commitment bytes. It compares the selected frame with the independently
 supplied request context, issuer key, schema, signed positions, and mapping
-of disclosed raw values to BLS scalars. Concrete BBS pairing verification and its
-link to scalar extraction enter through the verifier ports.
+of disclosed raw values to BLS scalars. `readBbsVerifierInput` supplies the
+original raw proof's typed first points and scalar responses, the disclosed
+values, and the original signed indices to `Agm.Bbs`. It constructs the
+domain and challenge payloads using the retained credential and the native
+`T1`, `T2` and commitment recomputations. `checkRetainedBbs_iff` identifies
+acceptance with the typed BBS checks at the selected issuer and the challenge
+hash at that exact payload. Hash-to-scalar and the concrete bilinear pairing
+enter through explicit primitive interfaces. The socket's scalar extraction
+port still supplies its own soundness property.
 
 The separate-oracle theorem addresses the root by a logical device key.
 Relating it to the wire input containing the inner message digest requires a

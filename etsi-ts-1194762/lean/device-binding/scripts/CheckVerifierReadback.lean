@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 import DeviceBinding.AcceptedWireAuthentication
+import DeviceBinding.AcceptedTomPoint
 
 open DeviceBinding DeviceBinding.AcceptedTranscript
 
@@ -29,7 +30,7 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
     throw (IO.userError "failed to construct fixture layout")
   let request : RegisteredRequest 8 8 11 :=
     ⟨0, 0, "device_key".toUTF8, deviceParamsBytes .sharedBit cfg, ⟨64, .inl rfl, by decide⟩, layout⟩
-  let some (statement, _, _) := retainEPH cfg request nonce (encoding 48) (encoding 33) message proof |
+  let some (statement, _, _) := retainEPH cfg request nonce (encoding 48) readTomCompressed message proof |
     throw (IO.userError "fixture did not produce the typed retained statement")
   let some fields := readMessageFields statement.val |
     throw (IO.userError "retained statement fields failed to parse")
@@ -63,7 +64,7 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
     committed (octets points)
   let canonicalEnvelope : EnvelopeReadback :=
     ⟨frameRequestContext (octets audience) (octets body), [frameCredential canonicalCredential]⟩
-  let some (produced, _, _) := retainAnnexEPH cfg request nonce (encoding 48) (encoding 33)
+  let some (produced, _, _) := retainAnnexEPH cfg request nonce (encoding 48) readTomCompressed
       canonicalEnvelope proof |
     throw (IO.userError "constructing the device signing input from verifier data failed")
   require (bytes canonicalEnvelope.context == ctx && produced.val == message)
@@ -82,6 +83,13 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
   IO.println "fixture scope check: accepted expected context and issuer_pk, rejected a one-byte change in either and rejected the absent credential selector"
   IO.println "fixture BBS inputs: independently encoded issuer schema reproduced the header; the canonical disclosure was recovered at signed index 2"
   IO.println "fixture producer: independent request bytes, issuer schema, disclosures, BBS commitments, nonce and EPH proof reproduced the exact retained message"
+  let originalTom := proof.extract 69 102
+  let badTag : ByteArray := ⟨originalTom.data.set! 0 4⟩
+  require ((readTomCompressed originalTom).isSome && (readTomCompressed badTag).isNone &&
+    (readTomCompressed (bytes (List.replicate 33 0))).isSome &&
+    (readTomCompressed (bytes (List.replicate 32 0))).isNone)
+    "Tom-256 point decoder failed the finite point, tag or identity control"
+  IO.println "fixture Tom-256: original compressed points decoded into the curve type; bad tag and short identity rejected"
 
 private def checkControls : IO Unit := do
   let c₀ : CredentialReadback := ⟨[1], [2], [3], ⟨11, [0,3], [4]⟩⟩

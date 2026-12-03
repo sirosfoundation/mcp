@@ -84,6 +84,11 @@ same retention code as the byte-input reader. When this producer supplies
 the wire port statement, `WirePorts.producedEnvelope` derives its
 canonical-envelope premise. `frameRequestContext` also constructs the outer
 context from the audience and encoded body of the public verifier request.
+`WirePorts.verifierReadsReframedCredential` derives exact envelope and
+selected-credential framing from any successful use of the existing wire
+reader. The Tom-256 wire decoder uses the concrete affine curve over its
+certified prime field. Successful decoding returns a point whose canonical
+compression reproduces the original bytes, including the identity case.
 
 The separate-oracle theorem addresses the root by a logical device key.
 Relating it to the wire input containing the inner message digest requires a

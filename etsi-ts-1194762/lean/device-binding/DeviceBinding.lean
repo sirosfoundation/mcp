@@ -74,6 +74,7 @@ import DeviceBinding.DerivedAuthentication
 import DeviceBinding.ConcreteChallengeProjection
 import DeviceBinding.AcceptedTranscriptSocket
 import DeviceBinding.AcceptedBindingTail
+import DeviceBinding.AcceptedTomPoint
 import DeviceBinding.AcceptedDigestAuthentication
 import DeviceBinding.AcceptedWireLiveAuthentication
 import DeviceBinding.LiveIssuerAuthentication

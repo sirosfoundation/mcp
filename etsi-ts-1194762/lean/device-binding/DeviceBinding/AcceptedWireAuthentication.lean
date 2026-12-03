@@ -149,6 +149,22 @@ theorem WirePorts.producedEnvelope (p : WirePorts I pg cfg request nonce g1 tom 
       frameEnvelope outer :=
   (retainAnnexEPH_envelope h).2
 
+/-- Even when a wire port receives the original message as bytes, its
+    successful reader determines the exact outer frame and selected entry. -/
+theorem WirePorts.verifierReadsReframedCredential (p : WirePorts I pg cfg request nonce g1 tom Out)
+    (o : Out) :
+    let v := p.retained.verifier
+    let env := octets (DeviceCanonicalCodecs.Stmt.decoded v.codec (v.device.statement o)).env
+    ∃ outer : EnvelopeReadback, ∃ selected : SelectedCredential, ∃ entry : Octets,
+      readSelectedCredential request.credentialIndex env = some selected ∧
+      readEnvelope env = some outer ∧ frameEnvelope outer = env ∧
+      outer.context = selected.context ∧ outer.credentials[request.credentialIndex]? = some entry ∧
+      readCredentialFields entry = some selected.credential ∧ frameCredential selected.credential = entry := by
+  obtain ⟨_, selected, _, hselected, _, _⟩ := p.verifierReadsCredential o
+  obtain ⟨outer, entry, hout, hctx, hentry, hcred⟩ := readSelectedCredential_origin hselected
+  exact ⟨outer, selected, entry, hselected, hout, readEnvelope_reframe hout,
+    hctx, hentry, hcred, readCredentialFields_reframe hcred⟩
+
 /-- When the Annex verifier's canonical envelope is the one retained by the
     wire port, read back its independently constructed header and the typed
     disclosures and issuer key used by the BBS port at the selected statement. -/

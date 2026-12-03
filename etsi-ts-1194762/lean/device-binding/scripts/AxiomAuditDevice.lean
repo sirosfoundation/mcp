@@ -143,6 +143,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.readCredentialFields_frame
 #print axioms DeviceBinding.AcceptedTranscript.readCredentialFields_frame_of_length
 #print axioms DeviceBinding.AcceptedTranscript.readEnvelope_frame
+#print axioms DeviceBinding.AcceptedTranscript.readCredentialFields_reframe
+#print axioms DeviceBinding.AcceptedTranscript.readEnvelope_reframe
 #print axioms DeviceBinding.AcceptedTranscript.readSelectedCredential_frame
 #print axioms DeviceBinding.AcceptedTranscript.readMessageFields_frame
 #print axioms DeviceBinding.AcceptedTranscript.readCredentialHeader_frame
@@ -159,6 +161,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.preNonceVerifier_socket_wired
 
 #print axioms DeviceBinding.AcceptedTranscript.readP256Compressed_sound
+#print axioms DeviceBinding.AcceptedTranscript.tomBasePrime_prime
+#print axioms DeviceBinding.AcceptedTranscript.readTomCompressed_sound
+#print axioms DeviceBinding.AcceptedTranscript.readTomCompressed_canonical
 #print axioms DeviceBinding.AcceptedTranscript.readBindingTailPoints_provenance
 #print axioms DeviceBinding.AcceptedTranscript.bindingCodec_first_readback
 #print axioms DeviceBinding.AcceptedTranscript.retainLogicalKey_exact
@@ -177,6 +182,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.WirePorts.credentialScope_readback
 #print axioms DeviceBinding.AcceptedTranscript.WirePorts.credentialScope_scalarWired
 #print axioms DeviceBinding.AcceptedTranscript.WirePorts.producedEnvelope
+#print axioms DeviceBinding.AcceptedTranscript.WirePorts.verifierReadsReframedCredential
 #print axioms DeviceBinding.AcceptedTranscript.WirePorts.verifierReadsBbsInputs
 #print axioms DeviceBinding.AcceptedTranscript.parsedWireSharedDeviceAuthentication
 #print axioms DeviceBinding.AcceptedTranscript.parsedWireLiveCredentialAuthentication

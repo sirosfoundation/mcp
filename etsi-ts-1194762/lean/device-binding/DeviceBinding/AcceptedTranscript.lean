@@ -211,7 +211,8 @@ theorem checkCredentialScope_spec {credential : Nat} {context issuerPk message :
     | none => simp [hselect]
     | some selected => simp [hselect]
 
-private def frameUint : Nat → Nat → Octets
+/-- Big-endian fixed-width digits. Values outside the width retain the low bytes. -/
+def frameUint : Nat → Nat → Octets
   | 0, _ => []
   | width + 1, n => frameUint width (n / 256) ++ [UInt8.ofNat n]
 
@@ -233,6 +234,25 @@ private theorem unsigned_frameUint (width n : Nat) (h : n < 256 ^ width) :
       change 256 * unsigned (frameUint width (n / 256)) + (UInt8.ofNat n).toNat = n
       rw [ih _ hdiv, hbyte]
       omega
+
+theorem frameUint_unsigned (word : Octets) :
+    frameUint word.length (unsigned word) = word := by
+  induction word using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton init b ih =>
+      have hb : b.toNat < 256 := UInt8.toNat_lt b
+      simp only [List.length_append, List.length_singleton, frameUint, unsigned,
+        List.foldl_append, List.foldl_cons, List.foldl_nil]
+      change frameUint init.length ((256 * unsigned init + b.toNat) / 256) ++
+        [UInt8.ofNat (256 * unsigned init + b.toNat)] = init ++ [b]
+      have hdiv : (256 * unsigned init + b.toNat) / 256 = unsigned init := by omega
+      have hbyte : UInt8.ofNat (256 * unsigned init + b.toNat) = b := by
+        apply UInt8.toNat_inj.mp
+        have hmod : (UInt8.ofNat (256 * unsigned init + b.toNat)).toNat =
+            (256 * unsigned init + b.toNat) % 256 := UInt8.toNat_ofNat
+        rw [hmod]
+        omega
+      rw [hdiv, ih, hbyte]
 
 private def framedLabel (name : String) : Octets :=
   frameUint 1 (ascii name).length ++ ascii name
@@ -286,6 +306,82 @@ private theorem fields_framed (name : String) (entries : List Octets)
       have hfirst := h first (List.mem_cons_self)
       have hrest := ih (fun entry he => h entry (List.mem_cons_of_mem _ he))
       simp [fields, field_framed name first _ hn hfirst, hrest]
+
+private theorem takeExactly_origin {width : Nat} {input value rest : Octets}
+    (h : takeExactly width input = some (value, rest)) :
+    value.length = width ∧ value ++ rest = input := by
+  unfold takeExactly at h
+  split at h
+  next hwidth =>
+    cases h
+    exact ⟨List.length_take_of_le hwidth, List.take_append_drop _ _⟩
+  next => cases h
+
+private theorem readWord_origin {width n : Nat} {input rest : Octets}
+    (h : readWord width input = some (n, rest)) : frameUint width n ++ rest = input := by
+  obtain ⟨⟨word, tail⟩, hsplit, hresult⟩ := Option.bind_eq_some_iff.mp h
+  cases Option.some.inj hresult
+  obtain ⟨hlen, hbytes⟩ := takeExactly_origin hsplit
+  rw [← hlen, frameUint_unsigned]
+  exact hbytes
+
+private theorem readVar_origin {width : Nat} {input value rest : Octets}
+    (h : readVar width input = some (value, rest)) :
+    frameUint width value.length ++ (value ++ rest) = input := by
+  obtain ⟨⟨n, tail⟩, hprefix, hrest⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨hlen, hbytes⟩ := takeExactly_origin hrest
+  rw [hlen, hbytes]
+  exact readWord_origin hprefix
+
+private theorem readLabel_origin {name : String} {input rest : Octets}
+    (h : readLabel name input = some rest) : framedLabel name ++ rest = input := by
+  obtain ⟨⟨label, tail⟩, hframed, hcheck⟩ := Option.bind_eq_some_iff.mp h
+  dsimp only at hcheck
+  split at hcheck
+  next heq =>
+    cases Option.some.inj hcheck
+    subst label
+    simpa [framedLabel, List.append_assoc] using readVar_origin hframed
+  next => cases hcheck
+
+private theorem field_origin {name : String} {input value rest : Octets}
+    (h : field name input = some (value, rest)) : framedField name value ++ rest = input := by
+  obtain ⟨tail, hname, hvalue⟩ := Option.bind_eq_some_iff.mp h
+  simp only [framedField, List.append_assoc, readVar_origin hvalue, readLabel_origin hname]
+
+private theorem lastField_origin {name : String} {input value : Octets}
+    (h : lastField name input = some value) : framedField name value = input := by
+  obtain ⟨⟨word, tail⟩, hfield, hrest⟩ := Option.bind_eq_some_iff.mp h
+  cases tail with
+  | nil =>
+      have heq : word = value := Option.some.inj hrest
+      subst word
+      simpa using field_origin hfield
+  | cons head tail => cases hrest
+
+private theorem fixedWord_origin {width n : Nat} {word : Octets}
+    (h : fixedWord width word = some n) : frameUint width n = word := by
+  unfold fixedWord at h
+  split at h
+  next hlen =>
+    cases Option.some.inj h
+    rw [← hlen, frameUint_unsigned]
+  next => cases h
+
+private theorem fields_origin {name : String} {count : Nat} {input : Octets} {entries : List Octets}
+    (h : fields name count input = some entries) :
+    entries.length = count ∧ entries.flatMap (framedField name) = input := by
+  induction count generalizing input entries with
+  | zero =>
+      cases input <;> simp [fields] at h
+      cases h
+      exact ⟨rfl, rfl⟩
+  | succ count ih =>
+      obtain ⟨⟨word, tail⟩, hfield, hrest⟩ := Option.bind_eq_some_iff.mp h
+      obtain ⟨more, htail, hentries⟩ := Option.bind_eq_some_iff.mp hrest
+      cases Option.some.inj hentries
+      obtain ⟨hlen, hbytes⟩ := ih htail
+      simp [hlen, hbytes, field_origin hfield]
 
 /-- A.7.1.7 request context from the verifier audience and encoded request body. -/
 def frameRequestContext (audience body : Octets) : Octets :=
@@ -393,6 +489,43 @@ theorem readEnvelope_frame (outer : EnvelopeReadback)
     field_framed "ctx" _ _ (by decide) hcontext,
     field_framed "n_credentials" _ _ (by decide) hcountWord, fixedWord_frameUint 1 _ hc,
     fields_framed "credential" _ (by decide) hentries]
+
+/-- Reframing a successfully decoded credential reproduces its exact octets. -/
+theorem readCredentialFields_reframe {input : Octets} {c : CredentialReadback}
+    (h : readCredentialFields input = some c) : frameCredential c = input := by
+  obtain ⟨_, hlabel, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨⟨_, _⟩, hpk, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨⟨_, _⟩, hheader, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨⟨_, _⟩, hwidth, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨_, hfixed, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨⟨_, _⟩, hdisclosed, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨⟨_, _⟩, hcommitted, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨_, hpoints, h⟩ := Option.bind_eq_some_iff.mp h
+  cases Option.some.inj h
+  simp [frameCredential, List.append_assoc, fixedWord_origin hfixed, lastField_origin hpoints,
+    field_origin hcommitted, field_origin hdisclosed, field_origin hwidth, field_origin hheader,
+    field_origin hpk, readLabel_origin hlabel]
+
+/-- Reframing a successfully decoded envelope reproduces its context, declared
+    count, and all credential frames in their original order. -/
+theorem readEnvelope_reframe {env : Octets} {outer : EnvelopeReadback}
+    (h : readEnvelope env = some outer) : frameEnvelope outer = env := by
+  obtain ⟨_, hlabel, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨⟨_, _⟩, hprotocol, h⟩ := Option.bind_eq_some_iff.mp h
+  dsimp only at h
+  split at h
+  · cases h
+  next hmatch =>
+    obtain ⟨⟨_, _⟩, hcontext, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨⟨_, _⟩, hcount, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨_, hfixed, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨_, hentries, h⟩ := Option.bind_eq_some_iff.mp h
+    cases Option.some.inj h
+    obtain ⟨hlen, hbytes⟩ := fields_origin hentries
+    change ¬ _ at hmatch
+    simp [frameEnvelope, List.append_assoc, hlen, fixedWord_origin hfixed, hbytes,
+      field_origin hcount, field_origin hcontext, ← not_ne_iff.mp hmatch, field_origin hprotocol,
+      readLabel_origin hlabel]
 
 /-- For any registered credential selector, the framed outer context and the
     issuer key, header, and disclosures of that entry are recovered together. -/

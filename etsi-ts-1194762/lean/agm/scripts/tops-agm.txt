@@ -176,3 +176,5 @@ Agm.Bbs.publicRawAlgRun_issuerBudget
 Agm.Bbs.coreSignPublicPresentation_rawWin
 Agm.Bbs.coreSignPublicPresentation_scalarLoss
 Agm.Bbs.publicRawAlgRun_split
+Agm.Bbs.forwardDenied_publicRawAlgRun
+Agm.Bbs.forwardDenied_issuerBudget

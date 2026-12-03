@@ -1,0 +1,386 @@
+-- Copyright (c) 2026 The SIROS Foundation
+-- SPDX-License-Identifier: Apache-2.0
+import DeviceBinding.SharedShaReplayExternal
+import DeviceBinding.SharedShaTargetOracle
+
+/-! # Candidate reduction to explicitly representative-level signing
+
+The endpoint signs a supplied P-256 representative. The client obtains that
+representative from its coherent raw SHA simulator and keeps the original
+message bytes for the device freshness test.
+-/
+
+namespace DeviceBinding.SharedShaReplay
+
+open OracleComp OracleSpec SharedShaXmd ENNReal
+
+set_option exponentiation.threshold 1024
+set_option maxRecDepth 3500
+set_option maxHeartbeats 1500000
+
+private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
+
+abbrev RepresentativeSigning := Signing.SigningSpec P256Scalar P256Scalar
+abbrev TargetRepresentative := TargetPort + (P256Scalar →ₒ Option (Signing.Signature P256Scalar))
+
+structure RepresentativeLogEntry where
+  message : ByteArray
+  representative : P256Scalar
+  signature : Signing.Signature P256Scalar
+
+abbrev RepresentativeTrace := List RepresentativeLogEntry
+
+def messageLog (trace : RepresentativeTrace) : SigningLog :=
+  trace.map fun entry => (entry.message, entry.signature)
+
+def representativeLog (trace : RepresentativeTrace) : Signing.Log P256Scalar P256Scalar :=
+  trace.map fun entry => (entry.representative, entry.signature)
+
+def recordRepresentative (trace : RepresentativeTrace) (message : ByteArray) (representative : P256Scalar)
+    (reply : Option (Signing.Signature P256Scalar)) : RepresentativeTrace :=
+  match reply with
+  | none => trace
+  | some signature => trace ++ [⟨message, representative, signature⟩]
+
+@[simp] theorem recorded_messageLog (trace : RepresentativeTrace) (message : ByteArray)
+    (representative : P256Scalar) (reply : Option (Signing.Signature P256Scalar)) :
+    messageLog (recordRepresentative trace message representative reply) =
+      (Signing.advanceLog (0, messageLog trace) message reply).2 := by
+  cases reply <;> simp [recordRepresentative, messageLog, Signing.advanceLog]
+
+@[simp] theorem recorded_representativeLog (trace : RepresentativeTrace) (message : ByteArray)
+    (representative : P256Scalar) (reply : Option (Signing.Signature P256Scalar)) :
+    representativeLog (recordRepresentative trace message representative reply) =
+      (Signing.advanceLog (0, representativeLog trace) representative reply).2 := by
+  cases reply <;> simp [recordRepresentative, representativeLog, Signing.advanceLog]
+
+private def liftTargetRepresentative {A : Type} (P : OracleComp TargetPort A) : OracleComp TargetRepresentative A :=
+  Signing.ReplayAuxiliary.embed P
+
+private noncomputable def representativeDigest (classify : B0Classifier) (key : ByteArray) (table : Cache) :
+    OracleComp TargetRepresentative (Option BindingDigest × Cache) :=
+  liftTargetRepresentative (targetClient classify (raw key) table)
+
+/-- Every message request reads its digest through the same simulator as a
+direct raw or XMD query. Only a successful digest lookup issues a request to
+the representative endpoint. The audit trace retains both keys at a success. -/
+noncomputable def targetRepresentativeClient {A : Type} (classify : B0Classifier)
+    (P : OracleComp PublicPhysical A) :
+    Cache → RepresentativeTrace → OracleComp TargetRepresentative (Option A × Cache × RepresentativeTrace) :=
+  OracleComp.recOn
+    (motive := fun _ => Cache → RepresentativeTrace → OracleComp TargetRepresentative
+      (Option A × Cache × RepresentativeTrace)) P
+    (fun out table trace => pure (some out, table, trace)) fun t _ resume table trace => match t with
+      | .inl (.inl n) => do
+          let coin ← TargetRepresentative.query (.inl (.inl n))
+          resume coin table trace
+      | .inl (.inr message) => do
+          let (value, table) ← representativeDigest classify message table
+          match value with
+          | none => pure (none, table, trace)
+          | some digest =>
+              let representative := InnerDigestSigning.p256Representative digest
+              let reply ← TargetRepresentative.query (.inr representative)
+              resume reply table (recordRepresentative trace message representative reply)
+      | .inr key => do
+          let (value, table) ← representativeDigest classify key table
+          match value with
+          | none => pure (none, table, trace)
+          | some digest => resume digest table trace
+
+theorem targetRepresentativeClient_sign {A : Type}
+    (classify : B0Classifier) (message : ByteArray)
+    (next : Option (Signing.Signature P256Scalar) → OracleComp PublicPhysical A)
+    (table : Cache) (trace : RepresentativeTrace) :
+    targetRepresentativeClient classify (PublicPhysical.query (.inl (.inr message)) >>= next) table trace =
+      (do
+        let (value, table) ← representativeDigest classify message table
+        match value with
+        | none => pure (none, table, trace)
+        | some digest =>
+            let representative := InnerDigestSigning.p256Representative digest
+            let reply ← TargetRepresentative.query (.inr representative)
+            targetRepresentativeClient classify (next reply) table
+              (recordRepresentative trace message representative reply)) := rfl
+
+structure RepresentativeLateResult where
+  candidate : Option (ByteArray × P256Scalar × Signing.Signature P256Scalar)
+  originalTrace : RepresentativeTrace
+  fullTrace : RepresentativeTrace
+  rawTable : Cache
+
+/-- Lower the actual original and replay callbacks through one representative
+endpoint. The first log snapshot precedes replay and the final candidate is
+scored using a fresh read of its digest through the same simulator. -/
+noncomputable def externalRepresentativeLate (shake : ByteArray → Prefix128) (client : ReplayClient)
+    (fallback : ByteArray) (Q : P256Point) (table : Cache) :
+    OracleComp TargetRepresentative RepresentativeLateResult := do
+  let (first, table, originalTrace) ← targetRepresentativeClient readAuthenticationB0
+    (lowerExternal shake (client.original Q)) table []
+  match first with
+  | none => pure ⟨none, originalTrace, originalTrace, table⟩
+  | some (target, state) =>
+    let (replay, table, fullTrace) ← targetRepresentativeClient readAuthenticationB0
+      (lowerExternal shake (client.replays Q state)) table originalTrace
+    match replay with
+    | none => pure ⟨none, originalTrace, fullTrace, table⟩
+    | some signature =>
+      let candidate := Signing.lateSignatureOutput fallback target signature
+      let (value, table) ← representativeDigest readAuthenticationB0 candidate.1 table
+      pure ⟨value.map (fun d => (candidate.1, InnerDigestSigning.p256Representative d, candidate.2)),
+        originalTrace, fullTrace, table⟩
+
+def resolveRepresentativeTargets (targets : TargetKey → Word48) :
+    QueryImpl TargetRepresentative (OracleComp RepresentativeSigning)
+  | .inl (.inl n) => RepresentativeSigning.query (.inl n)
+  | .inl (.inr key) => pure (targets key)
+  | .inr representative => RepresentativeSigning.query (.inr representative)
+
+/-- Give the external simulator a fixed target function and the standard
+representative signer. The signer's log is separate from the audit trace. -/
+noncomputable def runRepresentativeEndpoint {A : Type} (targets : TargetKey → Word48)
+    (secret : P256Scalar) (P : OracleComp TargetRepresentative A)
+    (log : Signing.Log P256Scalar P256Scalar) : ProbComp (A × Signing.Log P256Scalar P256Scalar) :=
+  (simulateQ (Signing.signingImpl p256XModOrder p256Generator id secret)
+    (simulateQ (resolveRepresentativeTargets targets) P)).run log
+
+private theorem runEndpoint_bind {A B : Type} (targets : TargetKey → Word48) (secret : P256Scalar)
+    (P : OracleComp TargetRepresentative A) (next : A → OracleComp TargetRepresentative B)
+    (log : Signing.Log P256Scalar P256Scalar) :
+    runRepresentativeEndpoint targets secret (P >>= next) log =
+      runRepresentativeEndpoint targets secret P log >>= fun z =>
+        runRepresentativeEndpoint targets secret (next z.1) z.2 := by
+  simp only [runRepresentativeEndpoint, simulateQ_bind, StateT.run_bind]
+
+private theorem runEndpoint_pure {A : Type} (targets : TargetKey → Word48) (secret : P256Scalar)
+    (out : A) (log : Signing.Log P256Scalar P256Scalar) :
+    runRepresentativeEndpoint targets secret (pure out) log = pure (out, log) := rfl
+
+private theorem runEndpoint_coin (targets : TargetKey → Word48) (secret : P256Scalar)
+    (n : Nat) (log : Signing.Log P256Scalar P256Scalar) :
+    runRepresentativeEndpoint targets secret (TargetRepresentative.query (.inl (.inl n))) log =
+      (fun coin => (coin, log)) <$> (unifSpec.query n : ProbComp (Fin (n + 1))) := by
+  simp only [runRepresentativeEndpoint, simulateQ_spec_query, resolveRepresentativeTargets]
+  exact Signing.signingCoins_run p256XModOrder p256Generator id secret n log
+
+private theorem runEndpoint_target (targets : TargetKey → Word48) (secret : P256Scalar)
+    (key : TargetKey) (log : Signing.Log P256Scalar P256Scalar) :
+    runRepresentativeEndpoint targets secret (TargetRepresentative.query (.inl (.inr key))) log =
+      pure (targets key, log) := rfl
+
+private theorem runEndpoint_sign (targets : TargetKey → Word48) (secret representative : P256Scalar)
+    (log : Signing.Log P256Scalar P256Scalar) :
+    runRepresentativeEndpoint targets secret (TargetRepresentative.query (.inr representative)) log =
+      (fun reply => (reply, (Signing.advanceLog (0, log) representative reply).2)) <$>
+        Signing.randomizedSign p256XModOrder p256Generator secret representative := by
+  simp only [runRepresentativeEndpoint, simulateQ_spec_query, resolveRepresentativeTargets]
+  exact Signing.signingRequest_run p256XModOrder p256Generator id secret representative log
+
+private theorem runEndpoint_liftTarget {A : Type} (targets : TargetKey → Word48) (secret : P256Scalar)
+    (P : OracleComp TargetPort A) (log : Signing.Log P256Scalar P256Scalar) :
+    runRepresentativeEndpoint targets secret (liftTargetRepresentative P) log =
+      (fun out => (out, log)) <$> simulateQ (Signing.Table.fixed targets) P := by
+  induction P using OracleComp.inductionOn with
+  | pure out => simp [liftTargetRepresentative, Signing.ReplayAuxiliary.embed, runEndpoint_pure]
+  | query_bind t next ih =>
+      simp only [liftTargetRepresentative, Signing.ReplayAuxiliary.embed, simulateQ_bind,
+        simulateQ_spec_query] at ih ⊢
+      rw [runEndpoint_bind]
+      cases t with
+      | inl n =>
+          rw [runEndpoint_coin targets secret n log]
+          simp only [Signing.Table.fixed, bind_map_left, map_bind]
+          exact bind_congr ih
+      | inr key =>
+          rw [runEndpoint_target targets secret key log]
+          simp only [Signing.Table.fixed, pure_bind]
+          exact ih (targets key)
+
+private theorem runEndpoint_digest_log (classify : B0Classifier) (targets : TargetKey → Word48)
+    (secret : P256Scalar) (key : ByteArray) (table : Cache) (log : Signing.Log P256Scalar P256Scalar)
+    (z : (Option BindingDigest × Cache) × Signing.Log P256Scalar P256Scalar)
+    (hz : z ∈ support (runRepresentativeEndpoint targets secret (representativeDigest classify key table) log)) :
+    z.2 = log := by
+  rw [representativeDigest, runEndpoint_liftTarget, support_map] at hz
+  obtain ⟨_, _, rfl⟩ := hz
+  rfl
+
+/-- Every successful entry in the audit corresponds to the same entry in the
+standard endpoint log, in the same order. Refusal or abort adds no entry. -/
+theorem targetRepresentativeClient_log {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
+    (secret : P256Scalar) (P : OracleComp PublicPhysical A) (table : Cache) (trace : RepresentativeTrace)
+    (z : (Option A × Cache × RepresentativeTrace) × Signing.Log P256Scalar P256Scalar)
+    (hz : z ∈ support (runRepresentativeEndpoint targets secret
+      (targetRepresentativeClient classify P table trace) (representativeLog trace))) :
+    z.2 = representativeLog z.1.2.2 := by
+  induction P using OracleComp.inductionOn generalizing table trace z with
+  | pure out =>
+      change z ∈ support (runRepresentativeEndpoint targets secret (pure (some out, table, trace))
+        (representativeLog trace)) at hz
+      rw [runEndpoint_pure, support_pure, Set.mem_singleton_iff] at hz
+      subst z
+      rfl
+  | query_bind t next ih =>
+      rcases t with (n | message) | key
+      · change z ∈ support (runRepresentativeEndpoint targets secret
+          ((TargetRepresentative.query (.inl (.inl n)) : OracleComp TargetRepresentative _) >>= fun coin =>
+            targetRepresentativeClient classify (next coin) table trace) (representativeLog trace)) at hz
+        rw [runEndpoint_bind, runEndpoint_coin, bind_map_left, mem_support_bind_iff] at hz
+        obtain ⟨coin, _, hz⟩ := hz
+        exact ih coin table trace z hz
+      · rw [targetRepresentativeClient_sign, runEndpoint_bind, mem_support_bind_iff] at hz
+        obtain ⟨⟨⟨value, nextTable⟩, log⟩, hr, hz⟩ := hz
+        have he : log = representativeLog trace := runEndpoint_digest_log _ _ _ _ _ _ _ hr
+        subst log
+        cases value with
+        | none =>
+            simp only [runEndpoint_pure, support_pure, Set.mem_singleton_iff] at hz
+            subst z
+            rfl
+        | some digest =>
+            simp only [runEndpoint_bind, runEndpoint_sign, bind_map_left, mem_support_bind_iff] at hz
+            obtain ⟨reply, _, hz⟩ := hz
+            rw [← recorded_representativeLog trace message] at hz
+            exact ih reply nextTable _ z hz
+      · change z ∈ support (runRepresentativeEndpoint targets secret (do
+          let (value, table) ← representativeDigest classify key table
+          match value with
+          | none => pure (none, table, trace)
+          | some digest => targetRepresentativeClient classify (next digest) table trace)
+          (representativeLog trace)) at hz
+        rw [runEndpoint_bind, mem_support_bind_iff] at hz
+        obtain ⟨⟨⟨value, nextTable⟩, log⟩, hr, hz⟩ := hz
+        have he : log = representativeLog trace := runEndpoint_digest_log _ _ _ _ _ _ _ hr
+        subst log
+        cases value with
+        | none =>
+            simp only [runEndpoint_pure, support_pure, Set.mem_singleton_iff] at hz
+            subst z
+            rfl
+        | some digest => exact ih digest nextTable trace z hz
+
+/-- The complete late client appends exactly the representative endpoint's
+original and replay responses. The final candidate SHA lookup is sign-free. -/
+theorem externalRepresentativeLate_log (targets : TargetKey → Word48) (secret : P256Scalar)
+    (shake : ByteArray → Prefix128) (client : ReplayClient) (fallback : ByteArray) (Q : P256Point)
+    (table : Cache) (z : RepresentativeLateResult × Signing.Log P256Scalar P256Scalar)
+    (hz : z ∈ support (runRepresentativeEndpoint targets secret
+      (externalRepresentativeLate shake client fallback Q table) [])) :
+    z.2 = representativeLog z.1.fullTrace := by
+  rw [externalRepresentativeLate, runEndpoint_bind, mem_support_bind_iff] at hz
+  obtain ⟨⟨⟨first, table, originalTrace⟩, originalLog⟩, hf, hz⟩ := hz
+  have ho : originalLog = representativeLog originalTrace :=
+    targetRepresentativeClient_log _ _ _ _ _ [] _ hf
+  subst originalLog
+  cases first with
+  | none =>
+      simp only [runEndpoint_pure, support_pure, Set.mem_singleton_iff] at hz
+      subst z
+      rfl
+  | some original =>
+      obtain ⟨target, state⟩ := original
+      simp only [runEndpoint_bind, mem_support_bind_iff] at hz
+      obtain ⟨⟨⟨replay, table', fullTrace⟩, fullLog⟩, hr, hz⟩ := hz
+      have he : fullLog = representativeLog fullTrace := targetRepresentativeClient_log _ _ _ _ _ _ _ hr
+      subst fullLog
+      cases replay with
+      | none =>
+          simp only [runEndpoint_pure, support_pure, Set.mem_singleton_iff] at hz
+          subst z
+          rfl
+      | some signature =>
+          simp only [runEndpoint_bind, mem_support_bind_iff] at hz
+          obtain ⟨⟨⟨value, finalTable⟩, finalLog⟩, hd, hz⟩ := hz
+          have hf : finalLog = representativeLog fullTrace := runEndpoint_digest_log _ _ _ _ _ _ _ hd
+          subst finalLog
+          simp only [runEndpoint_pure, support_pure, Set.mem_singleton_iff] at hz
+          subst z
+          rfl
+
+private def representativeCandidate (out : RepresentativeLateResult) :
+    P256Scalar × Signing.Signature P256Scalar :=
+  (out.candidate.map Prod.snd).getD (0, (0, 0))
+
+/-- The candidate forgery adversary for the representative-signing endpoint.
+It outputs the actual simulator representative and the recovered signature. -/
+noncomputable def fixedTargetRepresentativeAdversary (targets : TargetKey → Word48) (shake : ByteArray → Prefix128)
+    (client : ReplayClient) (fallback : ByteArray) (table : Cache) (Q : P256Point) :
+    OracleComp RepresentativeSigning (P256Scalar × Signing.Signature P256Scalar) :=
+  representativeCandidate <$>
+    simulateQ (resolveRepresentativeTargets targets) (externalRepresentativeLate shake client fallback Q table)
+
+/-- The distinct-message alias event required to transfer freshness. It only
+flags an entry having the same representative and a signature equivalent to
+the candidate signature, since other representative matches do not matter
+for strong freshness. -/
+def RepresentativeAlias (trace : RepresentativeTrace) (message : ByteArray)
+    (representative : P256Scalar) (signature : Signing.Signature P256Scalar) : Prop :=
+  ∃ entry ∈ trace, entry.message ≠ message ∧
+    entry.representative = representative ∧ Signing.UpToSign entry.signature signature
+
+theorem representativeFresh_of_messageFresh (trace : RepresentativeTrace) (message : ByteArray)
+    (representative : P256Scalar) (signature : Signing.Signature P256Scalar)
+    (fresh : Signing.Fresh (messageLog trace) message signature)
+    (noAlias : ¬ RepresentativeAlias trace message representative signature) :
+    Signing.Fresh (representativeLog trace) representative signature := by
+  rintro ⟨entry, hm, he, hs⟩
+  obtain ⟨earlier, hEarlier, rfl⟩ := List.mem_map.mp hm
+  by_cases same : earlier.message = message
+  · exact fresh ⟨(earlier.message, earlier.signature), List.mem_map.mpr ⟨earlier, hEarlier, rfl⟩, same, hs⟩
+  · exact noAlias ⟨earlier, hEarlier, same, he, hs⟩
+
+theorem representativeStrongWin_of_messageWin (Q : P256Point) (trace : RepresentativeTrace)
+    (message : ByteArray) (representative : P256Scalar) (signature : Signing.Signature P256Scalar)
+    (win : Signing.StrongWin p256XModOrder p256Generator Q (fun _ => representative)
+      (messageLog trace) message signature)
+    (noAlias : ¬ RepresentativeAlias trace message representative signature) :
+    Signing.StrongWin p256XModOrder p256Generator Q id (representativeLog trace) representative signature :=
+  ⟨win.1, representativeFresh_of_messageFresh trace message representative signature win.2 noAlias⟩
+
+/-- Byte-level strong scoring on the same extracted representative, prior to
+transporting the freshness comparison to the representative oracle. -/
+def representativeLateByteWin (Q : P256Point) (out : RepresentativeLateResult) : Prop :=
+  ∃ message representative signature, out.candidate = some (message, representative, signature) ∧
+    Signing.StrongWin p256XModOrder p256Generator Q (fun _ => representative)
+      (messageLog out.fullTrace) message signature
+
+def representativeLateAlias (out : RepresentativeLateResult) : Prop :=
+  ∃ message representative signature, out.candidate = some (message, representative, signature) ∧
+    RepresentativeAlias out.fullTrace message representative signature
+
+/-- Candidate strong-signing reduction with all forwarded original and replay
+calls charged to the representative signer's real log. The additive event
+states exactly the message-to-representative freshness loss for the observed
+candidate. This experiment's signing endpoint takes representatives. -/
+theorem externalRepresentativeLate_messageWin_le_strong_plus_alias
+    (targets : TargetKey → Word48) (secret : P256Scalar) (shake : ByteArray → Prefix128)
+    (client : ReplayClient) (fallback : ByteArray) (table : Cache) :
+    let Q := secret • p256Generator
+    let run := runRepresentativeEndpoint targets secret
+      (externalRepresentativeLate shake client fallback Q table) []
+    let strong := (simulateQ (Signing.signingImpl p256XModOrder p256Generator id secret)
+      (fixedTargetRepresentativeAdversary targets shake client fallback table Q)).run []
+    Pr{let z ← run}[representativeLateByteWin Q z.1] ≤
+      Pr{let z ← strong}[Signing.StrongWin p256XModOrder p256Generator Q id z.2 z.1.1 z.1.2] +
+        Pr{let z ← run}[representativeLateAlias z.1] := by
+  intro Q run strong
+  have policy : strong = (fun z => (representativeCandidate z.1, z.2)) <$> run := by
+    simp only [strong, run, fixedTargetRepresentativeAdversary, runRepresentativeEndpoint,
+      simulateQ_map, StateT.run_map]
+  rw [policy, prEvent_map]
+  let endpointWin := fun (z : RepresentativeLateResult × Signing.Log P256Scalar P256Scalar) =>
+    Signing.StrongWin p256XModOrder p256Generator Q id z.2
+      (representativeCandidate z.1).1 (representativeCandidate z.1).2
+  have hcover : ∀ z ∈ support run, representativeLateByteWin Q z.1 →
+      endpointWin z ∨ representativeLateAlias z.1 := by
+    intro z hz hwin
+    obtain ⟨msg, representative, signature, candidate, hwin⟩ := hwin
+    by_cases hAlias : RepresentativeAlias z.1.fullTrace msg representative signature
+    · exact Or.inr ⟨msg, representative, signature, candidate, hAlias⟩
+    · have hlog := externalRepresentativeLate_log targets secret shake client fallback Q table z hz
+      refine Or.inl ?_
+      simpa only [endpointWin, representativeCandidate, candidate, hlog, Option.map_some, Option.getD_some] using
+        representativeStrongWin_of_messageWin Q z.1.fullTrace msg representative signature hwin hAlias
+  exact (prEvent_mono_of_support run _ _ hcover).trans (prEvent_or_le run _ _)
+
+end DeviceBinding.SharedShaReplay

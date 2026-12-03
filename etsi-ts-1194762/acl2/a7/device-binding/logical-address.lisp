@@ -276,14 +276,18 @@
                                        '(ep-device-message a7-fail-in a7-field-values
                                          mm-failp member-equal (:executable-counterpart mm-ascii)))))))
 
-;; Successful framing suffices for T readback. Tr's normalization only
-;; affects improper lists, and the proof parser supplies T as a proper list.
-(defthm ep-decode-logical-message-reads-t
+;; Successful framing suffices to read all public scope fields from the actual
+;; verifier message, including the complete envelope and the request nonce.
+(defthm ep-decode-logical-message-reads-fields
   (let* ((t-oct (ep-pr-t-oct pr))
          (msg (ep-device-message-from-proof ec view params pr)))
     (implies (not (mm-failp msg))
-             (equal (nth 5 (ep-decode-logical-message msg))
-                    (true-list-fix t-oct))))
+             (equal (ep-decode-logical-message msg)
+                    (list *a7-plugin-id-device-binding* (a7-u16 (a7-ec-plugin-index ec))
+                          (true-list-fix (a7-attr-name (a7-cv-attribute view)))
+                          (true-list-fix params) (true-list-fix (a7-ec-env ec))
+                          (true-list-fix t-oct) (true-list-fix (a7-ec-nonce ec))
+                          (true-list-fix (ep-pr-nh pr))))))
   :rule-classes nil
   :hints (("Goal"
            :use ((:instance ep-message-requires-statement
@@ -299,4 +303,14 @@
                                                        params (ep-pr-t-oct pr)))
                             (nonce (a7-ec-nonce ec)) (nh (ep-pr-nh pr))))
            :in-theory (union-theories (theory 'ground-zero)
-                                      '(ep-device-message-from-proof nth nth-0-cons nth-add1)))))
+                                      '(ep-device-message-from-proof binary-append)))))
+
+(defthm ep-decode-logical-message-reads-t
+  (let* ((t-oct (ep-pr-t-oct pr))
+         (msg (ep-device-message-from-proof ec view params pr)))
+    (implies (not (mm-failp msg))
+             (equal (nth 5 (ep-decode-logical-message msg))
+                    (true-list-fix t-oct))))
+  :rule-classes nil
+  :hints (("Goal" :use ep-decode-logical-message-reads-fields
+           :in-theory (union-theories (theory 'ground-zero) '(nth nth-0-cons nth-add1)))))

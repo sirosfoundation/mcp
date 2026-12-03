@@ -238,24 +238,23 @@
 ;; ---------------------------------------------------------------------------------------------
 ;; The steps of (f)
 
-(local
- (defthm ev-verifier-statements-parts
-   (implies (not (mm-failp (a7-verifier-statements iss req parsed)))
-            (let ((cs (a7-verifier-cstmts 0 iss (nth 0 parsed) req))
-                  (ctx (a7-request-context req)))
-              (and (not (mm-failp cs))
-                   (not (mm-failp ctx))
-                   (not (mm-failp (a7-envelope-statement ctx cs)))
-                   (not (eq (a7-verifier-views (a7-req-plugins req) iss (nth 0 parsed) req)
-                            :invalid))
-                   (equal (nth 0 (a7-verifier-statements iss req parsed))
-                          (a7-envelope-statement ctx cs))
-                   (equal (nth 1 (a7-verifier-statements iss req parsed))
-                          (a7-verifier-views (a7-req-plugins req) iss (nth 0 parsed) req)))))
-   :rule-classes nil
-   :hints (("Goal" :in-theory (disable a7-verifier-cstmts a7-request-context
-                                       a7-envelope-statement a7-verifier-views
-                                       ev-env-is-tr ev-request-context-is-tr a7-tr)))))
+(defthm ev-verifier-statements-parts
+  (implies (not (mm-failp (a7-verifier-statements iss req parsed)))
+           (let ((cs (a7-verifier-cstmts 0 iss (nth 0 parsed) req))
+                 (ctx (a7-request-context req)))
+             (and (not (mm-failp cs))
+                  (not (mm-failp ctx))
+                  (not (mm-failp (a7-envelope-statement ctx cs)))
+                  (not (eq (a7-verifier-views (a7-req-plugins req) iss (nth 0 parsed) req)
+                           :invalid))
+                  (equal (nth 0 (a7-verifier-statements iss req parsed))
+                         (a7-envelope-statement ctx cs))
+                  (equal (nth 1 (a7-verifier-statements iss req parsed))
+                         (a7-verifier-views (a7-req-plugins req) iss (nth 0 parsed) req)))))
+  :rule-classes nil
+  :hints (("Goal" :in-theory (disable a7-verifier-cstmts a7-request-context
+                                      a7-envelope-statement a7-verifier-views
+                                      ev-env-is-tr ev-request-context-is-tr a7-tr))))
 
 (local
  (defthm ev-true-listp-of-request-context

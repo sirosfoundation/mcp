@@ -430,29 +430,28 @@
 
 ;; The BBS loop of verify_presentation, from K: entry i of its result is credential (k + i)'s
 ;; disclosed pairs, and its BBS proof was accepted.
-(local
- (defthm sock-verify-bbs-proofs-nth
-   (implies (and (not (mm-failp (a7-verify-bbs-proofs k iss pcs request ph)))
-                 (natp k) (natp i) (< i (len iss)))
-            (and (equal (nth i (a7-verify-bbs-proofs k iss pcs request ph))
-                        (a7-pairs (a7-creq-disclose (nth (+ k i) (a7-req-credentials request)))
-                                  (a7-pc-disclosed (nth i pcs))))
-                 (equal (cd7-proof-verify (a7-ip-pk (nth i iss)) (a7-pc-bbs-proof (nth i pcs))
-                                          (a7-credential-header (nth i iss)) ph
-                                          (a7-pc-disclosed (nth i pcs))
-                                          (a7-pc-commitments (nth i pcs))
-                                          (a7-schema-message-types (a7-ip-schema (nth i iss)))
-                                          (a7-disclosure-states request (+ k i)
-                                                                (a7-ip-schema (nth i iss))))
-                        :valid)))
-   :rule-classes nil
-   :hints (("Goal" :induct (sock-bbs-ind i k iss pcs)
-            :expand ((a7-verify-bbs-proofs k iss pcs request ph))
-            :in-theory (e/d (a7-verify-bbs-proofs)
-                            (cd7-proof-verify a7-credential-header a7-disclosure-states
-                             a7-pairs a7-schema-message-types a7-creq-disclose
-                             a7-req-credentials a7-pc-disclosed a7-pc-bbs-proof
-                             a7-pc-commitments a7-ip-pk a7-ip-schema))))))
+(defthm sock-verify-bbs-proofs-nth
+  (implies (and (not (mm-failp (a7-verify-bbs-proofs k iss pcs request ph)))
+                (natp k) (natp i) (< i (len iss)))
+           (and (equal (nth i (a7-verify-bbs-proofs k iss pcs request ph))
+                       (a7-pairs (a7-creq-disclose (nth (+ k i) (a7-req-credentials request)))
+                                 (a7-pc-disclosed (nth i pcs))))
+                (equal (cd7-proof-verify (a7-ip-pk (nth i iss)) (a7-pc-bbs-proof (nth i pcs))
+                                         (a7-credential-header (nth i iss)) ph
+                                         (a7-pc-disclosed (nth i pcs))
+                                         (a7-pc-commitments (nth i pcs))
+                                         (a7-schema-message-types (a7-ip-schema (nth i iss)))
+                                         (a7-disclosure-states request (+ k i)
+                                                               (a7-ip-schema (nth i iss))))
+                       :valid)))
+  :rule-classes nil
+  :hints (("Goal" :induct (sock-bbs-ind i k iss pcs)
+           :expand ((a7-verify-bbs-proofs k iss pcs request ph))
+           :in-theory (e/d (a7-verify-bbs-proofs)
+                           (cd7-proof-verify a7-credential-header a7-disclosure-states
+                            a7-pairs a7-schema-message-types a7-creq-disclose
+                            a7-req-credentials a7-pc-disclosed a7-pc-bbs-proof
+                            a7-pc-commitments a7-ip-pk a7-ip-schema)))))
 
 (local
  (defthm sock-verify-presentation-parts

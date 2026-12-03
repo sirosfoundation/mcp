@@ -108,7 +108,10 @@ EPH proof. `WirePorts.verifierReadsConcreteEnvelope` ties those inputs to
 the actual commitment projection when the wire port uses the produced
 statement and proof. `concreteScopedWireLiveCredentialAuthentication`
 instantiates the live bound with both concrete point readers and the
-registered Tom-256 generators. Concrete BBS pairing verification and its
+registered Tom-256 generators. `checkConcreteEPH` runs the existing native
+verifier equations on those retained inputs with supplied hash and challenge
+replies, and `checkConcreteEPH_iff` identifies that result with the typed
+verifier's check. Concrete BBS pairing verification and its
 link to scalar extraction enter through the verifier ports.
 
 The separate-oracle theorem addresses the root by a logical device key.

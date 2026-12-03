@@ -177,6 +177,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.retainConcreteAnnexEnvelope_original
 #print axioms DeviceBinding.AcceptedTranscript.WirePorts.verifierReadsConcreteEnvelope
 #print axioms DeviceBinding.AcceptedTranscript.concreteScopedWireLiveCredentialAuthentication
+#print axioms DeviceBinding.AcceptedTranscript.checkConcreteEPH_iff
 #print axioms DeviceBinding.AcceptedTranscript.readBindingTailPoints_provenance
 #print axioms DeviceBinding.AcceptedTranscript.bindingCodec_first_readback
 #print axioms DeviceBinding.AcceptedTranscript.retainLogicalKey_exact

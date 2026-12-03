@@ -1,14 +1,48 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 
-import DeviceBinding.AcceptedConcreteWire
+import DeviceBinding.AcceptedConcreteDeviceCheck
 
-open DeviceBinding DeviceBinding.AcceptedTranscript
+open DeviceBinding DeviceBinding.AcceptedTranscript Socket
+
+set_option exponentiation.threshold 1024
 
 private def require (condition : Bool) (message : String) : IO Unit :=
   unless condition do throw (IO.userError message)
 
-private def checkFixture (root : System.FilePath) (acl2Envelope : Option System.FilePath) : IO Unit := do
+private def fixtureConfig : TransferConfig := ⟨64, 1, 128, 16⟩
+
+private def checkDeviceEquations (input : System.FilePath) (request : RegisteredRequest 8 8 11)
+    (nonce message proof : ByteArray) (envelope : Octets)
+    (retained : (outer : EnvelopeReadback) × ConcreteRetainedEPH fixtureConfig request nonce outer) : IO Unit := do
+  -- Fixture input order is message SHA-256, binding SHA-256, transfer prefixes,
+  -- on-curve and link XMD words, SHAKE round bits, and the two BLS generators.
+  let words ← IO.FS.readBinFile input
+  require (words.size == 400) "unexpected fixture hash, challenge and generator byte length"
+  let word (start width : Nat) := unsigned (octets (words.extract start (start + width)))
+  let messageHash := fun value => if value == message then (word 0 32 : P256Scalar) else 0
+  let answer : DeviceAnswer .sharedBit 8 1 128 :=
+    ⟨Fin.ofNat _ (word 32 32), ⟨fun j _ => Fin.ofNat _ (word (64 + 16 * j.val) 16),
+      Fin.ofNat _ (word 192 48), Fin.ofNat _ (word 240 48),
+      fun round => words.data[288 + round.val / 8]!.toNat.testBit (round.val % 8), ()⟩⟩
+  let some y₀ := readBlsG1 false (words.extract 304 352) |
+    throw (IO.userError "first fixture BLS commitment generator failed to decode")
+  let some y₁ := readBlsG1 false (words.extract 352 400) |
+    throw (IO.userError "second fixture BLS commitment generator failed to decode")
+  let pg : PedGens BlsG1 := ⟨y₀, y₁⟩
+  require (checkConcreteEPH messageHash pg answer retained.2.statement retained.2.wire)
+    "original fixture did not pass the concrete Lean device equations"
+  -- The last byte of the first transfer integer is a response, outside the binding hash.
+  let responseOffset := 4 + 32 + 33 + 33 * 8 + 81 + 26 - 1
+  let altered : ByteArray := ⟨proof.data.modify responseOffset (· ^^^ 1)⟩
+  let some bad := retainConcreteAnnexEnvelope fixtureConfig request nonce envelope altered |
+    throw (IO.userError "one-bit response control failed the structural reader before checking equations")
+  require (bad.2.statement.val == message &&
+    !(checkConcreteEPH messageHash pg answer bad.2.statement bad.2.wire))
+    "a one-bit transfer response change passed the concrete Lean device equations"
+  IO.println "fixture equations: original EPH proof passed all concrete Lean checks; a structurally valid one-bit transfer response change failed"
+
+private def checkFixture (root : System.FilePath) (acl2Envelope deviceWords : Option System.FilePath) : IO Unit := do
   let message ← IO.FS.readBinFile (root / "device-message.bin")
   let nonce ← IO.FS.readBinFile (root / "nonce.bin")
   let proof ← IO.FS.readBinFile (root / "device-proof.bin")
@@ -20,7 +54,7 @@ private def checkFixture (root : System.FilePath) (acl2Envelope : Option System.
   let header ← IO.FS.readBinFile (root / "credential-header.bin")
   let disclosed ← IO.FS.readBinFile (root / "credential-disclosed.bin")
   let points ← IO.FS.readBinFile (root / "device-commitments.bin")
-  let cfg : TransferConfig := ⟨64, 1, 128, 16⟩
+  let cfg := fixtureConfig
   let signed (j : Fin 8) : Fin 11 := ⟨j.val + 3, by omega⟩
   let some layout := requestLayout signed signed |
     throw (IO.userError "failed to construct fixture layout")
@@ -78,6 +112,7 @@ private def checkFixture (root : System.FilePath) (acl2Envelope : Option System.
     IO.println "cross-verifier fixture: ACL2-reconstructed envelope bytes produced the exact original Lean retained statement and EPH proof"
   else
     IO.println "fixture serialized envelope: original bytes and EPH proof read back exactly; trailing bytes rejected"
+  if let some path := deviceWords then checkDeviceEquations path request nonce message proof env framed
   let badIssuer := { canonicalCredential with issuerPk := 192 :: List.replicate 95 0 }
   let badEnvelope := { canonicalEnvelope with credentials := [frameCredential badIssuer] }
   require ((retainAnnexEPH cfg request nonce (readBlsG1 true) readTomCompressed badEnvelope proof).isSome &&
@@ -167,8 +202,10 @@ private def checkBbsControls : IO Unit := do
 
 def main (args : List String) : IO Unit := do
   match args with
-  | [root] => checkFixture (System.FilePath.mk root) none
-  | [root, envelope] => checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope))
-  | _ => throw (IO.userError "usage: CheckVerifierReadback.lean FIXTURE_BINARY_DIRECTORY [ACL2_ENVELOPE]")
+  | [root] => checkFixture (System.FilePath.mk root) none none
+  | [root, envelope] => checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope)) none
+  | [root, envelope, words] =>
+    checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope)) (some (System.FilePath.mk words))
+  | _ => throw (IO.userError "usage: CheckVerifierReadback.lean FIXTURE_DIRECTORY [ACL2_ENVELOPE [DEVICE_WORDS]]")
   checkControls
   checkBbsControls

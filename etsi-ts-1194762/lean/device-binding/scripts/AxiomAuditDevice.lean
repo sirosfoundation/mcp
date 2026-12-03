@@ -245,3 +245,10 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.SigningRead.byteForger_signBudget
 #print axioms DeviceBinding.SharedShaReplay.ProtectedMessages.liveSigner_sharedSHA
 #print axioms DeviceBinding.SharedShaReplay.ProtectedMessages.programTarget_preserves
+#print axioms DeviceBinding.SharedShaReplay.PublicSigning.fixed_eq
+#print axioms DeviceBinding.SharedShaReplay.PublicSigning.trial_eq_fixed_mixture
+#print axioms DeviceBinding.SharedShaReplay.PublicSigning.randomKey_recovered_le_byteTrial
+#print axioms DeviceBinding.SharedShaReplay.ProtectedMessages.liveSigner_protected_fresh
+#print axioms DeviceBinding.SharedShaReplay.ProtectedMessages.liveSigner_protected_readback
+#print axioms DeviceBinding.SharedShaReplay.ProtectedMessages.programTarget_overlay
+#print axioms DeviceBinding.SharedShaReplay.ProtectedMessages.unrestrictedSigner_outside_iff

@@ -73,6 +73,26 @@ private theorem target_query_bind {A : Type} (classify : B0Classifier)
       | none => pure (none, z.2)
       | some v => targetClient classify (next v) z.2) := rfl
 
+/-- The same target cache is threaded across two physical computations.
+A programming refusal terminates the composed client before its continuation. -/
+theorem targetClient_bind {A B : Type} (classify : B0Classifier) (P : OracleComp Raw A)
+    (next : A → OracleComp Raw B) (initial : Cache) :
+    targetClient classify (P >>= next) initial = (do
+      let z ← targetClient classify P initial
+      match z.1 with
+      | none => pure (none,z.2)
+      | some v => targetClient classify (next v) z.2) := by
+  induction P using OracleComp.inductionOn generalizing initial with
+  | pure o =>
+    rw [pure_bind, show targetClient classify (pure o) initial = pure (some o,initial) from rfl, pure_bind]
+  | query_bind t k ih =>
+    rw [bind_assoc, target_query_bind, target_query_bind, bind_assoc]
+    apply bind_congr
+    intro z
+    cases h : z.1 with
+    | none => simp
+    | some a => exact ih a z.2
+
 /-- Cached ordinary SHA addresses return the existing digest, without an
 external call or a change to the simulated table. -/
 theorem targetClient_direct_cached {A : Type} (classify : B0Classifier) (key : ByteArray)
@@ -84,7 +104,7 @@ theorem targetClient_direct_cached {A : Type} (classify : B0Classifier) (key : B
     simp [directStep, runPublic, Signing.Table.impl, StateT.run, held]
   simp [describeStep, unmarked, TargetStep.asPublic, h]
 
-private theorem direct_extends (t : Raw.Domain) (table : Cache)
+theorem directStep_extends (t : Raw.Domain) (table : Cache)
     (z : Option (Raw.Range t) × Cache) (hz : z ∈ support (directStep t table)) :
     Extends table z.2 := by
   rw [directStep, support_map] at hz
@@ -106,7 +126,7 @@ private theorem direct_cell (key : ByteArray) (table : Cache)
     obtain ⟨v, _, rfl⟩ := hr
     exact ⟨v, Function.update_self ..⟩
 
-private theorem lazy_extends (table : Cache) (text dst : ByteArray) (z : ExpansionResult)
+theorem lazyExpansion_extends (table : Cache) (text dst : ByteArray) (z : ExpansionResult)
     (hz : z ∈ support (lazyExpansion table text dst)) : Extends table z.2 := by
   rw [lazyExpansion, support_map] at hz
   obtain ⟨r, hr, rfl⟩ := hz
@@ -127,7 +147,7 @@ private def preserves {A : Type} (initial : Cache) (step : TargetStep (Option A 
         ∀ w z, z ∈ support (respond w) → z.1 ≠ none → Extends initial z.2 ∧
           ∃ d, z.2 (b0Key site.2 site.1) = some d
 
-private theorem readExpanded_accepts (key : ByteArray) (expansion : ExpansionResult)
+theorem readExpanded_accepts (key : ByteArray) (expansion : ExpansionResult)
     (z : Option BindingDigest × Cache) (hz : z ∈ support (readExpanded key expansion))
     (ok : z.1 ≠ none) : expansion.1 ≠ none ∧ Extends expansion.2 z.2 ∧ ∃ v, z.2 key = some v := by
   cases h : expansion.1 with
@@ -136,18 +156,18 @@ private theorem readExpanded_accepts (key : ByteArray) (expansion : ExpansionRes
     exact (ok (congrArg Prod.fst he)).elim
   | some w =>
     have hr : z ∈ support (directStep (.inr key) expansion.2) := by simpa only [readExpanded, h] using hz
-    exact ⟨by simp, direct_extends _ _ _ hr, direct_cell _ _ _ hr⟩
+    exact ⟨by simp, directStep_extends _ _ _ hr, direct_cell _ _ _ hr⟩
 
 private theorem step_preserves (classify : B0Classifier)
     (sound : ∀ key dst msg, classify key = some (dst, msg) → key = b0Key msg dst)
     (t : Raw.Domain) (table : Cache) : preserves table (describeStep classify t table) := by
   cases t with
-  | inl n => exact fun z hz _ => direct_extends _ _ z hz
+  | inl n => exact fun z hz _ => directStep_extends _ _ z hz
   | inr key =>
     cases hc : classify key with
     | none =>
       simpa only [describeStep, hc, preserves] using
-        (fun z hz (_ : z.1 ≠ none) => direct_extends (.inr key) table z hz)
+        (fun z hz (_ : z.1 ≠ none) => directStep_extends (.inr key) table z hz)
     | some site =>
       obtain ⟨dst, msg⟩ := site
       have hk := sound key dst msg hc
@@ -162,7 +182,7 @@ private theorem step_preserves (classify : B0Classifier)
       · simp only [describeStep, hc, fresh, ite_false, preserves]
         intro z hz ok
         obtain ⟨r, hr, hz⟩ := (mem_support_bind_iff _ _ _).mp hz
-        have first := lazy_extends table _ _ r hr
+        have first := lazyExpansion_extends table _ _ r hr
         have last := (readExpanded_accepts key r z hz ok).2.1
         exact fun k x h => last k x (first k x h)
 

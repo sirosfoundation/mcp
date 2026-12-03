@@ -138,3 +138,6 @@ Agm.Bbs.signedVectors_encodeAttempts
 Agm.Bbs.rawPresentationWin_cases
 Agm.Bbs.findDisclosedCollision_sound
 Agm.Bbs.rawPresentation_loss
+Agm.Bbs.rawClient_algebraic
+Agm.Bbs.encodedClient_admitsArity
+Agm.Bbs.encodedClient_budget

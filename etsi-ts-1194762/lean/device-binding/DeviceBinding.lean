@@ -83,3 +83,7 @@ import DeviceBinding.SharedShaCanonicalB0
 import DeviceBinding.SharedShaTargetOracle
 import DeviceBinding.SharedShaAuthenticationRegistered
 import DeviceBinding.SharedShaScalarLift
+import DeviceBinding.SharedShaAuthenticationBudget
+import DeviceBinding.SharedShaReplayExternalTarget
+import DeviceBinding.SharedShaReplayLateWin
+import DeviceBinding.SharedShaDirectRoles

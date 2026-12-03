@@ -198,3 +198,13 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaXmd.targetFromScalar_reduces
 #print axioms DeviceBinding.SharedShaReplay.registeredPublicSha_pr_le_target
 #print axioms DeviceBinding.SharedShaReplay.replayStrongSha_target_pr_le_public
+#print axioms DeviceBinding.SharedShaReplay.readBinding_spec
+#print axioms DeviceBinding.SharedShaReplay.readTransfer_spec
+#print axioms DeviceBinding.SharedShaReplay.directAddress_injective
+#print axioms DeviceBinding.SharedShaReplay.directAddress_not_block
+#print axioms DeviceBinding.SharedShaReplay.externalLateAdversary_fixed
+#print axioms DeviceBinding.SharedShaReplay.compileFixed_immutableSigner
+#print axioms DeviceBinding.SharedShaReplay.registeredScore_eq_setting
+#print axioms DeviceBinding.SharedShaReplay.lateProgram_original_le_full
+#print axioms DeviceBinding.SharedShaReplay.registeredOriginal_sha_budget
+#print axioms DeviceBinding.SharedShaReplay.strongProgram_sha_budget

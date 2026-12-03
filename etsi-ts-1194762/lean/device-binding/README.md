@@ -84,8 +84,17 @@ public message construction and digest function, the distance is at most
 is the fraction of salts giving representative zero for that fixed digest
 function. The real cap exhaustion probability is at most `α^N + 8N/(n − 5)`.
 The signing policy here uses raw randomized ECDSA without representative
-normalization. A complete privacy argument requires public commitments,
-sub-proof bodies, transfer selection and oracle-state composition.
+normalization.
+
+[`transferLocalReal_sim`](DeviceBinding/TransferPrivacy.lean) gives an exact
+simulator for one transfer entry at a fixed challenge, given its public
+commitments. It includes the abort symbol with probability `2^(bx+bc) /
+2^(bx+bc+bf)`. Successful simulated entries pass the parsed verifier's
+transfer equations. The proof covers the released entry or abort. In the
+full protocol, announcements from failed transfer sets can already affect
+the oracle state. A complete privacy argument requires public commitments,
+the rest of the sub-proof bodies, transfer selection and oracle-state
+composition.
 
 ## Reproduce the Lean audit
 

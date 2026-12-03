@@ -26,3 +26,4 @@ import Agm.Proofs.KeyedPresentation
 import Agm.Proofs.KeyedUnforge
 import Agm.Proofs.GuardedIssuerPort
 import Agm.Proofs.ZeroSigningScalar
+import Agm.Proofs.CachedSignerRefusals

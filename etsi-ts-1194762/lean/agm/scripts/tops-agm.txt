@@ -160,3 +160,4 @@ Agm.Bbs.keyedAnnexPresentationUnforgeability
 Agm.Bbs.filterIssuer_algebraic
 Agm.Bbs.filterIssuer_budget
 Agm.Bbs.signingZero_budget
+Agm.Bbs.cachedRefusal_loss

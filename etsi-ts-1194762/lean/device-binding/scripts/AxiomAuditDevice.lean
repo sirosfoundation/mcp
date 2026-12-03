@@ -178,3 +178,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaXmd.original_probe_bound
 #print axioms DeviceBinding.SharedShaXmd.registeredP7_recomputation_gap
 #print axioms DeviceBinding.CanonicalFourSlot.registeredSharedCallbacks_fromCache
+
+#print axioms DeviceBinding.SharedShaXmd.readRegisteredB0_spec
+#print axioms DeviceBinding.SharedShaXmd.eagerClientWith_fromCache
+#print axioms DeviceBinding.SharedShaXmd.runAuthenticationSha_tv_bound
+#print axioms DeviceBinding.SharedShaXmd.authenticationSha_pr_le_program

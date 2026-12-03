@@ -75,3 +75,5 @@ import DeviceBinding.DerivedAuthentication
 import DeviceBinding.ConcreteChallengeProjection
 
 import DeviceBinding.SharedShaNativeInterface
+import DeviceBinding.SharedShaAuthenticationSchedule
+import DeviceBinding.SharedShaPublicSimulator

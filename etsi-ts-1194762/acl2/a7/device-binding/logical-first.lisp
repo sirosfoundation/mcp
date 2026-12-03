@@ -154,3 +154,44 @@
                             ep-pr-sm-first-oct ep-pr-nh ep-limbs-per-coordinate
                             ep-decode-transfer-announcements ep-parse-tom-points
                             ep-p256-decompress ep-decode-sm-announcements)))))
+
+(local
+ (defthm ep-read-successful-word-is-true-list
+   (implies (not (eq (mv-nth 0 (a7-read n octets)) :invalid))
+            (true-listp (mv-nth 0 (a7-read n octets))))
+   :rule-classes nil
+   :hints (("Goal" :in-theory (enable a7-read)))))
+
+(local
+ (defthm ep-parse-proof-t-is-true-list
+   (let ((pr (ep-parse-ecdsa-pop-proof proof bits reps b-c b-f)))
+     (implies (not (eq pr :invalid)) (true-listp (ep-pr-t-oct pr))))
+   :rule-classes nil
+   :hints (("Goal"
+            :do-not-induct t
+            :use (:instance ep-read-successful-word-is-true-list
+                            (n (* 33 2 (ep-limbs-per-coordinate bits)))
+                            (octets (mv-nth 1 (a7-read 33 (mv-nth 1 (a7-read 32
+                                                              (mv-nth 1 (a7-read 4 proof))))))))
+            :in-theory (union-theories
+                        (theory 'ground-zero)
+                        '(ep-parse-ecdsa-pop-proof ep-pr-t-oct mv-nth nth nth-0-cons nth-add1))))))
+
+;; The wire proof supplies T as a complete byte string. Successful message
+;; construction suffices to read it back from the logical key.
+(defthm ep-decode-logical-first-of-checked-message
+  (let* ((pr (ep-parse-ecdsa-pop-proof proof bits reps b-c b-f))
+         (msg (ep-device-message-from-proof ec view params pr))
+         (limb-count (* 2 (ep-limbs-per-coordinate bits))))
+    (implies (and (not (eq pr :invalid)) (not (mm-failp msg)))
+             (equal (ep-decode-logical-first (ep-logical-device-address msg pr) limb-count reps)
+                    (ep-parsed-first pr))))
+  :rule-classes nil
+  :hints (("Goal"
+           :use (ep-parse-proof-t-is-true-list
+                 (:instance ep-decode-logical-message-reads-t
+                            (pr (ep-parse-ecdsa-pop-proof proof bits reps b-c b-f))))
+           :in-theory (union-theories
+                       (theory 'ground-zero)
+                       '(ep-decode-logical-first ep-logical-device-address ep-parse-proof-first-reads
+                         ev-true-list-fix-when-true-listp nth nth-0-cons nth-add1)))))

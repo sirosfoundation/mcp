@@ -279,4 +279,32 @@ theorem bbsEphPreNonceVerifier_nativeAccepts_iff (messageHash : ByteArray → P2
   simp only [hOther]
   tauto
 
+/-- The successful wire verifier supplies its own canonical BBS oracle reply
+    to the native verifier. The remaining antecedent is exactly the outside
+    checks and the two other slots, evaluated on the same original output. -/
+theorem bbsEphPreNonceVerifier_nativeAccepts_of_combined (messageHash : ByteArray → P256Scalar)
+    (admissible : BbsEphOutput r → Prop) (envelope : Octets) (presentation : ByteArray)
+    (otherAnswers : Fin 2 → Nat) (deviceAnswer : DeviceAnswer profile limbs r.transfer.reps r.transfer.bc)
+    (key : readBlsIssuerKey (bytes r.scope.issuerKey) = some r.issuer)
+    (accepted : checkBbsAndEph r.transfer r.layout r.nonce r.scope r.disclosures envelope presentation
+      r.generators r.pedersen pairing bp2 r.hashToScalar messageHash deviceAnswer = true) :
+    ∃ o, readBbsEphOutput r envelope presentation = some o ∧
+      r.hashToScalar bbsChallengeDst o.bbs.challengePayload = some o.bbs.proof.c ∧
+      ((outsideChecks o = true ∧ admissible o ∧
+        ∀ i : Fin 2, (otherScalar i).fs.accepts ((otherScalar i).statement o) ((otherScalar i).proof o)
+          (otherAnswers i) = true) →
+        nativeAccepts (profile := profile) (V).codec (V).scalar (V).device p256_order_annihilates
+          messageHash r.pedersen tomGT tomHT (V).ok admissible o
+          (bbsEphReplies r o.bbs.proof.c otherAnswers deviceAnswer) = true) := by
+  obtain ⟨o, hWire, hBbs, hEph⟩ :=
+    readBbsEphOutput_of_combined r envelope presentation pairing bp2 messageHash deviceAnswer key accepted
+  obtain ⟨prepared, hPrep, _, hChallenge⟩ := (checkRetainedBbs_iff _ _ _ _ _ _).mp hBbs
+  have hSame : prepared = o.bbs := Option.some.inj (hPrep.symm.trans o.bbsRead)
+  subst prepared
+  refine ⟨o, hWire, hChallenge, ?_⟩
+  rintro ⟨hOutside, hAdmissible, hOther⟩
+  exact (bbsEphPreNonceVerifier_nativeAccepts_iff r pairing bp2 otherScalar issuer honestKey nondegenerate
+    otherPlugins outsideChecks messageHash admissible o o.bbs.proof.c otherAnswers deviceAnswer hChallenge).mpr
+    ⟨hOutside, hAdmissible, hBbs, hEph, hOther⟩
+
 end DeviceBinding.AcceptedTranscript

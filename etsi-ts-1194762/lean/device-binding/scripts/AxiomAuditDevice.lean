@@ -207,6 +207,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.bbsEphPreNonceVerifier_keys
 #print axioms DeviceBinding.AcceptedTranscript.bbsEphPreNonceVerifier_wired
 #print axioms DeviceBinding.AcceptedTranscript.bbsEphPreNonceVerifier_nativeAccepts_iff
+#print axioms DeviceBinding.AcceptedTranscript.bbsEphPreNonceVerifier_nativeAccepts_of_combined
 #print axioms DeviceBinding.AcceptedTranscript.RetainedPresentationEPH.original
 #print axioms DeviceBinding.AcceptedTranscript.WirePorts.verifierReadsPresentation
 #print axioms DeviceBinding.AcceptedTranscript.readBindingTailPoints_provenance

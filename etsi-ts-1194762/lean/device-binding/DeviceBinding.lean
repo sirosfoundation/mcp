@@ -66,3 +66,4 @@ import DeviceBinding.DeviceRootProgramming
 import DeviceBinding.DeviceSeparateLookup
 import DeviceBinding.SharedBitFSPrivacy
 import DeviceBinding.SharedBitWirePrivacy
+import DeviceBinding.SharedCorePresentationPrivacy

@@ -207,6 +207,20 @@ the fixed digest interface remain explicit.
 [Prequery theorem](DeviceBinding/SharedBitFSPrivacy.lean)
 [Proof-byte theorem](DeviceBinding/SharedBitWirePrivacy.lean)
 
+The full committed-message vector has an exact public-first uniform
+sampling law, including the identity-rejection branch. The envelope,
+date commitment and EV-3 limb vector read this same draw. The device
+witness proof checks the selected signed indices and original openings
+against the canonical enrollment. At the presentation level, the device
+hybrid retains earlier proof outputs and caches and runs only after the
+preceding stages succeed. The two-holder bound also needs the law of that
+complete preceding state. The established single-commit BBS-date core has
+one commitment mask and its own short-circuit schedule. The multi-commit
+BBS core and any returned pseudonym require the matching preceding-state
+law for this presentation. An observer-readable fixed field that differs
+across two worlds gives statistical distance one.
+[Joint public-data theorems](DeviceBinding/SharedCorePresentationPrivacy.lean)
+
 ## Reproduce the Lean audit
 
 Run these commands from this package directory with the pinned Lean toolchain.

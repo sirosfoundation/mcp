@@ -143,3 +143,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedBitWirePrivacy.tailBytes_sizes
 #print axioms DeviceBinding.SharedBitWirePrivacy.encodeProof_size
 #print axioms DeviceBinding.SharedBitWirePrivacy.proofBytes_separate_tv
+#print axioms DeviceBinding.SharedCorePresentationPrivacy.holderOpenings_eq_publicCommitments
+#print axioms DeviceBinding.SharedCorePresentationPrivacy.holderEnvelope_eq
+#print axioms DeviceBinding.SharedCorePresentationPrivacy.device_admitted_at_core
+#print axioms DeviceBinding.SharedCorePresentationPrivacy.device_stage_tv
+#print axioms DeviceBinding.SharedCorePresentationPrivacy.joint_presentation_tv
+#print axioms DeviceBinding.SharedCorePresentationPrivacy.distinct_public_projection_tv

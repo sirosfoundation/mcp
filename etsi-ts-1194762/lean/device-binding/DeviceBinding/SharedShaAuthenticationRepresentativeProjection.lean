@@ -187,4 +187,48 @@ theorem lateProgram_original_le_identityRepresentative
     hOriginal hReplays covered
   exact original.trans (add_le_add (full.trans strong) le_rfl)
 
+private theorem outsideCover_mono {K V A : Type} [DecidableEq K] (P : OracleComp (Signing.Table.Spec K V) A)
+    {small large : List K} (sub : small ⊆ large)
+    (covered : IsQueryBoundP P (fun t => Signing.Table.outside small t = true) 0) :
+    IsQueryBoundP P (fun t => Signing.Table.outside large t = true) 0 := by
+  refine IsQueryBoundP.of_imp ?_ covered
+  intro t outside
+  cases t with
+  | inl n => simp [Signing.Table.outside] at outside
+  | inr key =>
+      simp only [Signing.Table.outside, decide_eq_true_eq] at outside ⊢
+      exact fun known => outside (sub known)
+
+private theorem finiteFamilyCover {I K V A : Type} [Fintype I] [DecidableEq K] [Fintype V]
+    (family : I → OracleComp (Signing.Table.Spec K V) A) :
+    ∃ keys : List K, ∀ i, IsQueryBoundP (family i) (fun t => Signing.Table.outside keys t = true) 0 := by
+  classical
+  choose keys covered using fun i => Signing.Table.finiteKeys (family i)
+  let joined := (Finset.univ : Finset I).toList.flatMap keys
+  refine ⟨joined, fun i => outsideCover_mono (family i) ?_ (covered i)⟩
+  intro key found
+  exact List.mem_flatMap.mpr ⟨i, by simp, found⟩
+
+private theorem allSecretsTargetCover (shake : ByteArray → Prefix128) (client : ReplayClient) (fallback : ByteArray) :
+    ∃ keys : List TargetKey, ∀ secret : P256Scalar,
+      IsQueryBoundP (targetClient readAuthenticationB0
+        (auditedLateRaw secret shake client fallback (secret • p256Generator)) (fun _ => none))
+        (fun t => Signing.Table.outside keys t = true) 0 :=
+  finiteFamilyCover fun secret : P256Scalar => targetClient readAuthenticationB0
+    (auditedLateRaw secret shake client fallback (secret • p256Generator)) (fun _ => none)
+
+/-- A single finite presampling list for every possible signing key. The
+list uses the complete finite key space as a proof of existence. This
+construction has no efficiency guarantee. -/
+noncomputable def universalRepresentativeTargets (shake : ByteArray → Prefix128)
+    (client : ReplayClient) (fallback : ByteArray) : List TargetKey :=
+  Classical.choose (allSecretsTargetCover shake client fallback)
+
+theorem universalRepresentativeTargets_cover (secret : P256Scalar) (shake : ByteArray → Prefix128)
+    (client : ReplayClient) (fallback : ByteArray) :
+    IsQueryBoundP (targetClient readAuthenticationB0
+      (auditedLateRaw secret shake client fallback (secret • p256Generator)) (fun _ => none))
+      (fun t => Signing.Table.outside (universalRepresentativeTargets shake client fallback) t = true) 0 :=
+  Classical.choose_spec (allSecretsTargetCover shake client fallback) secret
+
 end DeviceBinding.SharedShaReplay

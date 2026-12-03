@@ -63,3 +63,4 @@ import DeviceBinding.LiveIssuerNativeExtract
 import DeviceBinding.LiveIssuerCandidate
 import DeviceBinding.LiveIssuerCandidateLaw
 import DeviceBinding.LiveIssuerAttribution
+import DeviceBinding.LiveIssuerForgedPresentation

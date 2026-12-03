@@ -236,3 +236,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.JointRouter.publicSha_nativeTargets
 #print axioms DeviceBinding.SharedShaReplay.registeredPositionalStrong_closed
 #print axioms DeviceBinding.SharedShaReplay.lateProgram_original_le_identityRepresentative
+#print axioms DeviceBinding.SharedShaReplay.lateProgram_original_le_lazyIdentityRepresentative
+#print axioms DeviceBinding.SharedShaReplay.lazyRepresentativeAdversary_signBudget
+#print axioms DeviceBinding.SharedShaReplay.registeredPass_sharedSnapshot_noDeviceFork
+#print axioms DeviceBinding.SharedShaReplay.SigningRead.priorAgreement_requires_cached
+#print axioms DeviceBinding.SharedShaReplay.SigningRead.comparison

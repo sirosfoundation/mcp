@@ -193,3 +193,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaXmd.programTarget_refusal_le
 #print axioms DeviceBinding.SharedShaXmd.targetClient_lazy
 #print axioms DeviceBinding.SharedShaXmd.publicSha_externalTargets
+#print axioms DeviceBinding.SharedShaXmd.targetClient_queryBound
+#print axioms DeviceBinding.SharedShaXmd.liftScalar_joint
+#print axioms DeviceBinding.SharedShaXmd.targetFromScalar_reduces
+#print axioms DeviceBinding.SharedShaReplay.registeredPublicSha_pr_le_target
+#print axioms DeviceBinding.SharedShaReplay.replayStrongSha_target_pr_le_public

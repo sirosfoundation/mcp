@@ -81,3 +81,5 @@ import DeviceBinding.SharedShaReplaySigner
 import DeviceBinding.SharedShaReplayRegistered
 import DeviceBinding.SharedShaCanonicalB0
 import DeviceBinding.SharedShaTargetOracle
+import DeviceBinding.SharedShaAuthenticationRegistered
+import DeviceBinding.SharedShaScalarLift

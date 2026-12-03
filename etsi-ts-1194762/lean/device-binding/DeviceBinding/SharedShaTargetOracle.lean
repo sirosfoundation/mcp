@@ -73,6 +73,17 @@ private theorem target_query_bind {A : Type} (classify : B0Classifier)
       | none => pure (none, z.2)
       | some v => targetClient classify (next v) z.2) := rfl
 
+/-- Cached ordinary SHA addresses return the existing digest, without an
+external call or a change to the simulated table. -/
+theorem targetClient_direct_cached {A : Type} (classify : B0Classifier) (key : ByteArray)
+    (next : BindingDigest → OracleComp Raw A) (table : Cache) (word : BindingDigest)
+    (unmarked : classify key = none) (held : table key = some word) :
+    targetClient classify (raw key >>= next) table = targetClient classify (next word) table := by
+  rw [raw, target_query_bind]
+  have h : directStep (.inr key) table = pure (some word, table) := by
+    simp [directStep, runPublic, Signing.Table.impl, StateT.run, held]
+  simp [describeStep, unmarked, TargetStep.asPublic, h]
+
 private theorem direct_extends (t : Raw.Domain) (table : Cache)
     (z : Option (Raw.Range t) × Cache) (hz : z ∈ support (directStep t table)) :
     Extends table z.2 := by
@@ -251,7 +262,7 @@ client is bounded by an execution with the reduction's external XMD oracle,
 plus the adaptive programming loss. The converse inequality is included to
 transport a reduction's output back to the physical oracle. -/
 theorem publicSha_externalTargets {A : Type} (P : OracleComp Raw A) (q : Nat)
-    (queries : IsQueryBoundP P (· matches .inr _) q) (initial : Cache)
+    (queries : IsQueryBoundP P rawShaQuery q) (initial : Cache)
     (keys : Finset ByteArray) (covered : Covers keys initial) (event : A → Prop) :
     let physical := Pr{let x ← Signing.Table.run (fun _ => $ᵗ BindingDigest) P initial}[event x]
     let simulated := Signing.Table.run (fun _ => $ᵗ Word48) (targetClient readAuthenticationB0 P initial) (fun _ => none)
@@ -262,5 +273,55 @@ theorem publicSha_externalTargets {A : Type} (P : OracleComp Raw A) (q : Nat)
   rw [(registeredTargetClient_lazy P initial).prEvent_eq]
   exact ⟨publicAuthenticationSha_pr_le_program _ P q queries initial keys covered event,
     authenticationSha_program_pr_le_public _ P q queries initial keys covered event⟩
+
+abbrev chargedTarget (t : TargetPort.Domain) : Prop := t matches .inr _
+
+private theorem targetLift_zero {A : Type} (P : ProbComp A) :
+    IsQueryBoundP (liftComp P TargetPort) chargedTarget 0 := by
+  induction P using OracleComp.inductionOn with
+  | pure _ => simp
+  | query_bind n next ih =>
+    rw [liftComp_bind, liftComp_liftM_query, ← Nat.zero_add 0]
+    apply isQueryBoundP_bind _ (fun a _ => ih a)
+    exact (isQueryBoundP_query_iff _ _ 0).mpr (fun h => by simp [chargedTarget] at h)
+
+private theorem targetStep_one {A : Type} (s : TargetStep A) :
+    IsQueryBoundP s.asPublic chargedTarget 1 := by
+  cases s with
+  | plain answer => exact (targetLift_zero answer).mono (by decide)
+  | fetch site answer =>
+    unfold TargetStep.asPublic
+    rw [← Nat.add_zero 1]
+    exact isQueryBoundP_bind ((isQueryBoundP_query_iff _ _ _).mpr (fun _ => by decide))
+      (fun a _ => targetLift_zero (answer a))
+
+/-- The reduction requests at most one external word per physical SHA call,
+independently of the number of private simulator coins. -/
+theorem targetClient_queryBound {A : Type} (classify : B0Classifier) (P : OracleComp Raw A)
+    (q : Nat) (hq : IsQueryBoundP P rawShaQuery q) (initial : Cache) :
+    IsQueryBoundP (targetClient classify P initial) chargedTarget q := by
+  induction P using OracleComp.inductionOn generalizing q initial with
+  | pure o => exact isQueryBoundP_pure _ _ _
+  | query_bind t next ih =>
+    rw [isQueryBoundP_query_bind_iff] at hq
+    rw [target_query_bind]
+    cases t with
+    | inl n =>
+      change IsQueryBoundP (liftComp (directStep (.inl n) initial) TargetPort >>= _) _ _
+      rw [← Nat.zero_add q]
+      apply isQueryBoundP_bind (targetLift_zero _) (fun z _ => ?_)
+      split
+      · exact isQueryBoundP_pure _ _ _
+      · rename_i a ha
+        exact ih a q (by simpa [rawShaQuery] using hq.2 a) z.2
+    | inr key =>
+      have positive : 0 < q := hq.1.resolve_left (by simp [rawShaQuery])
+      have hn : 1 + (q - 1) = q := by omega
+      rw [← hn]
+      apply isQueryBoundP_bind (targetStep_one _) (fun z _ => ?_)
+      split
+      · exact isQueryBoundP_pure _ _ _
+      · rename_i a ha
+        exact ih a (q-1) (by simpa only [rawShaQuery, ite_true] using hq.2 a) z.2
 
 end DeviceBinding.SharedShaXmd

@@ -56,3 +56,4 @@ import DeviceBinding.SignatureSaltPrivacy
 import DeviceBinding.TransferPrivacy
 import DeviceBinding.OnCurvePrivacy
 import DeviceBinding.SharedBitPrivacyPrefix
+import DeviceBinding.PointAdditionPrivacy

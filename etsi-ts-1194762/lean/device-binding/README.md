@@ -99,7 +99,11 @@ this comparison. A further argument must derive the tape from the actual
 announcements and handle oracle state. [`OnCurve.localReal_sim`](DeviceBinding/OnCurvePrivacy.lean) likewise gives an
 exact simulator for the on-curve transcript at a fixed challenge, under the
 cyclic Tom-group generator relation. Every simulated transcript satisfies the
-parsed on-curve checks.
+parsed on-curve checks. [`PointAdditionPrivacy.real_sim`](DeviceBinding/PointAdditionPrivacy.lean)
+also gives exact fixed-challenge simulation of a point-addition transcript
+for a finite non-exceptional chord with the given commitment openings. The
+simulator samples a fresh slope commitment and nonidentity `U1` and passes
+the parsed point-addition checks.
 
 [`sharedBitSignatureTransfer_tv`](DeviceBinding/SharedBitPrivacyPrefix.lean)
 combines fresh Tom commitment blinding, the capped signature stage and
@@ -107,9 +111,9 @@ transfer selection. Given the public BBS commitment list, its simulator
 jointly produces `T`, the public `(nh, K)` and every entered transfer set's
 announcements, together with the released response vector or the applicable
 failure. The distance is at most `8N/(n − 5)`. The tape may depend on the
-public `T`, `nh` and `K`. A whole-proof privacy argument requires the link and
-scalar-multiplication transcripts and deriving the challenges from the actual
-announcements with their oracle state.
+public `T`, `nh` and `K`. A whole-proof privacy argument requires composing
+the link and the 128 scalar-multiplication rounds and deriving the challenges
+from the actual announcements with their oracle state.
 
 ## Reproduce the Lean audit
 

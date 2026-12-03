@@ -207,6 +207,40 @@ noncomputable def lazyRepresentativeAdversary (shake : ByteArray → Prefix128) 
     OracleComp RepresentativeSigning (P256Scalar × Signing.Signature P256Scalar) :=
   lazyResolve (targetLateCandidate shake client fallback table Q) (fun _ => none)
 
+private theorem resolver_signBudget {A : Type} (P : OracleComp TargetRepresentative A) (q : Nat)
+    (h : IsQueryBoundP P (fun t => t.isRight = true) q) (table : TargetCache) :
+    IsQueryBoundP (lazyResolve P table) (fun t => t.isRight = true) q := by
+  rw [lazyResolve, isQueryBoundP_map_iff]
+  apply IsQueryBoundP.simulateQ_run_StateT_of_step h
+  intro t cache
+  rcases t with (n | key) | representative
+  · simp only [targetResolver, StateT.run_lift]
+    exact isQueryBoundP_bind (n := 0) (m := 0) ((isQueryBoundP_query_iff _ _ 0).2 (by simp))
+      (fun _ _ => isQueryBoundP_pure _ _ _)
+  · cases hCache : cache key with
+    | none =>
+        simp only [targetResolver, StateT.run, hCache, isQueryBoundP_map_iff]
+        rw [OracleComp.liftComp_eq_liftM]
+        exact isQueryBoundP_liftM_isRight ($ᵗ Word48)
+    | some value =>
+        simp only [targetResolver, StateT.run, hCache]
+        exact isQueryBoundP_pure _ _ _
+  · simp only [targetResolver, StateT.run_lift]
+    exact isQueryBoundP_bind (n := 1) (m := 0) ((isQueryBoundP_query_iff _ _ 1).2 (fun _ => Nat.one_pos))
+      (fun _ _ => isQueryBoundP_pure _ _ _)
+
+/-- The on-demand target draws are private coins. Only the original and
+replay physical signing requests can spend the representative signing cap. -/
+theorem lazyRepresentativeAdversary_signBudget (shake : ByteArray → Prefix128) (client : ReplayClient)
+    (fallback : ByteArray) (table : Cache) (Q : P256Point) (qOriginal qReplays : Nat)
+    (hOriginal : IsQueryBoundP (client.original Q) (fun t => physicalSignCost t = true) qOriginal)
+    (hReplays : ∀ st, IsQueryBoundP (client.replays Q st) (fun t => physicalSignCost t = true) qReplays) :
+    IsQueryBoundP (lazyRepresentativeAdversary shake client fallback table Q)
+      (fun t => t.isRight = true) (qOriginal + qReplays) := by
+  apply resolver_signBudget
+  rw [targetLateCandidate, isQueryBoundP_map_iff]
+  exact externalRepresentativeLate_signBudget shake client fallback Q table qOriginal qReplays hOriginal hReplays
+
 private theorem runPresampledCandidate (keys : List TargetKey) (secret : P256Scalar)
     (shake : ByteArray → Prefix128) (client : ReplayClient) (fallback : ByteArray) (table : Cache) (Q : P256Point) :
     (simulateQ (Signing.signingImpl p256XModOrder p256Generator id secret)

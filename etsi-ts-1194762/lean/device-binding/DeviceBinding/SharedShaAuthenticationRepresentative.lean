@@ -130,6 +130,67 @@ noncomputable def externalRepresentativeLate (shake : ByteArray → Prefix128) (
       pure ⟨value.map (fun d => (candidate.1, InnerDigestSigning.p256Representative d, candidate.2)),
         originalTrace, fullTrace, table⟩
 
+private theorem representativeDigest_signFree (classify : B0Classifier) (key : ByteArray) (table : Cache) :
+    IsQueryBoundP (representativeDigest classify key table) (fun t => t.isRight = true) 0 := by
+  unfold representativeDigest liftTargetRepresentative Signing.ReplayAuxiliary.embed
+  apply isQueryBoundP_simulateQ_zero
+  intro t
+  exact (isQueryBoundP_query_iff _ _ _).2 (fun hc => by cases hc)
+
+private theorem targetRepresentativeClient_signBudget {A : Type} (classify : B0Classifier)
+    (P : OracleComp PublicPhysical A) (table : Cache) (trace : RepresentativeTrace) (q : Nat)
+    (h : IsQueryBoundP P (fun t => publicPhysicalSignCost t = true) q) :
+    IsQueryBoundP (targetRepresentativeClient classify P table trace) (fun t => t.isRight = true) q := by
+  induction P using OracleComp.inductionOn generalizing table trace q with
+  | pure _ => exact isQueryBoundP_pure _ _ _
+  | query_bind t next ih =>
+      rw [isQueryBoundP_query_bind_iff] at h
+      rcases t with (n | message) | key
+      · change IsQueryBoundP ((TargetRepresentative.query (.inl (.inl n)) : OracleComp TargetRepresentative _) >>=
+          fun coin => targetRepresentativeClient classify (next coin) table trace) _ _
+        rw [isQueryBoundP_query_bind_iff]
+        exact ⟨Or.inl (by simp), fun coin => ih coin table trace q (h.2 coin)⟩
+      · rw [targetRepresentativeClient_sign, ← Nat.zero_add q]
+        refine isQueryBoundP_bind (n := 0) (m := q) (representativeDigest_signFree classify message table)
+          (fun z _ => ?_)
+        rcases z with ⟨(_ | digest), nextTable⟩
+        · exact isQueryBoundP_pure _ _ _
+        · rw [isQueryBoundP_query_bind_iff]
+          exact ⟨Or.inr (h.1.resolve_left (by simp [publicPhysicalSignCost])), fun reply =>
+            ih reply nextTable _ (q - 1) (h.2 reply)⟩
+      · change IsQueryBoundP (do
+          let (value, table) ← representativeDigest classify key table
+          match value with
+          | none => pure (none, table, trace)
+          | some digest => targetRepresentativeClient classify (next digest) table trace) _ _
+        rw [← Nat.zero_add q]
+        refine isQueryBoundP_bind (n := 0) (m := q) (representativeDigest_signFree classify key table) (fun z _ => ?_)
+        rcases z with ⟨(_ | digest), nextTable⟩
+        · exact isQueryBoundP_pure _ _ _
+        · exact ih digest nextTable trace q (h.2 digest)
+
+/-- Each original or replay physical signing request issues at most one
+representative signing request. The final candidate digest is unsigned. -/
+theorem externalRepresentativeLate_signBudget (shake : ByteArray → Prefix128) (client : ReplayClient)
+    (fallback : ByteArray) (Q : P256Point) (table : Cache) (qOriginal qReplays : Nat)
+    (hOriginal : IsQueryBoundP (client.original Q) (fun t => physicalSignCost t = true) qOriginal)
+    (hReplays : ∀ st, IsQueryBoundP (client.replays Q st) (fun t => physicalSignCost t = true) qReplays) :
+    IsQueryBoundP (externalRepresentativeLate shake client fallback Q table)
+      (fun t => t.isRight = true) (qOriginal + qReplays) := by
+  unfold externalRepresentativeLate
+  refine isQueryBoundP_bind (targetRepresentativeClient_signBudget _ _ _ _ _
+    (lowerExternal_signBudget shake _ qOriginal hOriginal)) (fun original _ => ?_)
+  rcases original with ⟨(_ | result), table, originalTrace⟩
+  · exact isQueryBoundP_pure _ _ _
+  obtain ⟨target, state⟩ := result
+  rw [← Nat.add_zero qReplays]
+  refine isQueryBoundP_bind (m := 0) (targetRepresentativeClient_signBudget _ _ _ _ _
+    (lowerExternal_signBudget shake _ qReplays (hReplays state))) (fun replay _ => ?_)
+  rcases replay with ⟨(_ | signature), table, fullTrace⟩
+  · exact isQueryBoundP_pure _ _ _
+  exact isQueryBoundP_bind (n := 0) (m := 0) (representativeDigest_signFree _ _ _)
+    (fun _ _ => isQueryBoundP_pure _ _ _)
+
 def resolveRepresentativeTargets (targets : TargetKey → Word48) :
     QueryImpl TargetRepresentative (OracleComp RepresentativeSigning)
   | .inl (.inl n) => RepresentativeSigning.query (.inl n)

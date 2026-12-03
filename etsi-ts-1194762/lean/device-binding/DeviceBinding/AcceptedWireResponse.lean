@@ -170,6 +170,17 @@ theorem readEPH_origin {limbs : Nat} {cfg : TransferConfig} {input : ByteArray} 
       exact ⟨k,tr,oc,ocZ,lk,lkZ,rounds,tv,curve,pa,sm,hparts,ht,hcurve,hpa,hsm,rfl,rfl,rfl,rfl,rfl⟩
   next => cases h
 
+private def retainParsedEPH {G1 Tom : Type} {limbs coreCount L : Nat} (cfg : TransferConfig)
+    (request : RegisteredRequest limbs coreCount L) (nonce : ByteArray)
+    (g1 : ByteArray → Option G1) (tom : ByteArray → Option Tom)
+    (message : ByteArray) (eph : WireEPH limbs cfg.reps) :
+    let c := bindingCodec (reps := cfg.reps) request nonce g1 tom
+    Option (c.Stmt × c.First × DeviceResponses limbs cfg.reps) := do
+  let fields ← readMessageFields message
+  if fields.nh ≠ eph.holderNonce ∨ fields.tom ≠ eph.tomCommitments then none else
+    let retained ← retainLogicalKey (bindingCodec request nonce g1 tom) (message, eph.tail)
+    pure (retained.1, retained.2, eph.responses)
+
 /-- The presentation's response must describe the same nonce and original
 Tom commitments as its signing preimage. This also binds its proof to the
 entire five-field binding tail selected by the wire reader. -/
@@ -179,10 +190,7 @@ def retainEPH {G1 Tom : Type} {limbs coreCount L : Nat} (cfg : TransferConfig)
     let c := bindingCodec (reps := cfg.reps) request nonce g1 tom
     Option (c.Stmt × c.First × DeviceResponses limbs cfg.reps) := do
   let eph ← readEPH limbs cfg proof
-  let fields ← readMessageFields message
-  if fields.nh ≠ eph.holderNonce ∨ fields.tom ≠ eph.tomCommitments then none else
-    let retained ← retainLogicalKey (bindingCodec request nonce g1 tom) (message, eph.tail)
-    pure (retained.1, retained.2, eph.responses)
+  retainParsedEPH cfg request nonce g1 tom message eph
 
 theorem retainEPH_binding {G1 Tom : Type} {limbs coreCount L : Nat} {cfg : TransferConfig}
     {request : RegisteredRequest limbs coreCount L} {nonce : ByteArray}
@@ -194,6 +202,7 @@ theorem retainEPH_binding {G1 Tom : Type} {limbs coreCount L : Nat} {cfg : Trans
       fields.nh = eph.holderNonce ∧ fields.tom = eph.tomCommitments ∧
       (bindingCodec request nonce g1 tom).hashIn s first = (message,eph.tail) ∧ resp = eph.responses := by
   obtain ⟨eph, heph, hs⟩ := Option.bind_eq_some_iff.mp h
+  unfold retainParsedEPH at hs
   obtain ⟨fields, hf, hs⟩ := Option.bind_eq_some_iff.mp hs
   split at hs
   · cases hs
@@ -202,5 +211,57 @@ theorem retainEPH_binding {G1 Tom : Type} {limbs coreCount L : Nat} {cfg : Trans
     cases hp
     obtain ⟨hn, ht⟩ := not_or.mp hlink
     exact ⟨eph,fields,heph,hf,not_ne_iff.mp hn,not_ne_iff.mp ht,retainLogicalKey_exact _ _ hret,rfl⟩
+
+/-- The public request, the framed verifier environment and the EPH proof
+    determine all fields of the device signing message. -/
+def annexDeviceMessageFields {limbs coreCount L reps : Nat}
+    (request : RegisteredRequest limbs coreCount L) (nonce : ByteArray)
+    (outer : EnvelopeReadback) (eph : WireEPH limbs reps) : MessageFields :=
+  ⟨octets "ecdsa-pop/1".toUTF8, request.pluginIndex, octets request.attributeName,
+    octets request.params, frameEnvelope outer, eph.tomCommitments, octets nonce, eph.holderNonce⟩
+
+/-- Construct the signing input from verifier data and the original EPH proof,
+    then retain it through the same parser as `retainEPH`. -/
+def retainAnnexEPH {G1 Tom : Type} {limbs coreCount L : Nat} (cfg : TransferConfig)
+    (request : RegisteredRequest limbs coreCount L) (nonce : ByteArray)
+    (g1 : ByteArray → Option G1) (tom : ByteArray → Option Tom)
+    (outer : EnvelopeReadback) (proof : ByteArray) :
+    let c := bindingCodec (reps := cfg.reps) request nonce g1 tom
+    Option (c.Stmt × c.First × DeviceResponses limbs cfg.reps) := do
+  let eph ← readEPH limbs cfg proof
+  let message ← frameDeviceMessage (annexDeviceMessageFields request nonce outer eph)
+  retainParsedEPH cfg request nonce g1 tom message eph
+
+/-- A successful construction supplies the canonical-envelope equality for
+    the retained-statement readback theorem, with the original proof. -/
+theorem retainAnnexEPH_envelope {G1 Tom : Type} {limbs coreCount L : Nat} {cfg : TransferConfig}
+    {request : RegisteredRequest limbs coreCount L} {nonce : ByteArray}
+    {g1 : ByteArray → Option G1} {tom : ByteArray → Option Tom}
+    {outer : EnvelopeReadback} {proof : ByteArray}
+    {s : (bindingCodec (reps := cfg.reps) request nonce g1 tom).Stmt}
+    {first : (bindingCodec (reps := cfg.reps) request nonce g1 tom).First} {resp : DeviceResponses limbs cfg.reps}
+    (h : retainAnnexEPH cfg request nonce g1 tom outer proof = some (s, first, resp)) :
+    retainEPH cfg request nonce g1 tom s.val proof = some (s, first, resp) ∧
+    octets (DeviceCanonicalCodecs.Stmt.decoded (bindingCodec request nonce g1 tom) s).env =
+      frameEnvelope outer := by
+  obtain ⟨eph, heph, hnext⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨message, hmessage, hret⟩ := Option.bind_eq_some_iff.mp hnext
+  have hwire : retainEPH cfg request nonce g1 tom message proof = some (s, first, resp) := by
+    simp [retainEPH, heph, hret]
+  obtain ⟨_, _, _, _, _, _, haddress, _⟩ := retainEPH_binding hwire
+  have hs : s.val = message := congrArg Prod.fst haddress
+  have hfields := readMessageFields_frame hmessage
+  obtain ⟨parsed, hp, hd⟩ := retainedStatement request nonce g1 tom
+    (readBindingTail readP256Compressed g1 tom) s
+  have hparsed := (readParsedMessage_provenance hp).1
+  rw [hs, hfields] at hparsed
+  have heq : (annexDeviceMessageFields request nonce outer eph).env = parsed.fields.env :=
+    congrArg MessageFields.env (Option.some.inj hparsed)
+  refine ⟨hs.symm ▸ hwire, ?_⟩
+  change octets (DeviceCanonicalCodecs.Stmt.decoded
+    (codec request nonce g1 tom (readBindingTail readP256Compressed g1 tom)) s).env =
+      frameEnvelope outer
+  rw [hd]
+  simpa [ParsedMessage.deviceMessage, bytes, octets, annexDeviceMessageFields] using heq.symm
 
 end DeviceBinding.AcceptedTranscript

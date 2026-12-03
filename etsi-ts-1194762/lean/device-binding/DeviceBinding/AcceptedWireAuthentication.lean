@@ -138,6 +138,17 @@ theorem WirePorts.credentialScope_scalarWired (p : WirePorts I pg cfg request no
   intro o h i
   exact hwired o (Bool.and_eq_true_iff.mp h).1 i
 
+/-- When the wire port uses the produced statement and proof, its canonical
+    environment is obtained by construction. -/
+theorem WirePorts.producedEnvelope (p : WirePorts I pg cfg request nonce g1 tom Out) (o : Out)
+    (outer : EnvelopeReadback)
+    (h : retainAnnexEPH cfg request nonce g1 tom outer (p.wire o).proof =
+      some (p.statement ((p.scalar 0).statement o), (p.wire o).first, (p.wire o).responses)) :
+    let v := p.retained.verifier
+    octets (DeviceCanonicalCodecs.Stmt.decoded v.codec (v.device.statement o)).env =
+      frameEnvelope outer :=
+  (retainAnnexEPH_envelope h).2
+
 /-- When the Annex verifier's canonical envelope is the one retained by the
     wire port, read back its independently constructed header and the typed
     disclosures and issuer key used by the BBS port at the selected statement. -/

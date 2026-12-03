@@ -287,6 +287,55 @@ private theorem fields_framed (name : String) (entries : List Octets)
       have hrest := ih (fun entry he => h entry (List.mem_cons_of_mem _ he))
       simp [fields, field_framed name first _ hn hfirst, hrest]
 
+/-- A.7.1.7 request context from the verifier audience and encoded request body. -/
+def frameRequestContext (audience body : Octets) : Octets :=
+  framedLabel (frameworkPrefix ++ "request-context") ++
+  framedField "protocol" (ascii frameworkId) ++ framedField "audience" audience ++
+  framedField "body" body
+
+private def frameDeviceStatement (m : MessageFields) : Octets :=
+  framedLabel (devicePrefix ++ "statement") ++ framedField "plugin" m.pluginId ++
+  framedField "plugin_index" (frameUint 2 m.pluginIndex) ++
+  framedField "attribute" m.attributeName ++ framedField "params" m.params ++
+  framedField "env" m.env ++ framedField "T" m.tom
+
+/-- Build the A.7.2.6 signing input from its known field values. Return `none`
+    when the values exceed the width of their framing or the holder nonce has
+    the wrong length. -/
+def frameDeviceMessage (m : MessageFields) : Option ByteArray :=
+  if m.pluginIndex < 256 ^ 2 ∧ m.pluginId.length < 256 ^ 4 ∧
+      m.attributeName.length < 256 ^ 4 ∧ m.params.length < 256 ^ 4 ∧
+      m.env.length < 256 ^ 4 ∧ m.tom.length < 256 ^ 4 ∧
+      (frameDeviceStatement m).length < 256 ^ 4 ∧ m.nonce.length < 256 ^ 4 ∧
+      m.nh.length = 32 then
+    some (bytes (framedLabel (devicePrefix ++ "device-message") ++
+      framedField "statement" (frameDeviceStatement m) ++ framedField "nv" m.nonce ++
+      framedField "nh" m.nh))
+  else none
+
+theorem readMessageFields_frame {m : MessageFields} {message : ByteArray}
+    (h : frameDeviceMessage m = some message) : readMessageFields message = some m := by
+  unfold frameDeviceMessage at h
+  split at h
+  next hw =>
+    obtain ⟨hi, hp, ha, hparams, he, ht, hstmt, hn, hnh⟩ := hw
+    cases Option.some.inj h
+    have hindex : (frameUint 2 m.pluginIndex).length < 256 ^ 4 := by
+      rw [frameUint_length]
+      decide
+    have hnhBound : m.nh.length < 256 ^ 4 := by rw [hnh]; decide
+    simp [readMessageFields, octets, bytes, List.append_assoc,
+      readLabel_framed (devicePrefix ++ "device-message") _ (by decide),
+      field_framed "statement" _ _ (by decide) hstmt, field_framed "nv" _ _ (by decide) hn,
+      lastField_framed "nh" _ (by decide) hnhBound, hnh]
+    simp [frameDeviceStatement, List.append_assoc,
+      readLabel_framed (devicePrefix ++ "statement") _ (by decide),
+      field_framed "plugin" _ _ (by decide) hp, field_framed "plugin_index" _ _ (by decide) hindex,
+      fixedWord_frameUint 2 _ hi, field_framed "attribute" _ _ (by decide) ha,
+      field_framed "params" _ _ (by decide) hparams, field_framed "env" _ _ (by decide) he,
+      lastField_framed "T" _ (by decide) ht]
+  next => cases h
+
 /-- A.7.1.8 credential framing on already serialized public field values. Widths of
     caller-supplied values are the side conditions of the readback lemma. -/
 def frameCredential (c : CredentialReadback) : Octets :=

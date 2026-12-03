@@ -15,6 +15,8 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
   let message ← IO.FS.readBinFile (root / "device-message.bin")
   let nonce ← IO.FS.readBinFile (root / "nonce.bin")
   let proof ← IO.FS.readBinFile (root / "device-proof.bin")
+  let audience ← IO.FS.readBinFile (root / "request-audience.bin")
+  let body ← IO.FS.readBinFile (root / "request-body.bin")
   let ctx ← IO.FS.readBinFile (root / "device-context.bin")
   let pk ← IO.FS.readBinFile (root / "issuer-pk.bin")
   let schema ← IO.FS.readBinFile (root / "issuer-schema.bin")
@@ -54,6 +56,21 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
     (typed.map fun (index, scalar) => (index.val, scalar.val)) == [(2, expectedScalar)] &&
     frameCredential fromBbsInputs == outer.credentials.head!)
     "independent issuer schema or canonical BBS disclosure did not reproduce fixture fields"
+  let some publicDisclosures := readDisclosures 11 (octets disclosed) |
+    throw (IO.userError "independent fixture disclosures failed to decode")
+  let committed := (List.ofFn layout.indexes).flatMap fun index => [0, UInt8.ofNat index.val]
+  let canonicalCredential := credentialFromBbsInputs (octets pk) (octets schema) publicDisclosures
+    committed (octets points)
+  let canonicalEnvelope : EnvelopeReadback :=
+    ⟨frameRequestContext (octets audience) (octets body), [frameCredential canonicalCredential]⟩
+  let some (produced, _, _) := retainAnnexEPH cfg request nonce (encoding 48) (encoding 33)
+      canonicalEnvelope proof |
+    throw (IO.userError "constructing the device signing input from verifier data failed")
+  require (bytes canonicalEnvelope.context == ctx && produced.val == message)
+    "constructive verifier path did not reproduce the original signing input"
+  require ((frameDeviceMessage {fields with pluginIndex := 65536}).isNone &&
+    (frameDeviceMessage {fields with nh := []}).isNone)
+    "device-message producer accepted an oversized plugin index or short holder nonce"
   let differentCtx : ByteArray := ⟨ctx.data.set! 0 (ctx.data[0]! + 1)⟩
   let differentPk : ByteArray := ⟨pk.data.set! 0 (pk.data[0]! + 1)⟩
   require (checkCredentialScope request.credentialIndex ctx pk statement.val &&
@@ -64,6 +81,7 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
   IO.println s!"fixture retained readback: verified ctx ({ctx.size}), issuer_pk ({pk.size}), header ({header.size}), disclosed ({disclosed.size}) and unchanged 8 × 48-byte D; original framing reproduced exactly"
   IO.println "fixture scope check: accepted expected context and issuer_pk, rejected a one-byte change in either and rejected the absent credential selector"
   IO.println "fixture BBS inputs: independently encoded issuer schema reproduced the header; the canonical disclosure was recovered at signed index 2"
+  IO.println "fixture producer: independent request bytes, issuer schema, disclosures, BBS commitments, nonce and EPH proof reproduced the exact retained message"
 
 private def checkControls : IO Unit := do
   let c₀ : CredentialReadback := ⟨[1], [2], [3], ⟨11, [0,3], [4]⟩⟩

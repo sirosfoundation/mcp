@@ -78,6 +78,12 @@ lengths and the signed indices, and the scalar reader checks the original
 32-octet integers against the BLS group order. The interpretation of the
 encoded schema and the BBS domain calculation still enter through the
 caller's BBS port and the concrete verifier correspondence.
+`retainAnnexEPH` builds the device message from the verifier environment,
+registered request, nonce and fields of the original EPH proof. It uses the
+same retention code as the byte-input reader. When this producer supplies
+the wire port statement, `WirePorts.producedEnvelope` derives its
+canonical-envelope premise. `frameRequestContext` also constructs the outer
+context from the audience and encoded body of the public verifier request.
 
 The separate-oracle theorem addresses the root by a logical device key.
 Relating it to the wire input containing the inner message digest requires a
@@ -116,7 +122,8 @@ lake env lean scripts/AxiomAuditDevice.lean
 `lake env lean --run scripts/CheckVerifierReadback.lean FIXTURE_BINARY_DIRECTORY`
 checks the device message, nonce, EPH proof and BBS commitments of Annex fixture
 001 and compares the four readback fields to its independent fixture values.
-It also reconstructs the header from the original encoded schema and runs
+It also reconstructs the complete device message from independent fixture
+inputs, including the original encoded schema and public request, and runs
 the two-credential selector, wrong-scope, malformed framing and canonical
 disclosure controls. The script names the required binary files.
 

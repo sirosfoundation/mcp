@@ -59,6 +59,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.Signing.DigestReplay.accessProgram_lazy_fixed
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.signedStarPass_fixed
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.client_fixed
+#print axioms DeviceBinding.Signing.ReplayAuxiliary.openOriginal_fixed
+#print axioms DeviceBinding.Signing.ReplayAuxiliary.openCapped_fixed
+#print axioms DeviceBinding.Signing.ReplayAuxiliary.firstAcceptingOpen_fixed
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.client_auxBudget
 #print axioms DeviceBinding.SharedShaXmd.expand_fixed
 #print axioms DeviceBinding.SharedShaXmd.programExpansion_consistent

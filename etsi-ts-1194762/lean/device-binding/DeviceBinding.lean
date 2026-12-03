@@ -44,6 +44,7 @@ import DeviceBinding.SigningPosition
 import DeviceBinding.SigningStarClient
 import DeviceBinding.SigningTape
 import DeviceBinding.ReplayAuxiliary
+import DeviceBinding.ReplayAuxiliarySchedule
 import DeviceBinding.SigningStarLiveCount
 import DeviceBinding.SigningPhysical
 import DeviceBinding.SigningOriginalLog

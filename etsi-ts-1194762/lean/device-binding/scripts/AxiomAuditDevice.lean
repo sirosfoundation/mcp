@@ -158,3 +158,10 @@ open Lean Elab Command
 #print axioms DeviceBinding.BbsDevicePresentationPrivacy.withDate_eq
 #print axioms DeviceBinding.BbsDevicePresentationPrivacy.bbsDevice_tv
 #print axioms DeviceBinding.BbsDevicePresentationPrivacy.bbsDateDevice_tv
+#print axioms DeviceBinding.BbsVectorPrivacy.proveFromTape_uniform
+#print axioms DeviceBinding.BbsDeviceWordPrivacy.holderIndex_card
+#print axioms DeviceBinding.BbsDeviceWordPrivacy.decodeHolderTape_uniform
+#print axioms DeviceBinding.BbsDeviceWordPrivacy.coreFromTape_uniform
+#print axioms DeviceBinding.BbsDeviceWordPrivacy.core48octets_tv
+#print axioms DeviceBinding.BbsDeviceWordPrivacy.bbsDevice48octets_tv
+#print axioms Socket.wordResidue_48octetTape_tv

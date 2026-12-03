@@ -398,6 +398,92 @@ theorem prove_eq (s : Statement F G G₂ hidden count) (wl wr : Witness F G hidd
       | exact EvalDistEq.rfl
       | exact (ih nextCache).bind fun _ => EvalDistEq.rfl
 
+/-- Field scalars scheduled for one core attempt, including masks that may
+be unused after a prehash failure. -/
+abbrev AttemptTape (F : Type) (hidden count : Nat) := (F × F) × Masks F hidden count
+
+private noncomputable def attemptFromTape (s : Statement F G G₂ hidden count) (w : Witness F G hidden count)
+    (encode : Announcements G count → Address) (cache : Socket.Cache Address F)
+    (tape : AttemptTape F hidden count) :
+    ProbComp (Option (Announcements G count) × (F × Socket.Cache Address F) × Option (Masks F hidden count)) := do
+  let (a, state) := match nonzeroPair tape.1 with
+    | none => (none, none)
+    | some q => (some (first s w q tape.2), some (q, tape.2))
+  let (c, nextCache) ← ask encode cache a
+  let z ← rawRespond s w state c
+  pure (a, (c, nextCache), z)
+
+omit [AddCommGroup G₂] [Module F G₂] [SampleableType (Nonzero F)] [SampleableType (Nonzero G)] in
+private theorem rawAttempt_eq_sampled (s : Statement F G G₂ hidden count) (w : Witness F G hidden count)
+    (encode : Announcements G count → Address) (cache : Socket.Cache Address F) :
+    rawAttempt s w encode cache =ᵈ (($ᵗ AttemptTape F hidden count) >>= attemptFromTape s w encode cache) := by
+  unfold rawAttempt
+  have he := (rawCommit_eager_eq s w).bind_left fun a => do
+    let (c, nextCache) ← ask encode cache a.1
+    let z ← rawRespond s w a.2 c
+    pure (a.1, (c, nextCache), z)
+  simp only [bind_assoc, bind_map_left] at he
+  refine he.trans ?_
+  rw [SampleableType.uniformSample_prod_eq_bind (F × F) (Masks F hidden count)]
+  simp only [bind_assoc, pure_bind]
+  exact EvalDistEq.rfl
+
+/-- Use a predetermined tape with one record per possible BBS attempt. -/
+noncomputable def proveFromTape (s : Statement F G G₂ hidden count) (w : Witness F G hidden count)
+    (encode : Announcements G count → Address) : List (AttemptTape F hidden count) →
+      Socket.Cache Address F → ProbComp (FSOutput F G Address hidden count)
+  | [], cache => pure ⟨none, [], cache⟩
+  | tape :: rest, cache => do
+    let (a, (c, nextCache), z) ← attemptFromTape s w encode cache tape
+    let entered := (a.map fun m => (encode m, c)).toList
+    match a, z with
+    | some a, some z => pure ⟨some (a, c, z), entered, nextCache⟩
+    | _, _ =>
+      let out ← proveFromTape s w encode rest nextCache
+      pure { out with entered := entered ++ out.entered }
+
+omit [AddCommGroup G₂] [Module F G₂] [SampleableType (Nonzero F)] [SampleableType (Nonzero G)] in
+/-- Sampling all independent attempt tapes eagerly preserves the entire
+holder law, including early exits, no-query aborts and the final cache. -/
+theorem proveFromTape_uniform (s : Statement F G G₂ hidden count) (w : Witness F G hidden count)
+    (encode : Announcements G count → Address) (n : Nat) (cache : Socket.Cache Address F) :
+    ((OracleComp.replicate n ($ᵗ AttemptTape F hidden count)) >>= fun tape => proveFromTape s w encode tape cache) =ᵈ
+      prove s w encode n cache := by
+  induction n generalizing cache with
+  | zero => simp [OracleComp.replicate_zero, proveFromTape, prove]
+  | succ n ih =>
+    rw [OracleComp.replicate_succ_bind, prove]
+    let finish (a : Option (Announcements G count) × (F × Socket.Cache Address F) × Option (Masks F hidden count)) :
+        ProbComp (FSOutput F G Address hidden count) := do
+      let (a, (c, nextCache), z) := a
+      let entered := (a.map fun m => (encode m, c)).toList
+      match a, z with
+      | some a, some z => pure ⟨some (a, c, z), entered, nextCache⟩
+      | _, _ =>
+        let out ← prove s w encode n nextCache
+        pure { out with entered := entered ++ out.entered }
+    have he := (rawAttempt_eq_sampled s w encode cache).symm.bind_left finish
+    simp only [bind_assoc] at he
+    refine EvalDistEq.trans ?_ he
+    simp only [bind_assoc]
+    refine EvalDistEq.bind_right ($ᵗ AttemptTape F hidden count : ProbComp _) fun tape => ?_
+    simp only [pure_bind, proveFromTape]
+    refine (OracleComp.EvalDistEq.bind_bind_swap _ _ _).trans ?_
+    refine EvalDistEq.rfl.bind fun z => ?_
+    let advance (nextCache : Socket.Cache Address F) (entered : List (Address × F)) :
+        (OracleComp.replicate n ($ᵗ AttemptTape F hidden count) >>= fun rest =>
+          proveFromTape s w encode rest nextCache >>= fun out => pure { out with entered := entered ++ out.entered }) =ᵈ
+        (prove s w encode n nextCache >>= fun out => pure { out with entered := entered ++ out.entered }) := by
+      have he := (ih nextCache).bind_left (fun out => (pure { out with entered := entered ++ out.entered } :
+        ProbComp (FSOutput F G Address hidden count)))
+      simpa only [bind_assoc] using he
+    unfold finish
+    rcases z with ⟨_ | a, ⟨c, nextCache⟩, _ | responses⟩
+    · exact advance nextCache []
+    · exact advance nextCache []
+    · exact advance nextCache [(encode a, c)]
+    · exact OracleComp.EvalDistEq.bind_const _ _
+
 end Draw
 
 end DeviceBinding.BbsVectorPrivacy

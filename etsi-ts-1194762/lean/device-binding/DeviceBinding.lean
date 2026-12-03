@@ -69,3 +69,4 @@ import DeviceBinding.SharedBitWirePrivacy
 import DeviceBinding.SharedCorePresentationPrivacy
 import DeviceBinding.BbsVectorPrivacy
 import DeviceBinding.BbsDevicePresentationPrivacy
+import DeviceBinding.BbsDeviceWordPrivacy

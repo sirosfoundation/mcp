@@ -237,9 +237,16 @@ its bound is twice the one-holder device loss. The BBS-plus-date-plus-device
 variant inserts the exact date law on the shared selected commitment after
 core success. The model requires that law for the supplied date procedures,
 including their aborts and cache effects. The main core retries and response
-checks are already discharged. The 48-octet core scalar sampler and any
-observable pseudonym or issuer channel must be accounted for at composition.
+checks are already discharged. The independent 48-octet BBS holder sampler contributes at most
+`(N + 4(U + N + 5))·2⁻¹²⁸` per holder, where `U` counts hidden messages
+and `N` counts commitments. This includes the openings, both raw
+randomizers and every response mask in the four-attempt tape. The
+full-vector BBS-plus-device bound adds that sampling term on both sides.
+The device's ideal field and signer draws, the concrete challenge
+interfaces, and any observable pseudonym or issuer channels retain their
+stated scope.
 [Holder comparison theorems](DeviceBinding/BbsDevicePresentationPrivacy.lean)
+[48-octet theorem](DeviceBinding/BbsDeviceWordPrivacy.lean)
 
 ## Reproduce the Lean audit
 

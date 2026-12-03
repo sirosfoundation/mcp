@@ -52,6 +52,12 @@ abbrev Address (F G G₂ : Type) [Field F] [AddCommGroup G] [Module F G] [AddCom
   (BbsDate.Statement F G G₂ u × BbsDate.First G) ⊕ (DateRange.Statement F G n × DateRange.First G n)
 abbrev Output (F G : Type) [Zero G] (u n : ℕ) := Nonzero G × BbsDate.Proof F G u × DateRange.Proof F G n
 
+abbrev bbsHash (s : BbsDate.Statement F G G₂ u) (a : BbsDate.First G) : Address F G G₂ u n :=
+  .inl (s, a)
+
+abbrev dateHash (s : DateRange.Statement F G n) (a : DateRange.First G n) : Address F G G₂ u n :=
+  .inr (s, a)
+
 /-- The tagged inputs record the public statement and first message for the two roles. -/
 abbrev hashIn (i : Fin 2) : Stmts F G G₂ u n i → Firsts G n i → Address F G G₂ u n :=
   Fin.cases (motive := fun i => Stmts F G G₂ u n i → Firsts G n i → Address F G G₂ u n)

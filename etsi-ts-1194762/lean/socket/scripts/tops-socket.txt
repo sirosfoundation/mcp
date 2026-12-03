@@ -53,6 +53,10 @@ Socket.BbsDate.rawProve_tv      # charge pre-challenge failure in the proof and 
 Socket.BbsDate.Profile.s3Prime_raw # SOCK-4 for the raw four-attempt holder and the joint simulator
 Socket.BbsDate.Profile.unlinkAdv_raw_eq_zero # SOCK-3 exact adaptive unlinkability for the raw typed profile
 Socket.BbsDate.rawProve_accepts  # every returned raw BBS proof passes compact verification
+Socket.BbsDate.simulate_abort_le # one fresh challenge and the serialized response zero checks
+Socket.BbsDate.rawProve_fresh_abort_le # averaged ROM failure through up to four BBS attempts
+Socket.BbsDate.Profile.presentAt_fresh_abort_le # joint averaged ROM failure given an accepted commitment
+Socket.BbsDate.Profile.freshOpeningRun_abort_le # include the original uniform commitment draw and identity rejection
 Socket.s3                      # s3Statement h Adm priv Qp (S3): oracle form, q_p·Σ b_i
 Socket.s3Prime                 # s3PrimeStatement Z ζ β Qp (S3′): simulation, programming term
 # slot 3 (Socket/Statements/S2Tree.lean): M3, WP2c

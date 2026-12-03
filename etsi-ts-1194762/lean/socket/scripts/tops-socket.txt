@@ -38,6 +38,11 @@ Socket.BbsDate.jointAttemptAt_bbsDate # concrete ideal BBS and date-range attemp
 Socket.DateRange.honestExecution_eq_simulate # exact date-range HVZK law
 Socket.BbsDate.honestExecution_eq_simulate # exact honest-issuer BBS HVZK law after the prehash check
 Socket.BbsDate.honestJoint_eq_simulateJoint # honest-issuer simulator for the shared-commitment experiment
+Socket.BbsDate.rawPrepare_eq_gate # split actual pre-challenge zero rejection from the conditional BBS tape
+Socket.BbsDate.privPerfect_rawProve # exact cache-level BBS privacy through early failures and four retries
+Socket.BbsDate.rawHonestExecution_eq_simulateRaw # exact honest-issuer transcript with early failures
+Socket.DateRange.proverComplete_entry # exact date-range completeness for any fixed challenge oracle
+Socket.BbsDate.proverComplete_requires_one # fixed zero challenge prevents a nontrivial BBS abort bound
 Socket.s3                      # s3Statement h Adm priv Qp (S3): oracle form, q_p·Σ b_i
 Socket.s3Prime                 # s3PrimeStatement Z ζ β Qp (S3′): simulation, programming term
 # slot 3 (Socket/Statements/S2Tree.lean): M3, WP2c

@@ -89,6 +89,9 @@ selected-credential framing from any successful use of the existing wire
 reader. The Tom-256 wire decoder uses the concrete affine curve over its
 certified prime field. Successful decoding returns a point whose canonical
 compression reproduces the original bytes, including the identity case.
+`tom_order_annihilates` certifies the scalar modulus for the entire concrete
+curve, so every retained Tom point has the genuine `TomScalar` action.
+Both registered verifier Pedersen generators have that full prime order.
 The E1 and E2 readers use the concrete BLS12-381 curves over the certified
 base field and its quadratic extension. They check `[r]P = 0` and exact
 re-encoding before returning a subgroup element. The E1 caller chooses its

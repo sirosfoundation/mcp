@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 import DeviceBinding.AcceptedBindingTail
+import DeviceBinding.P256Order
 import Mathlib.Tactic.Primality.Lucas
 import Mathlib.Tactic.NormNum.Prime
 
@@ -112,6 +113,67 @@ private def tomPointOfEquation (x y : TomCoordinate)
       apply (tomCurve.equation_iff x y).mpr
       change y ^ 2 + 0 * x * y + 0 * y = x ^ 3 + 0 * x ^ 2 + (-3) * x + tomB
       simpa only [zero_mul, add_zero, neg_mul, sub_eq_add_neg] using h))
+
+/-- The first Tom-256 Pedersen generator used by the Annex verifier. -/
+def tomGT : TomPoint :=
+  tomPointOfEquation 3 40902200210088653215032584946694356296222563095503428277299570638400093548589
+    (by decide)
+
+/-- The second Tom-256 Pedersen generator used by the Annex verifier. -/
+def tomHT : TomPoint :=
+  tomPointOfEquation 5 28281484859698624956664858566852274012236038028101624500031073655422126514829
+    (by decide)
+
+private def tomCubicInverse : ShortCurveCubic.Coeff tomBasePrime :=
+  (0x22dedb4fa2c1e923d884970c59bf20a1948b14ff1f442d95cd60e5fb0f589769,
+   0x87845c0414e8eff9b35ca5f691484f31dea3520ecd9f47d31df8a77d077058a4,
+   0x639de50f41f533f6edc38ae06a179921302cb541cffdc60c74e1e28f0fa1ae72)
+
+set_option maxHeartbeats 1500000 in
+private theorem tomCubic_no_root (x : TomCoordinate) : x ^ 3 - 3 * x + tomB ≠ 0 :=
+  ShortCurveCubic.no_root_of_certificate
+    (show ShortCurveCubic.IsCertificate tomB (ShortCurveCubic.bits256 tomBasePrime) tomCubicInverse from
+      ⟨by decide +kernel, by decide +kernel⟩) x
+
+private def tomGTHigh : TomPoint :=
+  tomPointOfEquation
+    0x5c531ff7bca2c8ce08c9d700116312b90bc2c993ac9dea5e5b349e3638b3bc50
+    0xb7f2f552ae0e6daa9f9ff166f620847a829fb43f16fbbc2bf1de63553edffb23 (by decide)
+
+private def tomGTLow : TomPoint :=
+  tomPointOfEquation
+    0x6bbde546c18d54918986f7d4c5593870b161212f2467522e3aed9c9cd65095a9
+    0x65463015daaf44a182b7ce84557d7f474c7c549bd9cc085611ac9b699e076e0 (by decide)
+
+set_option maxHeartbeats 450000 in
+private theorem tomGT_nsmul_order : tomOrder • tomGT = 0 := by
+  -- Splitting the scalar limits the size of each kernel reduction.
+  let high : Nat := 0xffffffff000000010000000000000000
+  let low : Nat := 0xffffffffffffffffffffffff
+  let radix : Nat := 2 ^ 128
+  have hHigh : high • tomGT = tomGTHigh := by decide +kernel
+  have hLow : low • tomGT = tomGTLow := by decide +kernel
+  have hSum : radix • tomGTHigh + tomGTLow = 0 := by decide +kernel
+  rw [show tomOrder = high * radix + low by decide, add_nsmul, mul_nsmul, hHigh, hLow]
+  exact hSum
+
+/-- The registered first Tom-256 generator has the full prime order. -/
+theorem tomGT_order : addOrderOf tomGT = tomOrder :=
+  addOrderOf_eq_prime tomGT_nsmul_order (WeierstrassCurve.Affine.Point.some_ne_zero _)
+
+/-- The registered Tom-256 scalar modulus annihilates the entire concrete curve. -/
+theorem tom_order_annihilates (Q : TomPoint) : tomOrder • Q = 0 :=
+  ShortCurveOrder.order_annihilates tomGT_order (by decide) (by decide) tomCubic_no_root Q
+
+/-- The second registered Tom-256 generator also has the full prime order. -/
+theorem tomHT_order : addOrderOf tomHT = tomOrder :=
+  addOrderOf_eq_prime (tom_order_annihilates tomHT) (WeierstrassCurve.Affine.Point.some_ne_zero _)
+
+instance : Module TomScalar TomPoint := AddCommGroup.zmodModule tom_order_annihilates
+
+/-- The concrete scalar action is repeated addition by the canonical representative. -/
+theorem tom_smul_eq_nsmul (scalar : TomScalar) (point : TomPoint) : scalar • point = scalar.val • point := by
+  rw [← Nat.cast_smul_eq_nsmul TomScalar, ZMod.natCast_zmod_val]
 
 private def tomParityRoot (tag : UInt8) (root : Nat) : Nat :=
   if root % 2 = tag.toNat - 2 then root else tomBasePrime - root

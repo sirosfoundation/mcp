@@ -164,6 +164,10 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.tomBasePrime_prime
 #print axioms DeviceBinding.AcceptedTranscript.readTomCompressed_sound
 #print axioms DeviceBinding.AcceptedTranscript.readTomCompressed_canonical
+#print axioms DeviceBinding.AcceptedTranscript.tomGT_order
+#print axioms DeviceBinding.AcceptedTranscript.tomHT_order
+#print axioms DeviceBinding.AcceptedTranscript.tom_order_annihilates
+#print axioms DeviceBinding.AcceptedTranscript.tom_smul_eq_nsmul
 #print axioms DeviceBinding.AcceptedTranscript.blsBasePrime_prime
 #print axioms DeviceBinding.AcceptedTranscript.readBlsG1_checked
 #print axioms DeviceBinding.AcceptedTranscript.readBlsIssuerKey_checked

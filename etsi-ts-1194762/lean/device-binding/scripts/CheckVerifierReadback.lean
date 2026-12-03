@@ -91,7 +91,11 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
     (readTomCompressed (bytes (List.replicate 33 0))).isSome &&
     (readTomCompressed (bytes (List.replicate 32 0))).isNone)
     "Tom-256 point decoder failed the finite point, tag or identity control"
-  IO.println "fixture Tom-256: original compressed points decoded into the curve type; bad tag and short identity rejected"
+  require (readTomCompressed (encodeTomCompressed tomGT) == some tomGT &&
+    readTomCompressed (encodeTomCompressed tomHT) == some tomHT &&
+    (2 : TomScalar) • tomGT == tomGT + tomGT)
+    "registered Tom-256 generator decoding or concrete scalar action failed"
+  IO.println "fixture Tom-256: original compressed points and registered generators decoded; scalar action checked, bad tag and short identity rejected"
   let some issuer := readBlsIssuerKey (bytes selected.credential.issuerPk) |
     throw (IO.userError "retained fixture issuer key rejected by G2 decoder")
   require (encodeBlsG2Point issuer.val == pk)

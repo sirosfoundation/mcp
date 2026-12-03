@@ -149,3 +149,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedCorePresentationPrivacy.device_stage_tv
 #print axioms DeviceBinding.SharedCorePresentationPrivacy.joint_presentation_tv
 #print axioms DeviceBinding.SharedCorePresentationPrivacy.distinct_public_projection_tv
+#print axioms DeviceBinding.BbsVectorPrivacy.recoverFirst_respond
+#print axioms DeviceBinding.BbsVectorPrivacy.localReal_sim
+#print axioms DeviceBinding.BbsVectorPrivacy.rawCommit_eager_eq
+#print axioms DeviceBinding.BbsVectorPrivacy.rawAttemptAt_eq
+#print axioms DeviceBinding.BbsVectorPrivacy.prove_eq

@@ -221,6 +221,15 @@ law for this presentation. An observer-readable fixed field that differs
 across two worlds gives statistical distance one.
 [Joint public-data theorems](DeviceBinding/SharedCorePresentationPrivacy.lean)
 
+The full-vector BBS core also has an exact two-holder law at the
+uniform-scalar boundary. One hidden-message response vector is used in the
+main BBS relation and every selected commitment equation. The law keeps
+prehash randomizer failures, posthash response failures, all entered
+addresses, the success or exhaustion result and the final cache over the
+four attempts. A separate local law reconstructs the first-message vector
+from uniform responses at a fixed challenge using the issuer exponent.
+[Full-vector core theorem](DeviceBinding/BbsVectorPrivacy.lean)
+
 ## Reproduce the Lean audit
 
 Run these commands from this package directory with the pinned Lean toolchain.

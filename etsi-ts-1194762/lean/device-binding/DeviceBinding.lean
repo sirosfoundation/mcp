@@ -67,3 +67,4 @@ import DeviceBinding.DeviceSeparateLookup
 import DeviceBinding.SharedBitFSPrivacy
 import DeviceBinding.SharedBitWirePrivacy
 import DeviceBinding.SharedCorePresentationPrivacy
+import DeviceBinding.BbsVectorPrivacy

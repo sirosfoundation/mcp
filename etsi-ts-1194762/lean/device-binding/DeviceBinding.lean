@@ -24,6 +24,7 @@ import DeviceBinding.DigestReplayCoverage
 import DeviceBinding.SigningDigestAccess
 import DeviceBinding.InnerDigestNativeChecks
 import DeviceBinding.InnerDigestNativeOpen
+import DeviceBinding.InnerDigestNativeReplay
 import DeviceBinding.SharedShaXmd
 import DeviceBinding.InnerDigestRegistered
 import DeviceBinding.SigningDigestReplay

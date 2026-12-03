@@ -308,6 +308,28 @@ theorem public_protected_cached (msg : Message) (persistent : DigestOracle.Query
     (simulateQ encodedSha.typedImpl (read msg.val)).run (persistent, snapshot) = pure (word, (persistent, snapshot)) := by
   rw [protectedRead_step, randomOracle.run_eq, cached, map_pure]
 
+/-- A public first read can precede an adaptive replacement of the ordinary
+snapshot. The later physical signing call uses that first read's one
+uniform digest, with the original byte message in its signing log. -/
+theorem publicThenSign_protected_fresh (secret : P256Scalar) (msg : Message) (log : SigningLog)
+    (persistent : DigestOracle.QueryCache) (snapshot : PublicDigestSpec.QueryCache) (fresh : persistent msg = none)
+    (replace : BindingDigest → PublicDigestSpec.QueryCache → PublicDigestSpec.QueryCache) :
+    (do
+      let (word, caches) ← (simulateQ encodedSha.typedImpl (read msg.val)).run (persistent, snapshot)
+      let reply ← (simulateQ encodedSha.typedImpl (simulateQ routeRaw
+        (byteSigningProgram secret (PublicPhysical.query (.inl (.inr msg.val))) log))).run
+          (caches.1, replace word caches.2)
+      pure (word, reply)) = (do
+      let word ← $ᵗ BindingDigest
+      let signature ← Signing.randomizedSign p256XModOrder p256Generator secret (InnerDigestSigning.p256Representative word)
+      pure (word, ((signature, (Signing.advanceLog (0, log) msg.val signature).2),
+        (persistent.cacheQuery msg word, replace word snapshot)))) := by
+  rw [protectedRead_step, randomOracle.run_eq, fresh, bind_map_left, bind_assoc]
+  simp only [pure_bind]
+  refine bind_congr fun word => ?_
+  rw [liveSigner_protected_cached _ _ _ _ _ word (OracleSpec.QueryCache.cacheQuery_self persistent msg word), bind_assoc]
+  rfl
+
 /-- Every reply to a protected signing request, including a refusal, leaves
 the selected digest available to subsequent raw public reads and signings
 from any replacement ordinary cache. -/

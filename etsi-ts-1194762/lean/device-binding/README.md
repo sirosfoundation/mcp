@@ -58,6 +58,19 @@ primitive also requires a probability argument for repeated and previously
 queried inputs. Device privacy, deterministic signing and end-to-end running
 time are outside this authentication result.
 
+## Credential issuance after the request nonce
+
+`liveIssuerNativeAuthentication` opens a BBS credential port to the original
+presentation client and its replays. Every successful request binds the same
+enrolled device key at the designated signed positions. The fixed-key native
+theorem retains the usual challenge, replay and randomized P-256 signing
+terms. Its break event checks a named socket break or a valid core signature
+at an ineligible domain or limb vector. The latter remains fresh against
+every successful credential call, including calls made only on a replay.
+The finite eligibility enumeration occurs only inside the proof. Other device
+enrollments are outside this game. The input correspondence and the concrete
+work costs remain separate obligations.
+
 ## Reproduce the Lean audit
 
 Run these commands from this package directory with the pinned Lean toolchain.

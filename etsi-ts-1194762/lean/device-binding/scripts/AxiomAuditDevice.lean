@@ -89,3 +89,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.CanonicalFourSlot.serveEnrolled_budget
 #print axioms DeviceBinding.CanonicalFourSlot.offPolicy_fresh_fullLog
 #print axioms DeviceBinding.CanonicalFourSlot.policyAuthenticationBad_iff
+#print axioms DeviceBinding.CanonicalFourSlot.liveIssuerNativeAuthentication

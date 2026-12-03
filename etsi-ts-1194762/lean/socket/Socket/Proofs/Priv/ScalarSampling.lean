@@ -123,4 +123,35 @@ theorem wordResidue_48octets_tv (r : ℕ) [NeZero r] (hr : r ≤ 2 ^ 256) :
       rw [Nat.cast_pow, Nat.cast_pow, Nat.cast_ofNat, hp, ENNReal.div_eq_inv_mul,
         ENNReal.mul_inv (.inl (by positivity)) (.inl (by simp)), mul_assoc, hc, mul_one]
 
+private theorem replicate_tv {A : Type} (x y : ProbComp A) (ε : ℝ≥0∞)
+    (h : letI : MeasurableSpace A := ⊤; measureETVDist x y ≤ ε) (n : ℕ) :
+    letI : MeasurableSpace (List A) := ⊤
+    measureETVDist (OracleComp.replicate n x) (OracleComp.replicate n y) ≤ n * ε := by
+  let : MeasurableSpace A := ⊤
+  let : MeasurableSpace (List A) := ⊤
+  induction n with
+  | zero => simp [OracleComp.replicate_zero, measureETVDist_self]
+  | succ n ih =>
+    rw [OracleComp.replicate_succ_bind, OracleComp.replicate_succ_bind]
+    refine (measureETVDist_bind_bind_le_add_lintegral _ _ _ _ Measurable.of_discrete
+      Measurable.of_discrete (fun _ => n * ε) (ae_of_all _ fun a => ?_)).trans ?_
+    · simp only [bind_pure_comp]
+      exact (measureETVDist_map_le _ _ _ Measurable.of_discrete).trans ih
+    · rw [lintegral_const, Nat.cast_succ, add_mul, one_mul, add_comm (n * ε)]
+      exact add_le_add h (mul_le_of_le_one_right' (evalDist_apply_univ_le_one _))
+
+set_option exponentiation.threshold 512 in
+/-- Each of the independently sampled 48-octet words contributes at most one per-scalar term,
+and a common randomized continuation consumes the entire tape without increasing that bound. -/
+theorem wordResidue_48octetTape_tv {Out : Type} (r : ℕ) [NeZero r] (hr : r ≤ 2 ^ 256)
+    (n : ℕ) (run : List (Fin r) → ProbComp Out) :
+    letI : MeasurableSpace Out := ⊤
+    measureETVDist
+      (OracleComp.replicate n (wordResidue <$> ($ᵗ Fin (2 ^ 384) : ProbComp (Fin (2 ^ 384)))) >>= run)
+      (OracleComp.replicate n ($ᵗ Fin r : ProbComp (Fin r)) >>= run) ≤ n * (2 ^ 128 : ℝ≥0∞)⁻¹ := by
+  let : MeasurableSpace Out := ⊤
+  let : MeasurableSpace (List (Fin r)) := ⊤
+  exact (measureETVDist_bind_le _ _ _ Measurable.of_discrete).trans
+    (replicate_tv _ _ _ (wordResidue_48octets_tv r hr) n)
+
 end Socket

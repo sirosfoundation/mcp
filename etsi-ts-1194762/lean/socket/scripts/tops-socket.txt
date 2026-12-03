@@ -43,6 +43,11 @@ Socket.BbsDate.privPerfect_rawProve # exact cache-level BBS privacy through earl
 Socket.BbsDate.rawHonestExecution_eq_simulateRaw # exact honest-issuer transcript with early failures
 Socket.DateRange.proverComplete_entry # exact date-range completeness for any fixed challenge oracle
 Socket.BbsDate.proverComplete_requires_one # fixed zero challenge prevents a nontrivial BBS abort bound
+Socket.wordResidue_48octetTape_tv # the bias bound across a bounded tape and common continuation
+Socket.BbsDate.commitPredictable_entry # unpredictability from one BBS signature randomizer
+Socket.DateRange.commitPredictable_entry # unpredictability from the last range digit mask
+Socket.BbsDate.Profile.s3Prime_conditioned # SOCK-4 for the two-entry group profile on its conditioned BBS path
+Socket.s3Prime_noSimPredict     # S3′ with predictability of the honest provers only
 Socket.s3                      # s3Statement h Adm priv Qp (S3): oracle form, q_p·Σ b_i
 Socket.s3Prime                 # s3PrimeStatement Z ζ β Qp (S3′): simulation, programming term
 # slot 3 (Socket/Statements/S2Tree.lean): M3, WP2c

@@ -34,9 +34,27 @@ theorem zkExp_eq (Z : ZKSetup h) (A : ZKAdv H Chal Z.PK h.Req Z.Data Out) (b : B
   rfl
 
 omit [DecidableEq Chal] in
-/-- **(S3′) Simulation zero knowledge with an honest issuer.** -/
-theorem s3Prime (Z : ZKSetup h) (ζ β : Fin m → ℝ≥0∞) (Qp : ℕ) : s3PrimeStatement Z ζ β Qp := by
-  intro hprov hrel hzk hcp _hsim hpub hval hQ A q qp hR hP
+/-- **(S3′) Simulation zero knowledge using honest first-message predictability.** -/
+theorem s3Prime_noSimPredict (Z : ZKSetup h) (ζ β : Fin m → ℝ≥0∞) (Qp : ℕ)
+    (hprov : ∀ i, h.prover i = (Z.ep i).prove (S.hashIn i))
+    (hrel : ∀ i s w, h.rel i s w ↔ Z.relB i s w = true)
+    (hzk : ∀ i k d req, Z.Adm req d → ∀ cred ∈ support (Z.issue k d), ∀ o ∈ support (h.sampleOpn cred),
+      letI : MeasurableSpace (Option (Commit i × Chal × Z.Resp i)) := ⊤
+      measureETVDist ((Z.ep i).ids.honestExecution (h.stmt i (h.pub req cred o)) (h.wit i cred o))
+        (Z.sim i k (h.stmt i (h.pub req cred o))) ≤ ζ i)
+    (hcp : ∀ i, CommitPredictable (Z.ep i) (β i))
+    (hpub : ∀ k req d, Z.Adm req d → (do
+      let cred ← Z.issue k d
+      let o ← h.sampleOpn cred
+      pure (h.pub req cred o)) =ᵈ Z.simPub k req (Z.pubIn req d))
+    (hval : ∀ k req d, Z.Adm req d → ∀ cred ∈ support (Z.issue k d), h.Valid req cred)
+    (hQ : ∀ req cred, IsQueryBoundP (h.present req cred) (· matches .inr _) Qp)
+    (A : ZKAdv H Chal Z.PK h.Req Z.Data Out) (q qp : ℕ)
+    (hR : ∀ pk, IsQueryBoundP (A.run pk) (· matches .inl (.inr _)) q)
+    (hP : ∀ pk, IsQueryBoundP (A.run pk) (· matches .inr _) qp) :
+    (Pr{let b ← Z.zkExp A false}[b = true] - Pr{let b ← Z.zkExp A true}[b = true]) +
+      (Pr{let b ← Z.zkExp A true}[b = true] - Pr{let b ← Z.zkExp A false}[b = true]) ≤
+      qp * ∑ i, ((Z.ep i).tries : ℝ≥0∞) * (ζ i + (q + qp * Qp) * β i) := by
   let : MeasurableSpace Bool := ⊤
   let N := q + qp * Qp
   refine (absDiff_le_tv _ _).trans ?_
@@ -53,5 +71,11 @@ theorem s3Prime (Z : ZKSetup h) (ζ β : Fin m → ℝ≥0∞) (Qp : ℕ) : s3Pr
   · simp only [N]
     push_cast
     rfl
+
+omit [DecidableEq Chal] in
+/-- **(S3′) Simulation zero knowledge with an honest issuer.** -/
+theorem s3Prime (Z : ZKSetup h) (ζ β : Fin m → ℝ≥0∞) (Qp : ℕ) : s3PrimeStatement Z ζ β Qp := by
+  intro hprov hrel hzk hcp _ hpub hval hQ A q qp hR hP
+  exact s3Prime_noSimPredict Z ζ β Qp hprov hrel hzk hcp hpub hval hQ A q qp hR hP
 
 end Socket

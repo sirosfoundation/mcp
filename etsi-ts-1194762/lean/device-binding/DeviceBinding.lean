@@ -39,6 +39,7 @@ import DeviceBinding.CanonicalLateWin
 import DeviceBinding.SigningPosition
 import DeviceBinding.SigningStarClient
 import DeviceBinding.SigningTape
+import DeviceBinding.ReplayAuxiliary
 import DeviceBinding.SigningStarLiveCount
 import DeviceBinding.SigningPhysical
 import DeviceBinding.SigningOriginalLog

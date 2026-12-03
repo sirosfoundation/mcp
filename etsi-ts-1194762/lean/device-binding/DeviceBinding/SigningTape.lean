@@ -27,7 +27,8 @@ private theorem simulateQ_fixed_liftCoins (tab : K → V) (oa : ProbComp A) :
     rw [simulateQ_spec_query]
     exact bind_congr ih
 
-private def fixedTapePassImpl : QueryImpl (Table.Spec K V)
+/-- Interpret the private coins of a pass while relaying all addressed replies. -/
+def fixedTapePassImpl : QueryImpl (Table.Spec K V)
     (StateT (fixedTape.World × fixedTape.Cursor) (OracleComp (Table.Spec K V)))
   | .inl n => fun st => liftComp ((fixedTape.answer n).run st) (Table.Spec K V)
   | .inr key => StateT.lift ((Table.Spec K V).query (.inr key))

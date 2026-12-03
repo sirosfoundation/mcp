@@ -126,4 +126,77 @@ theorem logical_fixed (P : OracleComp (InnerSpec Msg Tail) Out) :
   rw [← withDigest_run]
   exact (fixedTable (fun _ => $ᵗ BindingDigest) (withDigest P) keys 0 hkeys).symm
 
+/-- Resolve all message digests from the fixed table. Logical and blind
+binding calls retain their respective lazy caches. -/
+noncomputable def fixedDigest (digests : Msg → BindingDigest) :
+    QueryImpl (InnerSpec Msg Tail) (StateT (BindingState Msg Tail) ProbComp) :=
+  fun t st => simulateQ (fixed digests) ((openDigest t).run st)
+
+omit [DecidableEq Tail] [DecidableEq Msg] in
+theorem fixedTable_coins {A : Type} (digests : Msg → BindingDigest) (P : ProbComp A) :
+    simulateQ (fixed digests) (liftComp P (Spec Msg BindingDigest)) = P := by
+  induction P using OracleComp.inductionOn with
+  | pure _ => rfl
+  | query_bind n next ih =>
+    rw [liftComp_bind, liftComp_liftM_query, simulateQ_bind]
+    change simulateQ (fixed digests) (liftM ((Spec Msg BindingDigest).query (.inl n))) >>= _ = _
+    rw [simulateQ_spec_query]
+    exact bind_congr ih
+
+theorem fixedDigest_inner (digests : Msg → BindingDigest) (m : Msg) (st : BindingState Msg Tail) :
+    (fixedDigest digests (.inl (.inr m))).run st =
+      pure (digests m, Function.update st.1 (digests m) (some m), st.2) := by
+  change simulateQ (fixed digests) (liftM ((Spec Msg BindingDigest).query (.inr m)) >>= fun d =>
+      pure (d, Function.update st.1 d (some m), st.2)) = _
+  simp [Signing.Table.fixed]
+
+theorem fixedDigest_coin (digests : Msg → BindingDigest) (n : Nat) (st : BindingState Msg Tail) :
+    (fixedDigest digests (.inl (.inl n))).run st = (fun a => (a, st)) <$> (liftM (unifSpec.query n) : ProbComp _) := by
+  rw [map_eq_bind_pure_comp]
+  rfl
+
+theorem fixedDigest_coins {A : Type} (digests : Msg → BindingDigest) (P : ProbComp A)
+    (st : BindingState Msg Tail) :
+    (simulateQ (fixedDigest digests) (liftComp P (InnerSpec Msg Tail))).run st = (fun a => (a, st)) <$> P := by
+  induction P using OracleComp.inductionOn with
+  | pure _ => simp
+  | query_bind n next ih =>
+    rw [liftComp_bind, liftComp_liftM_query, simulateQ_bind, StateT.run_bind, map_bind]
+    change (simulateQ (fixedDigest digests) (liftM ((InnerSpec Msg Tail).query (.inl (.inl n))))).run st >>= _ = _
+    rw [simulateQ_spec_query, fixedDigest_coin digests n st]
+    change (liftM (unifSpec.query n) : ProbComp (Fin (n + 1))) >>= (fun a =>
+      (simulateQ (fixedDigest digests) (liftComp (next a) (InnerSpec Msg Tail))).run st) = _
+    exact bind_congr ih
+
+theorem fixedDigest_owned (digests : Msg → BindingDigest) (k : BindingDigest × Tail) (m : Msg)
+    (st : BindingState Msg Tail) (h : st.1 k.1 = some m) :
+    (fixedDigest digests (.inr k)).run st =
+      (fun z => (z.1, st.1, st.2.1, z.2)) <$> (roStep (m, k.2)).run st.2.2 := by
+  change simulateQ (fixed digests) (match st.1 k.1 with | some _ => _ | none => _) = _
+  rw [h, fixedTable_coins]
+
+theorem fixedDigest_blind (digests : Msg → BindingDigest) (k : BindingDigest × Tail)
+    (st : BindingState Msg Tail) (h : st.1 k.1 = none) :
+    (fixedDigest digests (.inr k)).run st =
+      (fun z => (z.1, st.1, z.2, st.2.2)) <$> (roStep k).run st.2.1 := by
+  change simulateQ (fixed digests) (match st.1 k.1 with | some _ => _ | none => _) = _
+  rw [h, fixedTable_coins]
+
+/-- Fixing the open inner table and running the fixed-table handler are the
+same logical experiment for an arbitrary signed and verified program. -/
+theorem withDigest_fixedRun (digests : Msg → BindingDigest) (P : OracleComp (InnerSpec Msg Tail) Out) :
+    simulateQ (fixed digests) (withDigest P) =
+      Prod.fst <$> (simulateQ (fixedDigest digests) P).run (fun _ => none, fun _ => none, fun _ => none) := by
+  rw [withDigest, simulateQ_map]
+  rw [simulateQ_StateT_compose openDigest (fixed digests) (fixedDigest digests) (fun _ _ => rfl)]
+
+/-- The private setup distribution leaves the shared digest cache empty
+until the first inner query, and does not change a pre-existing cache. -/
+theorem runCoinsBind {A B : Type} (P : ProbComp A) (next : A → OracleComp (Spec Msg BindingDigest) B)
+    (c : Cache Msg BindingDigest) :
+    Signing.Table.run (fun _ => $ᵗ BindingDigest) (liftComp P (Spec Msg BindingDigest) >>= next) c =
+      P >>= fun a => Signing.Table.run (fun _ => $ᵗ BindingDigest) (next a) c := by
+  unfold Signing.Table.run
+  simp only [simulateQ_bind, StateT.run_bind, privateCoins, bind_map_left, map_bind]
+
 end DeviceBinding.InnerDigestLogical

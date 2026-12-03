@@ -22,7 +22,8 @@ abbrev AuxSpec (limbs reps : Nat) := (ScalarKey →ₒ Nat) + (DerivationKey lim
 abbrev AuxState (limbs reps : Nat) := Cache ScalarKey FieldWord × Cache (DerivationKey limbs reps) FieldWord
 abbrev SignedSpec (limbs reps : Nat) := InnerDigestSigning.Spec ByteArray (BindingTail limbs reps) P256Scalar
 
-private noncomputable def auxImpl : QueryImpl (AuxSpec limbs reps) (StateT (AuxState limbs reps) ProbComp)
+/-- Interpret the independent scalar and raw device derivation ports. -/
+noncomputable def auxImpl : QueryImpl (AuxSpec limbs reps) (StateT (AuxState limbs reps) ProbComp)
   | .inl key => fun st => (fun r => (bbsScalarView r.1, r.2, st.2)) <$> (roStep key).run st.1
   | .inr key => fun st => (fun r => (r.1, st.1, r.2)) <$> (roStep key).run st.2
 
@@ -34,7 +35,8 @@ structure Observation (Out : Type) (limbs reps : Nat) where
   binding : BindingDigest
   words : RawDeviceDerivations limbs reps
 
-private def query {t : (Source limbs reps).Domain} : OracleComp (Source limbs reps) ((Source limbs reps).Range t) :=
+/-- Read a primitive address from the raw signed verifier interface. -/
+def query {t : (Source limbs reps).Domain} : OracleComp (Source limbs reps) ((Source limbs reps).Range t) :=
   (Source limbs reps).query t
 
 /-- Keep each verifier read after the prover, with BBS scans first and device
@@ -48,7 +50,7 @@ noncomputable def withVerifier (P : OracleComp (Source limbs reps) Out) (scalarK
   let r ← query (t := .inl (.inl (.inr (d, tail o))))
   let words ← Finset.univ.toList.mapM fun i : DeviceDerivationAddress limbs reps =>
     query (t := .inr (.inr (r, i)))
-  pure ⟨o, scalar, d, r, fun i => words.getD (Finset.univ.toList.idxOf i) 0⟩
+  pure ⟨o, scalar, d, r, fun i => words.getD (@List.idxOf (DeviceDerivationAddress limbs reps) instBEqOfDecidableEq i Finset.univ.toList) default⟩
 
 private def digestCost (inner : Bool) : (SignedSpec limbs reps).Domain → Bool :=
   if inner then InnerDigestSigning.innerCall (F := P256Scalar) else fun t => t matches .inl (.inr _)

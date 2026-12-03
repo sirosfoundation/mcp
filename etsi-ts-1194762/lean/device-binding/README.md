@@ -87,3 +87,5 @@ theorem and the concrete word projections. The audit found only `propext`,
 theorems and their correspondence to the profile is pending.
 
 `randomKeyLiveIssuerNativeAuthentication` samples the honest device key and the request nonce in the game. The client can request eligible credentials before and after the nonce. The ECDSA reduction forwards at most `(T+1)*per` signing queries. The verifier still has explicit wiring and signed-index premises, and issuance is restricted to the enrolled public key under a fixed BBS issuer.
+
+`randomKeyLiveSeparateDeviceAuthentication` gives the same enrolled client separate ideal root, derivation and scalar ports together with a physical randomized signer. The bound adds `(qH+1)(qH+1+qG)/2^256` for the verifier and client on their original run. The inner message hash is a fixed function in this theorem.

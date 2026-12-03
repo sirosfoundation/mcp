@@ -55,3 +55,4 @@ import DeviceBinding.DerivedAuthentication
 import DeviceBinding.ConcreteChallengeProjection
 import DeviceBinding.LiveIssuerAuthentication
 import DeviceBinding.LiveIssuerKeyAverage
+import DeviceBinding.LiveSeparateAuthentication

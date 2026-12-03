@@ -93,3 +93,7 @@ open Lean Elab Command
 
 #print axioms DeviceBinding.CanonicalFourSlot.randomKeyLiveIssuerNativeAuthentication
 #print axioms DeviceBinding.CanonicalFourSlot.liveIssuerSigningAdversary_budget
+
+#print axioms DeviceBinding.CanonicalFourSlot.serving_presentationPort
+#print axioms DeviceBinding.CanonicalFourSlot.randomKeyLiveSeparateDeviceAuthentication
+#print axioms DeviceBinding.CanonicalFourSlot.liveSeparateDeviceSigningAdversary_budget

@@ -93,9 +93,15 @@ The E1 and E2 readers use the concrete BLS12-381 curves over the certified
 base field and its quadratic extension. They check `[r]P = 0` and exact
 re-encoding before returning a subgroup element. The E1 caller chooses its
 identity policy, and the E2 issuer-key reader always excludes the identity.
-The fixture runs the retained reader with these E1 and Tom decoders and
-checks the selected credential's E2 key. Concrete BBS pairing verification
-and its link to scalar extraction still enter through the verifier ports.
+`retainConcreteAnnexEPH` produces a `CheckedEPH` for the verifier wire port
+and decodes the selected credential's E2 key. For any successful retained
+output, `ConcreteRetainedEPH.blsInputs_exact` recovers the original selected
+issuer-key bytes and the complete ordered `D` bytes by re-encoding the
+points from that same credential frame. The pinned fixture also checks that
+this path keeps the original signing input and EPH proof and rejects an
+identity issuer key in the selected credential. Concrete BBS pairing
+verification and its link to scalar extraction enter through the verifier
+ports.
 
 The separate-oracle theorem addresses the root by a logical device key.
 Relating it to the wire input containing the inner message digest requires a

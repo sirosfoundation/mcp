@@ -167,6 +167,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.blsBasePrime_prime
 #print axioms DeviceBinding.AcceptedTranscript.readBlsG1_checked
 #print axioms DeviceBinding.AcceptedTranscript.readBlsIssuerKey_checked
+#print axioms DeviceBinding.AcceptedTranscript.readBlsCore_encodePoints
+#print axioms DeviceBinding.AcceptedTranscript.ConcreteRetainedEPH.blsInputs_exact
 #print axioms DeviceBinding.AcceptedTranscript.readBindingTailPoints_provenance
 #print axioms DeviceBinding.AcceptedTranscript.bindingCodec_first_readback
 #print axioms DeviceBinding.AcceptedTranscript.retainLogicalKey_exact

@@ -78,6 +78,7 @@ import DeviceBinding.AcceptedTomPoint
 import DeviceBinding.AcceptedBlsPoints
 import DeviceBinding.AcceptedDigestAuthentication
 import DeviceBinding.AcceptedWireLiveAuthentication
+import DeviceBinding.AcceptedConcreteWire
 import DeviceBinding.LiveIssuerAuthentication
 import DeviceBinding.LiveIssuerKeyAverage
 import DeviceBinding.LiveSeparateAuthentication

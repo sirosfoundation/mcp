@@ -1,9 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 
-import DeviceBinding.AcceptedWireAuthentication
-import DeviceBinding.AcceptedTomPoint
-import DeviceBinding.AcceptedBlsPoints
+import DeviceBinding.AcceptedConcreteWire
 
 open DeviceBinding DeviceBinding.AcceptedTranscript
 
@@ -62,11 +60,16 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
     committed (octets points)
   let canonicalEnvelope : EnvelopeReadback :=
     ⟨frameRequestContext (octets audience) (octets body), [frameCredential canonicalCredential]⟩
-  let some (produced, _, _) := retainAnnexEPH cfg request nonce (readBlsG1 true) readTomCompressed
-      canonicalEnvelope proof |
+  let some produced := retainConcreteAnnexEPH cfg request nonce canonicalEnvelope proof |
     throw (IO.userError "constructing the device signing input from verifier data failed")
-  require (bytes canonicalEnvelope.context == ctx && produced.val == message)
-    "constructive verifier path did not reproduce the original signing input"
+  require (bytes canonicalEnvelope.context == ctx && produced.statement.val == message &&
+    produced.wire.proof == proof && encodeBlsG2Point produced.issuer.val == pk)
+    "constructive verifier path did not reproduce the original signed input, proof and issuer key"
+  let badIssuer := { canonicalCredential with issuerPk := 192 :: List.replicate 95 0 }
+  let badEnvelope := { canonicalEnvelope with credentials := [frameCredential badIssuer] }
+  require ((retainAnnexEPH cfg request nonce (readBlsG1 true) readTomCompressed badEnvelope proof).isSome &&
+    (retainConcreteAnnexEPH cfg request nonce badEnvelope proof).isNone)
+    "combined verifier path did not reject an identity key in the selected credential"
   require ((frameDeviceMessage {fields with pluginIndex := 65536}).isNone &&
     (frameDeviceMessage {fields with nh := []}).isNone)
     "device-message producer accepted an oversized plugin index or short holder nonce"
@@ -81,6 +84,7 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
   IO.println "fixture scope check: accepted expected context and issuer_pk, rejected a one-byte change in either and rejected the absent credential selector"
   IO.println "fixture BBS inputs: independently encoded issuer schema reproduced the header; the canonical disclosure was recovered at signed index 2"
   IO.println "fixture producer: independent request bytes, issuer schema, disclosures, BBS commitments, nonce and EPH proof reproduced the exact retained message"
+  IO.println "fixture concrete retention: checked EPH kept the original proof and selected G2 issuer key, and rejected an identity issuer key in the same credential"
   let originalTom := proof.extract 69 102
   let badTag : ByteArray := ⟨originalTom.data.set! 0 4⟩
   require ((readTomCompressed originalTom).isSome && (readTomCompressed badTag).isNone &&

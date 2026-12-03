@@ -111,3 +111,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.CanonicalFourSlot.acrossNonceCandidate_forge
 #print axioms DeviceBinding.CanonicalFourSlot.enrolledPrelude_projection
 #print axioms DeviceBinding.CanonicalFourSlot.acrossNonceCandidate_projection
+#print axioms DeviceBinding.CanonicalFourSlot.enrolledPair_attribution
+#print axioms DeviceBinding.CanonicalFourSlot.livePolicyBreak_residual_or_forge

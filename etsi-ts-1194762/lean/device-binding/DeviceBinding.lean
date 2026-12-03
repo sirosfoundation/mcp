@@ -111,3 +111,5 @@ import DeviceBinding.SharedShaPublicSigningGame
 import DeviceBinding.SharedShaDeviceSocket
 import DeviceBinding.SharedShaShakeProjection
 import DeviceBinding.SharedShaVerifierProjection
+import DeviceBinding.ShakeForkChord
+import DeviceBinding.ShakeForkReplay

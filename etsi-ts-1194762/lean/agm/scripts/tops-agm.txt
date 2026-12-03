@@ -151,3 +151,5 @@ Agm.Bbs.forwardHashClient_run
 Agm.Bbs.publicHashSigningTrial_keyRecovery
 Agm.Bbs.coreSignTyped_client
 Agm.Bbs.coreSignTypedTrial_keyRecovery
+Agm.algRunSt_couple_joint
+Agm.Bbs.loggedExternalSigningRun

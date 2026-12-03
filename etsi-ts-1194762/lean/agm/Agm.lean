@@ -21,3 +21,4 @@ import Agm.Proofs.RawPresentationUnforge
 import Agm.Proofs.SigningPublicHash
 import Agm.Proofs.SigningKeyRecovery
 import Agm.Proofs.CoreSignGuards
+import Agm.Proofs.ExternalIssuanceHistory

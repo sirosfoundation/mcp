@@ -11,9 +11,9 @@ variable {F G : Type} [Field F] [AddCommGroup G] [Module F G] [SampleableType F]
 variable {m : ℕ} {Stmt Proof Commit : Fin m → Type} {H Out E : Type} {ER : E → Type}
 variable [DecidableEq H] [DecidableEq G] [DecidableEq F]
 
-/-- A coupling that retains the external challenger's final state. The verifier preserves it
-and its random-oracle samples do not invoke the external oracle. -/
-theorem algRunSt_couple_external {T κ : Type} {spec₂ : OracleSpec κ}
+/-- The same run retains the verifier result, public environment state and the
+external signing cache jointly, including a history stored in the environment. -/
+theorem algRunSt_couple_joint {T κ : Type} {spec₂ : OracleSpec κ}
     (impl₂ : QueryImpl spec₂ (StateT T ProbComp))
     (A : AlgStarSetting F G m Stmt Proof Commit H Out)
     (envL : Env unifSpec G E ER) (envR : Env (unifSpec + spec₂) G E ER)
@@ -25,9 +25,9 @@ theorem algRunSt_couple_external {T κ : Type} {spec₂ : OracleSpec κ}
         ((QueryImpl.nest (handler A envR) (QueryImpl.ofLift unifSpec (StateT T ProbComp) + impl₂)
           q).run (st.mapEnv fR, fC st.envState)))
     {Inp : Type} (P : AlgProver F G H E ER Inp Out) (inp : Inp) (gens : List G) :
-    ((fun z => (z.1, fC z.2)) <$> algRunSt A envL P inp gens) =ᵈ
-      ((fun z => (z.1.1, z.2)) <$> (simulateQ (QueryImpl.ofLift unifSpec (StateT T ProbComp) + impl₂)
-        (algRunSt A envR P inp gens)).run (fC sL0)) := by
+    ((fun z => ((z.1, fR z.2), fC z.2)) <$> algRunSt A envL P inp gens) =ᵈ
+      (simulateQ (QueryImpl.ofLift unifSpec (StateT T ProbComp) + impl₂)
+        (algRunSt A envR P inp gens)).run (fC sL0) := by
   simp only [algRunSt, hL, hR, pure_bind, simulateQ_bind, StateT.run_bind, map_bind]
   rw [simulateQ_nest', bind_map_left]
   simp only [loop_sim, bind_map_left, simulateQ_pure, StateT.run_pure, map_pure]
@@ -45,8 +45,30 @@ theorem algRunSt_couple_external {T κ : Type} {spec₂ : OracleSpec κ}
   rw [← loop_mapEnv A fR, bind_map_left]
   refine EvalDistEq.bind_congr_of_support _ fun p hp => ?_
   have henv := (loop_keep A m _ a.2 p.1 p.2 hp).2
+  dsimp only [Prod.map, id, GState.mapEnv]
   rw [henv]
-  exact EvalDistEq.refl _
+  rfl
+
+/-- A coupling that retains the external challenger's final state. The verifier preserves it
+and its random-oracle samples do not invoke the external oracle. -/
+theorem algRunSt_couple_external {T κ : Type} {spec₂ : OracleSpec κ}
+    (impl₂ : QueryImpl spec₂ (StateT T ProbComp))
+    (A : AlgStarSetting F G m Stmt Proof Commit H Out)
+    (envL : Env unifSpec G E ER) (envR : Env (unifSpec + spec₂) G E ER)
+    (sL0 : envL.σ) (sR0 : envR.σ) (hL : envL.init = pure sL0) (hR : envR.init = pure sR0)
+    (fR : envL.σ → envR.σ) (fC : envL.σ → T) (hf : fR sL0 = sR0)
+    (hstep : ∀ q (st : GState F G H envL.σ),
+      (Prod.map id (fun st : GState F G H envL.σ => (st.mapEnv fR, fC st.envState)) <$>
+        (handler A envL q).run st) =ᵈ
+        ((QueryImpl.nest (handler A envR) (QueryImpl.ofLift unifSpec (StateT T ProbComp) + impl₂)
+          q).run (st.mapEnv fR, fC st.envState)))
+    {Inp : Type} (P : AlgProver F G H E ER Inp Out) (inp : Inp) (gens : List G) :
+    ((fun z => (z.1, fC z.2)) <$> algRunSt A envL P inp gens) =ᵈ
+      ((fun z => (z.1.1, z.2)) <$> (simulateQ (QueryImpl.ofLift unifSpec (StateT T ProbComp) + impl₂)
+        (algRunSt A envR P inp gens)).run (fC sL0)) := by
+  have joint := algRunSt_couple_joint impl₂ A envL envR sL0 sR0 hL hR fR fC hf hstep P inp gens
+  simpa only [Functor.map_map, Function.comp_def] using
+    (joint.map (fun p => (p.1.1, p.2)))
 
 end Agm
 

@@ -27,6 +27,16 @@ variable {I : Issuer BLSScalar G1 L} {pg : PedGens G1}
 variable {request : RegisteredRequest limbs coreCount L} {nonce : ByteArray}
 variable {g1 : ByteArray → Option G1} {tom : ByteArray → Option Tom}
 
+/-- A registered attribute matches the verifier configuration when its own
+limb width matches and the request carries the canonical parameters. -/
+theorem RegisteredRequest.deviceRegistration (request : RegisteredRequest limbs coreCount L)
+    (profile : Profile) (cfg : TransferConfig) (valid : cfg.Valid)
+    (bitsMatch : request.deviceAttribute.bits = cfg.bx)
+    (paramsMatch : request.params = deviceParamsBytes profile cfg) :
+    DeviceRegistrationMatches request.deviceAttribute.bits limbs request.params profile cfg :=
+  ⟨bitsMatch, bitsMatch ▸ request.deviceAttribute.bitsAllowed,
+    bitsMatch ▸ request.deviceAttribute.limbCount, valid, paramsMatch⟩
+
 local notation "reader" => readBindingTail (limbs := limbs) (reps := cfg.reps) readP256Compressed g1 tom
 local notation "codecAt" => bindingCodec (reps := cfg.reps) request nonce g1 tom
 
@@ -100,7 +110,7 @@ theorem retainedSharedDeviceAuthentication (GT HT : Tom) (valid : cfg.Valid)
     let q := qBinding + qScalar
     let source := fun d => (preNonceDraw I k (d.val • p256Generator) signedIndex (signingKeyEnrollment cfg.bx width d).issuedLimbs pre : ProbComp ((State × List (Fin L → BLSScalar)) × Nonce)) >>= fun z =>
       sharedPreNonceVerify (profile := profile) pg GT HT (verifier z.2) valid (layout z.2).digestTail
-        (P z.1.1 z.2) d.val k L (encodeNonce z.2)
+        (P z.1.1 z.2) d.val k request.deviceAttribute.bits (encodeNonce z.2)
     let breaks := registeredSharedBreakOpen (profile := profile) pg GT HT valid verifier k width signedIndex pre P q
     let strong := registeredSharedStrongOpen (profile := profile) pg GT HT valid verifier k width signedIndex pre P q T fallback
     let lazyTrial := fun pc : OracleComp DigestWorld Bool => Signing.Table.run (fun _ => $ᵗ BindingDigest) pc (fun _ => none)
@@ -114,7 +124,8 @@ theorem retainedSharedDeviceAuthentication (GT HT : Tom) (valid : cfg.Valid)
       ((qMsg + 1) * (qMsg + 1 + (qBinding + 1)) : ℝ≥0∞) / Fintype.card BindingDigest := by
   let verifier := fun n => (layout n).verifier
   refine randomKeySharedDeviceAuthentication_lazy (profile := profile) pg GT HT valid verifier
-    (fun n => (layout n).digestTail) encodeNonce (fun _ => rfl) k L width request.layout.limbsSignedIndex
+    (fun n => (layout n).digestTail) encodeNonce (fun _ => rfl) k request.deviceAttribute.bits width
+    request.layout.limbsSignedIndex
     ?_ ?_ pre P qMsg qBinding qG qScalar T per hT hm hB hG hS hp fallback
   · intro digests n
     exact (layout n).wired (scalarWired n) profile _ GT HT

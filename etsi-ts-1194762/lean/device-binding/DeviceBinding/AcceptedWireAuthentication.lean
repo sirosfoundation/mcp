@@ -114,7 +114,7 @@ theorem parsedWireSharedDeviceAuthentication (GT HT : Tom) (valid : cfg.Valid)
     let q := qBinding + qScalar
     let source := fun d => (preNonceDraw I k (d.val • p256Generator) signedIndex (signingKeyEnrollment cfg.bx width d).issuedLimbs pre : ProbComp ((State × List (Fin L → BLSScalar)) × Nonce)) >>= fun z =>
       sharedPreNonceVerify (profile := profile) pg GT HT (verifier z.2) valid (layout z.2).retained.digestTail
-        (P z.1.1 z.2) d.val k L (encodeNonce z.2)
+        (P z.1.1 z.2) d.val k request.deviceAttribute.bits (encodeNonce z.2)
     let breaks := registeredSharedBreakOpen (profile := profile) pg GT HT valid verifier k width signedIndex pre P q
     let strong := registeredSharedStrongOpen (profile := profile) pg GT HT valid verifier k width signedIndex pre P q T fallback
     let lazyTrial := fun pc : OracleComp DigestWorld Bool => Signing.Table.run (fun _ => $ᵗ BindingDigest) pc (fun _ => none)

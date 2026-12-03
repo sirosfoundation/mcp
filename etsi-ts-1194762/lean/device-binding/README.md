@@ -46,6 +46,20 @@ budget and pre-nonce issuance log carry through the change of oracles.
 | `hpositions` | The accepted request maps each device limb to its issued signed-message index. This is the EV-3 correspondence at the verifier boundary. |
 | `hNonce` | The request checked by the verifier carries the injective encoding of the freshly sampled nonce. [Original-pass nonce check](DeviceBinding/PreNonceAuthentication.lean) |
 
+The retained and wire authentication wrappers take the device attribute's limb
+bit width from the registered schema. Acceptance checks that this width agrees
+with the transfer configuration and that the registered parameters encode that
+configuration. The reader uses the credential's separate message count `L` to
+bound signed indices. It checks the nonce in the retained device message against
+the verifier's sampled nonce, reads the committed index and point vectors from
+the selected credential, and checks the index vector against the registered
+layout. The core and device ports share these decoded commitments. The wire
+wrapper reads the first messages and responses from the same EPH proof.
+The caller supplies the registered request and the connection between the
+outer presentation and the retained message and proof. Concrete G1 and Tom
+decoding, BBS extraction soundness, and scalar-plugin wiring remain premises.
+[Wire authentication](DeviceBinding/AcceptedWireLiveAuthentication.lean)
+
 The separate-oracle theorem addresses the root by a logical device key.
 Relating it to the wire input containing the inner message digest requires a
 further composition. The [ACL2 device books](../../acl2/a7/device-binding)

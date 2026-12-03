@@ -5,12 +5,12 @@ import DeviceBinding.LiveSeparateCredentialAuthentication
 
 /-! # Accepted device bytes with enrolled credential issuance throughout
 
-All signed limb indices and the external nonce are selected by the wire reader.
-Every successful credential request in this experiment has those limbs fixed to
-the enrolled public device key, including requests made during extraction
-replays. Other attributes are chosen by the client. The randomized device key
-and the BBS issuer key are drawn independently. The ECDSA message hash is a
-fixed function in this separate-challenge-oracle theorem.
+The wire reader checks the message nonce against the verifier's external
+nonce and reads the committed index vector against the registered request.
+Successful credential requests fix those signed limb positions to the enrolled
+key, including during extraction replays. The client chooses the other
+attributes. The device and issuer keys are drawn independently. The ECDSA
+message hash is a fixed function in this separate-challenge-oracle theorem.
 -/
 namespace DeviceBinding.AcceptedTranscript
 open OracleComp OracleSpec ENNReal Socket CanonicalFourSlot DeviceBinding.DerivedAuxiliary
@@ -55,7 +55,7 @@ theorem parsedWireLiveCredentialAuthentication (messageHash : ByteArray → P256
     let native := fun k st n => restoreSeparateDeviceProver (profile := profile) valid (P k st n)
     let source := fun k (d : {s : P256Scalar // s ≠ 0}) => draw k d >>= fun z =>
       separatePreNonceNativeVerify (profile := profile) pg messageHash GT HT (verifier z.2)
-        valid (P k z.1.1 z.2) d.val k L (encodeNonce z.2)
+        valid (P k z.1.1 z.2) d.val k request.deviceAttribute.bits (encodeNonce z.2)
     let q := qH + qS
     let residual := fun k (d : {s : P256Scalar // s ≠ 0}) => draw k d >>= fun z =>
       residualCredentialTrial pg messageHash GT HT (verifier z.2) (native k z.1.1 z.2) d.val k q
@@ -78,7 +78,7 @@ theorem parsedWireLiveCredentialAuthentication (messageHash : ByteArray → P256
       Pr{let b ← Signing.strongForgeExperiment p256XModOrder p256Generator messageHash device}[b = true] + hop := by
   let verifier := fun n => (layout n).retained.verifier
   refine randomKeyLiveSeparateCredentialAuthentication (profile := profile) pg messageHash GT HT valid verifier
-    encodeNonce (fun _ => rfl) sg fixedGenerators L width request.layout.limbsSignedIndex
+    encodeNonce (fun _ => rfl) sg fixedGenerators request.deviceAttribute.bits width request.layout.limbsSignedIndex
     ?_ ?_ pre client qH qG qS T per hT hH hG hS hp fallback
   · intro n
     let p := (layout n).retained
@@ -90,5 +90,28 @@ theorem parsedWireLiveCredentialAuthentication (messageHash : ByteArray → P256
     let p := (layout n).retained
     exact preNonceVerifier_positions request (encodeNonce n) g1 tom _ p.scalar p.statement p.bbs
       p.first p.responses p.plugins p.acceptable o
+
+/-- The shared-bit fixture registers eight 64-bit limbs at signed positions
+3 through 10 in an 11-message credential. The registration guard succeeds
+with the registered bit width and fails if given the credential arity. -/
+theorem registered11MessageDeviceWidth :
+    let cfg : TransferConfig := ⟨64, 1, 128, 16⟩
+    ∃ request : RegisteredRequest 8 8 11,
+      DeviceRegistrationMatches request.deviceAttribute.bits 8 request.params .sharedBit cfg ∧
+      ¬ DeviceRegistrationMatches 11 8 request.params .sharedBit cfg := by
+  intro cfg
+  let indices (j : Fin 8) : Fin 11 := ⟨j.val + 3, by omega⟩
+  let request : RegisteredRequest 8 8 11 :=
+    { pluginIndex := 0
+      credentialIndex := 0
+      attributeName := "device_key".toUTF8
+      params := ⟨#[1, 18] ++ "draft00-shared-bit".toUTF8.data ++ #[1, 0, 128, 0, 16]⟩
+      deviceAttribute := ⟨64, Or.inl rfl, by decide⟩
+      layout := ⟨indices, indices, id, fun _ => rfl⟩ }
+  refine ⟨request, request.deviceRegistration .sharedBit cfg ?_ rfl ?_, ?_⟩
+  · constructor <;> decide
+  · decide
+  · intro h
+    exact (by decide : 11 ≠ 64) h.1
 
 end DeviceBinding.AcceptedTranscript

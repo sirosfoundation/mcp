@@ -161,6 +161,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.WirePorts.verifierReads
 #print axioms DeviceBinding.AcceptedTranscript.parsedWireSharedDeviceAuthentication
 #print axioms DeviceBinding.AcceptedTranscript.parsedWireLiveCredentialAuthentication
+#print axioms DeviceBinding.AcceptedTranscript.RegisteredRequest.deviceRegistration
+#print axioms DeviceBinding.AcceptedTranscript.registered11MessageDeviceWidth
 #print axioms DeviceBinding.CanonicalFourSlot.liveEnrolledIssuer_extends
 #print axioms DeviceBinding.CanonicalFourSlot.liveEnrolledIssuer_valid
 #print axioms DeviceBinding.CanonicalFourSlot.liveEnrolledIssuer_scope

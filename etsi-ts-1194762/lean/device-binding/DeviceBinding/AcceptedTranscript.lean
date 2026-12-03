@@ -267,11 +267,20 @@ theorem requestLayout_spec {limbs coreCount schemaWidth : Nat}
     exact ⟨rfl, rfl⟩
   · cases h
 
+/-- The registered device attribute specifies the bit width of each limb.
+This is independent of the total number of signed messages. -/
+structure RegisteredDeviceAttribute (limbs : Nat) where
+  bits : Nat
+  bitsAllowed : bits = 64 ∨ bits = 96 ∨ bits = 128
+  limbCount : limbs = 2 * ((256 + bits - 1) / bits)
+
+/-- The final type index counts all signed messages in the credential. -/
 structure RegisteredRequest (limbs coreCount schemaWidth : Nat) where
   pluginIndex : Nat
   credentialIndex : Nat
   attributeName : ByteArray
   params : ByteArray
+  deviceAttribute : RegisteredDeviceAttribute limbs
   layout : RequestLayout limbs coreCount schemaWidth
 
 /-- The nonce is supplied independently by the verifier starting this request. -/

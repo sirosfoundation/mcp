@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 import DeviceBinding.AcceptedConcreteDeviceCheck
-import DeviceBinding.AcceptedBbsEphPort
+import DeviceBinding.AnnexRequestRegistration
 
 open DeviceBinding DeviceBinding.AcceptedTranscript Socket
 
@@ -45,7 +45,7 @@ private def checkDeviceEquations (input : System.FilePath) (request : Registered
 
 private def checkBbsPayloads {request : RegisteredRequest 8 8 11} {nonce input : ByteArray}
     {scope : PresentationScope 11} {disclosureMap : DisclosureScalarMap 11} {envelope : Octets}
-    (directory : System.FilePath)
+    (directory : System.FilePath) (annexRequest : AnnexPresentationRequest)
     (original : RetainedPresentationEPH fixtureConfig request nonce scope disclosureMap envelope input) : IO Unit := do
   let parameters ← IO.FS.readBinFile (directory / "fixture-bbs-parameters.bin")
   let domainPayload ← IO.FS.readBinFile (directory / "fixture-bbs-domain-payload.bin")
@@ -80,6 +80,35 @@ private def checkBbsPayloads {request : RegisteredRequest 8 8 11} {nonce input :
     (readBbsEphOutput { assembly with issuer := -issuer } envelope input).isNone)
     "native assembly changed the original BBS/EPH input or selected a different configured issuer"
   IO.println "fixture native assembly: original EPH statement and proof, BBS challenge and typed issuer retained; opposite configured issuer rejected"
+  let some registered := readRegisteredBbsEphOutput { assembly with nonce := ByteArray.empty }
+      annexRequest envelope input |
+    throw (IO.userError "the actual Annex request failed registered BBS/EPH readback")
+  require (registered.1.native.nonce == nonce && registered.2.envelope == assembled.envelope &&
+    registered.2.presentation == input && registered.2.retained.retained.2.statement.val ==
+      original.retained.2.statement.val && registered.2.bbs.proof.c == assembled.bbs.proof.c)
+    "registered readback changed the original nonce, signed statement or BBS input"
+  let replacement (length : Nat) := { annexRequest with nonce := bytes (List.replicate length 0) }
+  let absentIndex := { assembly with layout := { request with pluginIndex := annexRequest.plugins.length } }
+  let full := { annexRequest with plugins := List.replicate 16 registered.1.entry }
+  let crowded := { annexRequest with plugins := List.replicate 17 registered.1.entry }
+  require ((registerAnnexRequest assembly (replacement 16)).isSome &&
+    (registerAnnexRequest assembly (replacement 64)).isSome &&
+    (registerAnnexRequest assembly (replacement 15)).isNone &&
+    (registerAnnexRequest assembly (replacement 65)).isNone)
+    "registered reader failed a 15/16/64/65-octet nonce-width control"
+  require (full.checkWidths && !crowded.checkWidths &&
+    (registerAnnexRequest absentIndex annexRequest).isNone &&
+    (registerAnnexRequest assembly crowded).isNone)
+    "registered reader failed a 16/17-entry limit or missing-selector control"
+  let otherNonce := replacement 16
+  let some reframed := readRegisteredBbsEphOutput assembly otherNonce envelope input |
+    throw (IO.userError "other-nonce readback failed before verification")
+  require (reframed.1.native.nonce == otherNonce.nonce &&
+    reframed.2.retained.retained.2.wire.proof == registered.2.retained.retained.2.wire.proof &&
+    reframed.2.retained.retained.2.statement.val != registered.2.retained.retained.2.statement.val &&
+    reframed.2.bbs.challengePayload != registered.2.bbs.challengePayload)
+    "changing the public nonce did not independently change both BBS and EPH preimages"
+  IO.println "fixture Annex request: limits and selected entry checked; changing the nonce changed both BBS and EPH preimages"
   let portRequest := configuredBbsPortRequest request nonce scope generators pedersen
   let scalarStatement := BbsPortStatement.ofNative 11 8 prepared.statement
   let scalarFirst := bbsPortFirstMsg portRequest scalarStatement prepared.proof
@@ -212,7 +241,14 @@ private def checkFixture (root : System.FilePath)
       (retainPresentationEPH cfg wrongRequest nonce scope mapDisclosure env presentation).isNone)
       "the concrete reader accepted reordered D, the wrong issuer, or wrong signed positions"
     IO.println "fixture BCDP: original BBS proof and EPH proof selected from untouched presentation; trailing, truncated, reordered D, wrong issuer and wrong index controls rejected"
-    if let some directory := bbsDirectory then checkBbsPayloads directory bound
+    if let some directory := bbsDirectory then
+      -- One 96-octet issuer key follows the two one-octet counts in this fixture.
+      let annexRequest : AnnexPresentationRequest :=
+        ⟨octets audience, nonce, [⟨octets pk, octets (body.extract 98 130),
+          [octets "nationality".toUTF8]⟩], [⟨octets "ecdsa-pop/1".toUTF8, 0,
+          octets request.attributeName, octets request.params⟩]⟩
+      require (annexRequest.body == octets body) "typed Annex request did not reproduce the original request body"
+      checkBbsPayloads directory annexRequest bound
   let badIssuer := { canonicalCredential with issuerPk := 192 :: List.replicate 95 0 }
   let badEnvelope := { canonicalEnvelope with credentials := [frameCredential badIssuer] }
   require ((retainAnnexEPH cfg request nonce (readBlsG1 true) readTomCompressed badEnvelope proof).isSome &&

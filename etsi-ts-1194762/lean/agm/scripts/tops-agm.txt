@@ -178,3 +178,5 @@ Agm.Bbs.coreSignPublicPresentation_scalarLoss
 Agm.Bbs.publicRawAlgRun_split
 Agm.Bbs.forwardDenied_publicRawAlgRun
 Agm.Bbs.forwardDenied_issuerBudget
+Agm.Bbs.guardedOrdinaryProfilePresentationTrial_law
+Agm.Bbs.coreSignProfileAnnexPresentationUnforgeability

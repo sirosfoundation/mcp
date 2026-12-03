@@ -135,3 +135,13 @@ open Lean Elab Command
 #print axioms DeviceBinding.CanonicalFourSlot.randomKeySeparateDeviceAuthentication
 #print axioms DeviceBinding.CanonicalFourSlot.separateDeviceSigningAdversary_budget
 #print axioms DeviceBinding.PrimitiveDeviceReplies.project_padded
+
+#print axioms DeviceBinding.SharedShaXmd.blockKey_digest_injective
+#print axioms DeviceBinding.SharedShaXmd.blockKey_digest_xor_injective
+#print axioms DeviceBinding.SharedShaXmd.programmedWith_failure_iff
+#print axioms DeviceBinding.SharedShaXmd.lazyExpansion_tape
+#print axioms DeviceBinding.SharedShaXmd.priorHit_bound
+#print axioms DeviceBinding.SharedShaXmd.lazyExpansion_programmed_tv
+#print axioms DeviceBinding.SharedShaXmd.programmedExpansion_uniformTarget
+#print axioms DeviceBinding.SharedShaXmd.programTarget_success
+#print axioms DeviceBinding.SharedShaXmd.lazyExpansion_target_context_tv

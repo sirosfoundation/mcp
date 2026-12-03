@@ -51,6 +51,46 @@ private theorem wordBytes_size (seed : Nat) : (wordBytes seed).size = 32 := by
   simp only [blockKey, dstPrime, ByteArray.size_append, ByteArray.size_push, wordBytes_size]
   omega
 
+private theorem wordBytes_inj_of_lt {x y : ℕ} (hx : x < 2 ^ 256) (hy : y < 2 ^ 256)
+    (h : wordBytes x = wordBytes y) : x = y := by
+  have hw : (fun j : Fin 32 => UInt8.ofNat (x >>> (8 * (31 - j.val)))) =
+      (fun j : Fin 32 => UInt8.ofNat (y >>> (8 * (31 - j.val)))) := by
+    apply List.ofFn_injective
+    simpa only [wordBytes, Array.toList_ofFn] using congrArg (fun w : ByteArray => w.data.toList) h
+  apply Nat.eq_of_testBit_eq
+  intro i
+  by_cases hi : i < 256
+  · let j : Fin 32 := ⟨31 - i / 8, by omega⟩
+    have hb := congrArg (fun f : Fin 32 → UInt8 => ((f j).toNat).testBit (i % 8)) hw
+    have hmod : i % 8 < 8 := Nat.mod_lt _ (by decide)
+    have hej : 8 * (31 - j.val) + i % 8 = i := by simp only [j]; omega
+    simpa only [UInt8.toNat_ofNat', Nat.testBit_mod_two_pow, Nat.testBit_shiftRight,
+      hej, hmod, decide_true, Bool.true_and] using hb
+  · have hpow : 2 ^ 256 ≤ 2 ^ i := Nat.pow_le_pow_right (by decide) (Nat.le_of_not_gt hi)
+    rw [Nat.testBit_lt_two_pow (hx.trans_le hpow), Nat.testBit_lt_two_pow (hy.trans_le hpow)]
+
+private theorem blockKey_seed_inj {x y : ℕ} (hx : x < 2 ^ 256) (hy : y < 2 ^ 256)
+    {round : UInt8} {dst : ByteArray} (h : blockKey x round dst = blockKey y round dst) : x = y := by
+  have hp : (wordBytes x).push round = (wordBytes y).push round :=
+    (ByteArray.append_left_inj (dstPrime dst)).mp h
+  have he : (wordBytes x).data.push round = (wordBytes y).data.push round := congrArg ByteArray.data hp
+  exact wordBytes_inj_of_lt hx hy (congrArg ByteArray.mk (Array.push_inj_left.mp he))
+
+/-- For a fixed round and DST, each digest selects a different physical byte address. -/
+theorem blockKey_digest_injective (round : UInt8) (dst : ByteArray) :
+    Function.Injective (fun b : BindingDigest => blockKey b.val round dst) := by
+  intro x y he
+  exact Fin.ext (blockKey_seed_inj x.isLt y.isLt he)
+
+/-- Fixing the first output block still leaves the round-two address injective in b0. -/
+theorem blockKey_digest_xor_injective (b1 : BindingDigest) (dst : ByteArray) :
+    Function.Injective (fun b0 : BindingDigest => blockKey (b0.val ^^^ b1.val) 2 dst) := by
+  intro x y he
+  have h := blockKey_seed_inj (Nat.xor_lt_two_pow x.isLt b1.isLt)
+    (Nat.xor_lt_two_pow y.isLt b1.isLt) he
+  have heq := congrArg (fun b : ℕ => b ^^^ b1.val) h
+  exact Fin.ext (by simpa only [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] using heq)
+
 private theorem seedRoundByte (seedBytes : ByteArray) (round : UInt8) (hs : seedBytes.size = 32) :
     (seedBytes.push round)[32]! = round := by
   calc (seedBytes.push round)[32]! = (seedBytes.push round)[seedBytes.size]! :=

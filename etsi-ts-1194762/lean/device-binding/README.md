@@ -89,6 +89,13 @@ signature-stage checks on its returned salt and representative.
 [`cappedDeviceSignatureWithScale_projection`](DeviceBinding/SignatureSaltPrivacy.lean)
 retains the actual signature's private `s/r` for later proofs. Removing that
 scalar gives exactly the capped public law above.
+[`SignatureRetry`](DeviceBinding/SignatureRetry.lean) gives the uncapped
+first-success measure for fresh independent attempts under a fixed attempt
+law. If its per-attempt failure mass is `p < 1`, almost surely a call
+returns, and its output is exactly `p^N` in total variation from an
+`N`-attempt cutoff that reports exhaustion. The measure can run through the
+original randomized continuation with the average tail over the sampled
+prefix. An always-zero representative function has no successful attempt.
 [`cappedSignaturePriorRoot_hit_le`](DeviceBinding/DevicePrivacyPrequery.lean)
 bounds the chance that any candidate root key already appears in a fixed list
 of `q` prior canonical queries by `(q + 8N)/(n − 5)`. Candidate sets share the
@@ -215,10 +222,10 @@ against the canonical enrollment. At the presentation level, the device
 hybrid retains earlier proof outputs and caches and runs only after the
 preceding stages succeed. The two-holder bound also needs the law of that
 complete preceding state. The established single-commit BBS-date core has
-one commitment mask and its own short-circuit schedule. The multi-commit
-BBS core and any returned pseudonym require the matching preceding-state
-law for this presentation. An observer-readable fixed field that differs
-across two worlds gives statistical distance one.
+one commitment mask and its own short-circuit schedule. Concrete request
+prechecks and serialization, and any optional preceding plugin, require
+correspondence with the specified state laws. An observer-readable fixed
+field that differs across two worlds gives statistical distance one.
 [Joint public-data theorems](DeviceBinding/SharedCorePresentationPrivacy.lean)
 
 The full-vector BBS core also has an exact two-holder law at the
@@ -244,7 +251,12 @@ randomizers and every response mask in the four-attempt tape. The
 full-vector BBS-plus-device bound adds that sampling term on both sides.
 The device's ideal field and signer draws, the concrete challenge
 interfaces, and any observable pseudonym or issuer channels retain their
-stated scope.
+stated scope. The 48-octet term applies to the holder draws listed above.
+The whole-holder experiments follow the sequential A.7.1.11 reference
+pseudocode in the chosen plugin order. They assume valid fresh one-time
+slots and matching request and commitments. A.7.1.11 permits reordered or
+parallel generation after inputs are fixed. Speculative signer calls on
+failed paths and observable timing require additional correspondence.
 [Holder comparison theorems](DeviceBinding/BbsDevicePresentationPrivacy.lean)
 [48-octet theorem](DeviceBinding/BbsDeviceWordPrivacy.lean)
 

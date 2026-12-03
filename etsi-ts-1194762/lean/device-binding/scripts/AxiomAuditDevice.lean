@@ -85,6 +85,12 @@ open Lean Elab Command
 #print axioms DeviceBinding.cappedDeviceSignaturePoint_tv
 #print axioms DeviceBinding.cappedIdealDeviceSignaturePoint_abort
 #print axioms DeviceBinding.cappedDeviceSignaturePoint_abort_le
+#print axioms DeviceBinding.SignatureRetry.capped_failureMass
+#print axioms DeviceBinding.SignatureRetry.eventual_eq_conditional
+#print axioms DeviceBinding.SignatureRetry.eventual_univ
+#print axioms DeviceBinding.SignatureRetry.capped_eventual_tv
+#print axioms DeviceBinding.SignatureRetry.capped_eventual_tendsto
+#print axioms DeviceBinding.SignatureRetry.cappedThen_eventual_tv
 #print axioms DeviceBinding.transferLocalReal_sim
 #print axioms DeviceBinding.transferLocalSim_verify
 #print axioms DeviceBinding.transferLocalSim_abort

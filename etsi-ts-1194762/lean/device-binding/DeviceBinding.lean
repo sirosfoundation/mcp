@@ -53,6 +53,7 @@ import DeviceBinding.DerivedAuthentication
 import DeviceBinding.ConcreteChallengeProjection
 import DeviceBinding.NoncePointPrivacy
 import DeviceBinding.SignatureSaltPrivacy
+import DeviceBinding.SignatureRetry
 import DeviceBinding.TransferPrivacy
 import DeviceBinding.OnCurvePrivacy
 import DeviceBinding.SharedBitPrivacyPrefix

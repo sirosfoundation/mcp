@@ -45,7 +45,8 @@ import DeviceBinding.CanonicalLiveAuthentication
 import DeviceBinding.CanonicalNativeAuthentication
 import DeviceBinding.NativeQueryRates
 import DeviceBinding.PreNonceIssuance
-import DeviceBinding.LiveIssuerReplay
+import DeviceBinding.LiveIssuerClient
+import DeviceBinding.LiveIssuerPolicy
 import DeviceBinding.CanonicalKeyAverage
 import DeviceBinding.CanonicalEnrollment
 import DeviceBinding.PreNonceAuthentication

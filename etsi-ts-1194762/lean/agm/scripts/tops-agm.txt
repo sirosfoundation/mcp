@@ -157,3 +157,5 @@ Agm.Bbs.keyedCoinsClient_slice
 Agm.Bbs.rawKeyedPresentation_couple
 Agm.Bbs.keyedPresentationTrial_scalar
 Agm.Bbs.keyedAnnexPresentationUnforgeability
+Agm.Bbs.filterIssuer_algebraic
+Agm.Bbs.filterIssuer_budget

@@ -87,3 +87,5 @@ import DeviceBinding.SharedShaAuthenticationBudget
 import DeviceBinding.SharedShaReplayExternalTarget
 import DeviceBinding.SharedShaReplayLateWin
 import DeviceBinding.SharedShaDirectRoles
+import DeviceBinding.SharedShaDirectOutsource
+import DeviceBinding.SharedShaAuthenticationRepresentative

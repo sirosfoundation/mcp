@@ -208,3 +208,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.lateProgram_original_le_full
 #print axioms DeviceBinding.SharedShaReplay.registeredOriginal_sha_budget
 #print axioms DeviceBinding.SharedShaReplay.strongProgram_sha_budget
+#print axioms DeviceBinding.SharedShaReplay.publicRaw_directRoles
+#print axioms DeviceBinding.SharedShaReplay.targetStrongExperiment_eq
+#print axioms DeviceBinding.SharedShaReplay.fixedTargetSigningAdversary_signBudget
+#print axioms DeviceBinding.SharedShaReplay.externalTargetAdversary_wordBudget
+#print axioms DeviceBinding.SharedShaReplay.externalRepresentativeLate_messageWin_le_strong_plus_alias

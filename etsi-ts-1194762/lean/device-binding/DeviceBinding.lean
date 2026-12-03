@@ -15,6 +15,7 @@ import DeviceBinding.MixedChallenge
 import DeviceBinding.InnerDigest
 import DeviceBinding.InnerDigestSigning
 import DeviceBinding.InnerDigestLogical
+import DeviceBinding.InnerDigestLogicalLazy
 import DeviceBinding.SigningDigestReplay
 import DeviceBinding.MixedStar
 import DeviceBinding.MixedRawChallenge

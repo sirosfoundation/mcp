@@ -71,6 +71,11 @@ open Lean Elab Command
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.openCapped_fixed
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.firstAcceptingOpen_fixed
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.client_auxBudget
+#print axioms DeviceBinding.SharedShaXmd.b0Key_ne_blockKey_normalized
+#print axioms DeviceBinding.SharedShaXmd.blockKeys_round_ne
+#print axioms DeviceBinding.SharedShaXmd.toFieldWord_output_val
+#print axioms DeviceBinding.SharedShaXmd.nativeExpand_fixed
+#print axioms DeviceBinding.SharedShaXmd.programExpansion_succeeds_iff
 #print axioms DeviceBinding.SharedShaXmd.expand_fixed
 #print axioms DeviceBinding.SharedShaXmd.programExpansion_consistent
 #print axioms DeviceBinding.SharedShaXmd.programExpansion_recomputed

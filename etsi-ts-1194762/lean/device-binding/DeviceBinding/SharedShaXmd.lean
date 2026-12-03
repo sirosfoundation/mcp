@@ -1,7 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.SigningTable
-import DeviceBinding.ChallengeBound
+import DeviceBinding.ChallengeProjection
 
 /-! # Public 48-octet XMD reads one shared raw SHA table
 
@@ -15,6 +15,7 @@ namespace DeviceBinding.SharedShaXmd
 open OracleComp OracleSpec ENNReal
 
 set_option exponentiation.threshold 1024
+set_option maxHeartbeats 1500000
 
 abbrev Raw := Signing.Table.Spec ByteArray BindingDigest
 abbrev Cache := Signing.Table.Cache ByteArray BindingDigest
@@ -37,6 +38,86 @@ the byte address. -/
 def blockKey (seed : Nat) (round : UInt8) (dst : ByteArray) : ByteArray :=
   (wordBytes seed).push round ++ dstPrime dst
 
+private theorem wordBytes_size (seed : Nat) : (wordBytes seed).size = 32 := by
+  simp [wordBytes, ByteArray.size]
+
+@[simp] theorem b0Key_size (msg dst : ByteArray) : (b0Key msg dst).size = 68 + msg.size + dst.size := by
+  simp only [b0Key, dstPrime, ByteArray.size_append, ByteArray.size_push]
+  change 64 + msg.size + 3 + (dst.size + 1) = _
+  omega
+
+@[simp] theorem blockKey_size (seed : Nat) (round : UInt8) (dst : ByteArray) :
+    (blockKey seed round dst).size = 34 + dst.size := by
+  simp only [blockKey, dstPrime, ByteArray.size_append, ByteArray.size_push, wordBytes_size]
+  omega
+
+private theorem seedRoundByte (seedBytes : ByteArray) (round : UInt8) (hs : seedBytes.size = 32) :
+    (seedBytes.push round)[32]! = round := by
+  calc (seedBytes.push round)[32]! = (seedBytes.push round)[seedBytes.size]! :=
+        congrArg (fun n : Nat => (seedBytes.push round)[n]!) hs.symm
+    _ = round := ByteArray.getElem!_push_eq seedBytes round
+
+/-- The different round bytes separate the two digest-seeded XMD roles
+regardless of their deterministic seeds and normalized DSTs. -/
+theorem blockKeys_round_ne (b1 b2 : Nat) (dst1 dst2 : ByteArray) : blockKey b1 1 dst1 ≠ blockKey b2 2 dst2 := by
+  intro he
+  have hs : ((wordBytes b1).push 1).size = ((wordBytes b2).push 2).size := by
+    simp only [ByteArray.size_push, wordBytes_size]
+  unfold blockKey at he
+  have hseed := ((ByteArray.append_eq_append_iff_of_size_eq_left hs).mp he).1
+  have h := congrArg (fun key : ByteArray => key[32]!) hseed
+  rw [seedRoundByte _ _ (wordBytes_size b1), seedRoundByte _ _ (wordBytes_size b2)] at h
+  exact (by decide : (1 : UInt8) ≠ 2) h
+
+/-- With one DST, the b0 frame retains the exact input message. -/
+theorem b0Key_injective (dst : ByteArray) : Function.Injective (fun msg => b0Key msg dst) := by
+  intro a b h
+  simp only [b0Key, ByteArray.append_left_inj, ByteArray.append_right_inj] at h
+  exact h
+
+/-- The fixed-DST first call and digest-seeded block calls cannot alias even
+before observing their answers. -/
+theorem b0Key_ne_blockKey (msg dst : ByteArray) (seed : Nat) (round : UInt8) :
+    b0Key msg dst ≠ blockKey seed round dst := by
+  intro h
+  have hs := congrArg ByteArray.size h
+  rw [b0Key_size, blockKey_size] at hs
+  omega
+
+private def last (bytes : ByteArray) : UInt8 := bytes[bytes.size - 1]!
+
+private theorem last_concatDst (pre dst : ByteArray) : last (pre ++ dstPrime dst) = UInt8.ofNat dst.size := by
+  have atIdx : (pre ++ dstPrime dst).size - 1 = pre.size + dst.size := by
+    simp only [dstPrime, ByteArray.size_append, ByteArray.size_push]
+    omega
+  have hi : pre.size + dst.size < (pre ++ dstPrime dst).size := by
+    simp only [dstPrime, ByteArray.size_append, ByteArray.size_push]
+    omega
+  have hd : dst.size < (dstPrime dst).size := by simp [dstPrime, ByteArray.size_push]
+  unfold last
+  rw [atIdx, getElem!_pos (pre ++ dstPrime dst) (pre.size + dst.size) hi]
+  rw [ByteArray.getElem_append_right (Nat.le_add_right pre.size dst.size)]
+  have hidx : pre.size + dst.size - pre.size < (dstPrime dst).size := by
+    rw [Nat.add_sub_cancel_left]
+    exact hd
+  rw [← getElem!_pos (dstPrime dst) (pre.size + dst.size - pre.size) hidx, Nat.add_sub_cancel_left]
+  exact ByteArray.getElem!_push_eq _ _
+
+/-- Normalized DSTs may differ across roles. Equality of raw byte keys would
+first imply equality of their true DST lengths, and the frame widths then
+separate a b0 call from either seeded block round. -/
+theorem b0Key_ne_blockKey_normalized (msg dst0 dst : ByteArray) (seed : Nat) (round : UInt8)
+    (h0 : dst0.size < 256) (hd : dst.size < 256) : b0Key msg dst0 ≠ blockKey seed round dst := by
+  intro h
+  have hDst := congrArg last h
+  unfold b0Key blockKey at hDst
+  rw [last_concatDst, last_concatDst] at hDst
+  have hSize := congrArg UInt8.toNat hDst
+  rw [UInt8.toNat_ofNat_of_lt' h0, UInt8.toNat_ofNat_of_lt' hd] at hSize
+  have hKey := congrArg ByteArray.size h
+  rw [b0Key_size, blockKey_size] at hKey
+  omega
+
 /-- Encode the 48-byte output as the two concatenated fields before the
 existing native scalar reduction. -/
 def output (b1 b2 : BindingDigest) : Word48 := (b1,
@@ -44,6 +125,15 @@ def output (b1 b2 : BindingDigest) : Word48 := (b1,
     apply (Nat.div_lt_iff_lt_mul (by positivity)).2
     rw [← Nat.pow_add]
     exact b2.isLt⟩)
+
+/-- The native 384-bit XMD word concatenates the full first digest and the
+most significant 128 bits of the second digest. -/
+def toFieldWord : Word48 ≃ FieldWord := (splitRawWord 256 (by decide)).symm
+
+theorem toFieldWord_output_val (b1 b2 : BindingDigest) :
+    (toFieldWord (output b1 b2)).val = b1.val * 2 ^ 128 + b2.val / 2 ^ 128 := by
+  change b2.val / 2 ^ 128 + 2 ^ 128 * b1.val = _
+  ac_rfl
 
 /-- A direct public SHA-256 query. -/
 def raw (key : ByteArray) : OracleComp Raw BindingDigest := Raw.query (.inr key)
@@ -56,6 +146,9 @@ def expand (msg dst : ByteArray) : OracleComp Raw Word48 := do
   let b2 ← raw (blockKey (b0.val ^^^ b1.val) 2 dst)
   pure (output b1 b2)
 
+/-- The same expansion at the existing native scalar and challenge interface. -/
+def nativeExpand (msg dst : ByteArray) : OracleComp Raw FieldWord := toFieldWord <$> expand msg dst
+
 /-- The byte-level expansion induced by a single fixed raw hash function. -/
 def fixedExpand (sha : ByteArray → BindingDigest) (msg dst : ByteArray) : Word48 :=
   let b0 := sha (b0Key msg dst)
@@ -66,6 +159,11 @@ def fixedExpand (sha : ByteArray → BindingDigest) (msg dst : ByteArray) : Word
 theorem expand_fixed (sha : ByteArray → BindingDigest) (msg dst : ByteArray) :
     simulateQ (Signing.Table.fixed sha) (expand msg dst) = pure (fixedExpand sha msg dst) := by
   simp [expand, raw, Signing.Table.fixed, fixedExpand]
+
+theorem nativeExpand_fixed (sha : ByteArray → BindingDigest) (msg dst : ByteArray) :
+    simulateQ (Signing.Table.fixed sha) (nativeExpand msg dst) =
+      pure (toFieldWord (fixedExpand sha msg dst)) := by
+  simp only [nativeExpand, simulateQ_map, expand_fixed, map_pure]
 
 /-- Preserve old answers, including a direct query that occurred before the
 expansion. Return `none` on a conflicting previous value. -/
@@ -133,6 +231,57 @@ theorem programExpansion_consistent {table updated : Cache} {msg dst : ByteArray
       exact ⟨fun k v hv => program_extends h2 k v (program_extends h1 k v (program_extends h0 k v hv)),
         program_extends h2 _ _ (program_extends h1 _ _ (program_reads h0)),
         program_extends h2 _ _ (program_reads h1), program_reads h2⟩
+
+private def compatible (table : Cache) (key : ByteArray) (value : BindingDigest) : Prop :=
+  ∀ old, table key = some old → old = value
+
+private theorem program_compatible (table : Cache) (key : ByteArray) (value : BindingDigest) :
+    (∃ updated, program table key value = some updated) ↔ compatible table key value := by
+  cases h : table key with
+  | none => simp [program, compatible, h]
+  | some old => by_cases hv : old = value <;> simp [program, compatible, h, hv]
+
+private theorem program_other {table updated : Cache} {key other : ByteArray} {value : BindingDigest}
+    (h : program table key value = some updated) (hne : other ≠ key) : updated other = table other := by
+  unfold program at h
+  cases ht : table key with
+  | none =>
+    have he : Function.update table key (some value) = updated := by simpa [ht] using h
+    rw [← he, Function.update_of_ne hne]
+  | some old =>
+    by_cases hold : old = value
+    · have he : table = updated := by simpa [ht, hold] using h
+      rw [← he]
+    · simp [ht, hold] at h
+
+/-- The guarded writes succeed exactly when the three existing cells agree
+with every proposed digest. Pairwise framing separation rules out a conflict
+between writes in the same expansion. -/
+theorem programExpansion_succeeds_iff (table : Cache) (msg dst : ByteArray) (b0 b1 b2 : BindingDigest) :
+    (∃ updated, programExpansion table msg dst b0 b1 b2 = some updated) ↔
+      (∀ old, table (b0Key msg dst) = some old → old = b0) ∧
+      (∀ old, table (blockKey b0.val 1 dst) = some old → old = b1) ∧
+      (∀ old, table (blockKey (b0.val ^^^ b1.val) 2 dst) = some old → old = b2) := by
+  constructor
+  · rintro ⟨updated, h⟩
+    obtain ⟨hExtends, h0, h1, h2⟩ := programExpansion_consistent h
+    exact ⟨fun old hv => Option.some.inj ((hExtends _ _ hv).symm.trans h0),
+      fun old hv => Option.some.inj ((hExtends _ _ hv).symm.trans h1),
+      fun old hv => Option.some.inj ((hExtends _ _ hv).symm.trans h2)⟩
+  · rintro ⟨h0, h1, h2⟩
+    obtain ⟨t0, ht0⟩ := (program_compatible _ _ _).mpr h0
+    have hb1 := program_other ht0 (b0Key_ne_blockKey msg dst b0.val 1).symm
+    have hb2 := program_other ht0 (b0Key_ne_blockKey msg dst (b0.val ^^^ b1.val) 2).symm
+    obtain ⟨t1, ht1⟩ := (program_compatible t0 (blockKey b0.val 1 dst) b1).mpr (by
+      unfold compatible
+      rw [hb1]
+      exact h1)
+    have hb2' := program_other ht1 (blockKeys_round_ne b0.val (b0.val ^^^ b1.val) dst dst).symm
+    obtain ⟨t2, ht2⟩ := (program_compatible t1 (blockKey (b0.val ^^^ b1.val) 2 dst) b2).mpr (by
+      unfold compatible
+      rw [hb2', hb2]
+      exact h2)
+    exact ⟨t2, by simp [programExpansion, ht0, ht1, ht2]⟩
 
 /-- A successful assignment is reproduced by public computation from the raw
 byte-addressed table, even when the table includes arbitrary prior queries. -/

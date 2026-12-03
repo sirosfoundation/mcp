@@ -56,6 +56,30 @@ noncomputable def virtualTargetRun {A : Type} (classify : B0Classifier) (targets
         | none => pure ((none, table), log)
         | some digest => resume digest table log
 
+theorem virtualTargetRun_coin {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
+    (secret : P256Scalar) (n : Nat) (next : Fin (n + 1) → OracleComp PublicPhysical A) (table : Cache) (log : SigningLog) :
+    virtualTargetRun classify targets secret ((PublicPhysical.query (.inl (.inl n)) : OracleComp PublicPhysical _) >>= next) table log =
+      ((unifSpec.query n : ProbComp _) >>= fun coin => virtualTargetRun classify targets secret (next coin) table log) := rfl
+
+theorem virtualTargetRun_sign {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
+    (secret : P256Scalar) (msg : ByteArray) (next : Option (Signing.Signature P256Scalar) → OracleComp PublicPhysical A)
+    (table : Cache) (log : SigningLog) :
+    virtualTargetRun classify targets secret ((PublicPhysical.query (.inl (.inr msg)) : OracleComp PublicPhysical _) >>= next) table log = (do
+      let (value, table) ← fixedTargetSha classify targets msg table
+      match value with
+      | none => pure ((none, table), log)
+      | some digest => do
+        let reply ← Signing.randomizedSign p256XModOrder p256Generator secret (InnerDigestSigning.p256Representative digest)
+        virtualTargetRun classify targets secret (next reply) table (Signing.advanceLog (0, log) msg reply).2) := rfl
+
+theorem virtualTargetRun_sha {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
+    (secret : P256Scalar) (key : ByteArray) (next : BindingDigest → OracleComp PublicPhysical A) (table : Cache) (log : SigningLog) :
+    virtualTargetRun classify targets secret ((PublicPhysical.query (.inr key) : OracleComp PublicPhysical _) >>= next) table log = (do
+      let (value, table) ← fixedTargetSha classify targets key table
+      match value with
+      | none => pure ((none, table), log)
+      | some digest => virtualTargetRun classify targets secret (next digest) table log) := rfl
+
 /-- Test the immutable-digest condition only at signing nodes reachable in
 the actual open target run. The same invariant carries a caller-selected
 terminal condition for successful outcomes. -/
@@ -187,6 +211,61 @@ private theorem immutable_pure {A : Type} (classify : B0Classifier) (targets : T
     immutableTargetRun classify targets physicalSha secret (pure out) table log = pure ((some out, table), log) := by
   change runTargetPhysical targets physicalSha secret (pure (some out, table)) log = _
   simp only [runTargetPhysical, simulateQ_pure, StateT.run_pure]
+
+/-- Composing a physical original callback with its replay carries the same
+raw snapshot and the entire chronological signer log into the continuation. -/
+theorem immutableTargetRun_bind {A B : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
+    (physicalSha : ByteArray → BindingDigest) (secret : P256Scalar) (P : OracleComp PublicPhysical A)
+    (next : A → OracleComp PublicPhysical B) (table : Cache) (log : SigningLog) :
+    immutableTargetRun classify targets physicalSha secret (P >>= next) table log = (do
+      let ((out, table), log) ← immutableTargetRun classify targets physicalSha secret P table log
+      match out with
+      | none => pure ((none, table), log)
+      | some a => immutableTargetRun classify targets physicalSha secret (next a) table log) := by
+  induction P using OracleComp.inductionOn generalizing table log with
+  | pure _ => rw [pure_bind, immutable_pure, pure_bind]
+  | query_bind t tail ih =>
+    rw [bind_assoc]
+    rcases t with (n | msg) | key
+    · rw [immutable_coin, immutable_coin, bind_assoc]
+      exact bind_congr fun coin => ih coin table log
+    · rw [immutable_sign, immutable_sign, bind_assoc]
+      exact bind_congr fun reply => ih reply table (appendReply log msg reply)
+    · rw [immutable_sha, immutable_sha, bind_assoc]
+      refine bind_congr fun z => ?_
+      rcases z with ⟨(_ | answer), table'⟩
+      · simp
+      · exact ih answer table' log
+
+theorem immutableTargetRun_log_extends {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
+    (physicalSha : ByteArray → BindingDigest) (secret : P256Scalar) (P : OracleComp PublicPhysical A)
+    (table : Cache) (log : SigningLog) (z : TargetOutcome A)
+    (hs : z ∈ support (immutableTargetRun classify targets physicalSha secret P table log)) :
+    ∃ later : SigningLog, z.2 = log ++ later := by
+  induction P using OracleComp.inductionOn generalizing table log with
+  | pure _ =>
+    simp only [immutable_pure, support_pure, Set.mem_singleton_iff] at hs
+    subst z
+    exact ⟨[], by simp⟩
+  | query_bind t next ih =>
+    rcases t with (n | msg) | key
+    · rw [immutable_coin, mem_support_bind_iff] at hs
+      obtain ⟨coin, _, hr⟩ := hs
+      exact ih coin table log hr
+    · rw [immutable_sign, mem_support_bind_iff] at hs
+      obtain ⟨reply, _, hr⟩ := hs
+      obtain ⟨later, he⟩ := ih reply table (appendReply log msg reply) hr
+      cases reply with
+      | none => exact ⟨later, he⟩
+      | some signature =>
+        refine ⟨(msg, signature) :: later, ?_⟩
+        simpa [appendReply, Signing.advanceLog, List.append_assoc] using he
+    · rw [immutable_sha, mem_support_bind_iff] at hs
+      obtain ⟨⟨(_ | answer), table'⟩, _, hr⟩ := hs
+      · simp only [support_pure, Set.mem_singleton_iff] at hr
+        subst z
+        exact ⟨[], by simp⟩
+      · exact ih answer table' log hr
 
 /-- Under one reachable-snapshot invariant, the arbitrary adaptive virtual
 program and the actual open signer have the same joint outcome, final cache

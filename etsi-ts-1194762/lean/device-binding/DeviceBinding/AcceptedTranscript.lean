@@ -688,6 +688,30 @@ theorem readVector_provenance {α : Type} {decode : Octets → Option α}
   rw [← exactVector_ofFn hvec] at hv
   exact ⟨chunks, hlen, hflatten, hwidth, hv⟩
 
+/-- A point policy that retains every admitted word preserves any successful
+    fixed-width vector read, including the original order of the values. -/
+theorem readVector_refines {α : Type} {strict relaxed : Octets → Option α}
+    {width count : Nat} {input : Octets} {vec : Fin count → α}
+    (refines : ∀ {word value}, strict word = some value → relaxed word = some value)
+    (h : readVector strict width count input = some vec) : readVector relaxed width count input = some vec := by
+  have mapRefines : ∀ (words : List Octets) (values : List α),
+      words.mapM strict = some values → words.mapM relaxed = some values := by
+    intro words
+    induction words with
+    | nil => intro _ h; exact h
+    | cons word words ih =>
+      intro values h
+      rw [List.mapM_cons] at h ⊢
+      obtain ⟨value, hValue, hRest⟩ := Option.bind_eq_some_iff.mp h
+      obtain ⟨tail, hTail, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+      exact Option.bind_eq_some_iff.mpr ⟨value, refines hValue,
+        Option.bind_eq_some_iff.mpr ⟨tail, ih tail hTail, hResult⟩⟩
+  unfold readVector at h ⊢
+  obtain ⟨chunks, hWords, hNext⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨values, hValues, hResult⟩ := Option.bind_eq_some_iff.mp hNext
+  exact Option.bind_eq_some_iff.mpr ⟨chunks, hWords,
+    Option.bind_eq_some_iff.mpr ⟨values, mapRefines chunks values hValues, hResult⟩⟩
+
 structure CoreView (G1 : Type) (schemaWidth coreCount : Nat) where
   indexes : Fin coreCount → Fin schemaWidth
   commitments : Fin coreCount → G1

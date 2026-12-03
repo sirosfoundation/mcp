@@ -187,6 +187,28 @@ theorem readBlsG1_checked {allowIdentity : Bool} {input : ByteArray} {point : Bl
   obtain ⟨_, _, hfinish⟩ := Option.bind_eq_some_iff.mp h
   exact ⟨(finishBlsPoint_checked hfinish).1, (finishBlsPoint_checked hfinish).2, point.property⟩
 
+/-- An E1 word accepted under the nonidentity policy decodes to the same
+    subgroup point in the reader that also permits infinity. -/
+theorem readBlsG1_relax_identity {input : ByteArray} {point : BlsG1}
+    (h : readBlsG1 false input = some point) : readBlsG1 true input = some point := by
+  unfold readBlsG1 at h ⊢
+  obtain ⟨p, hPoint, hFinish⟩ := Option.bind_eq_some_iff.mp h
+  refine Option.bind_eq_some_iff.mpr ⟨p, hPoint, ?_⟩
+  have hEncode : encodeBlsG1Point p = input := by
+    unfold finishBlsPoint at hFinish
+    split at hFinish
+    · split at hFinish
+      · cases hFinish
+      · rename_i hNotRejected
+        exact not_ne_iff.mp (fun hne => hNotRejected (Or.inr hne))
+    · cases hFinish
+  unfold finishBlsPoint at hFinish ⊢
+  split at hFinish
+  next hSubgroup =>
+    simp [hSubgroup, hEncode] at hFinish ⊢
+    exact hFinish.2
+  next => cases hFinish
+
 theorem readBlsIssuerKey_checked {input : ByteArray} {point : BlsG2}
     (h : readBlsIssuerKey input = some point) :
     encodeBlsG2Point point.val = input ∧ point.val ≠ 0 ∧ blsOrder • point.val = 0 := by

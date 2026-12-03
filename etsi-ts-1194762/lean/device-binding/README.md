@@ -126,8 +126,15 @@ domain and challenge payloads using the retained credential and the native
 `T1`, `T2` and commitment recomputations. `checkRetainedBbs_iff` identifies
 acceptance with the typed BBS checks at the selected issuer and the challenge
 hash at that exact payload. Hash-to-scalar and the concrete bilinear pairing
-enter through explicit primitive interfaces. The socket's scalar extraction
-port still supplies its own soundness property.
+enter through explicit primitive interfaces. `checkBbsAndEph_extracts`
+derives both native checks, the common typed G1 commitments and the
+registered signed indices from one successful wire verification. Given a
+second checked BBS transcript at the same first message and a different
+challenge, `extractBbsCore_sound` proves the socket's CD-10 result at an
+honest issuer key with nondegeneracy at `BP2`. The specialization uses the
+existing BBS linear equations and proof of signature meaning. The full
+four-slot scalar port still needs its injective hash payload on its chosen
+statement and commitment types, plus the two other plugins' checks and wiring.
 
 The separate-oracle theorem addresses the root by a logical device key.
 Relating it to the wire input containing the inner message digest requires a

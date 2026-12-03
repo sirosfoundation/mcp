@@ -25,3 +25,4 @@ import Agm.Proofs.ExternalIssuanceHistory
 import Agm.Proofs.KeyedPresentation
 import Agm.Proofs.KeyedUnforge
 import Agm.Proofs.GuardedIssuerPort
+import Agm.Proofs.ZeroSigningScalar

@@ -213,3 +213,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.fixedTargetSigningAdversary_signBudget
 #print axioms DeviceBinding.SharedShaReplay.externalTargetAdversary_wordBudget
 #print axioms DeviceBinding.SharedShaReplay.externalRepresentativeLate_messageWin_le_strong_plus_alias
+#print axioms DeviceBinding.SharedShaReplay.ordinarySha_representative_birthday
+#print axioms DeviceBinding.SharedShaReplay.lateProgram_log_and_candidate_coverage
+#print axioms DeviceBinding.SharedShaReplay.lateProgram_ordinary_representative_alias_le

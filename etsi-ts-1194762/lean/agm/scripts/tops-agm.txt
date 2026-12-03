@@ -144,3 +144,6 @@ Agm.Bbs.encodedClient_budget
 Agm.Bbs.rawAlgRun_encode
 Agm.Bbs.rawPresentationTrial_scalar
 Agm.Bbs.rawAnnexPresentationUnforgeability
+Agm.Bbs.signingKeyGuess_value
+Agm.Bbs.sharedSigningHash_untilKey
+Agm.Bbs.sharedSigningHash_loss

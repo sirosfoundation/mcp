@@ -48,6 +48,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.InnerDigestNative.forward_budget
 #print axioms DeviceBinding.InnerDigestNative.withVerifier_budget
 #print axioms DeviceBinding.InnerDigestNative.original_le_fixedLogical
+#print axioms DeviceBinding.InnerDigestNative.forwardOpen_fixed
+#print axioms DeviceBinding.InnerDigestNative.restoreOpen_fixed
+#print axioms DeviceBinding.InnerDigestNative.decorateOpen_fixed
 #print axioms DeviceBinding.InnerDigestNative.scoredFixed_eq_baseline
 #print axioms DeviceBinding.CanonicalFourSlot.randomKeySharedPreNonceVerify_le_logical
 #print axioms DeviceBinding.CanonicalFourSlot.scoredFixedRegistered_eq_separate

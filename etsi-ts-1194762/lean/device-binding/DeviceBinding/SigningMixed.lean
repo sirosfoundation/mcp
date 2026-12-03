@@ -28,7 +28,8 @@ private def paddedOpenImpl : QueryImpl (MixedSpec ScalarKey DeviceKey Device)
     (OracleComp (PaddedMixedWithSigner ScalarKey DeviceKey Device F Msg)) :=
   fun t => (PaddedMixedWithSigner ScalarKey DeviceKey Device F Msg).query (.inl t)
 
-private def paddedOpen (P : OracleComp (MixedSpec ScalarKey DeviceKey Device) A) :
+/-- Embed verifier lookups in the padded interface with signing still open. -/
+def paddedOpen (P : OracleComp (MixedSpec ScalarKey DeviceKey Device) A) :
     OracleComp (PaddedMixedWithSigner ScalarKey DeviceKey Device F Msg) A :=
   simulateQ paddedOpenImpl P
 

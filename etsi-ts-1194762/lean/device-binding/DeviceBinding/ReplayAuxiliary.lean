@@ -69,6 +69,29 @@ theorem relay_fixed (handler : QueryImpl Base (StateT σ (OracleComp Next)))
       simp only [resolve, simulateQ_map, simulateQ_spec_query, map_pure, pure_bind]
       exact ih (answers e) st
 
+/-- The state-free form of `relay`, used by a callback's oracle translation. -/
+def relayPure (handler : QueryImpl Base (OracleComp Next)) :
+    QueryImpl (Base + Aux) (OracleComp (Next + Aux))
+  | .inl t => embed (handler t)
+  | .inr e => (Next + Aux).query (.inr e)
+
+/-- Resolving the auxiliary table commutes with the state-free translation. -/
+theorem relayPure_fixed (handler : QueryImpl Base (OracleComp Next))
+    (answers : (t : Aux.Domain) → Aux.Range t) (P : OracleComp (Base + Aux) Out) :
+    simulateQ (resolve answers) (simulateQ (relayPure handler) P) =
+      simulateQ handler (simulateQ (resolve answers) P) := by
+  induction P using OracleComp.inductionOn with
+  | pure _ => simp
+  | query_bind t next ih =>
+    simp only [simulateQ_bind, simulateQ_spec_query] at ih ⊢
+    cases t with
+    | inl t =>
+      simp only [relayPure, resolve_embed, resolve, simulateQ_spec_query]
+      exact bind_congr ih
+    | inr e =>
+      simp only [relayPure, simulateQ_spec_query, resolve, pure_bind]
+      exact ih (answers e)
+
 section Concrete
 
 variable {H Chal F Msg : Type} [DecidableEq H] [Inhabited Chal]

@@ -76,6 +76,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaXmd.programExpansion_recomputed
 #print axioms DeviceBinding.SharedShaXmd.checkShared_certain
 #print axioms DeviceBinding.SharedShaXmd.checkIndependent_probability
+#print axioms DeviceBinding.CanonicalFourSlot.registeredSharedBreakOpen_fixed
+#print axioms DeviceBinding.CanonicalFourSlot.registeredSharedStrongOpen_fixed
+#print axioms DeviceBinding.CanonicalFourSlot.randomKeySharedDeviceAuthentication_lazy
 #print axioms DeviceBinding.CanonicalFourSlot.randomKeySharedDeviceAuthentication_prefilled
 #print axioms DeviceBinding.CanonicalFourSlot.forwardedSharedDigestSigningAdversary_budget
 #print axioms DeviceBinding.DerivedAuxiliary.separateSignedVerify_live

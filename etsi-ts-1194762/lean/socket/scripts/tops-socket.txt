@@ -73,6 +73,10 @@ Socket.BbsDate.Profile.octetResidue_law # 48 independent bytes, big-endian fold 
 Socket.BbsDate.Profile.octetScalar_eq # residue agrees with the natural cast to ZMod r
 Socket.BbsDate.Profile.octetHolder_zeroKnowledge # honest-issuer simulator for the real byte-sampled holder
 Socket.BbsDate.Profile.octetZModHolder_verifier_failure_le # both verifiers with canonical residues, fresh RO
+Socket.BbsDate.Profile.intervalDigits_weighted # interval digits reconstruct the packed integer displacement
+Socket.BbsDate.Profile.intervalCredentials_admissible # inclusive signed dates and the public request/window check
+Socket.BbsDate.Profile.octetHolder_unlinkability # adaptive choice of valid credentials with the original 48-octet sampler
+Socket.BbsDate.Profile.packedDate_octet_verifier_failure_le # accepted packed-date request and natural-cast scalar sampler
 Socket.BbsDate.Profile.wordHolder_zeroKnowledge # early-return joint holder with uniform 48-octet draws vs joint simulator
 Socket.BbsDate.Profile.wordHolder_unlinkability # adaptive choice of two valid presentations using original word sampler
 Socket.BbsDate.Profile.wordHolder_conditioned_tv # unfiltered opening and modulo-sampled whole holder

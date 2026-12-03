@@ -12,8 +12,7 @@ import Socket.Proofs.Toy.Present
 import Socket.Proofs.Priv.Stat
 import Socket.Proofs.Priv.BbsDateResampling
 import Socket.Proofs.Priv.BbsDateProfileUnlink
-import Socket.Proofs.Priv.BbsDateOctetSampler
-import Socket.Proofs.Priv.BbsDateUniformOpeningPrivacy
+import Socket.Proofs.Priv.BbsDatePackedProfile
 import Socket.Proofs.Priv.BbsDateWordGame
 import Socket.Proofs.Priv.ScalarSampling
 import Socket.Proofs.Derived.Bridge

@@ -13,6 +13,33 @@ Copyright (c) 2026 The SIROS Foundation. SPDX-License-Identifier: Apache-2.0.
 | General multi-round trees | Completeness, output soundness, joint extraction, unforgeability, unlinkability and zero knowledge are proved under the socket hypotheses. |
 | ACL2 premises (`../../acl2/a7/socket/`) | proved: the annex's binding rules give the socket's premises (SOCK-P), and EV-C for any plugins |
 
+## One BBS credential with a date-range proof
+
+The checked instance uses one committed hidden scalar, shared between BBS and
+the date proof. Both holders use the same public request, disclosures and
+credential metadata. The packed-date adapter derives the digit weights from
+the requested inclusive bounds. It checks the prover's public minimum window
+and reads the signed packed date from the designated hidden-message index.
+
+| Property | Proved statement |
+|---|---|
+| Two-credential privacy | The two worlds have identical laws with uniform field coins, including rejection of an identity commitment. With independent 48-octet draws, the distinguishing advantage for at most `q_p` presentations is at most `2 q_p M / 2^128`. [Theorem](Socket/Proofs/Priv/BbsDatePackedProfile.lean) |
+| Honest-issuer zero knowledge | A joint simulator uses the issuer exponent and public data. The bound includes the initial commitment rejection, the BBS randomizer rejection, the original scalar sampler and programming the two challenge inputs. [Theorem](Socket/Proofs/Priv/BbsDateOctetSampler.lean) |
+| Honest completeness | Every successful presentation passes both typed verifiers using the same live oracle. From an initially empty oracle the probability of failure is at most `(u+9)/r + M/2^128`. This includes the wallet's four-attempt BBS limit and the subsequent verification calls. [Verifier](Socket/Proofs/Priv/BbsDateWordAcceptance.lean) · [Packed-date bound](Socket/Proofs/Priv/BbsDatePackedProfile.lean) |
+
+Here `r` is the scalar-field order, `u+1` is the number of hidden messages
+and `n+1` is the number of range-proof digits. The maximum number of
+scalar draws is `M = 1 + 4(u+7) + (4n+3)`. Each draw applies big-endian
+OS2IP to 48 independent uniform bytes and reduces modulo `r`.
+
+The instance uses the sequential presentation procedure and typed,
+domain-separated ideal challenge inputs. Its observer sees the public
+commitment, both compact proofs or refusal, and can continue querying the
+oracle. Publication of other metadata, timing, wire parsing, the concrete
+hash functions and wallet RNG implementations have separate proof obligations.
+The numeric date input begins after calendar decoding. The zero-knowledge
+result assumes valid honest issuance and the key relation in the BBS model.
+
 ## Import paths
 
 - `import Socket`: the definitions and the **statements** (`…Statement`, `Prop`s).

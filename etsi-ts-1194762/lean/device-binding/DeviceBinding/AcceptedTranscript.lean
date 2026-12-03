@@ -318,6 +318,17 @@ theorem readCredentialFields_frame (c : CredentialReadback)
     field_framed "disclosed" _ _ (by decide) hdisclosed,
     field_framed "committed" _ _ (by decide) hcommitted, lastField_framed "D" _ (by decide) hpoints]
 
+theorem readCredentialFields_frame_of_length (c : CredentialReadback)
+    (hwidth : c.core.schemaWidth < 256 ^ 2) (hlen : (frameCredential c).length < 256 ^ 4) :
+    readCredentialFields (frameCredential c) = some c := by
+  simp only [frameCredential, framedField, List.length_append, frameUint_length] at hlen
+  exact readCredentialFields_frame c hwidth (by omega) (by omega) (by omega) (by omega) (by omega)
+
+theorem frameCredential_header_length_le (c : CredentialReadback) :
+    c.header.length ≤ (frameCredential c).length := by
+  simp only [frameCredential, framedField, List.length_append, frameUint_length]
+  omega
+
 theorem readEnvelope_frame (outer : EnvelopeReadback)
     (hcount : outer.credentials.length < 256)
     (hcontext : outer.context.length < 256 ^ 4)
@@ -342,6 +353,123 @@ theorem readSelectedCredential_frame {k : Nat} {outer : EnvelopeReadback}
     (hinner : readCredentialFields (frameCredential c) = some c) :
     readSelectedCredential k (frameEnvelope outer) = some ⟨outer.context, c⟩ := by
   simp [readSelectedCredential, houter, hentry, hinner]
+
+private def bbsApiId := ascii "BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_H2G_HM2S_S2S_"
+
+/-- A.7.1.5 credential header formed independently from the issuer's encoded
+    schema and its signed message count, for the A.5.2.1 SHA-256 suite. -/
+def frameCredentialHeader (schemaWidth : Nat) (schema : Octets) : Octets :=
+  framedLabel (frameworkPrefix ++ "credential-header") ++
+  framedField "protocol" (ascii frameworkId) ++ framedField "api_id" bbsApiId ++
+  framedField "L" (frameUint 2 schemaWidth) ++ framedField "schema" schema
+
+/-- Check the complete A.7.1.5 framing and expose its message count and schema bytes. -/
+def readCredentialHeader (header : Octets) : Option (Nat × Octets) := do
+  let rest ← readLabel (frameworkPrefix ++ "credential-header") header
+  let (protocol, rest) ← field "protocol" rest
+  let (apiId, rest) ← field "api_id" rest
+  if protocol ≠ ascii frameworkId ∨ apiId ≠ bbsApiId then none else
+  let (width, rest) ← field "L" rest
+  let schemaWidth ← fixedWord 2 width
+  let schema ← lastField "schema" rest
+  pure (schemaWidth, schema)
+
+theorem readCredentialHeader_frame (schemaWidth : Nat) (schema : Octets)
+    (hwidth : schemaWidth < 256 ^ 2) (hschema : schema.length < 256 ^ 4) :
+    readCredentialHeader (frameCredentialHeader schemaWidth schema) = some (schemaWidth, schema) := by
+  have hL : (frameUint 2 schemaWidth).length < 256 ^ 4 := by
+    rw [frameUint_length]
+    decide
+  simp [readCredentialHeader, frameCredentialHeader, List.append_assoc,
+    readLabel_framed (frameworkPrefix ++ "credential-header") _ (by decide),
+    field_framed "protocol" _ _ (by decide) (by decide : (ascii frameworkId).length < 256 ^ 4),
+    field_framed "api_id" _ _ (by decide) (by decide : bbsApiId.length < 256 ^ 4),
+    field_framed "L" _ _ (by decide) hL, fixedWord_frameUint 2 _ hwidth,
+    lastField_framed "schema" _ (by decide) hschema]
+
+theorem readCredentialHeader_frame_of_length (schemaWidth : Nat) (schema : Octets)
+    (hwidth : schemaWidth < 256 ^ 2)
+    (hlen : (frameCredentialHeader schemaWidth schema).length < 256 ^ 4) :
+    readCredentialHeader (frameCredentialHeader schemaWidth schema) = some (schemaWidth, schema) := by
+  simp only [frameCredentialHeader, framedField, List.length_append, frameUint_length] at hlen
+  exact readCredentialHeader_frame schemaWidth schema hwidth (by omega)
+
+private def frameDisclosure {schemaWidth : Nat} (entry : Fin schemaWidth × BLSScalar) : Octets :=
+  frameUint 2 entry.1.val ++ frameUint 32 entry.2.val
+
+/-- A.7.1.8 disclosures in their given order, as `u16(index) || I2OSP(scalar, 32)`. -/
+def frameDisclosures {schemaWidth : Nat} (entries : List (Fin schemaWidth × BLSScalar)) : Octets :=
+  entries.flatMap frameDisclosure
+
+private def readDisclosureWords (schemaWidth : Nat) :
+    Nat → Octets → Option (List (Fin schemaWidth × BLSScalar))
+  | 0, rest => if rest.isEmpty then some [] else none
+  | n + 1, input => do
+      let (index, rest) ← readWord 2 input
+      let (scalar, rest) ← readWord 32 rest
+      if hi : index < schemaWidth then
+        if scalar < blsOrder then
+          let tail ← readDisclosureWords schemaWidth n rest
+          pure ((⟨index, hi⟩, (scalar : BLSScalar)) :: tail)
+        else none
+      else none
+
+/-- Recover the ascending signed indexes and canonical BLS scalar values from
+    the complete disclosure field, with no modular reduction of input words. -/
+def readDisclosures (schemaWidth : Nat) (input : Octets) :
+    Option (List (Fin schemaWidth × BLSScalar)) := do
+  let entries ← readDisclosureWords schemaWidth (input.length / 34) input
+  if entries.Pairwise (fun left right => left.1 < right.1) then some entries else none
+
+private theorem frameDisclosures_length {schemaWidth : Nat}
+    (entries : List (Fin schemaWidth × BLSScalar)) :
+    (frameDisclosures entries).length = entries.length * 34 := by
+  induction entries with
+  | nil => rfl
+  | cons first rest ih =>
+    change (frameDisclosure first ++ frameDisclosures rest).length = (rest.length + 1) * 34
+    simp [frameDisclosure, frameUint_length, ih, Nat.succ_mul, Nat.add_comm, ← Nat.add_assoc]
+
+private theorem readDisclosureWords_frame {schemaWidth : Nat}
+    (entries : List (Fin schemaWidth × BLSScalar)) (hwidth : schemaWidth ≤ 256 ^ 2) :
+    readDisclosureWords schemaWidth entries.length (frameDisclosures entries) = some entries := by
+  let _ : NeZero blsOrder := ⟨by decide⟩
+  induction entries with
+  | nil => rfl
+  | cons entry rest ih =>
+      have hindex := entry.1.isLt
+      have hscalar := ZMod.val_lt entry.2
+      have hindexWidth := hindex.trans_le hwidth
+      have hscalarWidth := hscalar.trans (by decide : blsOrder < 256 ^ 32)
+      change readDisclosureWords schemaWidth (rest.length + 1)
+        (frameDisclosure entry ++ frameDisclosures rest) = some (entry :: rest)
+      simp [frameDisclosure, List.append_assoc,
+        readDisclosureWords, readWord_frameUint 2 _ _ hindexWidth,
+        readWord_frameUint 32 _ _ hscalarWidth, hindex, hscalar, ih]
+
+theorem readDisclosures_frame {schemaWidth : Nat}
+    (entries : List (Fin schemaWidth × BLSScalar)) (hwidth : schemaWidth ≤ 256 ^ 2)
+    (horder : entries.Pairwise (fun left right => left.1 < right.1)) :
+    readDisclosures schemaWidth (frameDisclosures entries) = some entries := by
+  simp [readDisclosures, frameDisclosures_length, readDisclosureWords_frame entries hwidth, horder]
+
+theorem readDisclosures_ascending {schemaWidth : Nat} {input : Octets}
+    {entries : List (Fin schemaWidth × BLSScalar)}
+    (h : readDisclosures schemaWidth input = some entries) :
+    entries.Pairwise (fun left right => left.1 < right.1) := by
+  obtain ⟨parsed, _, hparsed⟩ := Option.bind_eq_some_iff.mp h
+  split at hparsed
+  · cases hparsed
+    assumption
+  · cases hparsed
+
+/-- Construct the A.7.1.8 fields from the key, independently encoded schema,
+    and typed disclosures used by the BBS verifier, plus its commitment view. -/
+def credentialFromBbsInputs {schemaWidth : Nat} (issuerPk schema : Octets)
+    (disclosures : List (Fin schemaWidth × BLSScalar)) (committed points : Octets) :
+    CredentialReadback :=
+  ⟨issuerPk, frameCredentialHeader schemaWidth schema, frameDisclosures disclosures,
+    ⟨schemaWidth, committed, points⟩⟩
 
 private def exactVector {α : Type} (size : Nat) (values : List α) : Option (Fin size → α) :=
   if h : values.length = size then some fun i => values[i.val]'(h ▸ i.isLt) else none

@@ -138,6 +138,47 @@ theorem WirePorts.credentialScope_scalarWired (p : WirePorts I pg cfg request no
   intro o h i
   exact hwired o (Bool.and_eq_true_iff.mp h).1 i
 
+/-- When the Annex verifier's canonical envelope is the one retained by the
+    wire port, read back its independently constructed header and the typed
+    disclosures and issuer key used by the BBS port at the selected statement. -/
+theorem WirePorts.verifierReadsBbsInputs (p : WirePorts I pg cfg request nonce g1 tom Out)
+    (o : Out) (encodeIssuer : I.PK → ByteArray) (schema committed points : Octets)
+    (outer : EnvelopeReadback)
+    (hwidth : L < 256 ^ 2) (hcount : outer.credentials.length < 256)
+    (hcontext : outer.context.length < 256 ^ 4)
+    (hentries : ∀ entry ∈ outer.credentials, entry.length < 256 ^ 4)
+    (horder : (p.bbs.disclosed ((p.scalar 0).statement o)).Pairwise
+      (fun left right => left.1 < right.1))
+    (hentry : let s := (p.scalar 0).statement o
+      outer.credentials[request.credentialIndex]? = some (frameCredential
+        (credentialFromBbsInputs (octets (encodeIssuer (p.bbs.pk s))) schema
+          (p.bbs.disclosed s) committed points)))
+    (hcanonical : let v := p.retained.verifier
+      octets (DeviceCanonicalCodecs.Stmt.decoded v.codec (v.device.statement o)).env =
+        frameEnvelope outer) :
+    let v := p.retained.verifier
+    let s := (v.scalar 0).statement o
+    ∃ selected,
+      readSelectedCredential request.credentialIndex
+        (octets (DeviceCanonicalCodecs.Stmt.decoded v.codec (v.device.statement o)).env) = some selected ∧
+      selected.context = outer.context ∧ selected.credential.issuerPk = octets (encodeIssuer (v.core.pk s)) ∧
+      selected.credential.header = frameCredentialHeader L schema ∧
+      readCredentialHeader selected.credential.header = some (L, schema) ∧
+      readDisclosures L selected.credential.disclosed = some (v.core.disclosed s) := by
+  let s := (p.scalar 0).statement o
+  let c := credentialFromBbsInputs (octets (encodeIssuer (p.bbs.pk s))) schema
+    (p.bbs.disclosed s) committed points
+  have hlen : (frameCredential c).length < 256 ^ 4 := hentries _ (List.mem_of_getElem? hentry)
+  have hout := readEnvelope_frame outer hcount hcontext hentries
+  have hin := readCredentialFields_frame_of_length c hwidth hlen
+  have hheader : (frameCredentialHeader L schema).length < 256 ^ 4 :=
+    (frameCredential_header_length_le c).trans_lt hlen
+  refine ⟨⟨outer.context, c⟩, ?_, rfl, rfl, rfl, ?_, ?_⟩
+  · rw [hcanonical]
+    exact readSelectedCredential_frame hentry hout hin
+  · exact readCredentialHeader_frame_of_length L schema hwidth hheader
+  · exact readDisclosures_frame (p.bbs.disclosed s) hwidth.le horder
+
 private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
 variable [AddCommGroup Tom] [Module TomScalar Tom] [DecidableEq G1] [DecidableEq Tom] [SampleableType Nonce]
 

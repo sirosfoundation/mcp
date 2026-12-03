@@ -68,8 +68,16 @@ for values that fit their wire lengths.
 `scopedWireLiveCredentialAuthentication` applies the live credential bound
 to a verifier that also checks the retained context and issuer-key bytes. The
 caller supplies the expected request context and encoding of the typed BBS
-issuer key. The readback leaves the interpretation of the serialized header
-and disclosure values to the caller's BBS ports.
+issuer key. `WirePorts.verifierReadsBbsInputs` starts from the retained
+canonical Annex envelope and its credential frame in request order. Its
+producer premise relates the external Annex verifier's bytes to the Lean
+retained statement. The theorem reads back the A.7.1.5 header formed from the
+independently encoded issuer schema and decodes the ascending A.7.1.8
+disclosures to the actual typed BBS port's list. The frame bounds cover
+lengths and the signed indices, and the scalar reader checks the original
+32-octet integers against the BLS group order. The interpretation of the
+encoded schema and the BBS domain calculation still enter through the
+caller's BBS port and the concrete verifier correspondence.
 
 The separate-oracle theorem addresses the root by a logical device key.
 Relating it to the wire input containing the inner message digest requires a
@@ -108,8 +116,9 @@ lake env lean scripts/AxiomAuditDevice.lean
 `lake env lean --run scripts/CheckVerifierReadback.lean FIXTURE_BINARY_DIRECTORY`
 checks the device message, nonce, EPH proof and BBS commitments of Annex fixture
 001 and compares the four readback fields to its independent fixture values.
-It also runs the two-credential selector, wrong-scope and malformed framing
-controls. The script names the required binary files.
+It also reconstructs the header from the original encoded schema and runs
+the two-credential selector, wrong-scope, malformed framing and canonical
+disclosure controls. The script names the required binary files.
 
 At proof commit `8ec86a0`, the Mac source rebuild and independent circuit
 build audited 3,293 declarations in 102 modules for the separate-oracle

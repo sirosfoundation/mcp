@@ -17,6 +17,7 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
   let proof ← IO.FS.readBinFile (root / "device-proof.bin")
   let ctx ← IO.FS.readBinFile (root / "device-context.bin")
   let pk ← IO.FS.readBinFile (root / "issuer-pk.bin")
+  let schema ← IO.FS.readBinFile (root / "issuer-schema.bin")
   let header ← IO.FS.readBinFile (root / "credential-header.bin")
   let disclosed ← IO.FS.readBinFile (root / "credential-disclosed.bin")
   let points ← IO.FS.readBinFile (root / "device-commitments.bin")
@@ -44,6 +45,15 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
     core.committed == selected.credential.core.committed) "fixture existing core projection changed"
   require (frameCredential selected.credential == outer.credentials.head! &&
     frameEnvelope outer == fields.env) "fixture framing does not round-trip exact bytes"
+  let some typed := readDisclosures 11 selected.credential.disclosed |
+    throw (IO.userError "fixture disclosure did not decode as a canonical signed index and scalar")
+  let fromBbsInputs := credentialFromBbsInputs (octets pk) (octets schema) typed core.committed core.points
+  let expectedScalar := unsigned (octets (disclosed.extract 2 34))
+  require (selected.credential.header == frameCredentialHeader 11 (octets schema) &&
+    readCredentialHeader selected.credential.header == some (11, octets schema) &&
+    (typed.map fun (index, scalar) => (index.val, scalar.val)) == [(2, expectedScalar)] &&
+    frameCredential fromBbsInputs == outer.credentials.head!)
+    "independent issuer schema or canonical BBS disclosure did not reproduce fixture fields"
   let differentCtx : ByteArray := ⟨ctx.data.set! 0 (ctx.data[0]! + 1)⟩
   let differentPk : ByteArray := ⟨pk.data.set! 0 (pk.data[0]! + 1)⟩
   require (checkCredentialScope request.credentialIndex ctx pk statement.val &&
@@ -53,6 +63,7 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
     "scope check accepted altered context, issuer key, or credential selector"
   IO.println s!"fixture retained readback: verified ctx ({ctx.size}), issuer_pk ({pk.size}), header ({header.size}), disclosed ({disclosed.size}) and unchanged 8 × 48-byte D; original framing reproduced exactly"
   IO.println "fixture scope check: accepted expected context and issuer_pk, rejected a one-byte change in either and rejected the absent credential selector"
+  IO.println "fixture BBS inputs: independently encoded issuer schema reproduced the header; the canonical disclosure was recovered at signed index 2"
 
 private def checkControls : IO Unit := do
   let c₀ : CredentialReadback := ⟨[1], [2], [3], ⟨11, [0,3], [4]⟩⟩
@@ -78,7 +89,27 @@ private def checkControls : IO Unit := do
     "malformed selected inner credential accepted or changed unselected-entry behavior"
   IO.println "controls: two credential selectors returned their own fields, rejected out-of-range and malformed framing, and ignored the credential-shaped context bytes"
 
+private def checkBbsControls : IO Unit := do
+  let schema : Octets := [44, 1, 2]
+  let header := frameCredentialHeader 11 schema
+  require (readCredentialHeader header == some (11, schema) &&
+    (readCredentialHeader (header ++ [0])).isNone &&
+    (readCredentialHeader (header.take (header.length - 1))).isNone)
+    "credential header parser did not consume the exact field framing"
+  require (readDisclosures 11 [] == some []) "empty disclosure list was rejected"
+  let entries : List (Fin 11 × BLSScalar) := [(0, 0), (2, 1), (10, ((blsOrder - 1 : Nat) : BLSScalar))]
+  let encoded := frameDisclosures entries
+  require (readDisclosures 11 encoded == some entries) "ascending canonical disclosures were rejected"
+  require ((readDisclosures 11 (frameDisclosures entries.reverse)).isNone &&
+    (readDisclosures 11 (frameDisclosures (entries ++ [(10, 2)]))).isNone &&
+    (readDisclosures 10 encoded).isNone &&
+    (readDisclosures 11 (encoded ++ [0])).isNone &&
+    (readDisclosures 11 ([0, 2] ++ List.replicate 32 255)).isNone)
+    "disclosure parser accepted a bad order, index, length, or scalar"
+  IO.println "BBS controls: empty and three ascending disclosures accepted; descending and duplicate indexes, out-of-range indexes, extra bytes and a noncanonical scalar rejected"
+
 def main (args : List String) : IO Unit := do
   let [root] := args | throw (IO.userError "usage: CheckVerifierReadback.lean FIXTURE_BINARY_DIRECTORY")
   checkFixture (System.FilePath.mk root)
   checkControls
+  checkBbsControls

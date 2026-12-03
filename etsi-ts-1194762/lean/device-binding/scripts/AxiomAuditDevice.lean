@@ -261,6 +261,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.afterBinding_firstFork
 #print axioms DeviceBinding.SharedShaReplay.firstBindingFork_signerMismatch
 #print axioms DeviceBinding.SharedShaReplay.PublicSigning.jointTargets_recovered_le_byteTrial
+#print axioms DeviceBinding.SharedShaReplay.registeredScore_implies_deviceSocket
+#print axioms DeviceBinding.SharedShaReplay.deviceSocket_openings_of_core
+#print axioms DeviceBinding.SharedShaReplay.deviceSocket_lateOriginalWin_or_break
 #print axioms DeviceBinding.SharedShaReplay.ProtectedMessages.publicThenSign_protected_fresh
 #print axioms DeviceBinding.SharedShaReplay.ShakeProjection.publicShake_lazy
 #print axioms DeviceBinding.SharedShaReplay.ShakeProjection.projectedVerifier_eagerLazy

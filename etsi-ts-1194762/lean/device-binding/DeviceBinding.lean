@@ -108,4 +108,5 @@ import DeviceBinding.SharedShaSigningRead
 import DeviceBinding.SharedShaByteForger
 import DeviceBinding.SharedShaProtectedMessages
 import DeviceBinding.SharedShaPublicSigningGame
+import DeviceBinding.SharedShaDeviceSocket
 import DeviceBinding.SharedShaShakeProjection

@@ -187,7 +187,7 @@ theorem lateProgram_original_le_identityRepresentative
     hOriginal hReplays covered
   exact original.trans (add_le_add (full.trans strong) le_rfl)
 
-private theorem outsideCover_mono {K V A : Type} [DecidableEq K] (P : OracleComp (Signing.Table.Spec K V) A)
+theorem outsideCover_mono {K V A : Type} [DecidableEq K] (P : OracleComp (Signing.Table.Spec K V) A)
     {small large : List K} (sub : small ⊆ large)
     (covered : IsQueryBoundP P (fun t => Signing.Table.outside small t = true) 0) :
     IsQueryBoundP P (fun t => Signing.Table.outside large t = true) 0 := by

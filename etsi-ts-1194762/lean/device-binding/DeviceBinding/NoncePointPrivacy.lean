@@ -174,7 +174,8 @@ theorem signedNoncePoint_tv {d h : P256Scalar} (hd : d ≠ 0) :
   intro k hgood
   exact ⟨usable_of_not_bad hd k hgood, rfl⟩
 
-private theorem p256_x_eq {P Q : P256Point} (hP : P ≠ 0) (hQ : Q ≠ 0)
+/-- Finite P-256 points with the same x-coordinate agree up to reflection. -/
+theorem p256_affine_x_eq {P Q : P256Point} (hP : P ≠ 0) (hQ : Q ≠ 0)
     (hx : (p256Coordinates P).1 = (p256Coordinates Q).1) : P = Q ∨ P = -Q := by
   cases P with
   | zero => exact (hP rfl).elim
@@ -214,7 +215,7 @@ private theorem signatureChordExceptional_fibers {d h : P256Scalar} {K : P256Poi
   have hH : deviceH p256_order_annihilates h K ≠ 0 :=
     smul_ne_zero (div_ne_zero hh hr) p256Generator_ne_zero
   have hQ : d • p256Generator ≠ 0 := smul_ne_zero hd p256Generator_ne_zero
-  rcases p256_x_eq hH hQ he with he | he
+  rcases p256_affine_x_eq hH hQ he with he | he
   · have hs : h / r = d := generator_mul_injective he
     exact Or.inl ((eq_div_iff hd).mpr (by simpa only [mul_comm] using ((div_eq_iff hr).mp hs).symm))
   · rw [← neg_smul] at he
@@ -303,4 +304,162 @@ theorem deviceSignaturePointAttempt_supported {d h : P256Scalar} (hd : d ≠ 0) 
     have hu := usable_iff.mp k.property
     exact ⟨hu.2.1, fun hz => hgood (Or.inl hz), hu.2.2.1, fun he => hgood (Or.inr he)⟩
 
+section ScalarMultiplication
+
+/-- The nonce used in `SMCommit` excludes all three specified scalars. -/
+noncomputable def smUsableOmega (zeta : P256Scalar) : Finset P256Scalar :=
+  ((Finset.univ.erase 0).erase zeta).erase (2 * zeta)
+
+private theorem eraseThree_nonempty {A : Type} [Fintype A] [DecidableEq A] (a b c : A)
+    (hlarge : 3 < Fintype.card A) :
+    (((Finset.univ.erase a).erase b).erase c).Nonempty := by
+  have h0 := Finset.pred_card_le_card_erase (s := (Finset.univ : Finset A)) (a := a)
+  have h1 := Finset.pred_card_le_card_erase (s := (Finset.univ : Finset A).erase a) (a := b)
+  have h2 := Finset.pred_card_le_card_erase (s := ((Finset.univ : Finset A).erase a).erase b) (a := c)
+  rw [Finset.card_univ] at h0
+  exact Finset.card_pos.mp (by omega)
+
+private theorem smUsableOmega_nonempty (zeta : P256Scalar) : (smUsableOmega zeta).Nonempty := by
+  apply eraseThree_nonempty
+  rw [ZMod.card]
+  decide
+
+private def smAlpha (bit : Bool) (zeta omega : P256Scalar) : P256Scalar :=
+  if bit then omega - zeta else omega
+
+/-- The scalar chosen by `SMRespond` in the shared-bit profile's selected
+branch. Every round has a fresh uniform draw from the exact usable set. -/
+noncomputable def smResponseScalar (bit : Bool) (zeta : P256Scalar) : ProbComp P256Scalar :=
+  (fun omega => smAlpha bit zeta omega.val) <$> draw (smUsableOmega zeta) (smUsableOmega_nonempty zeta)
+
+private noncomputable def nonzeroScalars : Finset P256Scalar := Finset.univ.erase 0
+
+private theorem eraseUniv_card {A : Type} [Fintype A] [DecidableEq A] (a : A) :
+    (Finset.univ.erase a).card = Fintype.card A - 1 := by
+  rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ]
+
+private theorem p256EraseUniv_card (a : P256Scalar) : (Finset.univ.erase a).card = p256Order - 1 := by
+  calc
+    _ = Fintype.card P256Scalar - 1 := eraseUniv_card a
+    _ = _ := congrArg (· - 1) (ZMod.card p256Order)
+
+private theorem nonzeroScalars_card : nonzeroScalars.card = p256Order - 1 := p256EraseUniv_card 0
+
+private theorem nonzeroScalars_nonempty : nonzeroScalars.Nonempty := by
+  apply Finset.card_pos.mp
+  rw [nonzeroScalars_card]
+  decide
+
+/-- The public reference scalar is uniform over the range admitted by the
+scalar-multiplication response verifier. -/
+noncomputable def idealSMResponseScalar : ProbComp P256Scalar :=
+  Subtype.val <$> draw nonzeroScalars nonzeroScalars_nonempty
+
+private noncomputable def smAlphaSpace (bit : Bool) (zeta : P256Scalar) : Finset P256Scalar :=
+  Finset.univ.erase (if bit then zeta else 0)
+
+private theorem smAlphaSpace_card (bit : Bool) (zeta : P256Scalar) :
+    (smAlphaSpace bit zeta).card = p256Order - 1 := p256EraseUniv_card _
+
+private theorem smAlphaSpace_nonempty (bit : Bool) (zeta : P256Scalar) : (smAlphaSpace bit zeta).Nonempty := by
+  apply Finset.card_pos.mp
+  rw [smAlphaSpace_card]
+  decide
+
+private theorem smAlpha_ne_zero_iff (bit : Bool) (zeta omega : P256Scalar) :
+    smAlpha bit zeta omega ≠ 0 ↔ omega ∈ smAlphaSpace bit zeta := by
+  cases bit <;> simp [smAlpha, smAlphaSpace, sub_eq_zero]
+
+private theorem smAlpha_ideal (bit : Bool) (zeta : P256Scalar) :
+    (fun omega : ↥(smAlphaSpace bit zeta) => smAlpha bit zeta omega.val) <$>
+        draw (smAlphaSpace bit zeta) (smAlphaSpace_nonempty bit zeta) =ᵈ idealSMResponseScalar := by
+  let : SampleableType ↥(smAlphaSpace bit zeta) :=
+    SampleableType.finsetCoe _ (smAlphaSpace_nonempty bit zeta)
+  let : SampleableType ↥nonzeroScalars := SampleableType.finsetCoe _ nonzeroScalars_nonempty
+  let f (k : ↥(smAlphaSpace bit zeta)) : ↥nonzeroScalars :=
+    ⟨smAlpha bit zeta k.val, Finset.mem_erase.mpr ⟨(smAlpha_ne_zero_iff bit zeta k.val).mpr k.property,
+      Finset.mem_univ _⟩⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · intro a b he
+      have he := congrArg Subtype.val he
+      change smAlpha bit zeta a.val = smAlpha bit zeta b.val at he
+      apply Subtype.ext
+      cases bit <;> simpa [smAlpha] using he
+    · intro a
+      let k : P256Scalar := if bit then a.val + zeta else a.val
+      have he : smAlpha bit zeta k = a.val := by cases bit <;> simp [smAlpha, k]
+      have hn := (Finset.mem_erase.mp a.property).1
+      refine ⟨⟨k, (smAlpha_ne_zero_iff bit zeta k).mp (he ▸ hn)⟩, Subtype.ext he⟩
+  have h := (SampleableType.map_uniformSample_evalDistEq_of_bijective hf).map Subtype.val
+  rw [Functor.map_map] at h
+  exact h
+
+/-- Releasing the exact scalar for either fixed shared-bit challenge incurs
+at most `2/(n−1)` total variation. This marginal uses the actual three
+exclusions and keeps the selected scalar's canonical representative. -/
+theorem smResponseScalar_tv (bit : Bool) (zeta : P256Scalar) :
+    letI : MeasurableSpace P256Scalar := ⊤
+    measureETVDist (smResponseScalar bit zeta) idealSMResponseScalar ≤
+      2 / ((p256Order - 1 : Nat) : ℝ≥0∞) := by
+  classical
+  let : MeasurableSpace P256Scalar := ⊤
+  let B := smAlphaSpace bit zeta
+  let U := smUsableOmega zeta
+  let excluded : Finset P256Scalar := {if bit then 0 else zeta, 2 * zeta}
+  have hs : U ⊆ B := by
+    intro k hk
+    simp only [U, smUsableOmega, Finset.mem_erase, Finset.mem_univ, and_true] at hk
+    cases bit <;> simp_all [B, smAlphaSpace]
+  rw [← Socket.measureETVDist_congr EvalDistEq.rfl (smAlpha_ideal bit zeta)]
+  unfold smResponseScalar
+  refine (uniformSubsetMap_le B U (smUsableOmega_nonempty zeta) (smAlphaSpace_nonempty bit zeta) hs
+    (fun k => smAlpha bit zeta k.val) (fun k => smAlpha bit zeta k.val)
+    (fun k => k.val ∈ excluded) ?_).trans ?_
+  · intro k hk
+    have hb := k.property
+    have hmem : k.val ∈ U := by
+      cases bit <;> simp_all [B, U, excluded, smAlphaSpace, smUsableOmega]
+    exact ⟨hmem, rfl⟩
+  · rw [prEvent_draw, smAlphaSpace_card]
+    refine ENNReal.div_le_div_right ?_ _
+    have hcard : (Finset.univ.filter (fun k : ↥B => k.val ∈ excluded)).card ≤ 2 := by
+      refine (Finset.card_le_card_of_injOn Subtype.val (fun k hk => (Finset.mem_filter.mp hk).2)
+        Subtype.val_injective.injOn).trans ?_
+      simpa only [excluded, Finset.card_singleton] using
+        Finset.card_insert_le (if bit then 0 else zeta) ({2 * zeta} : Finset P256Scalar)
+    exact_mod_cast hcard
+
+/-- Each real scalar passes the range and finite-opened-point checks shared
+with `SMRoundVerify`, before checking the commitment and PA transcript. -/
+theorem smResponseScalar_supported (bit : Bool) (zeta : P256Scalar) {K : P256Point} (hK : K ≠ 0)
+    {alpha : P256Scalar} (ha : alpha ∈ support (smResponseScalar bit zeta)) :
+    alpha.val ≠ 0 ∧ alpha.val < p256Order ∧ alpha • K ≠ 0 := by
+  rw [smResponseScalar, support_map] at ha
+  obtain ⟨w, _, rfl⟩ := ha
+  have hw := w.property
+  have hnonzero : smAlpha bit zeta w.val ≠ 0 := by
+    cases bit <;> simp_all [smAlpha, smUsableOmega, sub_eq_zero]
+  refine ⟨?_, (smAlpha bit zeta w.val).val_lt, smul_ne_zero hnonzero hK⟩
+  exact fun hz => hnonzero (ZMod.val_injective p256Order (hz.trans (ZMod.val_zero).symm))
+
+/-- The nonce corresponding to a revealed scalar in the fixed challenge branch. -/
+def smOmegaFromResponse (bit : Bool) (zeta alpha : P256Scalar) : P256Scalar :=
+  if bit then alpha + zeta else alpha
+
+/-- The real scalar never comes from one of the three excluded nonces. -/
+theorem smResponseScalar_omega {bit : Bool} {zeta alpha : P256Scalar}
+    (ha : alpha ∈ support (smResponseScalar bit zeta)) : smOmegaFromResponse bit zeta alpha ∈ smUsableOmega zeta := by
+  rw [smResponseScalar, support_map] at ha
+  obtain ⟨w, _, rfl⟩ := ha
+  cases bit <;> simp [smOmegaFromResponse, smAlpha]
+
+/-- The public reference scalar has nonzero canonical value. -/
+theorem idealSMResponseScalar_supported {alpha : P256Scalar} (ha : alpha ∈ support idealSMResponseScalar) :
+    alpha ≠ 0 := by
+  rw [idealSMResponseScalar, support_map] at ha
+  obtain ⟨a, _, rfl⟩ := ha
+  exact (Finset.mem_erase.mp a.property).1
+
+end ScalarMultiplication
 end DeviceBinding

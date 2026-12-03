@@ -103,7 +103,11 @@ parsed on-curve checks. [`PointAdditionPrivacy.real_sim`](DeviceBinding/PointAdd
 also gives exact fixed-challenge simulation of a point-addition transcript
 for a finite non-exceptional chord with the given commitment openings. The
 simulator samples a fresh slope commitment and nonidentity `U1` and passes
-the parsed point-addition checks.
+the parsed point-addition checks. [`smResponseScalar_tv`](DeviceBinding/NoncePointPrivacy.lean)
+bounds the shared-bit scalar response marginal by `2/(n − 1)` from a
+uniform nonzero scalar, using the three exact `SMCommit` exclusions. The
+real marginal gives the canonical nonzero scalar and finite opened point
+checked by `SMRoundVerify`.
 
 [`sharedBitSignatureTransfer_tv`](DeviceBinding/SharedBitPrivacyPrefix.lean)
 combines fresh Tom commitment blinding, the capped signature stage and

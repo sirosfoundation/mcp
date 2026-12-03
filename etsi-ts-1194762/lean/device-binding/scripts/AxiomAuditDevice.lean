@@ -189,3 +189,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.lateProgram_run
 #print axioms DeviceBinding.SharedShaReplay.registeredCapped
 #print axioms DeviceBinding.SharedShaReplay.registeredOriginal
+#print axioms DeviceBinding.SharedShaXmd.programTarget_public_requery
+#print axioms DeviceBinding.SharedShaXmd.programTarget_refusal_le
+#print axioms DeviceBinding.SharedShaXmd.targetClient_lazy
+#print axioms DeviceBinding.SharedShaXmd.publicSha_externalTargets

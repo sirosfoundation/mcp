@@ -80,3 +80,4 @@ import DeviceBinding.SharedShaPublicSimulator
 import DeviceBinding.SharedShaReplaySigner
 import DeviceBinding.SharedShaReplayRegistered
 import DeviceBinding.SharedShaCanonicalB0
+import DeviceBinding.SharedShaTargetOracle

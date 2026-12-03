@@ -150,6 +150,28 @@ theorem registeredPositional_child_accepts (k : I.K) (schemaWidth : Nat) (nonce 
   exact setting_accepts_at (profile := profile) v.codec v.scalar v.device p256_order_annihilates
     (digestHash obs.inner) pg GT HT v.ok slot obs.output answers
 
+/-- The selected canonical hash key agrees in the original and the
+one-coordinate child of the settled positional world, whenever both runs
+actually retain that position for the given slot. The world freezes both
+auxiliary replies and the exact addressed byte-signing replies. -/
+theorem registeredPositional_sameReplayKey (P : RegisteredPositionalProver profile limbs cfg Out)
+    (Q : P256Point) (aux : (t : ReplayAux.Domain) → ReplayAux.Range t)
+    (signatures : Nat × ByteArray → Option (Signing.Signature P256Scalar))
+    (q : Nat) (F : PositionKey(q) → PositionOutput(q))
+    (hWorld : F ∈ support (Rewinding.fixedTape.eagerTable
+      (posRun (Signing.loggedSetting (deviceScene (profile := profile) pg GT HT v 0))
+        (Signing.fixedSignerProver signatures (simulateQ (resolve aux) (P Q))) q)))
+    (centre : PositionKey(q)) (slot : Fin 4) (position : Fin (q + 4)) (replacement : Challenge)
+    (original : (F centre).idx slot = some position)
+    (child : (F (Function.update centre position replacement)).idx slot = some position) :
+    keys v.codec v.scalar v.device slot (F centre).out.1.1 =
+      keys v.codec v.scalar v.device slot (F (Function.update centre position replacement)).out.1.1 := by
+  have hPrefix : ∀ i, i < position → centre i = (Function.update centre position replacement) i := by
+    intro i hi
+    rw [Function.update_of_ne (ne_of_lt hi)]
+  have same := eagerTable_hashOf_eq _ _ q hWorld hPrefix original child
+  simpa only [Signing.loggedSetting_hashOf, deviceScene, setting_hashOf] using same
+
 /-- On this genuine positional client, agreement on actual reachable signing
 snapshots transports the complete physical target trial, including the full
 chronological log, to the virtual SHA signer score. -/

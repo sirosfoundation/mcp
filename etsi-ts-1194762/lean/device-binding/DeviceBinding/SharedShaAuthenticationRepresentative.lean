@@ -301,8 +301,9 @@ private def representativeCandidate (out : RepresentativeLateResult) :
     P256Scalar × Signing.Signature P256Scalar :=
   (out.candidate.map Prod.snd).getD (0, (0, 0))
 
-/-- The candidate forgery adversary for the representative-signing endpoint.
-It outputs the actual simulator representative and the recovered signature. -/
+/-- The candidate adversary for the identity-hash representative experiment.
+It outputs the actual simulator representative and the recovered signature.
+The byte-message signing semantics remain a separate experiment. -/
 noncomputable def fixedTargetRepresentativeAdversary (targets : TargetKey → Word48) (shake : ByteArray → Prefix128)
     (client : ReplayClient) (fallback : ByteArray) (table : Cache) (Q : P256Point) :
     OracleComp RepresentativeSigning (P256Scalar × Signing.Signature P256Scalar) :=
@@ -522,6 +523,13 @@ theorem representativeEndpoint_target_fusion {A : Type} (classify : B0Classifier
 
 abbrev AuditedLateCandidate := (ByteArray × P256Scalar × Signing.Signature P256Scalar) × RepresentativeTrace
 
+def auditedCandidateAlias (out : AuditedLateCandidate) : Prop :=
+  RepresentativeAlias out.2 out.1.1 out.1.2.1 out.1.2.2
+
+def auditedCandidateByteWin (Q : P256Point) (out : AuditedLateCandidate) : Prop :=
+  Signing.StrongWin p256XModOrder p256Generator Q (fun _ => out.1.2.1)
+    (messageLog out.2) out.1.1 out.1.2.2
+
 private def auditedLateOutput (z : RepresentativeLateResult × Signing.Log P256Scalar P256Scalar) :
     Option AuditedLateCandidate × Cache :=
   (z.1.candidate.map (fun candidate => (candidate, z.1.fullTrace)), z.1.rawTable)
@@ -573,5 +581,26 @@ theorem externalRepresentativeLate_fusion_fixed (targets : TargetKey → Word48)
           refine bind_congr fun z => ?_
           rcases z with ⟨digest, finalTable⟩
           cases digest <;> rfl
+
+/-- Only the candidate and successful audit entries reach the observable
+event. The equality does not give the oracle client access to the cache. -/
+theorem externalRepresentativeLate_event_fusion_fixed (targets : TargetKey → Word48) (secret : P256Scalar)
+    (shake : ByteArray → Prefix128) (client : ReplayClient) (fallback : ByteArray)
+    (Q : P256Point) (table : Cache) (event : AuditedLateCandidate → Prop) :
+    let physical := runRepresentativeEndpoint targets secret
+      (externalRepresentativeLate shake client fallback Q table) []
+    let compiled := simulateQ (Signing.Table.fixed targets) (targetClient readAuthenticationB0
+      (auditedLateRaw secret shake client fallback Q) table)
+    Pr{let z ← physical}[∃ candidate, z.1.candidate = some candidate ∧ event (candidate, z.1.fullTrace)] =
+      Pr{let z ← compiled}[∃ out, z.1 = some out ∧ event out] := by
+  intro physical compiled
+  have law : auditedLateOutput <$> physical = compiled :=
+    externalRepresentativeLate_fusion_fixed targets secret shake client fallback Q table
+  rw [← law, prEvent_map]
+  apply prEvent_congr
+  intro z
+  cases he : z.1.candidate with
+  | none => simp [auditedLateOutput, he]
+  | some candidate => simp [auditedLateOutput, he]
 
 end DeviceBinding.SharedShaReplay

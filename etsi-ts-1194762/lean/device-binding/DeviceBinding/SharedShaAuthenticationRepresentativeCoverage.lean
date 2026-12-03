@@ -237,11 +237,6 @@ theorem auditedRawClient_trace_coverage {A : Type} (secret : P256Scalar)
       obtain ⟨step, hstep, hz⟩ := hz
       exact ih step.1.1 step.1.2 step.2 (auditedStep_coverage secret t trace table covered step hstep) z hz
 
-/-- The projected audit event uses the extracted candidate and the actual
-successful original and replay replies. -/
-def auditedCandidateAlias (out : AuditedLateCandidate) : Prop :=
-  RepresentativeAlias out.2 out.1.1 out.1.2.1 out.1.2.2
-
 theorem auditedLateRaw_representative_alias_le (secret : P256Scalar) (shake : ByteArray → Prefix128)
     (client : ReplayClient) (fallback : ByteArray) (Q : P256Point) (q : Nat)
     (hq : DistinctShaBudget (auditedLateRaw secret shake client fallback Q) q ∅) :

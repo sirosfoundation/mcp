@@ -469,7 +469,7 @@ theorem overlay_outside (persistent : DigestOracle.QueryCache) (snapshot : Cache
       simp only [overlay, routed, protectedCache]
       exact congrArg table (route_eq_some routed)
 
-private theorem overlay_write (persistent : DigestOracle.QueryCache) (snapshot : Cache) {key : ByteArray}
+theorem overlay_write (persistent : DigestOracle.QueryCache) (snapshot : Cache) {key : ByteArray}
     (outside : ¬ Protected key) (word : BindingDigest) :
     overlay persistent (Function.update snapshot key (some word)) =
       Function.update (overlay persistent snapshot) key (some word) := by
@@ -482,6 +482,17 @@ private theorem overlay_write (persistent : DigestOracle.QueryCache) (snapshot :
     split
     · rfl
     · exact Function.update_of_ne same _ _
+
+/-- A rewind can overwrite a selected registered challenge after the cut,
+whether or not its branch snapshot already held a word at the selected
+address. The persistent digest projection remains identical. -/
+theorem overwriteChallenge_preserves {limbs reps : Nat} (table : Cache) {key : ByteArray}
+    (changes : ForkChallengeAddress limbs reps key) (replacement : BindingDigest) :
+    protectedCache (Function.update table key (some replacement)) = protectedCache table := by
+  apply OracleSpec.QueryCache.ext
+  intro msg
+  have different : msg.val ≠ key := fun eq => challenge_outside changes (eq ▸ msg.property)
+  exact Function.update_of_ne different _ _
 
 theorem program_overlay (persistent : DigestOracle.QueryCache) (snapshot : Cache) {key : ByteArray}
     (outside : ¬ Protected key) (word : BindingDigest) :

@@ -54,3 +54,4 @@ import DeviceBinding.ConcreteChallengeProjection
 import DeviceBinding.NoncePointPrivacy
 import DeviceBinding.SignatureSaltPrivacy
 import DeviceBinding.TransferPrivacy
+import DeviceBinding.OnCurvePrivacy

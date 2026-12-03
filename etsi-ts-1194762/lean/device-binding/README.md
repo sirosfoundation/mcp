@@ -92,9 +92,12 @@ commitments. It includes the abort symbol with probability `2^(bx+bc) /
 2^(bx+bc+bf)`. Successful simulated entries pass the parsed verifier's
 transfer equations. The proof covers the released entry or abort. In the
 full protocol, announcements from failed transfer sets can already affect
-the oracle state. A complete privacy argument requires public commitments,
-the rest of the sub-proof bodies, transfer selection and oracle-state
-composition.
+the oracle state. [`OnCurve.localReal_sim`](DeviceBinding/OnCurvePrivacy.lean) likewise gives an
+exact simulator for the on-curve transcript at a fixed challenge, under the
+cyclic Tom-group generator relation. Every simulated transcript satisfies the
+parsed on-curve checks. A complete privacy argument requires the public
+commitment distribution, the link and scalar-multiplication transcripts,
+transfer selection and oracle-state composition.
 
 ## Reproduce the Lean audit
 

@@ -50,6 +50,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.InnerDigestNative.original_le_fixedLogical
 #print axioms DeviceBinding.InnerDigestNative.scoredFixed_eq_baseline
 #print axioms DeviceBinding.CanonicalFourSlot.randomKeySharedPreNonceVerify_le_logical
+#print axioms DeviceBinding.CanonicalFourSlot.scoredFixedRegistered_eq_separate
+#print axioms DeviceBinding.CanonicalFourSlot.randomKeySharedDeviceAuthentication_prefilled
 #print axioms DeviceBinding.CanonicalFourSlot.forwardedSharedDigestSigningAdversary_budget
 #print axioms DeviceBinding.DerivedAuxiliary.separateSignedVerify_live
 #print axioms DeviceBinding.Signing.DigestReplay.fixedProgram

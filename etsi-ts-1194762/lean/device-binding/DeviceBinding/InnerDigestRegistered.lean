@@ -1,6 +1,6 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
-import DeviceBinding.InnerDigestNativeVerify
+import DeviceBinding.InnerDigestNativeFixed
 import DeviceBinding.DerivedAuthentication
 
 /-! # The registered native acceptance event with a shared inner digest
@@ -16,7 +16,8 @@ namespace DeviceBinding.CanonicalFourSlot
 open OracleComp OracleSpec ENNReal Socket Star
 
 set_option exponentiation.threshold 1024
-set_option maxHeartbeats 1500000
+set_option maxHeartbeats 12000000
+set_option maxRecDepth 10000
 
 private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
 
@@ -150,7 +151,7 @@ theorem forwardedSharedDigestSigningAdversary_budget
       (fun t => InnerDigestNative.sourceCost (limbs := limbs) (reps := cfg.reps) .scalar t = true) qScalar)
     (hp : ∀ st n, IsQueryBoundP (P st n Q)
       (fun t => InnerDigestNative.sourceCost (limbs := limbs) (reps := cfg.reps) .signing t = true) per) :
-    let P' := fun st n Q => InnerDigestNative.forward digests (P st n Q)
+    let P' : State → Nonce → SeparateDeviceProver limbs cfg.reps Out := fun st n Q => InnerDigestNative.forward digests (P st n Q)
     let hash := InnerDigestSigning.p256Representative ∘ digests
     IsQueryBoundP (preNonceSigningAdversary (profile := profile) pg hash GT HT verifier
       k width signedIndex pre (fun st n => restoreSeparateDeviceProver (profile := profile) valid (P' st n))
@@ -170,5 +171,344 @@ theorem forwardedSharedDigestSigningAdversary_budget
     have h := InnerDigestNative.forward_budget digests (P st n Q) .signing per (hp st n)
     refine (isQueryBoundP_congr_pred (p' := fun t => InnerDigestNative.targetCost (limbs := limbs) (reps := cfg.reps) .signing t = true) ?_).2 h
     rintro (((i | key) | derivation) | (scalar | msg)) <;> rfl
+
+
+private theorem parsedDeviceVerify_congr_hash
+    (f g : ByteArray → P256Scalar) (stmt : PublicStatement G1)
+    (first : DeviceAnnouncements G1 Tom stmt.commitments.length cfg.reps)
+    (words : ChallengeWords profile stmt.commitments.length cfg.reps cfg.bc)
+    (reply : DeviceResponses stmt.commitments.length cfg.reps)
+    (h : f stmt.message = g stmt.message) :
+    ParsedDeviceVerify p256_order_annihilates f pg.Y0 pg.Y1 GT HT cfg stmt first words reply ↔
+      ParsedDeviceVerify p256_order_annihilates g pg.Y0 pg.Y1 GT HT cfg stmt first words reply := by
+  constructor
+  · intro hv
+    exact ⟨hv.bitsFromRequest, hv.bitsAllowed, hv.validTransferConfig, hv.viewCount, hv.noncePointFinite,
+      by simpa only [← h] using hv.messageHashNonzero, hv.nonceXNonzero,
+      by simpa only [← h] using hv.linkCheck, hv.transferChecks, hv.onCurveCheck, hv.smChecks⟩
+  · intro hv
+    exact ⟨hv.bitsFromRequest, hv.bitsAllowed, hv.validTransferConfig, hv.viewCount, hv.noncePointFinite,
+      by simpa only [h] using hv.messageHashNonzero, hv.nonceXNonzero,
+      by simpa only [h] using hv.linkCheck, hv.transferChecks, hv.onCurveCheck, hv.smChecks⟩
+
+private theorem nativeAccepts_congr_hash (f g : ByteArray → P256Scalar) (o : Out)
+    (replies : Fin 4 → Nat ⊕ DeviceAnswer profile limbs cfg.reps cfg.bc) (admissible : Out → Prop)
+    (h : f (innerMessage pg v o) = g (innerMessage pg v o)) :
+    nativeAccepts (profile := profile) v.codec v.scalar v.device p256_order_annihilates f pg GT HT
+        v.ok admissible o replies =
+      nativeAccepts (profile := profile) v.codec v.scalar v.device p256_order_annihilates g pg GT HT
+        v.ok admissible o replies := by
+  classical
+  unfold nativeAccepts
+  congr 1
+  apply congrArg (List.all (List.finRange 4))
+  funext i
+  fin_cases i
+  · rfl
+  · rfl
+  · rfl
+  · let i : Fin 4 := Fin.last 3
+    change nativeCheckAt _ _ _ _ f _ _ _ i o (replies i) = nativeCheckAt _ _ _ _ g _ _ _ i o (replies i)
+    cases hr : replies i with
+    | inl a => rfl
+    | inr a =>
+      let stmt := v.codec.nativeStatement (v.device.statement o) cfg.bx
+      let body : ParsedDeviceBody G1 Tom limbs cfg.reps :=
+        ⟨v.codec.nativeFirst (v.device.statement o) (v.device.first o), v.device.response o⟩
+      change decide (nativeDeviceChecks p256_order_annihilates f pg GT HT stmt (body, a)) =
+        decide (nativeDeviceChecks p256_order_annihilates g pg GT HT stmt (body, a))
+      have he : nativeDeviceChecks p256_order_annihilates f pg GT HT stmt (body, a) ↔
+          nativeDeviceChecks p256_order_annihilates g pg GT HT stmt (body, a) := by
+        unfold nativeDeviceChecks
+        exact parsedDeviceVerify_congr_hash pg GT HT f g stmt.val _ _ _ h
+      by_cases good : nativeDeviceChecks p256_order_annihilates f pg GT HT stmt (body, a)
+      · have good' := he.mp good
+        simp [good, good']
+      · have good' := mt he.mpr good
+        simp [good, good']
+
+/-- The guarded score at a fixed message table is the native verifier score
+when the trace contains that table's digest for the exact candidate bytes. -/
+theorem innerScore_fixed (valid : cfg.Valid) (k : I.K) (schemaWidth : Nat) (nonceBytes : ByteArray)
+    (digests : ByteArray → BindingDigest) (trace : InnerDigestNative.Trace Out limbs cfg.reps)
+    (hd : trace.1.1.inner = digests (innerMessage pg v trace.1.1.output)) :
+    let obs := trace.1.1
+    let e := Signing.rawDeviceTupleEquiv profile limbs cfg.reps cfg.bc (valid.challengeMax.trans (by decide))
+    innerScore (profile := profile) pg GT HT v valid k schemaWidth nonceBytes trace =
+      nativeAccepts (profile := profile) v.codec v.scalar v.device p256_order_annihilates
+        (InnerDigestSigning.p256Representative ∘ digests) pg GT HT v.ok
+        (fun o => (DeviceCanonicalCodecs.Stmt.decoded v.codec (v.device.statement o)).nonce = nonceBytes ∧
+          DeviceRegistrationMatches schemaWidth limbs v.codec.request.params profile cfg ∧
+          Signing.MessageFresh trace.2.2 (signingTarget v.device o).message ∧ v.core.pk ((v.scalar 0).statement o) = I.pk k)
+        obs.output (Fin.lastCases (.inr (e (obs.binding, obs.words)).1) (fun i => .inl (obs.scalars i))) := by
+  dsimp only [innerScore]
+  apply nativeAccepts_congr_hash
+  simpa only [Function.comp_apply] using congrArg InnerDigestSigning.p256Representative hd
+
+
+/-- The scored logical original at a fixed table agrees with the existing
+pre-nonce separate-device verifier on the forwarded raw prover. -/
+theorem scoredFixedRegistered_eq_separate (valid : cfg.Valid) (parsed : ParsedBindingTail pg v)
+    (digests : ByteArray → BindingDigest) (P : SharedDeviceProver limbs cfg.reps Out)
+    (secret : P256Scalar) (k : I.K) (schemaWidth : Nat) (nonceBytes : ByteArray) :
+    innerScore (profile := profile) pg GT HT v valid k schemaWidth nonceBytes <$>
+        simulateQ (Signing.Table.fixed digests) (InnerDigestLogical.withDigest
+          (InnerDigestNative.signedProgram secret (P (secret • p256Generator)) (innerScalarKey pg v)
+            (innerMessage pg v) parsed.tail)) =
+      separatePreNonceNativeVerify (profile := profile) pg (InnerDigestSigning.p256Representative ∘ digests)
+        GT HT v valid (fun Q => InnerDigestNative.forward digests (P Q)) secret k schemaWidth nonceBytes := by
+  let score := fun (obs : InnerDigestNative.Observation Out limbs cfg.reps) (log : Signing.Log P256Scalar ByteArray) =>
+    innerScore (profile := profile) pg GT HT v valid k schemaWidth nonceBytes
+      ((obs, fun _ => none, fun _ => none), 0, log)
+  change (fun (z : InnerDigestNative.Trace Out limbs cfg.reps) => score z.1.1 z.2.2) <$> _ = _
+  rw [InnerDigestNative.scoredFixed_eq_baseline]
+  let e := Signing.rawDeviceTupleEquiv profile limbs cfg.reps cfg.bc (valid.challengeMax.trans (by decide))
+  let accept := fun o (log : Signing.Log P256Scalar ByteArray) => nativeAccepts (profile := profile) v.codec v.scalar v.device p256_order_annihilates
+    (InnerDigestSigning.p256Representative ∘ digests) pg GT HT v.ok
+    (fun o => (DeviceCanonicalCodecs.Stmt.decoded v.codec (v.device.statement o)).nonce = nonceBytes ∧
+      DeviceRegistrationMatches schemaWidth limbs v.codec.request.params profile cfg ∧
+      Signing.MessageFresh log (signingTarget v.device o).message ∧ v.core.pk ((v.scalar 0).statement o) = I.pk k) o
+  have hScore : InnerDigestNative.fixedRawScore digests (innerMessage pg v) score = DerivedAuxiliary.nativeScore e accept := by
+    funext z
+    rcases z with ⟨⟨⟨o, scalar⟩, pass, scalarCache⟩, rows⟩
+    cases rows with
+    | nil => rfl
+    | cons row rest =>
+      obtain ⟨r, words⟩ := row
+      exact innerScore_fixed (profile := profile) pg GT HT v valid k schemaWidth nonceBytes digests
+        ((⟨o, scalar, digests (innerMessage pg v o), r, words⟩, fun _ => none, fun _ => none), 0, pass.2) rfl
+  rw [hScore]
+  have hRoot : (fun o => InnerDigestNative.packedKey (innerMessage pg v o, parsed.tail o)) =
+      (fun o => v.codec.hashIn (v.device.statement o) (v.device.first o)) := funext (innerLogicalKey pg v parsed)
+  rw [hRoot]
+  rfl
+
+
+private noncomputable def registeredDraw (k : I.K) (width : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
+    (signedIndex : Fin limbs → Fin L)
+    (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (d : {s : P256Scalar // s ≠ 0}) : ProbComp ((State × List (Fin L → BLSScalar)) × Nonce) :=
+  preNonceDraw I k (d.val • p256Generator) signedIndex (signingKeyEnrollment cfg.bx width d).issuedLimbs pre
+
+/-- The entire registered original experiment from key selection through the
+first acceptance verdict, with one open inner-digest table. -/
+noncomputable def registeredLogicalOpen (valid : cfg.Valid)
+    (verifier : Nonce → PreNonceVerifier G1 Tom Out limbs coreCount L cfg I pg)
+    (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce ↪ ByteArray)
+    (k : I.K) (schemaWidth : Nat) (width : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
+    (signedIndex : Fin limbs → Fin L)
+    (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (P : State → Nonce → SharedDeviceProver limbs cfg.reps Out) :
+    OracleComp (Signing.Table.Spec ByteArray BindingDigest) Bool := do
+  let d ← liftComp (Signing.sampleSigningKey P256Scalar) (Signing.Table.Spec ByteArray BindingDigest)
+  let z ← liftComp (registeredDraw (cfg := cfg) k width signedIndex pre d) (Signing.Table.Spec ByteArray BindingDigest)
+  let v := verifier z.2
+  innerScore (profile := profile) pg GT HT v valid k schemaWidth (encodeNonce z.2) <$>
+    InnerDigestLogical.withDigest (InnerDigestNative.signedProgram d.val (P z.1.1 z.2 (d.val • p256Generator))
+      (innerScalarKey pg v) (innerMessage pg v) (parsed z.2).tail)
+
+/-- Opening the inner table changes neither the registered setup nor the
+logical-root original acceptance law. -/
+theorem registeredLogicalOpen_run (valid : cfg.Valid)
+    (verifier : Nonce → PreNonceVerifier G1 Tom Out limbs coreCount L cfg I pg)
+    (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce ↪ ByteArray)
+    (k : I.K) (schemaWidth : Nat) (width : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
+    (signedIndex : Fin limbs → Fin L)
+    (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (P : State → Nonce → SharedDeviceProver limbs cfg.reps Out) :
+    Signing.Table.run (fun _ => $ᵗ BindingDigest)
+        (registeredLogicalOpen (profile := profile) pg GT HT valid verifier parsed encodeNonce k schemaWidth width signedIndex pre P)
+        (fun _ => none) =
+      (Signing.sampleSigningKey P256Scalar >>= fun d =>
+        registeredDraw (cfg := cfg) k width signedIndex pre d >>= fun z =>
+          logicalPreNonceVerify (profile := profile) pg GT HT (verifier z.2) valid (parsed z.2)
+            (P z.1.1 z.2) d.val k schemaWidth (encodeNonce z.2)) := by
+  unfold registeredLogicalOpen
+  simp only [InnerDigestLogical.runCoinsBind]
+  apply bind_congr
+  intro d
+  apply bind_congr
+  intro z
+  unfold logicalPreNonceVerify
+  have he := InnerDigestLogical.withDigest_run (InnerDigestNative.signedProgram d.val (P z.1.1 z.2 (d.val • p256Generator))
+    (innerScalarKey pg (verifier z.2)) (innerMessage pg (verifier z.2)) (parsed z.2).tail)
+  rw [← he]
+  simp only [Signing.Table.run, simulateQ_map, StateT.run_map, Functor.map_map]
+
+/-- Fixing the complete original program's digest table commutes with the
+hidden signing key and registered pre-nonce issuance draws. -/
+theorem registeredLogicalOpen_fixed (valid : cfg.Valid)
+    (verifier : Nonce → PreNonceVerifier G1 Tom Out limbs coreCount L cfg I pg)
+    (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce ↪ ByteArray)
+    (k : I.K) (schemaWidth : Nat) (width : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
+    (signedIndex : Fin limbs → Fin L)
+    (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (P : State → Nonce → SharedDeviceProver limbs cfg.reps Out) (digests : ByteArray → BindingDigest) :
+    simulateQ (Signing.Table.fixed digests)
+      (registeredLogicalOpen (profile := profile) pg GT HT valid verifier parsed encodeNonce k schemaWidth width signedIndex pre P) =
+        (Signing.sampleSigningKey P256Scalar >>= fun d =>
+          registeredDraw (cfg := cfg) k width signedIndex pre d >>= fun z =>
+            separatePreNonceNativeVerify (profile := profile) pg (InnerDigestSigning.p256Representative ∘ digests)
+              GT HT (verifier z.2) valid (fun Q => InnerDigestNative.forward digests (P z.1.1 z.2 Q))
+              d.val k schemaWidth (encodeNonce z.2)) := by
+  unfold registeredLogicalOpen
+  simp only [simulateQ_bind, InnerDigestLogical.fixedTable_coins, simulateQ_map, scoredFixedRegistered_eq_separate]
+
+
+private theorem appendDigestCover {A : Type} (P : OracleComp (Signing.Table.Spec ByteArray BindingDigest) A)
+    (keys extra : List ByteArray) (h : IsQueryBoundP P (fun t => Signing.Table.outside keys t = true) 0) :
+    IsQueryBoundP P (fun t => Signing.Table.outside (keys ++ extra) t = true) 0 := by
+  refine IsQueryBoundP.of_imp (fun t ht => ?_) h
+  cases t with
+  | inl i => exact ht
+  | inr msg =>
+    simp only [Signing.Table.outside, decide_eq_true_eq, List.mem_append] at ht ⊢
+    exact fun h => ht (Or.inl h)
+
+private theorem commonPrefill {A : Type} (P : OracleComp (Signing.Table.Spec ByteArray BindingDigest) A) :
+    ∃ keys : List ByteArray, ∀ extra : List ByteArray,
+      (Signing.Table.prefill (fun _ => $ᵗ BindingDigest) (keys ++ extra) (fun _ => none) >>= fun c =>
+        simulateQ (Signing.Table.fixed (fun m => (c m).getD 0)) P) =ᵈ
+        Signing.Table.run (fun _ => $ᵗ BindingDigest) P (fun _ => none) := by
+  obtain ⟨keys, hkeys⟩ := Signing.Table.finiteKeys (K := ByteArray) (V := BindingDigest) (O := A) P
+  refine ⟨keys, fun extra => ?_⟩
+  exact Signing.Table.fixedTable (K := ByteArray) (V := BindingDigest) (O := A)
+    (fun _ => $ᵗ BindingDigest) P (keys ++ extra) 0 (appendDigestCover P keys extra hkeys)
+
+variable [DecidableEq G1] [DecidableEq Tom]
+
+/-- The registered shared-inner-digest trial is bounded by the existing
+native break and strong-forgery experiments under a common prefilled digest
+table. The list returned here covers the whole original program independently
+of the secret and issuance. Any additional addresses can be included in the
+same presampling. The completion outside the resulting finite list is zero. -/
+theorem randomKeySharedDeviceAuthentication_prefilled
+    (valid : cfg.Valid)
+    (verifier : Nonce → PreNonceVerifier G1 Tom Out limbs coreCount L cfg I pg)
+    (parsed : ∀ n, ParsedBindingTail pg (verifier n))
+    (encodeNonce : Nonce ↪ ByteArray) (hNonce : ∀ n, (verifier n).codec.request.nonce = encodeNonce n)
+    (k : I.K) (schemaWidth : Nat) (width : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
+    (signedIndex : Fin limbs → Fin L)
+    (hwired : ∀ (digests : ByteArray → BindingDigest) n, let v := verifier n
+      (socket (profile := profile) v.codec v.scalar v.device p256_order_annihilates
+        (InnerDigestSigning.p256Representative ∘ digests) pg GT HT v.ok v.core v.plugins).Wired)
+    (hpositions : ∀ n o, let v := verifier n
+      v.ok o = true → v.core.pk ((v.scalar 0).statement o) = I.pk k →
+      ∃ len : (v.core.committedIndexes ((v.scalar 0).statement o)).length = coreCount,
+        ∀ j, (v.core.committedIndexes ((v.scalar 0).statement o))[(v.codec.request.corePosition j).val]'
+          (by simpa only [len] using (v.codec.request.corePosition j).isLt) = signedIndex j)
+    (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (P : State → Nonce → SharedDeviceProver limbs cfg.reps Out)
+    (qMsg qBinding qG qScalar T per : Nat) (hT : 0 < T)
+    (hm : ∀ (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (P st n (d.val • p256Generator))
+      (fun t => InnerDigestNative.bridgeCost (limbs := limbs) (reps := cfg.reps) true t = true) qMsg)
+    (hB : ∀ (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (P st n (d.val • p256Generator))
+      (fun t => InnerDigestNative.sourceCost (limbs := limbs) (reps := cfg.reps) .binding t = true) qBinding)
+    (hG : ∀ (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (P st n (d.val • p256Generator))
+      (fun t => InnerDigestNative.sourceCost (limbs := limbs) (reps := cfg.reps) .derivation t = true) qG)
+    (hS : ∀ (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (P st n (d.val • p256Generator))
+      (fun t => InnerDigestNative.sourceCost (limbs := limbs) (reps := cfg.reps) .scalar t = true) qScalar)
+    (hp : ∀ (d : {s : P256Scalar // s ≠ 0}) st n, IsQueryBoundP (P st n (d.val • p256Generator))
+      (fun t => InnerDigestNative.sourceCost (limbs := limbs) (reps := cfg.reps) .signing t = true) per)
+    (fallback : ByteArray) :
+    let q := qBinding + qScalar
+    let hash := fun digests : ByteArray → BindingDigest => InnerDigestSigning.p256Representative ∘ digests
+    let draw := registeredDraw (cfg := cfg) (Nonce := Nonce) k width signedIndex pre
+    let source := fun d => draw d >>= fun z =>
+      sharedPreNonceVerify (profile := profile) pg GT HT (verifier z.2) valid (parsed z.2)
+        (P z.1.1 z.2) d.val k schemaWidth (encodeNonce z.2)
+    let native := fun digests st n => restoreSeparateDeviceProver (profile := profile) valid
+      (fun Q => InnerDigestNative.forward digests (P st n Q))
+    let breaks := fun digests => Signing.sampleSigningKey P256Scalar >>= fun d => draw d >>= fun z =>
+      preNonceNativeBreak (profile := profile) pg (hash digests) GT HT (verifier z.2)
+        (native digests z.1.1 z.2) d.val k (enrolledIssuerLog I k (d.val • p256Generator) z.1.2) q
+    let strong := fun digests => Signing.strongForgeExperiment p256XModOrder p256Generator (hash digests)
+      (preNonceSigningAdversary (profile := profile) pg (hash digests) GT HT verifier
+        k width signedIndex pre (native digests) q T fallback)
+    ∃ keys : List ByteArray, ∀ extra : List ByteArray,
+      let ensemble := Signing.Table.prefill (fun _ => $ᵗ BindingDigest) (keys ++ extra) (fun _ => none)
+      let fix := fun (c : Signing.Table.Cache ByteArray BindingDigest) msg => (c msg).getD 0
+      Pr{let b ← Signing.sampleSigningKey P256Scalar >>= source}[b = true] ≤
+        Pr{let b ← ensemble >>= fun c => breaks (fix c)}[b = true] +
+        (((q + 8) * fourEll profile limbs cfg.reps cfg.bc : ℝ≥0∞) / Fintype.card (MixedChallenge profile limbs cfg.reps cfg.bc) +
+          (T * per : Nat) * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞)) +
+          (1 + (q + 8 : ℝ≥0∞)) / (T : ℝ≥0∞)) +
+        Pr{let b ← ensemble >>= fun c => strong (fix c)}[b = true] +
+        ((qBinding + 1) * (qBinding + 1 + qG) : ℝ≥0∞) / Fintype.card BindingDigest +
+        ((qMsg + 1) * (qMsg + 1 + (qBinding + 1)) : ℝ≥0∞) / Fintype.card BindingDigest := by
+  intro q hash draw source native breaks strong
+  let opened : OracleComp (Signing.Table.Spec ByteArray BindingDigest) Bool :=
+    registeredLogicalOpen (profile := profile) pg GT HT valid verifier parsed encodeNonce
+    k schemaWidth width signedIndex pre P
+  obtain ⟨keys, heap⟩ := commonPrefill opened
+  refine ⟨keys, fun extra => ?_⟩
+  intro ensemble fix
+  let verify := fun digests => Signing.sampleSigningKey P256Scalar >>= fun d => draw d >>= fun z =>
+    separatePreNonceNativeVerify (profile := profile) pg (hash digests) GT HT (verifier z.2) valid
+      (fun Q => InnerDigestNative.forward digests (P z.1.1 z.2 Q)) d.val k schemaWidth (encodeNonce z.2)
+  let innerGap : ℝ≥0∞ := ((qMsg + 1) * (qMsg + 1 + (qBinding + 1)) : ℝ≥0∞) / Fintype.card BindingDigest
+  let rootGap : ℝ≥0∞ := ((qBinding + 1) * (qBinding + 1 + qG) : ℝ≥0∞) / Fintype.card BindingDigest
+  let common : ℝ≥0∞ := ((q + 8) * fourEll profile limbs cfg.reps cfg.bc : ℝ≥0∞) /
+      Fintype.card (MixedChallenge profile limbs cfg.reps cfg.bc) +
+    (T * per : Nat) * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞)) + (1 + (q + 8 : ℝ≥0∞)) / (T : ℝ≥0∞)
+  have hFixed : (ensemble >>= fun c => verify (fix c)) =ᵈ
+      Signing.Table.run (fun (_ : ByteArray) => $ᵗ BindingDigest) opened (fun _ => none) := by
+    have he := heap extra
+    have relate : (ensemble >>= fun c => verify (fix c)) =ᵈ
+        (ensemble >>= fun c => simulateQ (Signing.Table.fixed (fix c)) opened) := by
+      refine EvalDistEq.bind EvalDistEq.rfl (fun c => ?_)
+      unfold opened
+      rw [registeredLogicalOpen_fixed]
+    exact relate.trans he
+  have hOuter (d : {s : P256Scalar // s ≠ 0}) (st : State) (n : Nonce) :
+      IsQueryBoundP (P st n (d.val • p256Generator))
+        (fun t => InnerDigestNative.bridgeCost (limbs := limbs) (reps := cfg.reps) false t = true) qBinding := by
+    refine (isQueryBoundP_congr_pred (p' := fun t => InnerDigestNative.sourceCost (limbs := limbs) (reps := cfg.reps)
+      .binding t = true) ?_).2 (hB d st n)
+    rintro ((((i | m) | key) | m) | (scalar | derivation)) <;> rfl
+  have hop : Pr{let b ← Signing.sampleSigningKey P256Scalar >>= source}[b = true] ≤
+      Pr{let b ← ensemble >>= fun c => verify (fix c)}[b = true] + innerGap := by
+    rw [hFixed.prEvent_eq]
+    unfold opened
+    rw [registeredLogicalOpen_run]
+    exact randomKeySharedPreNonceVerify_le_logical (profile := profile) pg GT HT valid verifier parsed
+      encodeNonce k schemaWidth width signedIndex pre P qMsg qBinding hm hOuter
+  have hSep (digests : ByteArray → BindingDigest) : Pr{let b ← verify digests}[b = true] ≤
+      Pr{let b ← breaks digests}[b = true] + (common + rootGap) + Pr{let b ← strong digests}[b = true] := by
+    let P' : State → Nonce → SeparateDeviceProver limbs cfg.reps Out := fun st n Q => InnerDigestNative.forward digests (P st n Q)
+    have hp' (d : {s : P256Scalar // s ≠ 0}) (st : State) (n : Nonce) (port : InnerDigestNative.Port) (m : Nat)
+        (h : IsQueryBoundP (P st n (d.val • p256Generator))
+          (fun t => InnerDigestNative.sourceCost (limbs := limbs) (reps := cfg.reps) port t = true) m) :=
+      InnerDigestNative.forward_budget digests (P st n (d.val • p256Generator)) port m h
+    have hTargetB (d : {s : P256Scalar // s ≠ 0}) (st : State) (n : Nonce) : IsQueryBoundP (P' st n (d.val • p256Generator))
+        (fun t => DerivedAuxiliary.baseCost DerivedAuxiliary.rootCost t = true) qBinding := by
+      refine (isQueryBoundP_congr_pred (p' := fun t => InnerDigestNative.targetCost (limbs := limbs) (reps := cfg.reps)
+        .binding t = true) ?_).2 (hp' d st n .binding qBinding (hB d st n))
+      rintro (((i | key) | derivation) | (scalar | msg)) <;> rfl
+    have hTargetG (d : {s : P256Scalar // s ≠ 0}) (st : State) (n : Nonce) : IsQueryBoundP (P' st n (d.val • p256Generator))
+        (fun t => DerivedAuxiliary.baseCost DerivedAuxiliary.derivationCost t = true) qG := by
+      refine (isQueryBoundP_congr_pred (p' := fun t => InnerDigestNative.targetCost (limbs := limbs) (reps := cfg.reps)
+        .derivation t = true) ?_).2 (hp' d st n .derivation qG (hG d st n))
+      rintro (((i | key) | derivation) | (scalar | msg)) <;> rfl
+    have hTargetS (d : {s : P256Scalar // s ≠ 0}) (st : State) (n : Nonce) : IsQueryBoundP (P' st n (d.val • p256Generator))
+        (fun t => DerivedAuxiliary.auxCost (fun a => a matches .inl _) t = true) qScalar := by
+      refine (isQueryBoundP_congr_pred (p' := fun t => InnerDigestNative.targetCost (limbs := limbs) (reps := cfg.reps)
+        .scalar t = true) ?_).2 (hp' d st n .scalar qScalar (hS d st n))
+      rintro (((i | key) | derivation) | (scalar | msg)) <;> rfl
+    have hTargetSign (d : {s : P256Scalar // s ≠ 0}) (st : State) (n : Nonce) : IsQueryBoundP (P' st n (d.val • p256Generator))
+        (fun t => DerivedAuxiliary.auxCost Sum.isRight t = true) per := by
+      refine (isQueryBoundP_congr_pred (p' := fun t => InnerDigestNative.targetCost (limbs := limbs) (reps := cfg.reps)
+        .signing t = true) ?_).2 (hp' d st n .signing per (hp d st n))
+      rintro (((i | key) | derivation) | (scalar | msg)) <;> rfl
+    have he := randomKeySeparateDeviceAuthentication (profile := profile) pg (hash digests) GT HT
+      valid verifier encodeNonce hNonce k schemaWidth width signedIndex (hwired digests) hpositions pre P'
+      qBinding qG qScalar T per hT hTargetB hTargetG hTargetS hTargetSign fallback
+    simpa only [verify, breaks, strong, native, draw, registeredDraw, q, common, rootGap,
+      add_assoc, add_comm, add_left_comm] using he
+  have avg := Socket.prEvent_bind_le_add3 ensemble (fun c => verify (fix c)) (fun c => breaks (fix c))
+    (fun c => strong (fix c)) (· = true) (· = true) (· = true) (common + rootGap)
+    (fun c _ => hSep (fix c))
+  apply hop.trans
+  simpa only [common, rootGap, innerGap, add_assoc, add_comm, add_left_comm] using add_le_add avg (le_refl innerGap)
 
 end DeviceBinding.CanonicalFourSlot

@@ -130,3 +130,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.transferSetSelect_success
 #print axioms DeviceBinding.SharedBitLocalPrivacy.sim_success_verifies
 #print axioms DeviceBinding.SharedBitFSPrivacy.sim_success_verifies
+#print axioms DeviceBinding.SharedBitWirePrivacy.encodeView_eq_proof
+#print axioms DeviceBinding.SharedBitWirePrivacy.proofAddress_eq_canonical
+#print axioms DeviceBinding.SharedBitWirePrivacy.sim_success_bytes
+#print axioms DeviceBinding.SharedBitWirePrivacy.proofBytes_observer_tv

@@ -176,8 +176,14 @@ uses the bounded raw-signature policy stated above and ideal native raw
 tuples. [`SharedBitFSPrivacy.sim_success_verifies`](DeviceBinding/SharedBitFSPrivacy.lean)
 shows that a simulator success supplies the exact mode-1 proof at its own
 programmed address. The last root query contains the selected raw reply,
-and the verifier reads this same reply from the final cache. Wire encoding
-and shared-primitive correspondence require their own composition.
+and the verifier reads this same reply from the final cache.
+[`SharedBitWirePrivacy`](DeviceBinding/SharedBitWirePrivacy.lean) packs the
+A.7.2.9 proof bytes and the five logical binding-tail fields. With the point
+codec's readback laws it gives the same native bound for proof bytes or
+failure and exactly reconstructs the canonical logical address at the
+parser boundary. The registry must still supply correspondence between its
+concrete point codecs and the ACL2 parser. The shared primitive requires
+its own oracle composition.
 
 ## Reproduce the Lean audit
 

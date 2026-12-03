@@ -64,3 +64,4 @@ import DeviceBinding.DevicePrivacyPrequery
 import DeviceBinding.SharedBitLocalPrivacy
 import DeviceBinding.DeviceRootProgramming
 import DeviceBinding.SharedBitFSPrivacy
+import DeviceBinding.SharedBitWirePrivacy

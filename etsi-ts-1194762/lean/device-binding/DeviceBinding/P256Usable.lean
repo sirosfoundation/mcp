@@ -30,11 +30,13 @@ private def nonceTag (u : P256Scalar) : Bool × Bool :=
   | none => (false,false)
   | some (x,sign) => (decide (p256Order ≤ x.val),sign)
 
-private noncomputable def xFiber (r : P256Scalar) : Finset P256Scalar :=
+/-- The nonzero P-256 nonce scalars with the given reduced affine x-coordinate. -/
+noncomputable def p256NonceFiber (r : P256Scalar) : Finset P256Scalar :=
   Finset.univ.filter fun k => k ≠ 0 ∧ p256XModOrder (k • p256Generator) = r
 
-private theorem xFiber_card (r : P256Scalar) : (xFiber r).card ≤ 4 := by
-  have hInj : Set.InjOn nonceTag (↑(xFiber r)) := by
+/-- A reduced x-coordinate has at most four nonzero nonce preimages. -/
+theorem p256NonceFiber_card (r : P256Scalar) : (p256NonceFiber r).card ≤ 4 := by
+  have hInj : Set.InjOn nonceTag (↑(p256NonceFiber r)) := by
     intro a ha b hb eq
     obtain ⟨ha0,har⟩ := (Finset.mem_filter.mp ha).2
     obtain ⟨hb0,hbr⟩ := (Finset.mem_filter.mp hb).2
@@ -71,7 +73,7 @@ for every digest and registered nonzero P-256 signing secret. -/
 theorem p256_usableNonces_lower (d h : P256Scalar) (hd : d ≠ 0) :
     p256Order - 9 ≤ Fintype.card ↥(Signing.usableNonces p256XModOrder p256Generator d h) := by
   let U := Signing.usableNonces p256XModOrder p256Generator d h
-  let bad := insert 0 (xFiber 0 ∪ xFiber (-h/d))
+  let bad := insert 0 (p256NonceFiber 0 ∪ p256NonceFiber (-h/d))
   have hcover : (Finset.univ : Finset P256Scalar) ⊆ U ∪ bad := by
     intro u _
     classical
@@ -93,14 +95,14 @@ theorem p256_usableNonces_lower (d h : P256Scalar) (hd : d ≠ 0) :
           exact ⟨Finset.mem_univ _, hu, smul_ne_zero hu p256Generator_ne_zero, hr, div_ne_zero hne hu⟩
         exact eq_neg_of_add_eq_zero_right hz
   have hcard := (Finset.card_le_card hcover).trans (Finset.card_union_le ..)
-  have hb := Finset.card_insert_le (0 : P256Scalar) (xFiber 0 ∪ xFiber (-h/d))
-  have hu := Finset.card_union_le (xFiber 0) (xFiber (-h/d))
-  have h0 := xFiber_card 0
-  have h1 := xFiber_card (-h/d)
+  have hb := Finset.card_insert_le (0 : P256Scalar) (p256NonceFiber 0 ∪ p256NonceFiber (-h/d))
+  have hu := Finset.card_union_le (p256NonceFiber 0) (p256NonceFiber (-h/d))
+  have h0 := p256NonceFiber_card 0
+  have h1 := p256NonceFiber_card (-h/d)
   rw [Finset.card_univ, ZMod.card] at hcard
   rw [Fintype.card_coe]
   change p256Order - 9 ≤ U.card
-  change _ ≤ U.card + (insert 0 (xFiber 0 ∪ xFiber (-h/d))).card at hcard
+  change _ ≤ U.card + (insert 0 (p256NonceFiber 0 ∪ p256NonceFiber (-h/d))).card at hcard
   omega
 
 end DeviceBinding

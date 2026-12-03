@@ -58,6 +58,29 @@ primitive also requires a probability argument for repeated and previously
 queried inputs. Device privacy, deterministic signing and end-to-end running
 time are outside this authentication result.
 
+## Public nonce-point distribution
+
+[`signedNoncePoint_tv`](DeviceBinding/NoncePointPrivacy.lean) bounds the distance
+between the public point reconstructed from an honest ECDSA response and a
+key-independent uniform point among eligible P-256 generator multiples. The
+bound is `4/(n − 5)`. The signer samples a fresh uniform usable nonce and
+returns the original `s` representative, so the exact reconstructed point is
+`kG`. Every nonzero signing secret and fixed message representative has usable
+nonces.
+
+[`deviceSignaturePointAttempt_tv`](DeviceBinding/NoncePointPrivacy.lean) models
+one `DeviceSignature` attempt. It keeps the exact zero-representative retry
+and accounts for the extra retry when `x(H_pt) = x(Q)`. For every fixed
+representative and nonzero secret, the point-or-retry output has total
+variation at most `8/(n − 5)` from the public sampler with the same
+zero-representative retry. A successful real output supplies the mode-1
+verifier's finite-point, nonzero-representative and nonzero reduced x checks.
+The result covers the signature stage shared by the two challenge profiles.
+The remaining privacy argument needs the salted retry composition, public
+commitments, sub-proof bodies, transfer selection and oracle-state composition.
+The signing policy here uses raw randomized ECDSA without representative
+normalization.
+
 ## Reproduce the Lean audit
 
 Run these commands from this package directory with the pinned Lean toolchain.

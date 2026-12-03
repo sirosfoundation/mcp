@@ -79,3 +79,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.CanonicalFourSlot.randomKeySeparateDeviceAuthentication
 #print axioms DeviceBinding.CanonicalFourSlot.separateDeviceSigningAdversary_budget
 #print axioms DeviceBinding.PrimitiveDeviceReplies.project_padded
+#print axioms DeviceBinding.signedNoncePoint_tv
+#print axioms DeviceBinding.deviceSignaturePointAttempt_tv
+#print axioms DeviceBinding.deviceSignaturePointAttempt_supported

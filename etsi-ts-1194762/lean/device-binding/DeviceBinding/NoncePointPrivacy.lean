@@ -1,0 +1,306 @@
+-- Copyright (c) 2026 The SIROS Foundation
+-- SPDX-License-Identifier: Apache-2.0
+import DeviceBinding.P256Usable
+import DeviceBinding.ParsedVerifier
+import Socket.Proofs.Priv.Stat
+
+/-! # The public nonce point from randomized P-256 signing
+
+The device returns the raw ECDSA scalar `s`; the prover publishes the signed
+point reconstructed from that scalar. This file treats the typed signature
+stage, including the zero representative and the equal-x chord retry.
+-/
+
+namespace DeviceBinding
+
+open OracleComp OracleSpec ENNReal MeasureTheory
+
+private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
+
+private noncomputable def draw {A : Type} (S : Finset A) (hS : S.Nonempty) : ProbComp ↥S :=
+  @uniformSample ↥S (SampleableType.finsetCoe S hS)
+
+private theorem prEvent_draw {A : Type} (S : Finset A) (hS : S.Nonempty)
+    (p : ↥S → Prop) [DecidablePred p] :
+    Pr{let x ← draw S hS}[p x] = ((Finset.univ.filter p).card : ℝ≥0∞) / S.card := by
+  let _ := SampleableType.finsetCoe S hS
+  unfold draw
+  rw [SampleableType.prEvent_uniformSample, Fintype.card_coe]
+
+/-- Couple a uniform set and a uniform subset by swapping the two sampled
+coordinates when the first lies in the subset. The swap is an involution. -/
+private theorem uniformSubsetMap_le {A V : Type} [MeasurableSpace V]
+    (B U : Finset A) (hU : U.Nonempty) (hB : B.Nonempty) (hUB : U ⊆ B)
+    (real : ↥U → V) (ideal : ↥B → V) (bad : ↥B → Prop)
+    (hgood : ∀ b : ↥B, ¬ bad b → ∃ hu : b.val ∈ U, real ⟨b.val, hu⟩ = ideal b) :
+    measureETVDist (real <$> draw U hU) (ideal <$> draw B hB) ≤
+      Pr{let b ← draw B hB}[bad b] := by
+  classical
+  let : SampleableType ↥B := SampleableType.finsetCoe B hB
+  let : SampleableType ↥U := SampleableType.finsetCoe U hU
+  let : MeasurableSpace (↥B × ↥U) := ⊤
+  let e (z : ↥B × ↥U) : ↥B × ↥U :=
+    if hu : z.1.val ∈ U then (⟨z.2.val, hUB z.2.property⟩, ⟨z.1.val, hu⟩) else z
+  have he : Function.Involutive e := by
+    rintro ⟨b, u⟩
+    by_cases h : b.val ∈ U
+    · simp [e, h, u.property]
+    · simp [e, h]
+  let pair := ($ᵗ (↥B × ↥U))
+  have hfst : (fun z : ↥B × ↥U => ideal z.1) <$> pair =ᵈ ideal <$> draw B hB := by
+    refine EvalDistEq.of_forall_prEvent_eq fun p => ?_
+    simp only [prEvent_map, pair, draw]
+    exact SampleableType.prEvent_uniformSample_fst (β := ↥U) (fun x : ↥B => p (ideal x))
+  have hsnd : (fun z : ↥B × ↥U => real z.2) <$> pair =ᵈ real <$> draw U hU := by
+    refine EvalDistEq.of_forall_prEvent_eq fun p => ?_
+    simp only [prEvent_map, pair, draw]
+    rw [← SampleableType.prEvent_uniformSample_equiv (Equiv.prodComm ↥U ↥B)]
+    exact SampleableType.prEvent_uniformSample_fst (β := ↥B) (fun x : ↥U => p (real x))
+  have hr : (fun z => real (e z).2) <$> pair =ᵈ real <$> draw U hU := by
+    rw [show (fun z => real (e z).2) <$> pair = (fun z => real z.2) <$> (e <$> pair) by
+      rw [Functor.map_map]]
+    exact ((SampleableType.map_uniformSample_evalDistEq_of_bijective he.bijective).map _).trans hsnd
+  rw [← Socket.measureETVDist_congr hr hfst]
+  have h := measureETVDist_map_le_map_add_prEvent_bad pair pair id
+    (fun z => real (e z).2) (fun z => ideal z.1) (fun z => bad z.1) (by
+      intro a b hab hb
+      subst b
+      obtain ⟨hu, eq⟩ := hgood a.1 hb
+      simpa only [id, e, dite_eq_left hu] using eq)
+  simpa only [id_map, measureETVDist_self, zero_add, pair, draw,
+    SampleableType.prEvent_uniformSample_fst] using h
+
+/-- Nonzero scalar choices whose points satisfy the exact verifier's public
+nonce-point checks. The set is independent of the device key and message. -/
+noncomputable def publicNonceScalars : Finset P256Scalar := by
+  classical
+  exact Finset.univ.filter fun k => k ≠ 0 ∧ p256XModOrder (k • p256Generator) ≠ 0
+
+private theorem publicNonceScalars_lower : p256Order - 5 ≤ publicNonceScalars.card := by
+  classical
+  let bad := insert (0 : P256Scalar) (p256NonceFiber 0)
+  have hcover : (Finset.univ : Finset P256Scalar) ⊆ publicNonceScalars ∪ bad := by
+    intro u _
+    by_cases hu : u = 0
+    · simp [bad, hu]
+    by_cases hr : p256XModOrder (u • p256Generator) = 0
+    · exact Finset.mem_union_right _ (Finset.mem_insert_of_mem
+        (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hu, hr⟩))
+    · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hu, hr⟩)
+  have hc := (Finset.card_le_card hcover).trans (Finset.card_union_le ..)
+  have hb : bad.card ≤ 5 := (Finset.card_insert_le ..).trans
+    (Nat.add_le_add_right (p256NonceFiber_card 0) 1)
+  rw [Finset.card_univ, ZMod.card] at hc
+  omega
+
+private theorem publicNonceScalars_nonempty : publicNonceScalars.Nonempty :=
+  Finset.card_pos.mp ((by decide : 0 < p256Order - 5).trans_le publicNonceScalars_lower)
+
+private noncomputable abbrev usable (d h : P256Scalar) := Signing.usableNonces p256XModOrder p256Generator d h
+
+private theorem usable_nonempty {d h : P256Scalar} (hd : d ≠ 0) : (usable d h).Nonempty := by
+  have hnonempty := (by decide : 0 < p256Order - 9).trans_le (p256_usableNonces_lower d h hd)
+  rw [Fintype.card_coe] at hnonempty
+  exact Finset.card_pos.mp hnonempty
+
+private theorem usable_iff {d h k : P256Scalar} : k ∈ usable d h ↔
+    Signing.NonceUsable p256XModOrder p256Generator d h k := by
+  classical
+  simp [usable, Signing.usableNonces]
+
+private theorem usable_subset (d h : P256Scalar) : usable d h ⊆ publicNonceScalars := by
+  intro k hk
+  have hu := usable_iff.mp hk
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hu.1, hu.2.2.1⟩
+
+/-- The nonce point reconstructed from the honest raw ECDSA signature. -/
+noncomputable def signedNoncePoint (d h : P256Scalar) : ProbComp (Option P256Point) :=
+  (Option.map (Signing.verificationPoint p256Generator (d • p256Generator) h)) <$>
+    Signing.randomizedSign p256XModOrder p256Generator d h
+
+/-- Sample an eligible P-256 generator multiple uniformly, independently of
+both the secret key and the message representative. -/
+noncomputable def idealNoncePoint : ProbComp P256Point :=
+  (fun k : ↥publicNonceScalars => k.val • p256Generator) <$>
+    draw publicNonceScalars publicNonceScalars_nonempty
+
+private theorem signedNoncePoint_eq {d h : P256Scalar} (hd : d ≠ 0) :
+    signedNoncePoint d h = (fun k : ↥(usable d h) => some (k.val • p256Generator)) <$>
+      draw (usable d h) (usable_nonempty hd) := by
+  unfold signedNoncePoint Signing.randomizedSign
+  simp only [dite_eq_left (usable_nonempty hd), draw, map_eq_bind_pure_comp, bind_assoc]
+  refine bind_congr fun k => ?_
+  simp only [Function.comp_apply, pure_bind, Option.map_some, Signing.signatureFromNonce_point
+    p256XModOrder p256Generator d h k.val (usable_iff.mp k.property)]
+
+private theorem publicNonceScalars_prEvent_fiber (r : P256Scalar) :
+    Pr{let k ← draw publicNonceScalars publicNonceScalars_nonempty}[p256XModOrder (k.val • p256Generator) = r] ≤
+      4 / ((p256Order - 5 : Nat) : ℝ≥0∞) := by
+  classical
+  let event (k : ↥publicNonceScalars) := p256XModOrder (k.val • p256Generator) = r
+  have hc : (Finset.univ.filter event).card ≤ 4 := by
+    apply le_trans _ (p256NonceFiber_card r)
+    apply Finset.card_le_card_of_injOn Subtype.val _ Subtype.val_injective.injOn
+    intro k hk
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp k.property).2.1,
+      (Finset.mem_filter.mp hk).2⟩
+  have hcount := prEvent_draw publicNonceScalars publicNonceScalars_nonempty event
+  change Pr{let k ← draw publicNonceScalars publicNonceScalars_nonempty}[event k] ≤ _
+  rw [hcount]
+  calc
+    _ ≤ 4 / (publicNonceScalars.card : ℝ≥0∞) := ENNReal.div_le_div_right (by exact_mod_cast hc) _
+    _ ≤ _ := ENNReal.div_le_div_left (by exact_mod_cast publicNonceScalars_lower) _
+
+private theorem usable_of_not_bad {d h : P256Scalar} (hd : d ≠ 0) (k : ↥publicNonceScalars)
+    (hgood : p256XModOrder (k.val • p256Generator) ≠ -h / d) : k.val ∈ usable d h := by
+  obtain ⟨hn, hr⟩ := (Finset.mem_filter.mp k.property).2
+  apply usable_iff.mpr
+  refine ⟨hn, smul_ne_zero hn p256Generator_ne_zero, hr, div_ne_zero ?_ hn⟩
+  intro hz
+  exact hgood ((eq_div_iff hd).mpr (eq_neg_of_add_eq_zero_right hz))
+
+/-- Raw randomized signing and the public point sampler are at total variation
+at most `4/(n−5)`. The real distribution excludes the extra reduced
+x-coordinate at which `s = 0`. Its explicit no-nonce result has zero mass. -/
+theorem signedNoncePoint_tv {d h : P256Scalar} (hd : d ≠ 0) :
+    letI : MeasurableSpace (Option P256Point) := ⊤
+    measureETVDist (signedNoncePoint d h) (some <$> idealNoncePoint) ≤
+      4 / ((p256Order - 5 : Nat) : ℝ≥0∞) := by
+  let : MeasurableSpace (Option P256Point) := ⊤
+  rw [signedNoncePoint_eq hd, idealNoncePoint, Functor.map_map]
+  refine (uniformSubsetMap_le _ _ _ _ (usable_subset d h) _ _
+    (fun k => p256XModOrder (k.val • p256Generator) = -h / d) ?_).trans
+    (publicNonceScalars_prEvent_fiber _)
+  intro k hgood
+  exact ⟨usable_of_not_bad hd k hgood, rfl⟩
+
+private theorem p256_x_eq {P Q : P256Point} (hP : P ≠ 0) (hQ : Q ≠ 0)
+    (hx : (p256Coordinates P).1 = (p256Coordinates Q).1) : P = Q ∨ P = -Q := by
+  cases P with
+  | zero => exact (hP rfl).elim
+  | some x y hy =>
+    cases Q with
+    | zero => exact (hQ rfl).elim
+    | some t z hz =>
+      change x = t at hx
+      subst t
+      rcases p256Curve.Y_eq_of_X_eq hy.1 hz.1 rfl with he | he
+      · left
+        subst z
+        rfl
+      · right
+        rw [WeierstrassCurve.Affine.Point.neg_some]
+        rw [WeierstrassCurve.Affine.Point.some.injEq]
+        exact ⟨rfl, he⟩
+
+private theorem generator_mul_injective : Function.Injective
+    (fun k : P256Scalar => k • p256Generator) := by
+  intro a b eq
+  change a • p256Generator = b • p256Generator at eq
+  have hz : (a - b) • p256Generator = 0 := by rw [sub_smul, eq, sub_self]
+  exact sub_eq_zero.mp ((smul_eq_zero.mp hz).resolve_right p256Generator_ne_zero)
+
+/-- The extra retry in `DeviceSignature` uses the full affine x-coordinate,
+not its reduction modulo the scalar order. -/
+def signatureChordExceptional (d h : P256Scalar) (K : P256Point) : Prop :=
+  (p256Coordinates (deviceH p256_order_annihilates h K)).1 =
+    (p256Coordinates (d • p256Generator)).1
+
+private theorem signatureChordExceptional_fibers {d h : P256Scalar} {K : P256Point}
+    (hd : d ≠ 0) (hh : h ≠ 0) (hr : p256XModOrder K ≠ 0)
+    (he : signatureChordExceptional d h K) :
+    p256XModOrder K = h / d ∨ p256XModOrder K = -h / d := by
+  let r := p256XModOrder K
+  have hH : deviceH p256_order_annihilates h K ≠ 0 :=
+    smul_ne_zero (div_ne_zero hh hr) p256Generator_ne_zero
+  have hQ : d • p256Generator ≠ 0 := smul_ne_zero hd p256Generator_ne_zero
+  rcases p256_x_eq hH hQ he with he | he
+  · have hs : h / r = d := generator_mul_injective he
+    exact Or.inl ((eq_div_iff hd).mpr (by simpa only [mul_comm] using ((div_eq_iff hr).mp hs).symm))
+  · rw [← neg_smul] at he
+    have hs : h / r = -d := generator_mul_injective he
+    refine Or.inr ((eq_div_iff hd).mpr ?_)
+    have he := (div_eq_iff hr).mp hs
+    rw [neg_mul, mul_comm d r] at he
+    linear_combination he
+
+open Classical in
+private noncomputable def devicePointFilter (d h : P256Scalar) (reply : Option P256Point) :
+    Option P256Point :=
+  reply.bind fun K => if h = 0 ∨ signatureChordExceptional d h K then none else some K
+
+/-- The `DeviceSignature` public point after one message representative. `none`
+causes a retry with a newly salted message. The honest signer always has a
+usable nonce, so its defensive missing-signature branch has zero mass. -/
+noncomputable def deviceSignaturePointAttempt (d h : P256Scalar) : ProbComp (Option P256Point) :=
+  devicePointFilter d h <$> signedNoncePoint d h
+
+open Classical in
+/-- The public ideal attempt keeps the representative-zero retry and uses no
+secret key to generate the point. -/
+noncomputable def idealDeviceSignaturePointAttempt (h : P256Scalar) : ProbComp (Option P256Point) :=
+  if h = 0 then pure none else some <$> idealNoncePoint
+
+/-- A fixed representative may be adversarially chosen. The `s = 0` signing
+rejection and the full affine chord exception together affect at most two
+reduced x-coordinate fibers. The exact zero-representative retry is shared. -/
+theorem deviceSignaturePointAttempt_tv {d : P256Scalar} (hd : d ≠ 0) (h : P256Scalar) :
+    letI : MeasurableSpace (Option P256Point) := ⊤
+    measureETVDist (deviceSignaturePointAttempt d h) (idealDeviceSignaturePointAttempt h) ≤
+      8 / ((p256Order - 5 : Nat) : ℝ≥0∞) := by
+  classical
+  let : MeasurableSpace (Option P256Point) := ⊤
+  by_cases hh : h = 0
+  · have he : deviceSignaturePointAttempt d h =ᵈ (pure none : ProbComp (Option P256Point)) := by
+      unfold deviceSignaturePointAttempt
+      have hf : devicePointFilter d h = (fun _ => none) := by
+        funext x
+        cases x <;> simp [devicePointFilter, hh]
+      rw [hf]
+      exact OracleComp.EvalDistEq.map_const _ _
+    rw [idealDeviceSignaturePointAttempt, ite_eq_left hh, Socket.measureETVDist_congr he EvalDistEq.rfl,
+      measureETVDist_self]
+    exact zero_le
+  unfold deviceSignaturePointAttempt idealDeviceSignaturePointAttempt
+  rw [signedNoncePoint_eq hd, ite_eq_right hh, idealNoncePoint, Functor.map_map, Functor.map_map]
+  let bad (k : ↥publicNonceScalars) :=
+    p256XModOrder (k.val • p256Generator) = h / d ∨ p256XModOrder (k.val • p256Generator) = -h / d
+  refine (uniformSubsetMap_le _ _ _ _ (usable_subset d h) _ _ bad ?_).trans ?_
+  · intro k hgood
+    refine ⟨usable_of_not_bad hd k (fun he => hgood (Or.inr he)), ?_⟩
+    have hr := (Finset.mem_filter.mp k.property).2.2
+    have he : ¬ signatureChordExceptional d h (k.val • p256Generator) :=
+      fun he => hgood (signatureChordExceptional_fibers hd hh hr he)
+    simp [devicePointFilter, hh, he]
+  · refine (prEvent_or_le _ _ _).trans ?_
+    calc
+      _ ≤ 4 / ((p256Order - 5 : Nat) : ℝ≥0∞) + 4 / ((p256Order - 5 : Nat) : ℝ≥0∞) :=
+        add_le_add (publicNonceScalars_prEvent_fiber _) (publicNonceScalars_prEvent_fiber _)
+      _ = _ := by rw [← ENNReal.add_div]; norm_num
+
+/-- The ideal sampler satisfies the two nonce-point checks read by the mode-1 verifier. -/
+theorem idealNoncePoint_supported {K : P256Point} (hK : K ∈ support idealNoncePoint) :
+    K ≠ 0 ∧ p256XModOrder K ≠ 0 := by
+  rw [idealNoncePoint, support_map] at hK
+  obtain ⟨k, _, rfl⟩ := hK
+  obtain ⟨hn, hr⟩ := (Finset.mem_filter.mp k.property).2
+  exact ⟨smul_ne_zero hn p256Generator_ne_zero, hr⟩
+
+/-- A successful real attempt satisfies the verifier's three public signature
+stage checks. The stronger chord condition comes from the honest prover. -/
+theorem deviceSignaturePointAttempt_supported {d h : P256Scalar} (hd : d ≠ 0) {K : P256Point}
+    (hK : some K ∈ support (deviceSignaturePointAttempt d h)) :
+    K ≠ 0 ∧ h ≠ 0 ∧ p256XModOrder K ≠ 0 ∧ ¬ signatureChordExceptional d h K := by
+  classical
+  rw [deviceSignaturePointAttempt, signedNoncePoint_eq hd, Functor.map_map, support_map] at hK
+  obtain ⟨k, _, hk⟩ := hK
+  change (if h = 0 ∨ signatureChordExceptional d h (k.val • p256Generator) then none else
+    some (k.val • p256Generator)) = some K at hk
+  split at hk
+  · cases hk
+  · rename_i hgood
+    obtain rfl := Option.some.inj hk
+    have hu := usable_iff.mp k.property
+    exact ⟨hu.2.1, fun hz => hgood (Or.inl hz), hu.2.2.1, fun he => hgood (Or.inr he)⟩
+
+end DeviceBinding

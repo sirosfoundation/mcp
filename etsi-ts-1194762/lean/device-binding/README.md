@@ -89,8 +89,13 @@ signature-stage checks on its returned salt and representative.
 [`cappedSignaturePriorRoot_hit_le`](DeviceBinding/DevicePrivacyPrequery.lean)
 bounds the chance that any candidate root key already appears in a fixed list
 of `q` prior canonical queries by `(q + 8N)/(n − 5)`. Candidate sets share the
-same `K`, so the prior-query term is charged once. Collisions among newly
-emitted candidates and downstream digest reuse still require composition.
+same `K`, so the prior-query term is charged once.
+[`prepareTransferTomFirsts_collision_le`](DeviceBinding/TransferPrivacy.lean)
+bounds any repeated selected Tom announcement among `a` independently
+prepared sets by `a(a−1)/(2p)`, where `p` is the Tom scalar order. This
+uses a nonzero Tom blinding generator and applies before response-based
+selection. Downstream digest reuse and oracle-state composition still
+require separate arguments.
 
 [`transferLocalReal_sim`](DeviceBinding/TransferPrivacy.lean) gives an exact
 simulator for one transfer entry at a fixed challenge, given its public

@@ -360,4 +360,103 @@ theorem sharedBitTransferSelection_eq {cfg : TransferConfig} (Y0 Y1 : G1) (GT HT
   transferSetSelect_observed_eq Y0 Y1 GT HT _ _ _ _ _ (fun j => hm (finProdFinEquiv.symm j).1)
     (fun j => hD (finProdFinEquiv.symm j).1) (fun j => hT (finProdFinEquiv.symm j).1) hY hG _
 
+omit [AddCommGroup G1] [Module BLSScalar G1] in
+/-- The Tom announcement of one entry in a prepared transfer set. It is fixed
+before deriving this set's binding challenge. -/
+noncomputable def transferPreparedTomFirst (cfg : TransferConfig) (GT HT : Tom) : ProbComp Tom :=
+  (fun mask : TransferMasks cfg => (mask.1.val : TomScalar) • GT + mask.2.2 • HT) <$>
+    ($ᵗ TransferMasks cfg)
+
+omit [AddCommGroup G1] [Module BLSScalar G1] in
+/-- A nonzero Tom blinding generator gives the prepared announcement's
+point probability bound, even after fixing both other entry masks. -/
+theorem transferPreparedTomFirst_atom_le (cfg : TransferConfig) (GT HT : Tom) (hHT : HT ≠ 0) (target : Tom) :
+    Pr{let x ← transferPreparedTomFirst cfg GT HT}[x = target] ≤ (tomOrder : ℝ≥0∞)⁻¹ := by
+  rw [transferPreparedTomFirst, prEvent_map]
+  let event (mask : TransferMasks cfg) := (mask.1.val : TomScalar) • GT + mask.2.2 • HT = target
+  change Pr{let mask ← $ᵗ TransferMasks cfg}[event mask] ≤ _
+  refine SampleableType.prEvent_uniformSample_prod_le_of_forall_fst event fun k => ?_
+  let event₂ (rr : BLSScalar × TomScalar) := (k.val : TomScalar) • GT + rr.2 • HT = target
+  change Pr{let rr ← $ᵗ (BLSScalar × TomScalar)}[event₂ rr] ≤ _
+  refine SampleableType.prEvent_uniformSample_prod_le_of_forall_fst event₂ fun _ => ?_
+  let f (r : TomScalar) := (k.val : TomScalar) • GT + r • HT
+  have hf : Function.Injective f := by
+    intro a b he
+    have he : a • HT = b • HT := add_left_cancel he
+    have hzero : (a - b) • HT = 0 := by rw [sub_smul, he, sub_self]
+    exact sub_eq_zero.mp ((smul_eq_zero.mp hzero).resolve_right hHT)
+  have he := SampleableType.prEvent_uniformSample_apply_eq_le hf target
+  rw [Nat.card_zmod] at he
+  exact he
+
+omit [AddCommGroup G1] [Module BLSScalar G1] in
+/-- Two independently prepared sets match at the selected entry's Tom
+announcement with probability at most `1/p`. Equal candidate tails must in
+particular match at this entry, regardless of which sets selection reaches. -/
+theorem transferPreparedTomFirst_collision_le (cfg : TransferConfig) (GT HT : Tom) (hHT : HT ≠ 0) :
+    Pr{let z ← (transferPreparedTomFirst cfg GT HT >>= fun x => (x, ·) <$> transferPreparedTomFirst cfg GT HT)}[
+      z.1 = z.2] ≤ (tomOrder : ℝ≥0∞)⁻¹ := by
+  refine prEvent_bind_le_of_forall_le (transferPreparedTomFirst cfg GT HT)
+    (fun x => (x, ·) <$> transferPreparedTomFirst cfg GT HT) (fun z => z.1 = z.2) ?_
+  intro x
+  rw [prEvent_map]
+  exact (prEvent_congr _ _ _ (fun y => eq_comm (a := x) (b := y))).le.trans
+    (transferPreparedTomFirst_atom_le cfg GT HT hHT x)
+
+omit [AddCommGroup G1] [Module BLSScalar G1] in
+/-- The selected entry's first point in each independently prepared set. -/
+noncomputable def prepareTransferTomFirsts (cfg : TransferConfig) (GT HT : Tom) : Nat → ProbComp (List Tom)
+  | 0 => pure []
+  | n + 1 => do
+    let prior ← prepareTransferTomFirsts cfg GT HT n
+    let x ← transferPreparedTomFirst cfg GT HT
+    pure (x :: prior)
+
+omit [AddCommGroup G1] [Module BLSScalar G1] in
+private theorem prepareTransferTomFirsts_length {cfg : TransferConfig} {GT HT : Tom} {n : Nat}
+    {xs : List Tom} (hx : xs ∈ support (prepareTransferTomFirsts cfg GT HT n)) : xs.length = n := by
+  induction n generalizing xs with
+  | zero =>
+    simp only [prepareTransferTomFirsts, support_pure, Set.mem_singleton_iff] at hx
+    subst xs
+    rfl
+  | succ n ih =>
+    simp only [prepareTransferTomFirsts, mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at hx
+    obtain ⟨prior, hprior, x, _, rfl⟩ := hx
+    simp only [List.length_cons, ih hprior]
+
+omit [AddCommGroup G1] [Module BLSScalar G1] in
+/-- Among independently prepared transfer sets, the birthday bound applies
+before any response-based set selection. Keeping only an entered subset
+cannot create a collision among their selected first-point coordinates. -/
+theorem prepareTransferTomFirsts_collision_le (cfg : TransferConfig) (GT HT : Tom) (hHT : HT ≠ 0) (n : Nat) :
+    Pr{let xs ← prepareTransferTomFirsts cfg GT HT n}[¬ xs.Nodup] ≤
+      ∑ j ∈ Finset.range n, (j : ℝ≥0∞) * (tomOrder : ℝ≥0∞)⁻¹ := by
+  classical
+  induction n with
+  | zero => simp [prepareTransferTomFirsts]
+  | succ n ih =>
+    rw [prepareTransferTomFirsts, Finset.sum_range_succ]
+    refine (prEvent_bind_le_prEvent_add_of_support _ _ (fun ys => ¬ ys.Nodup) _
+      (ε := (n : ℝ≥0∞) * (tomOrder : ℝ≥0∞)⁻¹) ?_).trans (add_le_add ih le_rfl)
+    intro ys hys hnodup
+    have hlen := prepareTransferTomFirsts_length hys
+    have he : ∀ x, (¬ (x :: ys).Nodup) ↔ x ∈ ys := by
+      intro x
+      simp only [List.nodup_cons, not_and]
+      exact ⟨fun h => by_contra (fun hn => h hn (not_not.mp hnodup)), fun h h' => (h' h).elim⟩
+    have hp : Pr{let x ← transferPreparedTomFirst cfg GT HT}[x ∈ ys] ≤
+        n * (tomOrder : ℝ≥0∞)⁻¹ := by
+      refine (prEvent_mono _ _ (fun x => ∃ a ∈ ys.toFinset, x = a) (fun x hx =>
+        ⟨x, List.mem_toFinset.mpr hx, rfl⟩)).trans ?_
+      refine (prEvent_exists_finset_le _ _ _).trans ?_
+      calc
+        _ ≤ ∑ _a ∈ ys.toFinset, (tomOrder : ℝ≥0∞)⁻¹ :=
+          Finset.sum_le_sum fun a _ => transferPreparedTomFirst_atom_le cfg GT HT hHT a
+        _ ≤ _ := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+          gcongr
+          exact_mod_cast (List.toFinset_card_le ys).trans_eq hlen
+    simpa only [prEvent_norm, he] using hp
+
 end DeviceBinding

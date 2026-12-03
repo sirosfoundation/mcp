@@ -108,3 +108,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.idealNoncePoint_atom_le
 #print axioms DeviceBinding.cappedDeviceSignaturePoint_supported
 #print axioms DeviceBinding.cappedSignaturePriorRoot_hit_le
+#print axioms DeviceBinding.transferPreparedTomFirst_collision_le
+#print axioms DeviceBinding.prepareTransferTomFirsts_collision_le

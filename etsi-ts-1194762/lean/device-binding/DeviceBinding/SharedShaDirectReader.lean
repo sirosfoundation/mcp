@@ -98,10 +98,10 @@ theorem readFrameWords_frame (dst : ByteArray) (fields : List (String × ByteArr
   · change (be 1 dst.size ++ dst).size = _
     simp only [ByteArray.size_append, be_size]
 
-private def digestFromBE (bytes : ByteArray) : BindingDigest :=
+def digestFromBE (bytes : ByteArray) : BindingDigest :=
   ⟨readBigNat bytes % (2 ^ 256), Nat.mod_lt _ (by positivity)⟩
 
-private theorem digestFromBE_be (d : BindingDigest) : digestFromBE (be 32 d.val) = d := by
+theorem digestFromBE_be (d : BindingDigest) : digestFromBE (be 32 d.val) = d := by
   apply Fin.ext
   unfold digestFromBE
   have width : 256 ^ 32 = 2 ^ 256 := by decide

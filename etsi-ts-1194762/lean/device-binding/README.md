@@ -118,7 +118,11 @@ for their combined view. The public simulator derives its `H_pt` commitment
 from the exact `h` and `K`. `signing_implies_link` proves that an honest valid
 signature gives a nonzero `zeta = s/r` and the link equation `Q + H_pt =
 zeta · K`. Simulated link and round transcripts satisfy the parsed verifier
-predicates.
+predicates. [`sharedBitSimulatedBody_verifies`](DeviceBinding/SharedBitVerifierPrivacy.lean)
+assembles the locally sampled body from its successful transfer entries,
+on-curve transcript and joint link/round transcript. With the valid public
+configuration and signature-stage checks, the assembled body satisfies the
+exact mode-1 `ParsedDeviceVerify` predicate at the given shared-bit words.
 
 [`sharedBitSignatureTransfer_tv`](DeviceBinding/SharedBitPrivacyPrefix.lean)
 combines fresh Tom commitment blinding, the capped signature stage and

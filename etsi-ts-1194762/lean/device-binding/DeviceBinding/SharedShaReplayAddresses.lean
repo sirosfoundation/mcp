@@ -64,6 +64,27 @@ def deviceFieldDST : Fin 3 → ByteArray :=
   Fin.cases (deviceDST "on-curve-challenge-h2f")
     (Fin.cases (deviceDST "link-challenge-h2f") (fun _ => deviceDST "pa-challenge-h2f"))
 
+/-- A.7.2.6 unsigned device signing message, before its SHA-256 digest. -/
+def deviceMessageAddress (statement nonce holderNonce : ByteArray) : ByteArray :=
+  frame (deviceDST "device-message") [("statement", statement), ("nv", nonce), ("nh", holderNonce)]
+
+theorem deviceMessageAddress_size (statement nonce holderNonce : ByteArray) :
+    (deviceMessageAddress statement nonce holderNonce).size = 80 + statement.size + nonce.size + holderNonce.size := by
+  simp only [deviceMessageAddress, frame, List.foldl_cons, List.foldl_nil, appendField_size,
+    ByteArray.size_append, be_size]
+  change 1 + 51 + 5 + 9 + statement.size + 5 + 2 + nonce.size + 5 + 2 + holderNonce.size = _
+  omega
+
+private theorem deviceMessageAddress_head (statement nonce holderNonce : ByteArray) :
+    (deviceMessageAddress statement nonce holderNonce).data.toList.head? = some 51 := fields_head _ _ _ (by decide)
+
+theorem deviceMessageAddress_ne_b0 (statement nonce holderNonce msg dst : ByteArray) :
+    deviceMessageAddress statement nonce holderNonce ≠ b0Key msg dst := by
+  have hl := deviceMessageAddress_head statement nonce holderNonce
+  intro he
+  rw [he, b0_head] at hl
+  contradiction
+
 /-- SHA-256 input for the binding challenge. The inner digest is supplied as
 the actual 32-octet word read for the unsigned device message. -/
 def bindingAddress (digest : BindingDigest) (tail : DeviceBindingTailBytes) : ByteArray :=
@@ -124,6 +145,24 @@ theorem transferAddress_ne_b0 {limbs reps : Nat} (digest : BindingDigest) (j : F
   have hl : (transferAddress digest j t).data.toList.head? = some 55 := fields_head _ _ _ (by decide)
   intro he
   rw [he, b0_head] at hl
+  contradiction
+
+theorem deviceMessageAddress_ne_binding (statement nonce holderNonce : ByteArray)
+    (digest : BindingDigest) (tail : DeviceBindingTailBytes) :
+    deviceMessageAddress statement nonce holderNonce ≠ bindingAddress digest tail := by
+  have hm := deviceMessageAddress_head statement nonce holderNonce
+  have hb : (bindingAddress digest tail).data.toList.head? = some 61 := fields_head _ _ _ (by decide)
+  intro he
+  rw [he, hb] at hm
+  contradiction
+
+theorem deviceMessageAddress_ne_transfer {limbs reps : Nat} (statement nonce holderNonce : ByteArray)
+    (digest : BindingDigest) (j : Fin limbs) (t : Fin reps) :
+    deviceMessageAddress statement nonce holderNonce ≠ transferAddress digest j t := by
+  have hm := deviceMessageAddress_head statement nonce holderNonce
+  have ht : (transferAddress digest j t).data.toList.head? = some 55 := fields_head _ _ _ (by decide)
+  intro he
+  rw [he, ht] at hm
   contradiction
 
 /-- Public byte inputs in A.7.2.8. The verifier calls the PA addresses only in

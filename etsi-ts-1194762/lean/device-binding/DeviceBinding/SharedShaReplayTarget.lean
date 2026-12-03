@@ -7,7 +7,7 @@ namespace DeviceBinding.SharedShaReplay
 
 open OracleComp OracleSpec SharedShaXmd
 
-private theorem registeredBlockSize {dst : ByteArray} (h : dst ∈ publicXmdTags) :
+theorem registeredBlockSize {dst : ByteArray} (h : dst ∈ publicXmdTags) :
     34 + dst.size ≤ 108 ∧ 34 + dst.size ≠ 102 := by
   rcases List.mem_append.mp h with h | h <;>
     obtain ⟨i, _, rfl⟩ := List.mem_map.mp h <;> fin_cases i <;> decide

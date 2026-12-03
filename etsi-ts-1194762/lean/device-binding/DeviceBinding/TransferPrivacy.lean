@@ -1,6 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.ParsedVerifier
+import Mathlib.Logic.Equiv.Fin.Basic
 import VCVio.OracleComp.Constructions.SampleableType.Measure
 
 /-! # A fixed-challenge simulator for one commitment-transfer entry
@@ -154,5 +155,209 @@ theorem transferLocalSim_abort (cfg : TransferConfig) (Y0 Y1 : G1) (GT HT : Tom)
     by_cases h : cfg.lower ≤ k.val
     · simp [transferLocalPublic, h, Nat.not_lt.mpr h]
     · simp [transferLocalPublic, h, Nat.lt_of_not_ge h]
+
+/-- A transfer entry as seen by a checker of set selection. Both announcements
+remain in the output when the responder aborts. -/
+abbrev ObservedTransferEntry (G1 Tom : Type) := (G1 × Tom) × Option TransferPayload
+
+private def observedRealAt (cfg : TransferConfig) (Y0 Y1 : G1) (GT HT : Tom)
+    (m : Nat) (s : BLSScalar) (rho : TomScalar) (c : Nat) (mask : TransferMasks cfg) :
+    ObservedTransferEntry G1 Tom :=
+  let (kappa, k1, k2) := mask
+  let z := kappa.val + c * m
+  (( (kappa.val : BLSScalar) • Y0 + k1 • Y1, (kappa.val : TomScalar) • GT + k2 • HT),
+    if cfg.lower ≤ z ∧ z < cfg.upper then
+      some ⟨z, k1 + (c : BLSScalar) * s, k2 + (c : TomScalar) * rho⟩
+    else none)
+
+/-- The real fixed-challenge entry, retaining its first messages on every branch. -/
+noncomputable def transferObservedReal (cfg : TransferConfig) (Y0 Y1 : G1) (GT HT : Tom)
+    (m : Nat) (s : BLSScalar) (rho : TomScalar) (c : Nat) : ProbComp (ObservedTransferEntry G1 Tom) :=
+  observedRealAt cfg Y0 Y1 GT HT m s rho c <$> ($ᵗ TransferMasks cfg)
+
+private def observedSimAt (cfg : TransferConfig) (Y0 Y1 : G1) (GT HT : Tom)
+    (D : G1) (T : Tom) (c : Nat) (mask : TransferMasks cfg) : ObservedTransferEntry G1 Tom :=
+  let (z, s1, s2) := mask
+  if cfg.lower ≤ z.val then
+    (((z.val : BLSScalar) • Y0 + s1 • Y1 - (c : BLSScalar) • D,
+      (z.val : TomScalar) • GT + s2 • HT - (c : TomScalar) • T), some ⟨z.val, s1, s2⟩)
+  else ((s1 • Y1, s2 • HT), none)
+
+/-- Draw uniformly blinded announcements on abort. On success, recover the
+announcements from the public commitments, challenge and sampled responses. -/
+noncomputable def transferObservedSim (cfg : TransferConfig) (Y0 Y1 : G1) (GT HT : Tom)
+    (D : G1) (T : Tom) (c : Nat) : ProbComp (ObservedTransferEntry G1 Tom) :=
+  observedSimAt cfg Y0 Y1 GT HT D T c <$> ($ᵗ TransferMasks cfg)
+
+/-- Exact fixed-challenge laws for the first messages and the complete outcome
+of the transfer entry. The generator relations are used to translate coins
+on the abort branch and do not enter the simulator. -/
+theorem transferObservedReal_sim {cfg : TransferConfig} (Y0 Y1 : G1) (GT HT : Tom) (D : G1) (T : Tom)
+    {m c : Nat} (s : BLSScalar) (rho : TomScalar)
+    (hm : m < 2 ^ cfg.bx) (hc : c < cfg.challengeBound)
+    (hD : D = (m : BLSScalar) • Y0 + s • Y1) (hT : T = (m : TomScalar) • GT + rho • HT)
+    (hY : ∃ f : BLSScalar, Y0 = f • Y1) (hG : ∃ f : TomScalar, GT = f • HT) :
+    transferObservedReal cfg Y0 Y1 GT HT m s rho c =ᵈ transferObservedSim cfg Y0 Y1 GT HT D T c := by
+  obtain ⟨g1, hg1⟩ := hY
+  obtain ⟨g2, hg2⟩ := hG
+  let moveInteger : Equiv.Perm (Fin cfg.upper) := Equiv.addRight (Fin.ofNat cfg.upper (c * m))
+  let moveScalars (k : Fin cfg.upper) : Equiv.Perm (BLSScalar × TomScalar) :=
+    if cfg.lower ≤ (moveInteger k).val then
+      Equiv.prodCongr (Equiv.addRight ((c : BLSScalar) * s)) (Equiv.addRight ((c : TomScalar) * rho))
+    else Equiv.prodCongr (Equiv.addRight ((k.val : BLSScalar) * g1)) (Equiv.addRight ((k.val : TomScalar) * g2))
+  let shift : Equiv.Perm (TransferMasks cfg) :=
+    ⟨fun (k, r) => (moveInteger k, moveScalars k r),
+     fun (z, t) => (moveInteger.symm z, (moveScalars (moveInteger.symm z)).symm t),
+     by rintro ⟨k, r⟩; simp, by rintro ⟨z, t⟩; simp⟩
+  have hshift : c * m < cfg.lower := by
+    simpa only [TransferConfig.lower, TransferConfig.challengeBound, pow_add, mul_comm] using
+      Nat.mul_lt_mul_of_lt_of_lt hc hm
+  have hshiftUpper := hshift.trans_le cfg.lower_le_upper
+  unfold transferObservedReal transferObservedSim
+  have h := (SampleableType.map_uniformSample_evalDistEq_of_bijective shift.bijective).map
+    (observedSimAt cfg Y0 Y1 GT HT D T c)
+  rw [Functor.map_map] at h
+  convert h using 2
+  funext mask
+  rcases mask with ⟨k, r, t⟩
+  let z := moveInteger k
+  have hz : z.val = (k.val + c * m) % cfg.upper := by
+    change ((k + Fin.ofNat cfg.upper (c * m) : Fin cfg.upper) : Nat) = _
+    rw [Fin.val_add, Fin.val_ofNat, Nat.mod_eq_of_lt hshiftUpper]
+  have hband : cfg.lower ≤ k.val + c * m ∧ k.val + c * m < cfg.upper ↔ cfg.lower ≤ z.val := by
+    have hk := k.isLt
+    by_cases hu : k.val + c * m < cfg.upper
+    · simp [hu, hz, Nat.mod_eq_of_lt hu]
+    · have hwrap : k.val + c * m - cfg.upper < cfg.lower := by omega
+      have hmod := (Nat.mod_eq_sub_mod (Nat.le_of_not_gt hu)).trans
+        (Nat.mod_eq_of_lt (hwrap.trans_le cfg.lower_le_upper))
+      simp [hu, hz, hmod, Nat.not_le.mpr hwrap]
+  change observedRealAt cfg Y0 Y1 GT HT m s rho c (k, r, t) =
+    observedSimAt cfg Y0 Y1 GT HT D T c (z, moveScalars k (r, t))
+  by_cases hb : cfg.lower ≤ z.val
+  · have hreal := hband.mpr hb
+    have hval := hz.trans (Nat.mod_eq_of_lt hreal.2)
+    have hp : moveScalars k (r, t) = (r + (c : BLSScalar) * s, t + (c : TomScalar) * rho) := by
+      change cfg.lower ≤ (moveInteger k).val at hb
+      simp only [moveScalars, ite_eq_left hb]
+      rfl
+    simp only [hp, observedRealAt, observedSimAt, ite_eq_left hreal, hval, ite_eq_left hreal.1,
+      Prod.mk.injEq, and_true]
+    exact ⟨by rw [hD]; exact (transferLocal_announcement Y0 Y1 k.val c m r s).symm,
+      by rw [hT]; exact (transferLocal_announcement GT HT k.val c m t rho).symm⟩
+  · have hreal : ¬ (cfg.lower ≤ k.val + c * m ∧ k.val + c * m < cfg.upper) := fun h => hb (hband.mp h)
+    have hp : moveScalars k (r, t) = (r + (k.val : BLSScalar) * g1, t + (k.val : TomScalar) * g2) := by
+      change ¬ cfg.lower ≤ (moveInteger k).val at hb
+      simp only [moveScalars, ite_eq_right hb]
+      rfl
+    simp only [hp, observedRealAt, observedSimAt, ite_eq_right hb, ite_eq_right hreal, Prod.mk.injEq, and_true,
+      hg1, hg2, mul_smul, add_smul]
+    exact ⟨add_comm .., add_comm ..⟩
+
+/-- The order in which transfer sets were reached, their first announcements,
+and the complete response vector of the first successful set, if any. -/
+structure TransferSelectionView (G1 Tom : Type) where
+  entered : List (List (G1 × Tom))
+  selected : Option (List TransferPayload)
+
+/-- Select the first transfer set with no abort. A failed set contributes every
+first message but no response to the selection view. The challenge vectors
+are given at this experiment's boundary. -/
+noncomputable def transferSetSelect {entries bound : Nat}
+    (entry : Fin entries → Fin bound → ProbComp (ObservedTransferEntry G1 Tom)) :
+    List (Fin entries → Fin bound) → ProbComp (TransferSelectionView G1 Tom)
+  | [] => pure ⟨[], none⟩
+  | c :: tail => do
+    let current ← (List.finRange entries).mapM fun j => entry j (c j)
+    let first := current.map Prod.fst
+    match current.mapM Prod.snd with
+    | some replies => pure ⟨[first], some replies⟩
+    | none =>
+      let r ← transferSetSelect entry tail
+      pure ⟨first :: r.entered, r.selected⟩
+
+private theorem listMapM_eq {A B : Type} {f g : A → ProbComp B}
+    (eq : ∀ a, f a =ᵈ g a) (l : List A) : l.mapM f =ᵈ l.mapM g := by
+  induction l with
+  | nil => exact EvalDistEq.rfl
+  | cons a rest ih =>
+    simp only [List.mapM_cons]
+    exact (eq a).bind fun _ => ih.bind fun _ => EvalDistEq.rfl
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+private theorem transferSetSelect_eq {entries bound : Nat}
+    (real ideal : Fin entries → Fin bound → ProbComp (ObservedTransferEntry G1 Tom))
+    (eq : ∀ j c, real j c =ᵈ ideal j c) (challenges : List (Fin entries → Fin bound)) :
+    transferSetSelect real challenges =ᵈ transferSetSelect ideal challenges := by
+  induction challenges with
+  | nil => exact EvalDistEq.rfl
+  | cons c tail ih =>
+    unfold transferSetSelect
+    refine (listMapM_eq (fun j => eq j (c j)) _).bind fun current => ?_
+    cases current.mapM Prod.snd with
+    | none => exact ih.bind fun _ => EvalDistEq.rfl
+    | some replies => exact EvalDistEq.rfl
+
+/-- Exact joint law of all entered first messages and the first released
+response vector, for any fixed challenge tape. Entries are in verifier order
+and a repeated entry uses independent coins in each set. -/
+theorem transferSetSelect_observed_eq {entries : Nat} {cfg : TransferConfig}
+    (Y0 Y1 : G1) (GT HT : Tom) (D : Fin entries → G1) (T : Fin entries → Tom)
+    (m : Fin entries → Nat) (s : Fin entries → BLSScalar) (rho : Fin entries → TomScalar)
+    (hm : ∀ j, m j < 2 ^ cfg.bx)
+    (hD : ∀ j, D j = (m j : BLSScalar) • Y0 + s j • Y1)
+    (hT : ∀ j, T j = (m j : TomScalar) • GT + rho j • HT)
+    (hY : ∃ f : BLSScalar, Y0 = f • Y1) (hG : ∃ f : TomScalar, GT = f • HT)
+    (challenges : List (Fin entries → Fin cfg.challengeBound)) :
+    transferSetSelect (fun j c => transferObservedReal cfg Y0 Y1 GT HT (m j) (s j) (rho j) c.val) challenges =ᵈ
+      transferSetSelect (fun j c => transferObservedSim cfg Y0 Y1 GT HT (D j) (T j) c.val) challenges :=
+  transferSetSelect_eq _ _ (fun j c =>
+    transferObservedReal_sim Y0 Y1 GT HT (D j) (T j) (s j) (rho j) (hm j) c.isLt (hD j) (hT j) hY hG) challenges
+
+/-- A successful observed simulation passes the transfer verifier using the
+same announcements retained in the selection trace. -/
+theorem transferObservedSim_verify {cfg : TransferConfig} {Y0 Y1 : G1} {GT HT : Tom}
+    {D : G1} {T : Tom} {c : Nat} (hc : c < cfg.challengeBound)
+    {K : G1 × Tom} {reply : TransferPayload}
+    (h : (K, some reply) ∈ support (transferObservedSim cfg Y0 Y1 GT HT D T c)) :
+    TransferVerify cfg Y0 Y1 GT HT ⟨D, T, K.1, K.2⟩ (reply.response c) := by
+  rw [transferObservedSim, support_map] at h
+  obtain ⟨⟨z, r, t⟩, _, he⟩ := h
+  change (if cfg.lower ≤ z.val then _ else _) = (K, some reply) at he
+  split at he
+  · rename_i hlow
+    obtain ⟨rfl, hresp⟩ := Prod.mk.inj he
+    obtain rfl := Option.some.inj hresp
+    exact ⟨hlow, z.isLt, hc, (sub_add_cancel ..).symm, (sub_add_cancel ..).symm⟩
+  · cases he
+
+/-- `draft00-shared-bit` numbers entries row-major by limb and repetition. -/
+def sharedBitTransferTape {limbs : Nat} {cfg : TransferConfig}
+    (challenges : List (ChallengeWords .sharedBit limbs cfg.reps cfg.bc)) :
+    List (Fin (limbs * cfg.reps) → Fin cfg.challengeBound) :=
+  challenges.map fun c entry => c.transfer (finProdFinEquiv.symm entry).1 (finProdFinEquiv.symm entry).2
+
+/-- Failure-observable selection for the shared-bit profile with the exact
+limb-major transfer challenge projection and public commitment list used by
+`ParsedDeviceVerify`. The input tape can include every spare set. -/
+theorem sharedBitTransferSelection_eq {cfg : TransferConfig} (Y0 Y1 : G1) (GT HT : Tom)
+    (stmt : PublicStatement G1) (T : Fin stmt.commitments.length → Tom)
+    (m : Fin stmt.commitments.length → Nat) (s : Fin stmt.commitments.length → BLSScalar)
+    (rho : Fin stmt.commitments.length → TomScalar)
+    (hm : ∀ j, m j < 2 ^ cfg.bx)
+    (hD : ∀ j, stmt.commitments.get j = (m j : BLSScalar) • Y0 + s j • Y1)
+    (hT : ∀ j, T j = (m j : TomScalar) • GT + rho j • HT)
+    (hY : ∃ f : BLSScalar, Y0 = f • Y1) (hG : ∃ f : TomScalar, GT = f • HT)
+    (challenges : List (ChallengeWords .sharedBit stmt.commitments.length cfg.reps cfg.bc)) :
+    transferSetSelect
+      (fun i c => let j := (finProdFinEquiv.symm i).1
+        transferObservedReal cfg Y0 Y1 GT HT (m j) (s j) (rho j) c.val)
+      (sharedBitTransferTape challenges) =ᵈ
+    transferSetSelect
+      (fun i c => let j := (finProdFinEquiv.symm i).1
+        transferObservedSim cfg Y0 Y1 GT HT (stmt.commitments.get j) (T j) c.val)
+      (sharedBitTransferTape challenges) :=
+  transferSetSelect_observed_eq Y0 Y1 GT HT _ _ _ _ _ (fun j => hm (finProdFinEquiv.symm j).1)
+    (fun j => hD (finProdFinEquiv.symm j).1) (fun j => hT (finProdFinEquiv.symm j).1) hY hG _
 
 end DeviceBinding

@@ -90,14 +90,17 @@ normalization.
 simulator for one transfer entry at a fixed challenge, given its public
 commitments. It includes the abort symbol with probability `2^(bx+bc) /
 2^(bx+bc+bf)`. Successful simulated entries pass the parsed verifier's
-transfer equations. The proof covers the released entry or abort. In the
-full protocol, announcements from failed transfer sets can already affect
-the oracle state. [`OnCurve.localReal_sim`](DeviceBinding/OnCurvePrivacy.lean) likewise gives an
+transfer equations. [`sharedBitTransferSelection_eq`](DeviceBinding/TransferPrivacy.lean)
+also keeps the first messages from every entered set, including failed sets,
+while releasing only the responses of the first successful set. It gives
+exact equality for the shared-bit profile and any fixed tape of typed
+challenge words. Both commitment groups have cyclic generator relations in
+this comparison. A further argument must derive the tape from the actual
+announcements and handle oracle state. [`OnCurve.localReal_sim`](DeviceBinding/OnCurvePrivacy.lean) likewise gives an
 exact simulator for the on-curve transcript at a fixed challenge, under the
 cyclic Tom-group generator relation. Every simulated transcript satisfies the
 parsed on-curve checks. A complete privacy argument requires the public
-commitment distribution, the link and scalar-multiplication transcripts,
-transfer selection and oracle-state composition.
+commitment distribution, the link and scalar-multiplication transcripts and oracle-state composition.
 
 ## Reproduce the Lean audit
 

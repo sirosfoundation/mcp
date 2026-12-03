@@ -93,3 +93,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.transferObservedReal_sim
 #print axioms DeviceBinding.transferObservedSim_verify
 #print axioms DeviceBinding.sharedBitTransferSelection_eq
+#print axioms DeviceBinding.sharedBitSignatureTransfer_tv

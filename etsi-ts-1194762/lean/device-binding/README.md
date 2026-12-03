@@ -83,7 +83,7 @@ public message construction and digest function, the distance is at most
 `8N/(n − 5)`. The ideal cap exhaustion probability is `α^N`, where `α`
 is the fraction of salts giving representative zero for that fixed digest
 function. The real cap exhaustion probability is at most `α^N + 8N/(n − 5)`.
-The signing policy here uses raw randomized ECDSA without representative
+The signing policy here uses raw randomized ECDSA without low-S
 normalization. A successful capped result supplies the exact public
 signature-stage checks on its returned salt and representative.
 [`cappedDeviceSignatureWithScale_projection`](DeviceBinding/SignatureSaltPrivacy.lean)
@@ -96,6 +96,12 @@ returns, and its output is exactly `p^N` in total variation from an
 `N`-attempt cutoff that reports exhaustion. The measure can run through the
 original randomized continuation with the average tail over the sampled
 prefix. An always-zero representative function has no successful attempt.
+The [local](DeviceBinding/SharedBitLocalPrivacy.lean) and
+[native](DeviceBinding/SharedBitFSPrivacy.lean) uncapped real laws use the
+same initially prepared Tom commitments and transfer and on-curve first
+messages, and carry the selected signature's exact `s/r` into the link
+proof. They add one cutoff-tail term to the respective simulator bounds.
+The native theorem keeps the original entered addresses and final cache.
 [`cappedSignaturePriorRoot_hit_le`](DeviceBinding/DevicePrivacyPrequery.lean)
 bounds the chance that any candidate root key already appears in a fixed list
 of `q` prior canonical queries by `(q + 8N)/(n − 5)`. Candidate sets share the

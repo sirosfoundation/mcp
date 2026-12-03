@@ -1,7 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.SharedBitVerifierPrivacy
-import DeviceBinding.SignatureSaltPrivacy
+import DeviceBinding.SignatureRetry
 import DeviceBinding.CanonicalSigningTarget
 
 /-! # Complete local shared-bit privacy with a fixed challenge tape
@@ -596,18 +596,22 @@ structure Prepared (G1 Tom : Type) (cfg : TransferConfig) (limbs : Nat) where
 abbrev PreparedInput (G1 Tom : Type) (cfg : TransferConfig) (limbs : Nat) :=
   (Fin limbs → Tom) × Option (Prepared G1 Tom cfg limbs)
 
-private noncomputable def prepareWithTransfers (C : Context G1 Tom cfg) (w : Witness C) (rho : Rho C)
-    (transfers : TransferReady C) : ProbComp (PreparedInput G1 Tom cfg C.stmt.commitments.length) := do
-  let T := tomValues C w rho
-  let oc ← prepareOC C w rho
-  match ← signature C w rho with
-  | none => pure (T, none)
-  | some (salt, K, zeta) =>
+private noncomputable def finishPrepared (C : Context G1 Tom cfg) (w : Witness C) (rho : Rho C)
+    (transfers : TransferReady C) (oc : OnCurve.Prepared Tom) :
+    Option DeviceSignatureWithScale → ProbComp (PreparedInput G1 Tom cfg C.stmt.commitments.length)
+  | none => pure (tomValues C w rho, none)
+  | some (salt, K, zeta) => do
+    let T := tomValues C w rho
     let h := deviceSignatureRepresentative (C.digest (C.message T salt))
     let Q := w.d • p256Generator
     let W := Q + deviceH p256_order_annihilates h K
     let link ← LinkSMPrivacy.prepare C.GT C.HT (tomFold C T) Q W K h zeta (foldedBlinders C w rho)
     pure (T, some ⟨salt, K, transfers, oc, link⟩)
+
+private noncomputable def prepareWithTransfers (C : Context G1 Tom cfg) (w : Witness C) (rho : Rho C)
+    (transfers : TransferReady C) : ProbComp (PreparedInput G1 Tom cfg C.stmt.commitments.length) := do
+  let oc ← prepareOC C w rho
+  signature C w rho >>= finishPrepared C w rho transfers oc
 
 /-- The exact local prefix before any binding query. It does not read the
 challenge tape in the context. -/
@@ -616,6 +620,72 @@ noncomputable def prepare (C : Context G1 Tom cfg) (w : Witness C) :
   let rho ← $ᵗ Rho C
   let transfers ← prepareTransfers C w rho
   prepareWithTransfers C w rho transfers
+
+private abbrev RetryPrefix (C : Context G1 Tom cfg) := Rho C × TransferReady C × OnCurve.Prepared Tom
+
+private noncomputable def prepareRetryPrefix (C : Context G1 Tom cfg) (w : Witness C) : ProbComp (RetryPrefix C) := do
+  let rho ← $ᵗ Rho C
+  let transfers ← prepareTransfers C w rho
+  let oc ← prepareOC C w rho
+  pure (rho, transfers, oc)
+
+/-- The probability of a fresh-salt retry, conditional on the public Tom
+commitments. The raw P-256 signer retains its exact private link scale. -/
+noncomputable def retryFailure (C : Context G1 Tom cfg) (w : Witness C)
+    (T : Fin C.stmt.commitments.length → Tom) : ℝ≥0∞ :=
+  SignatureRetry.failureMass (saltedSignatureWithScale w.d (C.message T) C.digest)
+
+/-- The signer can succeed in every Tom state sampled by preparation, and the
+cutoff tail in those states is bounded by the stated loss. -/
+structure RetryBound (C : Context G1 Tom cfg) (w : Witness C) (tail : ℝ≥0∞) : Prop where
+  positive : ∀ rho : Fin C.stmt.commitments.length → TomScalar, retryFailure C w (tomValues C w rho) < 1
+  tail_le : ∀ rho : Fin C.stmt.commitments.length → TomScalar, retryFailure C w (tomValues C w rho) ^ C.cap ≤ tail
+
+/-- The actual local preparation using fresh salts until the signer succeeds,
+followed by the given continuation. The sampled transfer sets and on-curve
+first message are kept across retries. -/
+noncomputable def prepareEventualThen {Out : Type} [MeasurableSpace Out]
+    (C : Context G1 Tom cfg) (w : Witness C)
+    (next : PreparedInput G1 Tom cfg C.stmt.commitments.length → ProbComp Out) : Measure Out := by
+  let : MeasurableSpace (RetryPrefix C) := ⊤
+  let : MeasurableSpace (Option DeviceSignatureWithScale) := ⊤
+  exact SignatureRetry.eventualThen (prepareRetryPrefix C w)
+    (fun p => saltedSignatureWithScale w.d (C.message (tomValues C w p.1)) C.digest)
+    (fun p reply => finishPrepared C w p.1 p.2.1 p.2.2 reply >>= next)
+
+/-- Replacing the cutoff in the actual preparation costs at most a uniform
+bound on the conditional tail. No assumptions on the continuation are needed. -/
+theorem prepareEventualThen_tv {Out : Type} [MeasurableSpace Out]
+    (C : Context G1 Tom cfg) (w : Witness C)
+    (next : PreparedInput G1 Tom cfg C.stmt.commitments.length → ProbComp Out) (tail : ℝ≥0∞)
+    (retry : RetryBound C w tail) :
+    (𝒟[prepare C w >>= next]).statEDist (prepareEventualThen C w next) ≤ tail := by
+  let : MeasurableSpace (RetryPrefix C) := ⊤
+  let : MeasurableSpace (Option DeviceSignatureWithScale) := ⊤
+  let attempt (p : RetryPrefix C) := saltedSignatureWithScale w.d (C.message (tomValues C w p.1)) C.digest
+  let post (p : RetryPrefix C) reply := finishPrepared C w p.1 p.2.1 p.2.2 reply >>= next
+  have he : (prepare C w >>= next) =
+      (prepareRetryPrefix C w >>= fun p => cappedDeviceSignature (attempt p) C.cap >>= post p) := by
+    simp only [prepare, prepareWithTransfers, prepareRetryPrefix, bind_assoc, pure_bind]
+    rfl
+  rw [he]
+  change Measure.statEDist _ (SignatureRetry.eventualThen (prepareRetryPrefix C w) attempt post) ≤ tail
+  refine (SignatureRetry.cappedThen_eventual_tv (prepareRetryPrefix C w) attempt post C.cap
+    (ae_of_all _ fun p => retry.positive p.1)).trans ?_
+  calc
+    _ ≤ ∫⁻ _ : RetryPrefix C, tail ∂𝒟[prepareRetryPrefix C w] := lintegral_mono fun p => retry.tail_le p.1
+    _ = tail := by rw [lintegral_const, evalDist_apply_univ_eq_one, mul_one]
+
+/-- Positive success on the reached Tom states gives a complete local law. -/
+theorem prepareEventualThen_univ {Out : Type} [MeasurableSpace Out]
+    (C : Context G1 Tom cfg) (w : Witness C)
+    (next : PreparedInput G1 Tom cfg C.stmt.commitments.length → ProbComp Out)
+    (hSuccess : ∀ rho : Fin C.stmt.commitments.length → TomScalar,
+      retryFailure C w (tomValues C w rho) < 1) :
+    prepareEventualThen C w next Set.univ = 1 := by
+  let : MeasurableSpace (RetryPrefix C) := ⊤
+  let : MeasurableSpace (Option DeviceSignatureWithScale) := ⊤
+  exact SignatureRetry.eventualThen_univ _ _ _ (ae_of_all _ fun p => hSuccess p.1)
 
 /-- Read the fixed tape after preparation and return exactly the local view. -/
 def finalize (C : Context G1 Tom cfg) (p : PreparedInput G1 Tom cfg C.stmt.commitments.length) :
@@ -637,8 +707,27 @@ theorem real_eq_prepared (C : Context G1 Tom cfg) (w : Witness C) :
   simp only [map_bind]
   refine bind_congr fun rho => bind_congr fun transfers => bind_congr fun oc => bind_congr fun reply => ?_
   rcases reply with _ | ⟨salt, K, zeta⟩
-  · simp [finishReal, finalize]
-  · simp [finishReal, finalize]
+  · simp [finishReal, finishPrepared, finalize]
+  · simp [finishReal, finishPrepared, finalize]
+
+/-- The actual local fixed-tape law with fresh salts until the signer succeeds. -/
+noncomputable def realEventual (C : Context G1 Tom cfg) (w : Witness C) :
+    letI : MeasurableSpace (View G1 Tom C.stmt.commitments.length) := ⊤
+    Measure (View G1 Tom C.stmt.commitments.length) := by
+  let : MeasurableSpace (View G1 Tom C.stmt.commitments.length) := ⊤
+  exact prepareEventualThen C w (fun p => pure (finalize C p))
+
+/-- The fixed-tape simulation for the original cutoff also simulates the
+uncapped real call, with the conditional cutoff tail added to its loss. -/
+theorem realEventual_sim_tv (C : Context G1 Tom cfg) (w : Witness C) (adm : Admitted C w)
+    (tail : ℝ≥0∞) (retry : RetryBound C w tail) :
+    letI : MeasurableSpace (View G1 Tom C.stmt.commitments.length) := ⊤
+    (realEventual C w).statEDist (𝒟[sim C]) ≤
+      tail + (C.cap * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) + 128 * (2 / ((p256Order - 1 : Nat) : ℝ≥0∞))) := by
+  let : MeasurableSpace (View G1 Tom C.stmt.commitments.length) := ⊤
+  have he := prepareEventualThen_tv C w (pure ∘ finalize C) tail retry
+  rw [← map_eq_bind_pure_comp, ← real_eq_prepared, Measure.statEDist_comm] at he
+  exact (Measure.statEDist_triangle _ (𝒟[real C w]) _).trans (add_le_add he (real_sim_tv C w adm))
 
 /-- The public signature point from a prepared run, if the signature stage succeeded. -/
 def preparedSignature {G1 Tom : Type} {cfg : TransferConfig} {limbs : Nat}
@@ -659,8 +748,8 @@ theorem prepare_signature_projection (C : Context G1 Tom cfg) (w : Witness C) :
   refine (EvalDistEq.rfl.bind fun oc => ?_).trans (OracleComp.EvalDistEq.bind_const _ _)
   refine EvalDistEq.rfl.bind fun reply => ?_
   rcases reply with _ | ⟨salt, K, zeta⟩
-  · simp [preparedSignature]
-  · simp only [map_bind, map_pure, preparedSignature, Option.map_some]
+  · simp [finishPrepared, preparedSignature]
+  · simp only [finishPrepared, map_bind, map_pure, preparedSignature, Option.map_some]
     exact OracleComp.EvalDistEq.bind_const _ _
 
 /-- A fixed prior list of points can match the fully prepared device prefix
@@ -692,10 +781,10 @@ theorem prepare_marker_collision_le (C : Context G1 Tom cfg) (w : Witness C)
     simp only [mem_support_bind_iff] at ho
     obtain ⟨oc, _, reply, _, ho⟩ := ho
     rcases reply with _ | ⟨salt, K, zeta⟩
-    · simp at ho
+    · simp [finishPrepared] at ho
       subst out
       cases hs
-    · simp only [mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at ho
+    · simp only [finishPrepared, mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at ho
       obtain ⟨link, _, rfl⟩ := ho
       have he := Option.some.inj hs
       rw [← he] at hst
@@ -724,10 +813,10 @@ theorem prepare_counts (C : Context G1 Tom cfg) (w : Witness C) {input : Prepare
   simp only [mem_support_bind_iff] at hi
   obtain ⟨rho, _, tr, htr, oc, _, reply, _, hi⟩ := hi
   rcases reply with _ | ⟨salt, K, zeta⟩
-  · simp at hi
+  · simp [finishPrepared] at hi
     subst input
     cases hp
-  · simp only [mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at hi
+  · simp only [finishPrepared, mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at hi
     obtain ⟨link, hlink, rfl⟩ := hi
     obtain rfl := Option.some.inj hp
     constructor

@@ -577,6 +577,53 @@ theorem real_sim_observer_tv {Observed : Type} [MeasurableSpace Observed]
   exact (measureETVDist_bind_le _ _ observe Measurable.of_discrete).trans
     (real_sim_tv C hb enc w adm hHT hEntries cache prior hprior)
 
+/-- The native entry with the actual first-success signature law. Candidate
+selection, proof readback, the raw lookup trace, and the final cache use
+exactly the original continuation. -/
+noncomputable def realEventualThen {Observed : Type} [MeasurableSpace Observed]
+    (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (w : Witness C) (cache : Cache C Address)
+    (observe : Output G1 Tom Address cfg C.stmt.commitments.length → ProbComp Observed) : Measure Observed :=
+  prepareEventualThen C w fun p =>
+    (render C p <$> RootProgramming.lazy (candidates C hb enc p) cache) >>= observe
+
+/-- The only extra loss for replacing the cap in the native entry is the
+cutoff tail. The observer retains all original cache and failure effects. -/
+theorem realEventualThen_tv {Observed : Type} [MeasurableSpace Observed]
+    (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (w : Witness C) (cache : Cache C Address)
+    (observe : Output G1 Tom Address cfg C.stmt.commitments.length → ProbComp Observed)
+    (tail : ℝ≥0∞) (retry : RetryBound C w tail) :
+    (𝒟[real C hb enc w cache >>= observe]).statEDist (realEventualThen C hb enc w cache observe) ≤ tail := by
+  simpa only [real, bind_assoc, realEventualThen] using
+    prepareEventualThen_tv C w (fun p =>
+      (render C p <$> RootProgramming.lazy (candidates C hb enc p) cache) >>= observe) tail retry
+
+/-- Almost-sure signature success yields a complete native observed law. -/
+theorem realEventualThen_univ {Observed : Type} [MeasurableSpace Observed]
+    (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (w : Witness C) (cache : Cache C Address)
+    (observe : Output G1 Tom Address cfg C.stmt.commitments.length → ProbComp Observed)
+    (tail : ℝ≥0∞) (retry : RetryBound C w tail) :
+    realEventualThen C hb enc w cache observe Set.univ = 1 :=
+  prepareEventualThen_univ C w _ retry.positive
+
+/-- The existing native simulator also covers the uncapped real device,
+with the conditional cutoff tail added to the observed privacy bound. -/
+theorem realEventual_sim_observer_tv {Observed : Type} [MeasurableSpace Observed]
+    (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (w : Witness C) (adm : Admitted C w) (hHT : C.HT ≠ 0) (hEntries : 0 < C.stmt.commitments.length * cfg.reps)
+    (cache : Cache C Address) (prior : List Address) (hprior : ∀ a, (cache a).isSome → a ∈ prior)
+    (observe : Output G1 Tom Address cfg C.stmt.commitments.length → ProbComp Observed)
+    (tail : ℝ≥0∞) (retry : RetryBound C w tail) :
+    (realEventualThen C hb enc w cache observe).statEDist (𝒟[sim C hb enc cache >>= observe]) ≤
+      tail + (rootLoss C prior.length + (C.cap * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) +
+        128 * (2 / ((p256Order - 1 : Nat) : ℝ≥0∞)))) := by
+  have h := realEventualThen_tv C hb enc w cache observe tail retry
+  rw [Measure.statEDist_comm] at h
+  exact (Measure.statEDist_triangle _ (𝒟[real C hb enc w cache >>= observe]) _).trans
+    (add_le_add h (real_sim_observer_tv C hb enc w adm hHT hEntries cache prior hprior observe))
+
 section Separate
 
 open Socket.Derived

@@ -200,6 +200,19 @@ theorem cappedThen_eventual_tv {X Y : Type} [MeasurableSpace X] [DiscreteMeasura
   rw [evalDist_bind _ _ Measurable.of_discrete, ← capped_eventual_tv (attempt x) hx n]
   exact Measure.statEDist_bind_le _ _ _ Measurable.of_discrete
 
+/-- A terminating attempt law almost surely makes its continuation available. -/
+theorem eventualThen_univ {X Y : Type} [MeasurableSpace X] [DiscreteMeasurableSpace X] [MeasurableSpace Y]
+    (pre : ProbComp X) (attempt : X → ProbComp (Option A)) (post : X → Option A → ProbComp Y)
+    (h : ∀ᵐ x ∂𝒟[pre], failureMass (attempt x) < 1) : eventualThen pre attempt post Set.univ = 1 := by
+  rw [eventualThen, Measure.bind_apply MeasurableSet.univ Measurable.of_discrete.aemeasurable]
+  calc
+    _ = ∫⁻ _ : X, 1 ∂𝒟[pre] := by
+      apply lintegral_congr_ae
+      filter_upwards [h] with x hx
+      rw [Measure.bind_apply MeasurableSet.univ Measurable.of_discrete.aemeasurable]
+      simp only [evalDist_apply_univ_eq_one, lintegral_const, one_mul, eventual_univ (attempt x) hx]
+    _ = 1 := by rw [lintegral_const, evalDist_apply_univ_eq_one, mul_one]
+
 end Measure
 
 end DeviceBinding.SignatureRetry

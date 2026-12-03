@@ -268,7 +268,8 @@ private theorem cappedDeviceSignature_map {A B : Type} (f : A → B) (attempt : 
 which the linked point is multiplied from `K`. -/
 abbrev DeviceSignatureWithScale := DeviceSignatureSalt × P256Point × P256Scalar
 
-private noncomputable def saltedSignatureWithScale (d : P256Scalar)
+/-- One fresh raw signing attempt with its salt and private link scale. -/
+noncomputable def saltedSignatureWithScale (d : P256Scalar)
     (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest) :
     ProbComp (Option DeviceSignatureWithScale) := do
   let salt ← $ᵗ DeviceSignatureSalt

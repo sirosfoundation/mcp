@@ -91,6 +91,11 @@ open Lean Elab Command
 #print axioms DeviceBinding.SignatureRetry.capped_eventual_tv
 #print axioms DeviceBinding.SignatureRetry.capped_eventual_tendsto
 #print axioms DeviceBinding.SignatureRetry.cappedThen_eventual_tv
+#print axioms DeviceBinding.SignatureRetry.eventualThen_univ
+#print axioms DeviceBinding.SharedBitLocalPrivacy.prepareEventualThen_tv
+#print axioms DeviceBinding.SharedBitLocalPrivacy.realEventual_sim_tv
+#print axioms DeviceBinding.SharedBitFSPrivacy.realEventualThen_univ
+#print axioms DeviceBinding.SharedBitFSPrivacy.realEventual_sim_observer_tv
 #print axioms DeviceBinding.transferLocalReal_sim
 #print axioms DeviceBinding.transferLocalSim_verify
 #print axioms DeviceBinding.transferLocalSim_abort

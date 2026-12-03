@@ -40,6 +40,11 @@ open Lean Elab Command
 #print axioms DeviceBinding.InnerDigestSigning.signingStep
 #print axioms DeviceBinding.InnerDigestSigning.innerCall_budget
 #print axioms DeviceBinding.InnerDigestSigning.liveBridge
+#print axioms DeviceBinding.Signing.DigestReplay.fixedProgram
+#print axioms DeviceBinding.Signing.DigestReplay.lazyReplay_fixed
+#print axioms DeviceBinding.Signing.DigestReplay.fixedStrongProgram
+#print axioms DeviceBinding.Signing.DigestReplay.lazyStrongProgram_fixed
+#print axioms DeviceBinding.Signing.DigestReplay.strongProgram_budget
 #print axioms DeviceBinding.recommendedFourSlotRates
 #print axioms DeviceBinding.nativeFourSlotJoint
 #print axioms DeviceBinding.Signing.originalWin_le_reduction

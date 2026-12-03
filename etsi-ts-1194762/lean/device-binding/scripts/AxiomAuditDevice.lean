@@ -224,3 +224,11 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.targetStrongTrial_agrees
 #print axioms DeviceBinding.SharedShaReplay.deviceMessage_preserved
 #print axioms DeviceBinding.SharedShaReplay.deviceMessage_final_cached
+#print axioms DeviceBinding.SharedShaXmd.targetClient_read_cell
+#print axioms DeviceBinding.SharedShaReplay.FieldRole.read_spec
+#print axioms DeviceBinding.SharedShaReplay.JointRouter.targetFromNative_fresh
+#print axioms DeviceBinding.SharedShaReplay.externalRepresentativeLate_fusion_fixed
+#print axioms DeviceBinding.SharedShaReplay.auditedLateRaw_representative_alias_le
+#print axioms DeviceBinding.SharedShaReplay.immutableTargetRun_compiler_agrees
+#print axioms DeviceBinding.SharedShaReplay.registeredPositional_accepts
+#print axioms DeviceBinding.SharedShaReplay.registeredPositionalStrong_agrees

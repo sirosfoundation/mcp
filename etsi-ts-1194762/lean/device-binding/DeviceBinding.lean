@@ -94,3 +94,6 @@ import DeviceBinding.SharedShaAuthenticationRepresentativeCoverage
 import DeviceBinding.SharedShaJointRouter
 import DeviceBinding.SharedShaReplayAgreement
 import DeviceBinding.SharedShaReplayMessage
+import DeviceBinding.SharedShaReplayFusion
+import DeviceBinding.SharedShaReplayPositional
+import DeviceBinding.SharedShaNativeTargets

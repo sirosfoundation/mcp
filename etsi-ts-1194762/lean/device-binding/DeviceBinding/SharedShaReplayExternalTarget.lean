@@ -2,10 +2,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.SharedShaReplayExternal
 import DeviceBinding.SharedShaTargetOracle
+import DeviceBinding.CanonicalKeyAverage
 
 namespace DeviceBinding.SharedShaReplay
 
 open OracleComp OracleSpec SharedShaXmd
+
+set_option exponentiation.threshold 1024
+set_option maxRecDepth 3500
 
 abbrev TargetPhysical := TargetPort + (ByteArray →ₒ Option (Signing.Signature P256Scalar))
 
@@ -209,5 +213,56 @@ theorem fixedTargetSigningAdversary_signBudget (targets : TargetKey → Word48) 
   apply resolveTargets_signBudget
   exact targetPhysicalClient_signBudget _ _ _ _
     (externalLateAdversary_signBudget shake client fallback Q qOriginal qReplay hOriginal hReplay)
+
+private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
+
+/-- Observe the joint target program after resolving its XMD function. Each
+actual signing reply and the chronological log come from one immutable
+ECDSA challenger. The simulator retains its separate raw cache. -/
+noncomputable def runTargetPhysical {A : Type} (targets : TargetKey → Word48)
+    (physicalSha : ByteArray → BindingDigest) (secret : P256Scalar)
+    (P : OracleComp TargetPhysical A) (log : SigningLog) : ProbComp (A × SigningLog) :=
+  (simulateQ (Signing.signingImpl p256XModOrder p256Generator
+    (InnerDigestSigning.p256Representative ∘ physicalSha) secret) (simulateQ (resolveTargets targets) P)).run log
+
+open Classical in
+/-- Score the actual optional candidate against the immutable challenger's
+digest and complete physical log, treating a failed simulator as a loss. -/
+noncomputable def targetStrongTrial (targets : TargetKey → Word48) (physicalSha : ByteArray → BindingDigest)
+    (shake : ByteArray → Prefix128) (client : ReplayClient) (fallback : ByteArray) (table : Cache)
+    (secret : P256Scalar) : ProbComp Bool := do
+  let ((candidate, _), log) ← runTargetPhysical targets physicalSha secret
+    (externalTargetAdversary shake client fallback (secret • p256Generator) table) []
+  pure (match candidate with
+    | none => false
+    | some (msg, signature) => decide (Signing.StrongWin p256XModOrder p256Generator (secret • p256Generator)
+        (InnerDigestSigning.p256Representative ∘ physicalSha) log msg signature))
+
+/-- The actual target candidate and chronological log have the score of the
+named randomized-ECDSA strong game. A zero-signature fallback loses. -/
+theorem targetStrongTrial_eq (targets : TargetKey → Word48) (physicalSha : ByteArray → BindingDigest)
+    (shake : ByteArray → Prefix128) (client : ReplayClient) (fallback : ByteArray) (table : Cache)
+    (secret : P256Scalar) :
+    targetStrongTrial targets physicalSha shake client fallback table secret =
+      Signing.strongForgeTrial p256XModOrder p256Generator (InnerDigestSigning.p256Representative ∘ physicalSha)
+        (fixedTargetSigningAdversary targets shake client fallback table) secret := by
+  classical
+  simp only [targetStrongTrial, Signing.strongForgeTrial, fixedTargetSigningAdversary, runTargetPhysical,
+    simulateQ_map, StateT.run_map, Functor.map_map]
+  rw [map_eq_bind_pure_comp]
+  apply bind_congr
+  rintro ⟨⟨candidate, snap⟩, log⟩
+  cases candidate with
+  | none => simp [Signing.StrongWin, SignatureValid]
+  | some candidate => cases candidate; rfl
+
+theorem targetStrongExperiment_eq (targets : TargetKey → Word48) (physicalSha : ByteArray → BindingDigest)
+    (shake : ByteArray → Prefix128) (client : ReplayClient) (fallback : ByteArray) (table : Cache) :
+    Signing.strongForgeExperiment p256XModOrder p256Generator (InnerDigestSigning.p256Representative ∘ physicalSha)
+      (fixedTargetSigningAdversary targets shake client fallback table) =
+      (Signing.sampleSigningKey P256Scalar >>= fun secret =>
+        targetStrongTrial targets physicalSha shake client fallback table secret.val) := by
+  rw [Signing.strongForgeExperiment_eq]
+  exact bind_congr fun secret => (targetStrongTrial_eq targets physicalSha shake client fallback table secret.val).symm
 
 end DeviceBinding.SharedShaReplay

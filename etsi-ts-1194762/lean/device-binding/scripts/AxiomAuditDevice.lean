@@ -139,3 +139,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedBitFSPrivacy.separateProve_root_bound
 #print axioms DeviceBinding.SharedBitFSPrivacy.separateProve_deriv_bound
 #print axioms DeviceBinding.SharedBitFSPrivacy.separate_real_sim_tv
+#print axioms DeviceBinding.SharedBitFSPrivacy.separate_prequeries_real_sim_tv
+#print axioms DeviceBinding.SharedBitWirePrivacy.tailBytes_sizes
+#print axioms DeviceBinding.SharedBitWirePrivacy.encodeProof_size
+#print axioms DeviceBinding.SharedBitWirePrivacy.proofBytes_separate_tv

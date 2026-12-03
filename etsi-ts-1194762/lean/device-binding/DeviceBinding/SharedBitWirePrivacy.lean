@@ -126,6 +126,93 @@ def encodeProof {limbs : Nat} (codec : PointEncoding G1 Tom) (cfg : TransferConf
   packPayload codec cfg first.tom salt first.noncePoint announcements transfers body response.onCurve response.link
     (List.ofFn response.sm)
 
+/-- Widths checked at the concrete point codec boundary. -/
+structure PointEncoding.CanonicalWidths (codec : PointEncoding G1 Tom) : Prop where
+  p256 : ∀ K, (codec.p256 K).size = 33
+  g1 : ∀ K, (codec.g1 K).size = 48
+  tom : ∀ T, (codec.tom T).size = 33
+
+@[simp] theorem i2osp_size (width n : Nat) : (i2osp width n).size = width := by
+  simp [i2osp, ByteArray.size]
+
+private theorem concatBytes_size {width : Nat} (xs : List ByteArray)
+    (h : ∀ f ∈ xs, f.size = width) : (concatBytes xs).size = xs.length * width := by
+  induction xs with
+  | nil => simp [concatBytes]
+  | cons f tail ih =>
+    unfold concatBytes
+    rw [List.foldr_cons, ByteArray.size_append, h f (by simp)]
+    change width + (concatBytes tail).size = _
+    rw [ih (fun g hg => h g (List.mem_cons_of_mem _ hg)), List.length_cons, Nat.succ_mul, Nat.add_comm]
+
+private theorem packedTom_size (codec : PointEncoding G1 Tom) (h : codec.CanonicalWidths) (points : List Tom) :
+    (packedTom codec points).size = points.length * 33 := by
+  unfold packedTom
+  rw [concatBytes_size (width := 33), List.length_map]
+  intro x hx
+  obtain ⟨T, _, rfl⟩ := List.mem_map.mp hx
+  exact h.tom T
+
+private theorem packedScalars_size (scalars : List TomScalar) : (packedScalars scalars).size = scalars.length * 32 := by
+  unfold packedScalars
+  rw [concatBytes_size (width := 32), List.length_map]
+  intro bytes hb
+  obtain ⟨x, _, rfl⟩ := List.mem_map.mp hb
+  exact i2osp_size _ _
+
+/-- At canonical widths each entered binding address carries the A.7.2.8
+field sizes, including the first messages of every rejected set. -/
+theorem tailBytes_sizes (codec : PointEncoding G1 Tom) (h : codec.CanonicalWidths) (frame : Frame G1 Tom) :
+    let tail := tailBytes codec frame
+    tail.noncePoint.size = 33 ∧ tail.transfers.size = frame.transfers.length * 81 ∧
+      tail.onCurve.size = 297 ∧ tail.link.size = 396 ∧ tail.scalarMultiplication.size = frame.rounds.length * 462 := by
+  simp only [tailBytes, h.p256, packOnCurve, packLink, packedTom_size _ h, paFirsts, List.length_append,
+    List.length_ofFn, List.length_cons, List.length_nil]
+  refine ⟨True.intro, ?_, True.intro, True.intro, ?_⟩
+  · rw [concatBytes_size (width := 81), List.length_map]
+    intro x hx
+    obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx
+    simp only [packTransferFirst, ByteArray.size_append, h.g1, h.tom]
+  · rw [concatBytes_size (width := 462), List.length_map]
+    intro x hx
+    obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx
+    simp only [packRound, packedTom_size _ h, paFirsts, List.length_append, List.length_cons, List.length_nil]
+
+private theorem packTransfer_size (codec : PointEncoding G1 Tom) (h : codec.CanonicalWidths) (width : Nat)
+    (entry : G1 × Tom) (reply : TransferPayload) : (packTransfer codec width entry reply).size = 145 + width := by
+  simp only [packTransfer, packTransferFirst, ByteArray.size_append, i2osp_size, h.g1, h.tom]
+  omega
+
+private theorem packRoundResponse_size (codec : PointEncoding G1 Tom) (h : codec.CanonicalWidths)
+    (first : SMFirst Tom) (reply : SMResponse TomScalar) : (packRoundResponse codec first reply).size = 942 := by
+  simp only [packRoundResponse, packRound, ByteArray.size_append, i2osp_size, packedTom_size _ h,
+    packedScalars_size, paResponses, paFirsts, List.length_append, List.length_cons, List.length_nil]
+
+/-- The packer realizes the exact A.7.2.9 byte count, parameterized by the
+number of limbs and the registered transfer configuration. -/
+theorem encodeProof_size (codec : PointEncoding G1 Tom) (h : codec.CanonicalWidths) (cfg : TransferConfig)
+    {limbs : Nat} (salt : DeviceSignatureSalt) (first : DeviceAnnouncements G1 Tom limbs cfg.reps)
+    (reply : DeviceResponses limbs cfg.reps) :
+    (encodeProof codec cfg salt first reply).size =
+      121980 + limbs * 33 + (limbs * cfg.reps) * (145 + (cfg.bx + cfg.bc + cfg.bf + 7) / 8) := by
+  unfold encodeProof packPayload
+  simp only [packOnCurve, packLink, ByteArray.size_append, i2osp_size, h.p256, packedTom_size _ h,
+    packedScalars_size, paResponses, paFirsts, List.length_append, List.length_cons, List.length_nil,
+    List.length_ofFn]
+  rw [concatBytes_size (width := 145 + (cfg.bx + cfg.bc + cfg.bf + 7) / 8), concatBytes_size (width := 942)]
+  · simp only [List.length_zipWith, List.length_ofFn, min_self]
+    have hMagic : ("EPH".toUTF8.push 1).size = 4 := rfl
+    rw [hMagic]
+    omega
+  · intro f hf
+    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hf
+    rw [List.getElem_zipWith]
+    exact packRoundResponse_size codec h _ _
+  · intro f hf
+    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hf
+    rw [List.getElem_zipWith]
+    exact packTransfer_size codec h _ _ _
+
 variable [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom]
 
 /-- The bytes of a successful view pack exactly the mode-1 proof read back
@@ -209,5 +296,47 @@ theorem proofBytes_observer_tv {Observed : Type} [MeasurableSpace Observed]
       rootLoss C prior.length + (C.cap * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) +
         128 * (2 / ((p256Order - 1 : Nat) : ℝ≥0∞))) := by
   exact real_sim_observer_tv C hb (logicalEncoder codec) w adm hHT hEntries cache prior hprior _
+
+/-- The ideal logical root and derivation interfaces for one fixed device profile. -/
+abbrev LogicalSeparateSpec (limbs reps : Nat) :=
+  Socket.TwoSpec LogicalDeviceKey BindingDigest (DeviceDerivationAddress limbs reps) FieldWord
+
+/-- The canonical proof-byte comparison holds across adaptive logical root
+and derivation queries on both sides of one presentation. A failed view
+appears at this boundary as `none`, with its oracle effects retained. -/
+theorem proofBytes_separate_tv {Setup Observed : Type} [MeasurableSpace Observed] [DiscreteMeasurableSpace Observed]
+    (codec : PointEncoding G1 Tom) (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384)
+    (w : Witness C) (adm : Admitted C w) (hHT : C.HT ≠ 0) (hEntries : 0 < C.stmt.commitments.length * cfg.reps)
+    (before : OracleComp (LogicalSeparateSpec C.stmt.commitments.length cfg.reps) Setup) (qHP qGP : Nat)
+    (hpRoot : IsQueryBoundP before (· matches .inl (.inr _)) qHP)
+    (hpDeriv : IsQueryBoundP before (· matches .inr _) qGP)
+    (observe : Setup → Option ByteArray → OracleComp (LogicalSeparateSpec C.stmt.commitments.length cfg.reps) Observed)
+    (qH qG : Nat) (hRoot : ∀ a o, IsQueryBoundP (observe a o) (· matches .inl (.inr _)) qH)
+    (hDeriv : ∀ a o, IsQueryBoundP (observe a o) (· matches .inr _) qG) :
+    let roots := qHP + (C.sets + qH)
+    let derivations := qGP + (C.sets * (C.stmt.commitments.length * cfg.reps) + 3 + qG)
+    let next (a : Setup) (o : PublicOutput G1 Tom LogicalDeviceKey C.stmt.commitments.length) :=
+      observe a (encodeView codec cfg o.1)
+    measureETVDist (separateRealWithPrequeries C hb (logicalEncoder codec) w before next)
+      (separateSimWithPrequeries C hb (logicalEncoder codec) before next) ≤
+      ((roots * (roots + derivations) : Nat) : ℝ≥0∞) / Fintype.card BindingDigest +
+        (rootLoss C qHP + (C.cap * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) +
+          128 * (2 / ((p256Order - 1 : Nat) : ℝ≥0∞)))) := by
+  refine separate_prequeries_real_sim_tv C hb (logicalEncoder codec) w adm hHT hEntries before qHP qGP ?_ ?_
+    (fun a out => observe a (encodeView codec cfg out.1)) qH qG ?_ ?_
+  · convert hpRoot using 1
+    funext pt
+    rcases pt with (n | a) | i <;> rfl
+  · convert hpDeriv using 1
+    funext pt
+    rcases pt with (n | a) | i <;> rfl
+  · intro a out
+    convert hRoot a (encodeView codec cfg out.1) using 1
+    funext pt
+    rcases pt with (n | key) | i <;> rfl
+  · intro a out
+    convert hDeriv a (encodeView codec cfg out.1) using 1
+    funext pt
+    rcases pt with (n | key) | i <;> rfl
 
 end DeviceBinding.SharedBitWirePrivacy

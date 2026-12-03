@@ -196,6 +196,17 @@ root and derivation budgets including the observer, the bridge adds
 signature message digest remains fixed independently of those logical
 oracle interfaces.
 
+The separate-oracle comparison also allows adaptive calls before the
+entry. The prelude's root-query budget bounds the prior addresses in the
+native programming term, and its root and derivation budgets enter the
+same bridge term. The presentation-byte version exposes the canonical
+proof or failure and retains the oracle effects of failed candidates.
+The width laws give 121,980 fixed bytes, 33 bytes per Tom commitment and
+`145 + z_bytes` bytes per transfer entry. The concrete codec readback and
+the fixed digest interface remain explicit.
+[Prequery theorem](DeviceBinding/SharedBitFSPrivacy.lean)
+[Proof-byte theorem](DeviceBinding/SharedBitWirePrivacy.lean)
+
 ## Reproduce the Lean audit
 
 Run these commands from this package directory with the pinned Lean toolchain.

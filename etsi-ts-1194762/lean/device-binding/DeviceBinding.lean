@@ -30,6 +30,7 @@ import DeviceBinding.CanonicalLateWin
 import DeviceBinding.SigningPosition
 import DeviceBinding.SigningStarClient
 import DeviceBinding.SigningTape
+import DeviceBinding.ReplayAuxiliary
 import DeviceBinding.SigningStarLiveCount
 import DeviceBinding.SigningPhysical
 import DeviceBinding.SigningOriginalLog
@@ -57,3 +58,4 @@ import DeviceBinding.LiveIssuerAuthentication
 import DeviceBinding.LiveIssuerKeyAverage
 import DeviceBinding.LiveSeparateAuthentication
 import DeviceBinding.LiveIssuerForge
+import DeviceBinding.LiveIssuerExtract

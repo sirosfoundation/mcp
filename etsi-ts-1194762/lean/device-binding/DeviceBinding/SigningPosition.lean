@@ -44,7 +44,8 @@ theorem fixed_coins (tab : Nat × Msg → Option (Signature F)) (P : ProbComp A)
 
 abbrev SignedPosState (H Chal F Msg : Type) := PosState H Chal × PassLog F Msg
 
-private noncomputable def signedPosImpl {n} (c : Fin n → Chal) : QueryImpl (WithSigner H Chal F Msg)
+/-- Interpret the base public and signing ports inside a positional pass. -/
+noncomputable def signedPosImpl {n} (c : Fin n → Chal) : QueryImpl (WithSigner H Chal F Msg)
     (StateT (SignedPosState H Chal F Msg) (OracleComp (Table.ReplySpec F Msg))) :=
   fun t => match t with
     | .inl q => fun s => (fun a => (a.1,a.2,s.2)) <$>
@@ -89,7 +90,8 @@ private theorem posEval_map {n} (c : Fin n → Chal) (P : OracleComp (VSpec H Ch
 
 variable {m : ℕ} {Stmt Proof Commit : Fin m → Type}
 
-private noncomputable def posTail (S : StarSetting m Stmt Proof Commit H Chal O)
+/-- Read the verifier keys in slot order after a complete positional prover. -/
+noncomputable def posTail (S : StarSetting m Stmt Proof Commit H Chal O)
     (q : ℕ) (c : Fin (q+m) → Chal) (o : O) (s : PosState H Chal) : ProbComp (RunOut m q O) :=
   (fun z => runOut S q ((o,z.1),z.2.1)) <$> posEval c (seqFin fun i =>
     ((VSpec H Chal).query (.inr ((),S.hashOf i o)) : OracleComp (VSpec H Chal) Chal)) s

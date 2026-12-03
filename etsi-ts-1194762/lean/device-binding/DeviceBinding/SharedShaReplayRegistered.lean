@@ -41,12 +41,15 @@ private def scalarPayload (i : Fin 3) (out : Out) : ByteArray :=
   let statement := port.statement out
   port.payload statement (port.fs.firstMsg statement (port.proof out))
 
+def registeredScalarAddress (i : Fin 3) (out : Out) : InnerDigestNative.ScalarKey :=
+  (mixedScalarDST i, scalarPayload pg v i out)
+
 /-- Run the registered callback against bytes. The message and retained tail
 come from the original output being scored, and the binding address uses the
 exact digest word returned by the direct message lookup. -/
 noncomputable def observe (parsed : ParsedBindingTail pg v) (out : Out) :
     OracleComp Client (InnerDigestNative.Observation Out limbs cfg.reps) := do
-  let scalars ← seqFin (fun i : Fin 3 => scalar (mixedScalarDST i, scalarPayload pg v i out))
+  let scalars ← seqFin (fun i : Fin 3 => scalar (registeredScalarAddress pg v i out))
   let inner ← sha (innerMessage pg v out)
   let binding ← sha (bindingAddress inner (BindingTail.toBytes limbs cfg.reps (parsed.tail out)))
   let words ← verifierWords profile limbs cfg.reps binding

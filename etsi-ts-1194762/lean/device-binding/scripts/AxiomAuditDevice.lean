@@ -51,6 +51,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.InnerDigestNative.scoredFixed_eq_baseline
 #print axioms DeviceBinding.CanonicalFourSlot.randomKeySharedPreNonceVerify_le_logical
 #print axioms DeviceBinding.CanonicalFourSlot.scoredFixedRegistered_eq_separate
+#print axioms DeviceBinding.DigestReplayCoverage.original_never_selects_replay_message
+#print axioms DeviceBinding.DigestReplayCoverage.tuple_can_select_replay_message
+#print axioms DeviceBinding.Signing.DigestReplay.accessProgram_lazy_fixed
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.signedStarPass_fixed
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.client_fixed
 #print axioms DeviceBinding.Signing.ReplayAuxiliary.client_auxBudget

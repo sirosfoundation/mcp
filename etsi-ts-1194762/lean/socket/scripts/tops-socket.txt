@@ -57,6 +57,11 @@ Socket.BbsDate.simulate_abort_le # one fresh challenge and the serialized respon
 Socket.BbsDate.rawProve_fresh_abort_le # averaged ROM failure through up to four BBS attempts
 Socket.BbsDate.Profile.presentAt_fresh_abort_le # joint averaged ROM failure given an accepted commitment
 Socket.BbsDate.Profile.freshOpeningRun_abort_le # include the original uniform commitment draw and identity rejection
+Socket.BbsDate.Profile.holderIndex_card # one opening, all four BBS retries and all date masks
+Socket.BbsDate.Profile.coreFromTape_uniform_eq # the reserved core tapes match online retries and cache effects
+Socket.BbsDate.Profile.holderWordRun_uniform_online_eq # the uniform word tape implements the joint online holder
+Socket.BbsDate.Profile.holder48octets_adaptive_tv # bounded adaptive holder calls with the original 48-octet sampler
+Socket.BbsDate.Profile.holder48octets_fresh_abort_le # averaged fresh-ROM joint failure including sampler bias
 Socket.s3                      # s3Statement h Adm priv Qp (S3): oracle form, q_p·Σ b_i
 Socket.s3Prime                 # s3PrimeStatement Z ζ β Qp (S3′): simulation, programming term
 # slot 3 (Socket/Statements/S2Tree.lean): M3, WP2c

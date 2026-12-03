@@ -102,13 +102,18 @@ theorem presentAt_fresh_abort_le (P : Parameters F G G₂ u n) (cred : Credentia
 
 open Classical in
 /-- The opening stage before conditioning on an accepted commitment. -/
-noncomputable def freshOpeningRun (P : Parameters F G G₂ u n) (cred : Credential F G u n) :
+noncomputable def openingRun (P : Parameters F G G₂ u n) (cred : Credential F G u n)
+    (σ : Cache (Address F G G₂ u n) F) :
     ProbComp (Option (Output F G u n) × Cache (Address F G G₂ u n) F) := do
   let o ← $ᵗ F
   let C := cred.core.msg P.core.index • P.core.Y₀ + o • P.core.Y₁
   if hC : C ≠ 0 then
-    (simulateQ roImpl ((honestAt P ⟨C, hC⟩).present () cred)).run (fun _ => none)
-  else pure (none, fun _ => none)
+    (simulateQ roImpl ((honestAt P ⟨C, hC⟩).present () cred)).run σ
+  else pure (none, σ)
+
+/-- The opening and presentation against an initially empty cache. -/
+noncomputable abbrev freshOpeningRun (P : Parameters F G G₂ u n) (cred : Credential F G u n) :=
+  openingRun P cred (fun _ => none)
 
 /-- With an independently uniform commitment opening and an initially empty ROM, averaged
 failure is bounded by the identity-opening event plus the first BBS attempt. -/

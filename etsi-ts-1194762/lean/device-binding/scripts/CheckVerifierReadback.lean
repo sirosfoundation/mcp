@@ -8,7 +8,7 @@ open DeviceBinding DeviceBinding.AcceptedTranscript
 private def require (condition : Bool) (message : String) : IO Unit :=
   unless condition do throw (IO.userError message)
 
-private def checkFixture (root : System.FilePath) : IO Unit := do
+private def checkFixture (root : System.FilePath) (acl2Envelope : Option System.FilePath) : IO Unit := do
   let message ← IO.FS.readBinFile (root / "device-message.bin")
   let nonce ← IO.FS.readBinFile (root / "nonce.bin")
   let proof ← IO.FS.readBinFile (root / "device-proof.bin")
@@ -65,6 +65,19 @@ private def checkFixture (root : System.FilePath) : IO Unit := do
   require (bytes canonicalEnvelope.context == ctx && produced.statement.val == message &&
     produced.wire.proof == proof && encodeBlsG2Point produced.issuer.val == pk)
     "constructive verifier path did not reproduce the original signed input, proof and issuer key"
+  let env ← match acl2Envelope with
+    | none => pure fields.env
+    | some path => octets <$> IO.FS.readBinFile path
+  let some framed := retainConcreteAnnexEnvelope cfg request nonce env proof |
+    throw (IO.userError "serialized Annex envelope did not produce a concrete retained proof")
+  require (frameEnvelope framed.1 == env && framed.2.statement.val == message &&
+    framed.2.wire.proof == proof && encodeBlsG2Point framed.2.issuer.val == pk &&
+    (retainConcreteAnnexEnvelope cfg request nonce (env ++ [0]) proof).isNone)
+    "serialized Annex envelope did not retain the exact signing input or rejected framing incorrectly"
+  if acl2Envelope.isSome then
+    IO.println "cross-verifier fixture: ACL2-reconstructed envelope bytes produced the exact original Lean retained statement and EPH proof"
+  else
+    IO.println "fixture serialized envelope: original bytes and EPH proof read back exactly; trailing bytes rejected"
   let badIssuer := { canonicalCredential with issuerPk := 192 :: List.replicate 95 0 }
   let badEnvelope := { canonicalEnvelope with credentials := [frameCredential badIssuer] }
   require ((retainAnnexEPH cfg request nonce (readBlsG1 true) readTomCompressed badEnvelope proof).isSome &&
@@ -153,7 +166,9 @@ private def checkBbsControls : IO Unit := do
   IO.println "BBS controls: empty and three ascending disclosures accepted; descending and duplicate indexes, out-of-range indexes, extra bytes and a noncanonical scalar rejected"
 
 def main (args : List String) : IO Unit := do
-  let [root] := args | throw (IO.userError "usage: CheckVerifierReadback.lean FIXTURE_BINARY_DIRECTORY")
-  checkFixture (System.FilePath.mk root)
+  match args with
+  | [root] => checkFixture (System.FilePath.mk root) none
+  | [root, envelope] => checkFixture (System.FilePath.mk root) (some (System.FilePath.mk envelope))
+  | _ => throw (IO.userError "usage: CheckVerifierReadback.lean FIXTURE_BINARY_DIRECTORY [ACL2_ENVELOPE]")
   checkControls
   checkBbsControls

@@ -1,11 +1,13 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 
-import DeviceBinding.AcceptedWireAuthentication
+import DeviceBinding.AcceptedWireLiveAuthentication
 import DeviceBinding.AcceptedBlsPoints
 import DeviceBinding.AcceptedTomPoint
 
 namespace DeviceBinding.AcceptedTranscript
+
+open Socket OracleComp OracleSpec
 
 private theorem encodedReadCommitments (words : List Octets) (points : List BlsG1)
     (h : words.mapM (fun word => readBlsG1 true (bytes word)) = some points) :
@@ -69,6 +71,45 @@ def retainConcreteAnnexEPH {limbs coreCount L : Nat} (cfg : TransferConfig)
       let origin := retainAnnexEPH_envelope h
       some ⟨statement, ⟨proof, first, responses, origin.1⟩, issuer, hi, origin.2⟩
 
+theorem retainConcreteAnnexEPH_proof {limbs coreCount L : Nat} {cfg : TransferConfig}
+    {request : RegisteredRequest limbs coreCount L} {nonce proof : ByteArray} {outer : EnvelopeReadback}
+    {retained : ConcreteRetainedEPH cfg request nonce outer}
+    (h : retainConcreteAnnexEPH cfg request nonce outer proof = some retained) :
+    retained.wire.proof = proof := by
+  unfold retainConcreteAnnexEPH at h
+  split at h
+  · cases h
+  · split at h
+    · cases h
+    · cases Option.some.inj h
+      rfl
+
+/-- Read the Annex verifier's serialized envelope, then retain the original
+    EPH proof using the concrete point readers. -/
+def retainConcreteAnnexEnvelope {limbs coreCount L : Nat} (cfg : TransferConfig)
+    (request : RegisteredRequest limbs coreCount L) (nonce : ByteArray)
+    (envelope : Octets) (proof : ByteArray) :
+    Option ((outer : EnvelopeReadback) × ConcreteRetainedEPH cfg request nonce outer) := do
+  let outer ← readEnvelope envelope
+  let retained ← retainConcreteAnnexEPH cfg request nonce outer proof
+  pure ⟨outer, retained⟩
+
+/-- The retained verifier inputs preserve the original accepted envelope and
+    proof byte sequences. The parsed envelope also determines all its frames. -/
+theorem retainConcreteAnnexEnvelope_original {limbs coreCount L : Nat} {cfg : TransferConfig}
+    {request : RegisteredRequest limbs coreCount L} {nonce proof : ByteArray} {envelope : Octets}
+    {retained : (outer : EnvelopeReadback) × ConcreteRetainedEPH cfg request nonce outer}
+    (h : retainConcreteAnnexEnvelope cfg request nonce envelope proof = some retained) :
+    readEnvelope envelope = some retained.1 ∧
+    octets (DeviceCanonicalCodecs.Stmt.decoded
+      (concreteBindingCodec (reps := cfg.reps) request nonce) retained.2.statement).env = envelope ∧
+    retained.2.wire.proof = proof := by
+  obtain ⟨outer, hOuter, hRest⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨result, hResult, hSome⟩ := Option.bind_eq_some_iff.mp hRest
+  cases Option.some.inj hSome
+  exact ⟨hOuter, result.canonicalEnvelope.trans (readEnvelope_reframe hOuter),
+    retainConcreteAnnexEPH_proof hResult⟩
+
 /-- Both BLS readings come from the same credential of the retained statement.
     Re-encoding the issuer point and ordered commitment vector recovers their
     exact original byte fields. -/
@@ -89,5 +130,64 @@ theorem ConcreteRetainedEPH.blsInputs_exact {limbs coreCount L : Nat} {cfg : Tra
   have hi : readBlsIssuerKey (bytes selected.credential.issuerPk) = some retained.issuer := by
     simpa [readCredentialIssuerKey, hf, hs] using retained.issuerRead
   exact ⟨parsed, selected, hp, hs, hi, (readBlsIssuerKey_checked hi).1, readBlsCore_encodePoints hc⟩
+
+/-- The wire ports with the concrete E1 and Tom-256 readers. -/
+abbrev ConcreteWirePorts {limbs coreCount L : Nat} (I : Issuer BLSScalar BlsG1 L)
+    (pg : PedGens BlsG1) (cfg : TransferConfig) (request : RegisteredRequest limbs coreCount L)
+    (nonce : ByteArray) (Out : Type) :=
+  WirePorts I pg cfg request nonce (readBlsG1 true) readTomCompressed Out
+
+/-- When the BBS port uses the produced statement, its actual commitment
+    projection re-encodes to the exact selected `D` bytes in the original
+    Annex envelope. The same credential supplies the checked issuer point. -/
+theorem WirePorts.verifierReadsConcreteEnvelope {limbs coreCount L : Nat} {Out : Type}
+    {I : Issuer BLSScalar BlsG1 L} {pg : PedGens BlsG1} {cfg : TransferConfig}
+    {request : RegisteredRequest limbs coreCount L} {nonce proof : ByteArray} {envelope : Octets}
+    (p : ConcreteWirePorts I pg cfg request nonce Out) (o : Out)
+    {retained : (outer : EnvelopeReadback) × ConcreteRetainedEPH cfg request nonce outer}
+    (h : retainConcreteAnnexEnvelope cfg request nonce envelope proof = some retained)
+    (hStatement : p.statement ((p.scalar 0).statement o) = retained.2.statement)
+    (hProof : (p.wire o).proof = retained.2.wire.proof) :
+    let v := p.retained.verifier
+    (p.wire o).proof = proof ∧
+    ∃ selected,
+      readSelectedCredential request.credentialIndex envelope = some selected ∧
+      readBlsIssuerKey (bytes selected.credential.issuerPk) = some retained.2.issuer ∧
+      encodeBlsG2Point retained.2.issuer.val = bytes selected.credential.issuerPk ∧
+      (v.core.commitments ((v.scalar 0).statement o)).flatMap
+        (fun point => octets (encodeBlsG1Point point.val)) = selected.credential.core.points := by
+  obtain ⟨_, hEnv, hOriginal⟩ := retainConcreteAnnexEnvelope_original h
+  obtain ⟨parsed, selected, hParse, hSelect, hKey, hKeyBytes, hD⟩ := retained.2.blsInputs_exact
+  have hEnvFields := (retainedStatement request nonce (readBlsG1 true) readTomCompressed
+    (readBindingTail readP256Compressed (readBlsG1 true) readTomCompressed) retained.2.statement).choose_spec
+  have hParsed : (retainedStatement request nonce (readBlsG1 true) readTomCompressed
+    (readBindingTail readP256Compressed (readBlsG1 true) readTomCompressed) retained.2.statement).choose = parsed :=
+    Option.some.inj (hEnvFields.1.symm.trans hParse)
+  have hMsg : DeviceCanonicalCodecs.Stmt.decoded
+      (concreteBindingCodec (reps := cfg.reps) request nonce) retained.2.statement = parsed.deviceMessage :=
+    hEnvFields.2.trans (congrArg ParsedMessage.deviceMessage hParsed)
+  have hFields : octets (DeviceCanonicalCodecs.Stmt.decoded
+      (concreteBindingCodec (reps := cfg.reps) request nonce) retained.2.statement).env = parsed.fields.env := by
+    rw [hMsg]
+    simp [ParsedMessage.deviceMessage, bytes, octets]
+  obtain ⟨portParsed, _, hPortParse, _, _, hCommitments⟩ := p.verifierReadsCredential o
+  change readParsedMessage request (readBlsG1 true) readTomCompressed
+    (p.statement ((p.scalar 0).statement o)).val = some portParsed at hPortParse
+  rw [hStatement, hParse] at hPortParse
+  cases Option.some.inj hPortParse
+  refine ⟨hProof.trans hOriginal, selected, ?_, hKey, hKeyBytes, ?_⟩
+  · rwa [← hEnv, hFields]
+  · rw [hCommitments, hD]
+
+/-- Specialize the scoped live credential bound to the concrete wire readers
+    and registered Tom-256 generators. BBS and scalar extraction still use
+    the hypotheses of the existing verifier ports. -/
+abbrev concreteScopedWireLiveCredentialAuthentication {limbs coreCount L : Nat}
+    {Out Nonce State : Type} [SampleableType Nonce] {profile : Profile} {cfg : TransferConfig}
+    {I : Issuer BLSScalar BlsG1 L} {pg : PedGens BlsG1} {request : RegisteredRequest limbs coreCount L}
+    (messageHash : ByteArray → P256Scalar) :=
+  scopedWireLiveCredentialAuthentication (profile := profile) (cfg := cfg) (I := I) (pg := pg)
+    (request := request) (Out := Out) (Nonce := Nonce) (State := State)
+    (g1 := readBlsG1 true) (tom := readTomCompressed) messageHash tomGT tomHT
 
 end DeviceBinding.AcceptedTranscript

@@ -102,9 +102,14 @@ output, `ConcreteRetainedEPH.blsInputs_exact` recovers the original selected
 issuer-key bytes and the complete ordered `D` bytes by re-encoding the
 points from that same credential frame. The pinned fixture also checks that
 this path keeps the original signing input and EPH proof and rejects an
-identity issuer key in the selected credential. Concrete BBS pairing
-verification and its link to scalar extraction enter through the verifier
-ports.
+identity issuer key in the selected credential. `retainConcreteAnnexEnvelope`
+reads the serialized verifier envelope and preserves its exact bytes and
+EPH proof. `WirePorts.verifierReadsConcreteEnvelope` ties those inputs to
+the actual commitment projection when the wire port uses the produced
+statement and proof. `concreteScopedWireLiveCredentialAuthentication`
+instantiates the live bound with both concrete point readers and the
+registered Tom-256 generators. Concrete BBS pairing verification and its
+link to scalar extraction enter through the verifier ports.
 
 The separate-oracle theorem addresses the root by a logical device key.
 Relating it to the wire input containing the inner message digest requires a

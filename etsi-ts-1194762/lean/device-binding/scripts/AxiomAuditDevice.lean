@@ -46,6 +46,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.InnerDigestLogical.logical_fixed
 #print axioms DeviceBinding.InnerDigestNative.forwardSigning
 #print axioms DeviceBinding.InnerDigestNative.forward_budget
+#print axioms DeviceBinding.InnerDigestNative.withVerifier_budget
+#print axioms DeviceBinding.InnerDigestNative.original_le_fixedLogical
 #print axioms DeviceBinding.Signing.DigestReplay.fixedProgram
 #print axioms DeviceBinding.Signing.DigestReplay.lazyReplay_fixed
 #print axioms DeviceBinding.Signing.DigestReplay.fixedStrongProgram

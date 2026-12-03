@@ -83,6 +83,27 @@ private theorem withSigner_budget (draw : BindingDigest → ProbComp (Option (Si
       exact (ite_eq_left ht : (if inner = true then 1 else 0) = 1).symm ▸ Nat.one_pos
     · exact isQueryBoundP_bind (m := 0) (privateDraw_bound _ inner) (fun _ _ => isQueryBoundP_pure _ _ 0)
 
+/-- Each physical signing request consumes one digest lookup in the same
+budget as the prover's explicit inner queries. -/
+theorem withSigner_innerBudget (draw : BindingDigest → ProbComp (Option (Signing.Signature F)))
+    (P : OracleComp (Spec Msg Tail F) Out) (start : Signing.PassLog F Msg) (q : Nat)
+    (h : IsQueryBoundP P (fun t => innerCall (F := F) t = true) q) :
+    IsQueryBoundP (withSigner draw P start) (· matches .inl (.inr _)) q := by
+  refine (isQueryBoundP_congr_pred (p' := fun t => targetCall true t = true) ?_).2
+    (withSigner_budget draw P start true q h)
+  rintro ((n | msg) | key) <;> simp [targetCall]
+
+/-- The signer never contributes another outer binding lookup. -/
+theorem withSigner_bindingBudget (draw : BindingDigest → ProbComp (Option (Signing.Signature F)))
+    (P : OracleComp (Spec Msg Tail F) Out) (start : Signing.PassLog F Msg) (q : Nat)
+    (h : IsQueryBoundP P (· matches .inl (.inr _)) q) :
+    IsQueryBoundP (withSigner draw P start) (· matches .inr _) q := by
+  refine (isQueryBoundP_congr_pred (p' := fun t => targetCall false t = true) ?_).2
+    (withSigner_budget draw P start false q ?_)
+  · rintro ((n | msg) | key) <;> simp [targetCall]
+  · refine (isQueryBoundP_congr_pred (p' := fun t => t matches .inl (.inr _)) ?_).2 h
+    rintro (((n | msg) | key) | msg) <;> simp [sourceCall, targetCall]
+
 /-- Separate caps for explicit digest requests and physical signing requests
 sum to the digest cap used by the bridge. -/
 theorem innerCall_budget (P : OracleComp (Spec Msg Tail F) Out) (qHash qSign : Nat)
@@ -168,15 +189,7 @@ theorem liveBridge [Fintype Tail]
     letI : MeasurableSpace ((Out × Signing.PassLog F Msg) × BindingDigest × BindingDigest) := ⊤
     measureETVDist (original draw P start message tail) (perMessage draw P start message tail) ≤
       (((qMsg + 1) * (qMsg + 1 + (qBinding + 1)) : Nat) : ℝ≥0∞) / Fintype.card BindingDigest := by
-  refine deviceInnerDigestBridge (message ∘ Prod.fst) (tail ∘ Prod.fst) (withSigner draw P start)
-    qMsg qBinding ?_ ?_
-  · refine (isQueryBoundP_congr_pred (p' := fun t => targetCall true t = true) ?_).2
-      (withSigner_budget draw P start true qMsg hm)
-    rintro ((n | msg) | key) <;> simp [targetCall]
-  · refine (isQueryBoundP_congr_pred (p' := fun t => targetCall false t = true) ?_).2
-      (withSigner_budget draw P start false qBinding ?_)
-    · rintro ((n | msg) | key) <;> simp [targetCall]
-    · refine (isQueryBoundP_congr_pred (p' := fun t => t matches .inl (.inr _)) ?_).2 hb
-      rintro (((n | msg) | key) | msg) <;> simp [sourceCall, targetCall]
+  exact deviceInnerDigestBridge (message ∘ Prod.fst) (tail ∘ Prod.fst) (withSigner draw P start)
+    qMsg qBinding (withSigner_innerBudget draw P start qMsg hm) (withSigner_bindingBudget draw P start qBinding hb)
 
 end DeviceBinding.InnerDigestSigning

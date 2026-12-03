@@ -199,6 +199,109 @@ noncomputable def sim (C : Context G1 Tom cfg) : ProbComp (View G1 Tom C.stmt.co
   let reply ← cappedDeviceSignature (saltedSignatureAttempt idealDeviceSignaturePointAttempt (C.message T) C.digest) C.cap
   simOnSignature C T reply
 
+/-- The selected message, with the original ordered EV-3 commitments. -/
+abbrev statementAt (C : Context G1 Tom cfg) (T : Fin C.stmt.commitments.length → Tom)
+    (salt : DeviceSignatureSalt) : PublicStatement G1 :=
+  { C.stmt with message := C.message T salt }
+
+/-- Readback of one successful public view into the exact parsed verifier.
+The last entered transfer set is the one whose responses are released. -/
+structure AcceptedView (C : Context G1 Tom cfg) (T : Fin C.stmt.commitments.length → Tom)
+    (salt : DeviceSignatureSalt) (K : P256Point) (tr : TransferSelectionView G1 Tom)
+    (transfers : List TransferPayload) (body : BodyView Tom) (c : Words C) where
+  first : DeviceAnnouncements G1 Tom C.stmt.commitments.length cfg.reps
+  response : DeviceResponses C.stmt.commitments.length cfg.reps
+  noncePoint : first.noncePoint = K
+  tom : first.tom = T
+  transferFirst : tr.entered.getLast? = some (List.ofFn fun e : Fin (C.stmt.commitments.length * cfg.reps) =>
+    let (j, i) := finProdFinEquiv.symm e
+    (first.transferG1 j i, first.transferTom j i))
+  transferResponse : transfers = List.ofFn fun e : Fin (C.stmt.commitments.length * cfg.reps) =>
+    let (j, i) := finProdFinEquiv.symm e
+    response.transfer j i
+  onCurve : first.onCurve = body.onCurve
+  linked : first.linkedPoint = body.linked
+  link : first.link = body.link
+  rounds : List.ofFn first.sm = body.rounds
+  responses : body.responses = some (response.onCurve, response.link, List.ofFn response.sm)
+  verifies : ParsedDeviceVerify p256_order_annihilates (deviceSignatureRepresentative ∘ C.digest)
+    C.Y0 C.Y1 C.GT C.HT cfg (statementAt C T salt) first c response
+
+/-- Every local simulator success has an accepted mode-1 proof at the
+selected tape index, using exactly the announcements and responses in the
+successful public view. -/
+theorem sim_success_verifies (C : Context G1 Tom cfg) (hGT : C.GT ≠ 0)
+    (hBits : cfg.bx = C.stmt.limbBits) (hAllowed : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
+    (hCfg : cfg.Valid) (hCount : C.stmt.commitments.length = 2 * ((256 + cfg.bx - 1) / cfg.bx))
+    {T : Fin C.stmt.commitments.length → Tom} {salt : DeviceSignatureSalt} {K : P256Point}
+    {tr : TransferSelectionView G1 Tom} {body : BodyView Tom} {transfers : List TransferPayload}
+    (ho : (T, some (salt, K, tr, body)) ∈ support (sim C)) (hs : tr.selected = some transfers) :
+    ∃ c, 0 < tr.entered.length ∧ (List.ofFn (C.tape T salt K))[tr.entered.length - 1]? = some c ∧
+      Nonempty (AcceptedView C T salt K tr transfers body c) := by
+  unfold sim at ho
+  simp only [mem_support_bind_iff] at ho
+  obtain ⟨rho, _, signature, hsignature, ho⟩ := ho
+  cases signature with
+  | none => simp [simOnSignature] at ho
+  | some sig =>
+    obtain ⟨nh, K'⟩ := sig
+    simp only [simOnSignature, mem_support_bind_iff, support_map, Set.mem_image] at ho
+    obtain ⟨tr', htr, body', hbody, hView⟩ := ho
+    cases hView
+    let T := fun j => rho j • C.HT
+    let tape := List.ofFn (C.tape T salt K)
+    obtain ⟨hK, hh, hx⟩ := cappedIdealDeviceSignaturePoint_supported (C.message T) C.digest C.cap hsignature
+    let entry (e : Fin (C.stmt.commitments.length * cfg.reps)) (c : Fin cfg.challengeBound) :=
+      let j := (finProdFinEquiv.symm e).1
+      transferObservedSim cfg C.Y0 C.Y1 C.GT C.HT (C.stmt.commitments.get j) (T j) c.val
+    obtain ⟨c, first, response, hpos, hc, hlast, hresponse, hentries⟩ :=
+      transferSetSelect_success entry (sharedBitTransferTape tape) htr hs
+    let flat (w : Words C) (e : Fin (C.stmt.commitments.length * cfg.reps)) : Fin cfg.challengeBound :=
+      let (j, i) := finProdFinEquiv.symm e
+      w.transfer j i
+    change (tape.map flat)[tr.entered.length - 1]? = some c at hc
+    rw [List.getElem?_map] at hc
+    cases ht : tape[tr.entered.length - 1]? with
+    | none => simp [ht] at hc
+    | some chosen =>
+      have hc' : flat chosen = c := by simpa [ht] using hc
+      subst c
+      refine ⟨chosen, hpos, rfl, ?_⟩
+      have hChosen : selectedWords C tape tr = chosen := by simp [selectedWords, hs, ht]
+      change body ∈ support (simBody C T (deviceSignatureRepresentative (C.digest (C.message T salt))) K
+        (selectedWords C tape tr) tr.selected.isSome) at hbody
+      rw [hChosen, hs] at hbody
+      simp only [simBody, mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at hbody
+      obtain ⟨oc, hoc, link, hlink, rfl⟩ := hbody
+      let Kentry (j : Fin C.stmt.commitments.length) (i : Fin cfg.reps) := first (finProdFinEquiv (j, i))
+      let rEntry (j : Fin C.stmt.commitments.length) (i : Fin cfg.reps) := response (finProdFinEquiv (j, i))
+      have hEntry (j : Fin C.stmt.commitments.length) (i : Fin cfg.reps) :
+          (Kentry j i, some (rEntry j i)) ∈ support (transferObservedSim cfg C.Y0 C.Y1 C.GT C.HT
+            (C.stmt.commitments.get j) (T j) (chosen.transfer j i).val) := by
+        simpa only [Kentry, rEntry, entry, flat, Equiv.symm_apply_apply] using hentries (finProdFinEquiv (j, i))
+      obtain ⟨a, r, hN, hT, hCW, hOC, hOCr, hL, hLr, hSM, hTr, hV⟩ :=
+        sharedBitSimulatedBody_verifies (deviceSignatureRepresentative ∘ C.digest) C.Y0 C.Y1 C.GT C.HT
+          (statementAt C T salt) chosen T K Kentry rEntry oc link hBits hAllowed hCfg hCount hK hGT hh hx hEntry hoc hlink
+      have hSMa := congrArg (List.map Prod.fst) hSM
+      have hSMr := congrArg (List.map Prod.snd) hSM
+      simp only [List.map_ofFn] at hSMa hSMr
+      change List.ofFn r.sm = link.rounds.map Prod.snd at hSMr
+      refine ⟨⟨a, r, hN, hT, ?_, ?_, hOC, hCW, hL, hSMa, ?_, hV⟩⟩
+      · rw [hlast]
+        apply congrArg some
+        apply congrArg List.ofFn
+        funext e
+        have he := (hTr (finProdFinEquiv.symm e).1 (finProdFinEquiv.symm e).2).1
+        simpa only [Kentry, Prod.eta, Equiv.apply_symm_apply] using he.symm
+      · rw [hresponse]
+        apply congrArg List.ofFn
+        funext e
+        have he := (hTr (finProdFinEquiv.symm e).1 (finProdFinEquiv.symm e).2).2
+        simpa only [rEntry, Prod.eta, Equiv.apply_symm_apply] using he.symm
+      · change some (oc.2, link.link.2, link.rounds.map Prod.snd) = _
+        rw [hOCr, hLr]
+        exact congrArg (fun rs => some (oc.2, link.link.2, rs)) hSMr.symm
+
 /-- The issued limbs are the coordinates of the signing key, and the public
 commitments and generators give the usual profile openings. -/
 structure Admitted (C : Context G1 Tom cfg) (w : Witness C) : Prop where

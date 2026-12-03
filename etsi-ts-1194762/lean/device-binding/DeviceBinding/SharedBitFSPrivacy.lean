@@ -454,6 +454,78 @@ noncomputable def sim (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Enco
   let raw ← RootProgramming.tape (Answer := Raw C) C.sets
   programView C enc cache raw <$> SharedBitLocalPrivacy.sim (withTape C hb raw)
 
+/-- Rebuild the address of a typed proof, with transfers and rounds in the
+same order as the prover's root call. -/
+def proofAddress (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (salt : DeviceSignatureSalt)
+    (first : DeviceAnnouncements G1 Tom C.stmt.commitments.length cfg.reps) : Address :=
+  enc.address (mkFrame C first.tom salt first.noncePoint (List.ofFn fun e : Fin (C.stmt.commitments.length * cfg.reps) =>
+    let (j, i) := finProdFinEquiv.symm e
+    (first.transferG1 j i, first.transferTom j i)) first.onCurve first.linkedPoint first.link (List.ofFn first.sm))
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+private theorem install_last {A B : Type} [DecidableEq A] (cache : Socket.Cache A B)
+    (xs : List (A × B)) {key : A} {reply : B} (h : xs.getLast? = some (key, reply)) :
+    RootProgramming.install cache xs key = some reply := by
+  induction xs using List.reverseRecOn with
+  | nil => simp at h
+  | append_singleton ys a _ =>
+    have he : a = (key, reply) := by simpa using h
+    subst a
+    simp [RootProgramming.install, List.foldl_append]
+
+private theorem zip_last {A B : Type} (xs : List A) (ys : List B)
+    {a : A} {b : B} (hx : xs.getLast? = some a) (hy : ys[xs.length - 1]? = some b) :
+    (xs.zip ys).getLast? = some (a, b) := by
+  rw [List.getLast?_eq_getElem?, List.getElem?_eq_some_iff] at hx
+  rw [List.getElem?_eq_some_iff] at hy
+  obtain ⟨hl, he⟩ := hx
+  obtain ⟨hr, hf⟩ := hy
+  have hlen : xs.length ≤ ys.length := by omega
+  rw [List.getLast?_eq_getElem?, List.length_zip, Nat.min_eq_left hlen, List.getElem?_eq_some_iff]
+  refine ⟨by simpa only [List.length_zip, Nat.min_eq_left hlen] using hl, ?_⟩
+  rw [List.getElem_zip, he, hf]
+
+/-- The selected native simulator output satisfies the exact parsed verifier.
+The verifier's lookup at the successful proof address reads the very same
+raw answer and projects its shared-bit challenge words. -/
+theorem sim_success_verifies (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (cache : Cache C Address) (hGT : C.GT ≠ 0)
+    (hBits : cfg.bx = C.stmt.limbBits) (hAllowed : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
+    (hCfg : cfg.Valid) (hCount : C.stmt.commitments.length = 2 * ((256 + cfg.bx - 1) / cfg.bx))
+    {out : Output G1 Tom Address cfg C.stmt.commitments.length} (ho : out ∈ support (sim C hb enc cache))
+    {T : Tm C} {salt : DeviceSignatureSalt} {K : P256Point} {tr : TransferSelectionView G1 Tom} {body : BodyView Tom}
+    {transfers : List TransferPayload} (hview : out.view = (T, some (salt, K, tr, body)))
+    (hselected : tr.selected = some transfers) :
+    ∃ (reply : Raw C) (ok : AcceptedView C T salt K tr transfers body (words C hb reply)),
+      out.entered.getLast? = some (proofAddress C enc salt ok.first, reply) ∧
+      out.cache (proofAddress C enc salt ok.first) = some reply := by
+  unfold sim at ho
+  simp only [mem_support_bind_iff, support_map, Set.mem_image] at ho
+  obtain ⟨raw, hraw, v, hv, rfl⟩ := ho
+  change v = (T, some (salt, K, tr, body)) at hview
+  subst v
+  obtain ⟨c, _, hc, ⟨ok⟩⟩ := SharedBitLocalPrivacy.sim_success_verifies (withTape C hb raw)
+    hGT hBits hAllowed hCfg hCount hv hselected
+  have hw := withTape_words C hb raw (tape_length C.sets hraw) T salt K
+  rw [hw, List.getElem?_map] at hc
+  cases hcell : raw[tr.entered.length - 1]? with
+  | none => simp [hcell] at hc
+  | some reply =>
+    have he : words C hb reply = c := by simpa [hcell] using hc
+    subst c
+    let key := proofAddress C enc salt ok.first
+    let publicView : SharedBitLocalPrivacy.View G1 Tom C.stmt.commitments.length := (T, some (salt, K, tr, body))
+    have hk : (enteredAddresses C enc publicView).getLast? = some key := by
+      change (tr.entered.map _).getLast? = some key
+      rw [List.getLast?_map, ok.transferFirst]
+      simp only [Option.map_some, key, proofAddress, ok.tom, ok.noncePoint, ok.onCurve, ok.linked, ok.link, ok.rounds]
+    have hlen : (enteredAddresses C enc publicView).length = tr.entered.length := List.length_map _
+    have hz := zip_last (enteredAddresses C enc publicView) raw hk (by rw [hlen]; exact hcell)
+    let accepted : AcceptedView C T salt K tr transfers body (words C hb reply) :=
+      ⟨ok.first, ok.response, ok.noncePoint, ok.tom, ok.transferFirst, ok.transferResponse, ok.onCurve,
+        ok.linked, ok.link, ok.rounds, ok.responses, ok.verifies⟩
+    exact ⟨reply, accepted, hz, install_last cache _ hz⟩
+
 /-- Complete one-entry native shared-bit privacy. The joint output includes
 success and failure, all entered lookup pairs and the final raw cache.
 The ordinary local simulation loss and the native programming collision

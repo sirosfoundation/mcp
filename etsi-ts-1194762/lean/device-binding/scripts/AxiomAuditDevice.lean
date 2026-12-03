@@ -126,3 +126,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedBitFSPrivacy.real_programmedTape_tv
 #print axioms DeviceBinding.SharedBitFSPrivacy.real_sim_tv
 #print axioms DeviceBinding.SharedBitFSPrivacy.real_sim_observer_tv
+#print axioms DeviceBinding.cappedIdealDeviceSignaturePoint_supported
+#print axioms DeviceBinding.transferSetSelect_success
+#print axioms DeviceBinding.SharedBitLocalPrivacy.sim_success_verifies
+#print axioms DeviceBinding.SharedBitFSPrivacy.sim_success_verifies

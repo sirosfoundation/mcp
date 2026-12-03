@@ -225,6 +225,34 @@ theorem cappedDeviceSignaturePoint_supported {d : P256Scalar} (hd : d ≠ 0)
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj he)
     exact deviceSignaturePointAttempt_supported hd hr
 
+/-- Every successful public simulated signature supplies the exact public
+nonce-point and representative checks at its selected salt. -/
+theorem cappedIdealDeviceSignaturePoint_supported
+    (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest) (n : Nat)
+    {salt : DeviceSignatureSalt} {K : P256Point}
+    (ho : some (salt, K) ∈ support
+      (cappedDeviceSignature (saltedSignatureAttempt idealDeviceSignaturePointAttempt message digest) n)) :
+    let h := deviceSignatureRepresentative (digest (message salt))
+    K ≠ 0 ∧ h ≠ 0 ∧ p256XModOrder K ≠ 0 := by
+  have h := cappedSuccess_supported ho
+  rw [saltedSignatureAttempt, mem_support_bind_iff] at h
+  obtain ⟨nh, _, h⟩ := h
+  rw [support_map] at h
+  obtain ⟨r, hr, he⟩ := h
+  cases r with
+  | none => cases he
+  | some P =>
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj he)
+    unfold idealDeviceSignaturePointAttempt at hr
+    split at hr
+    · simp at hr
+    · rename_i hNonzero
+      rw [support_map] at hr
+      obtain ⟨Q, hQ, hPQ⟩ := hr
+      obtain rfl := Option.some.inj hPQ
+      obtain ⟨hn, hx⟩ := idealNoncePoint_supported hQ
+      exact ⟨hn, hNonzero, hx⟩
+
 private theorem cappedDeviceSignature_map {A B : Type} (f : A → B) (attempt : ProbComp (Option A)) (n : Nat) :
     Option.map f <$> cappedDeviceSignature attempt n = cappedDeviceSignature (Option.map f <$> attempt) n := by
   induction n with

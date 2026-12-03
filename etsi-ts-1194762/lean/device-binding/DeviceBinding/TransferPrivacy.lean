@@ -331,6 +331,107 @@ theorem transferObservedSim_verify {cfg : TransferConfig} {Y0 Y1 : G1} {GT HT : 
     exact ⟨hlow, z.isLt, hc, (sub_add_cancel ..).symm, (sub_add_cancel ..).symm⟩
   · cases he
 
+private theorem mapM_entries_supported {A B : Type} (f : A → ProbComp B) (xs : List A) {ys : List B}
+    (hy : ys ∈ support (xs.mapM f)) :
+    ∃ hlen : ys.length = xs.length,
+      ∀ i (hi : i < xs.length), ys[i]'(hlen.symm ▸ hi) ∈ support (f xs[i]) := by
+  induction xs generalizing ys with
+  | nil =>
+    simp [List.mapM_nil] at hy
+    subst ys
+    exact ⟨rfl, fun _ hi => (Nat.not_lt_zero _ hi).elim⟩
+  | cons a xs ih =>
+    simp only [List.mapM_cons, mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at hy
+    obtain ⟨b, hb, rest, hr, rfl⟩ := hy
+    obtain ⟨hlen, entries⟩ := ih hr
+    refine ⟨congrArg (· + 1) hlen, fun i hi => ?_⟩
+    cases i with
+    | zero => exact hb
+    | succ i => exact entries i (Nat.lt_of_succ_lt_succ hi)
+
+private theorem option_success_entries {A B : Type} {xs : List (A × Option B)} {out : List B}
+    (h : xs.mapM Prod.snd = some out) :
+    ∃ hlen : out.length = xs.length, ∀ i (hi : i < xs.length),
+      (xs[i].1, some (out[i]'(hlen.symm ▸ hi))) = xs[i] := by
+  induction xs generalizing out with
+  | nil =>
+    cases h
+    exact ⟨rfl, fun _ hi => (Nat.not_lt_zero _ hi).elim⟩
+  | cons x xs ih =>
+    cases hs : x.2 with
+    | none => simp [List.mapM_cons, hs] at h
+    | some b =>
+      cases ht : xs.mapM Prod.snd with
+      | none => simp [List.mapM_cons, hs, ht] at h
+      | some rest =>
+        simp [List.mapM_cons, hs, ht] at h
+        subst out
+        obtain ⟨hlen, entries⟩ := ih ht
+        refine ⟨congrArg (· + 1) hlen, fun i hi => ?_⟩
+        cases i with
+        | zero => exact Prod.ext rfl hs.symm
+        | succ i => exact entries i (Nat.lt_of_succ_lt_succ hi)
+
+/-- The selected transfer responses and the last entered first messages
+come from the corresponding row of the challenge tape, in verifier order. -/
+theorem transferSetSelect_success {G1 Tom : Type} {entries bound : Nat}
+    (entry : Fin entries → Fin bound → ProbComp (ObservedTransferEntry G1 Tom))
+    (challenges : List (Fin entries → Fin bound)) {tr : TransferSelectionView G1 Tom}
+    (h : tr ∈ support (transferSetSelect entry challenges)) {responses : List TransferPayload}
+    (hr : tr.selected = some responses) :
+    ∃ (c : Fin entries → Fin bound) (first : Fin entries → G1 × Tom) (response : Fin entries → TransferPayload),
+      0 < tr.entered.length ∧ challenges[tr.entered.length - 1]? = some c ∧
+      tr.entered.getLast? = some (List.ofFn first) ∧ responses = List.ofFn response ∧
+      ∀ j, (first j, some (response j)) ∈ support (entry j (c j)) := by
+  induction challenges generalizing tr with
+  | nil =>
+    simp [transferSetSelect] at h
+    subst tr
+    cases hr
+  | cons c tail ih =>
+    simp only [transferSetSelect, mem_support_bind_iff] at h
+    obtain ⟨obs, hobs, htr⟩ := h
+    cases hs : obs.mapM Prod.snd with
+    | none =>
+      simp only [hs, mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at htr
+      obtain ⟨tr', ht, rfl⟩ := htr
+      obtain ⟨c', first, response, hpos, hc, hlast, hresponse, hentries⟩ := ih ht hr
+      refine ⟨c', first, response, by simp, ?_, ?_, hresponse, hentries⟩
+      · change (c :: tail)[tr'.entered.length + 1 - 1]? = some c'
+        rw [Nat.add_sub_cancel, ← Nat.sub_add_cancel hpos, List.getElem?_cons_succ]
+        exact hc
+      · have hn : tr'.entered ≠ [] := List.ne_nil_of_length_pos hpos
+        cases ht' : tr'.entered with
+        | nil => exact (hn ht').elim
+        | cons a as => simpa [ht'] using hlast
+    | some responses' =>
+      simp only [hs, support_pure, Set.mem_singleton_iff] at htr
+      subst tr
+      have he := Option.some.inj hr
+      subst responses'
+      obtain ⟨hlen, hobsEach⟩ := mapM_entries_supported (fun j => entry j (c j)) (List.finRange entries) hobs
+      rw [List.length_finRange] at hlen
+      obtain ⟨hresponse, hreplyEach⟩ := option_success_entries hs
+      let first (j : Fin entries) := (obs[j.val]'(hlen.symm ▸ j.isLt)).1
+      let response (j : Fin entries) := responses[j.val]'((hresponse.trans hlen).symm ▸ j.isLt)
+      refine ⟨c, first, response, by simp, rfl, ?_, ?_, ?_⟩
+      · change some (obs.map Prod.fst) = some (List.ofFn first)
+        apply congrArg some
+        apply List.ext_get (by simp [hlen])
+        intro i hi hj
+        change (obs.map Prod.fst)[i] = (List.ofFn first)[i]
+        simp [first]
+      · apply List.ext_get (by simp [hresponse, hlen])
+        intro i hi hj
+        rw [List.get_ofFn]
+        rfl
+      · intro j
+        have ho := hobsEach j.val ((List.length_finRange (n := entries)).symm ▸ j.isLt)
+        have hp := hreplyEach j.val (hlen.symm ▸ j.isLt)
+        change (first j, some (response j)) = obs[j.val]'(hlen.symm ▸ j.isLt) at hp
+        rw [hp]
+        simpa using ho
+
 /-- `draft00-shared-bit` numbers entries row-major by limb and repetition. -/
 def sharedBitTransferTape {limbs : Nat} {cfg : TransferConfig}
     (challenges : List (ChallengeWords .sharedBit limbs cfg.reps cfg.bc)) :

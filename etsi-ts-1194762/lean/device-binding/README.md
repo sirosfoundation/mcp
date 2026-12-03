@@ -173,8 +173,11 @@ For `q` prior addresses and `a` prepared transfer sets, the bound is
 read back `K` and the first Tom transfer announcement. The result also
 applies to a probabilistic continuation with access to that output. It
 uses the bounded raw-signature policy stated above and ideal native raw
-tuples. Wire encoding and shared-primitive correspondence require their
-own composition.
+tuples. [`SharedBitFSPrivacy.sim_success_verifies`](DeviceBinding/SharedBitFSPrivacy.lean)
+shows that a simulator success supplies the exact mode-1 proof at its own
+programmed address. The last root query contains the selected raw reply,
+and the verifier reads this same reply from the final cache. Wire encoding
+and shared-primitive correspondence require their own composition.
 
 ## Reproduce the Lean audit
 

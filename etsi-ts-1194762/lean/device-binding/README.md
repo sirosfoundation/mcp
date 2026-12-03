@@ -76,10 +76,16 @@ variation at most `8/(n − 5)` from the public sampler with the same
 zero-representative retry. A successful real output supplies the mode-1
 verifier's finite-point, nonzero-representative and nonzero reduced x checks.
 The result covers the signature stage shared by the two challenge profiles.
-The remaining privacy argument needs the salted retry composition, public
-commitments, sub-proof bodies, transfer selection and oracle-state composition.
+[`cappedDeviceSignaturePoint_tv`](DeviceBinding/SignatureSaltPrivacy.lean)
+includes the public 32-octet salt `nh`, its big-endian digest reduced modulo
+`n`, and retry exhaustion after a cap of `N` attempts. For every fixed
+public message construction and digest function, the distance is at most
+`8N/(n − 5)`. The ideal cap exhaustion probability is `α^N`, where `α`
+is the fraction of salts giving representative zero for that fixed digest
+function. The real cap exhaustion probability is at most `α^N + 8N/(n − 5)`.
 The signing policy here uses raw randomized ECDSA without representative
-normalization.
+normalization. A complete privacy argument requires public commitments,
+sub-proof bodies, transfer selection and oracle-state composition.
 
 ## Reproduce the Lean audit
 

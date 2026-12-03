@@ -82,3 +82,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.signedNoncePoint_tv
 #print axioms DeviceBinding.deviceSignaturePointAttempt_tv
 #print axioms DeviceBinding.deviceSignaturePointAttempt_supported
+#print axioms DeviceBinding.cappedDeviceSignaturePoint_tv
+#print axioms DeviceBinding.cappedIdealDeviceSignaturePoint_abort
+#print axioms DeviceBinding.cappedDeviceSignaturePoint_abort_le

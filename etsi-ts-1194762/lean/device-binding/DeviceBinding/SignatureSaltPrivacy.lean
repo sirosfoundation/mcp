@@ -1,0 +1,155 @@
+-- Copyright (c) 2026 The SIROS Foundation
+-- SPDX-License-Identifier: Apache-2.0
+import DeviceBinding.NoncePointPrivacy
+import DeviceBinding.ChallengeBound
+
+/-! # Public salted signing with bounded retries
+
+Condition on the already prepared public statement and the digest function.
+Every attempt draws a fresh independent 32-octet `nh` and uses SHA-256's
+big-endian 256-bit result reduced modulo the P-256 order. The distribution
+retains the successful `nh` alongside `K`, or the final cap exhaustion.
+The digest function can be arbitrary and the two experiments share it.
+-/
+
+namespace DeviceBinding
+
+open OracleComp OracleSpec ENNReal MeasureTheory
+
+set_option exponentiation.threshold 1024
+
+/-- The 32-octet salt interpreted as a fixed-width, big-endian word. -/
+abbrev DeviceSignatureSalt := Fin (2 ^ 256)
+
+/-- `OS2IP(SHA256(msg)) mod n` at the decoder's SHA-256 word boundary. -/
+def deviceSignatureRepresentative (digest : BindingDigest) : P256Scalar := (digest.val : P256Scalar)
+
+@[simp] theorem deviceSignatureRepresentative_val (digest : BindingDigest) :
+    (deviceSignatureRepresentative digest).val = digest.val % p256Order := ZMod.val_natCast _ _
+
+/-- Public output of a `DeviceSignature` attempt. The caller builds the tagged
+message from the fixed public statement, public verifier nonce and sampled salt. -/
+noncomputable def saltedSignatureAttempt
+    (attempt : P256Scalar → ProbComp (Option P256Point))
+    (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest) :
+    ProbComp (Option (DeviceSignatureSalt × P256Point)) := do
+  let salt ← $ᵗ DeviceSignatureSalt
+  Option.map (salt, ·) <$> attempt (deviceSignatureRepresentative (digest (message salt)))
+
+/-- Fresh attempts continue only when the previous attempt returned `none`.
+The cap counts all attempts, including the first one. -/
+noncomputable def cappedDeviceSignature
+    (attempt : ProbComp (Option (DeviceSignatureSalt × P256Point))) :
+    Nat → ProbComp (Option (DeviceSignatureSalt × P256Point))
+  | 0 => pure none
+  | n + 1 => do
+    match ← attempt with
+    | none => cappedDeviceSignature attempt n
+    | some output => pure (some output)
+
+private theorem saltedSignatureAttempt_tv {d : P256Scalar} (hd : d ≠ 0)
+    (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest) :
+    letI : MeasurableSpace (Option (DeviceSignatureSalt × P256Point)) := ⊤
+    measureETVDist (saltedSignatureAttempt (deviceSignaturePointAttempt d) message digest)
+      (saltedSignatureAttempt idealDeviceSignaturePointAttempt message digest) ≤
+      8 / ((p256Order - 5 : Nat) : ℝ≥0∞) := by
+  let : MeasurableSpace DeviceSignatureSalt := ⊤
+  let : MeasurableSpace (Option P256Point) := ⊤
+  let : MeasurableSpace (Option (DeviceSignatureSalt × P256Point)) := ⊤
+  unfold saltedSignatureAttempt
+  refine (measureETVDist_bind_bind_le_lintegral _ _ _ Measurable.of_discrete Measurable.of_discrete
+    (fun _ => 8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) (ae_of_all _ fun salt => ?_)).trans ?_
+  · let h := deviceSignatureRepresentative (digest (message salt))
+    let tag := Option.map ((salt, ·) : P256Point → DeviceSignatureSalt × P256Point)
+    change measureETVDist (tag <$> deviceSignaturePointAttempt d h)
+      (tag <$> idealDeviceSignaturePointAttempt h) ≤ _
+    exact (measureETVDist_map_le (deviceSignaturePointAttempt d h)
+      (idealDeviceSignaturePointAttempt h) tag Measurable.of_discrete).trans (deviceSignaturePointAttempt_tv hd h)
+  · rw [lintegral_const]
+    exact mul_le_of_le_one_right' (evalDist_apply_univ_le_one _)
+
+/-- Changing the per-attempt distribution by at most `δ` changes the output
+or cap exhaustion after `n` attempts by at most `n * δ`. -/
+private theorem cappedDeviceSignature_tv {real ideal : ProbComp (Option (DeviceSignatureSalt × P256Point))}
+    {δ : ℝ≥0∞} (h : letI : MeasurableSpace (Option (DeviceSignatureSalt × P256Point)) := ⊤
+      measureETVDist real ideal ≤ δ) (n : Nat) :
+    letI : MeasurableSpace (Option (DeviceSignatureSalt × P256Point)) := ⊤
+    measureETVDist (cappedDeviceSignature real n) (cappedDeviceSignature ideal n) ≤ n * δ := by
+  let : MeasurableSpace (Option (DeviceSignatureSalt × P256Point)) := ⊤
+  induction n with
+  | zero => simp [cappedDeviceSignature, measureETVDist_self]
+  | succ n ih =>
+    unfold cappedDeviceSignature
+    refine (measureETVDist_bind_bind_le_add_lintegral _ _ _ _ Measurable.of_discrete Measurable.of_discrete
+      (fun _ => (n : ℝ≥0∞) * δ) (ae_of_all _ fun x => ?_)).trans ?_
+    · cases x
+      · exact ih
+      · rw [measureETVDist_self]
+        exact zero_le
+    · calc
+        _ ≤ δ + (n : ℝ≥0∞) * δ := by
+          rw [lintegral_const]
+          exact add_le_add h (mul_le_of_le_one_right' (evalDist_apply_univ_le_one _))
+        _ = _ := by push_cast; ring
+
+/-- The public `(nh, K)` and final-abort distribution of the honest raw signer
+is close to the key-independent simulator with the same digest and cap.
+This holds for any fixed hash function and tagged-message construction. -/
+theorem cappedDeviceSignaturePoint_tv {d : P256Scalar} (hd : d ≠ 0)
+    (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest) (n : Nat) :
+    letI : MeasurableSpace (Option (DeviceSignatureSalt × P256Point)) := ⊤
+    measureETVDist (cappedDeviceSignature (saltedSignatureAttempt (deviceSignaturePointAttempt d) message digest) n)
+      (cappedDeviceSignature (saltedSignatureAttempt idealDeviceSignaturePointAttempt message digest) n) ≤
+      n * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) :=
+  cappedDeviceSignature_tv (saltedSignatureAttempt_tv hd message digest) n
+
+/-- Fraction of the 32-octet salts whose actual representative is zero for
+this fixed tagged message construction and digest function. -/
+noncomputable def zeroRepresentativeMass (message : DeviceSignatureSalt → ByteArray)
+    (digest : ByteArray → BindingDigest) : ℝ≥0∞ :=
+  Pr{let salt ← $ᵗ DeviceSignatureSalt}[deviceSignatureRepresentative (digest (message salt)) = 0]
+
+private theorem idealSaltedSignatureAttempt_abort (message : DeviceSignatureSalt → ByteArray)
+    (digest : ByteArray → BindingDigest) :
+    Pr{let x ← saltedSignatureAttempt idealDeviceSignaturePointAttempt message digest}[x = none] =
+      zeroRepresentativeMass message digest := by
+  unfold saltedSignatureAttempt zeroRepresentativeMass
+  rw [prEvent_bind_eq_tsum]
+  conv_rhs => rw [← bind_pure ($ᵗ DeviceSignatureSalt), prEvent_bind_eq_tsum]
+  refine tsum_congr fun salt => ?_
+  congr 1
+  by_cases h : deviceSignatureRepresentative (digest (message salt)) = 0
+  · simp [idealDeviceSignaturePointAttempt, h]
+  · simp [idealDeviceSignaturePointAttempt, h]
+
+/-- The ideal abort probability is the chance that all sampled salts had zero
+representatives. The mass is measured under the fixed digest function. -/
+theorem cappedIdealDeviceSignaturePoint_abort (message : DeviceSignatureSalt → ByteArray)
+    (digest : ByteArray → BindingDigest) (n : Nat) :
+    Pr{let x ← cappedDeviceSignature (saltedSignatureAttempt idealDeviceSignaturePointAttempt message digest) n}[x = none] = zeroRepresentativeMass message digest ^ n := by
+  let attempt := saltedSignatureAttempt idealDeviceSignaturePointAttempt message digest
+  change Pr{let x ← cappedDeviceSignature attempt n}[x = none] = _
+  induction n with
+  | zero => simp [cappedDeviceSignature]
+  | succ n ih =>
+    unfold cappedDeviceSignature
+    rw [prEvent_bind_eq_mul_of_unique (x := none) (y := none), ih,
+      idealSaltedSignatureAttempt_abort, pow_succ, mul_comm]
+    intro x _ hx
+    cases x
+    · rfl
+    · simp at hx
+
+/-- A real cap exhaustion is bounded by the ideal all-zero event and the
+explicit signature-stage statistical error. -/
+theorem cappedDeviceSignaturePoint_abort_le {d : P256Scalar} (hd : d ≠ 0)
+    (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest) (n : Nat) :
+    Pr{let x ← cappedDeviceSignature (saltedSignatureAttempt (deviceSignaturePointAttempt d) message digest) n}[x = none] ≤ zeroRepresentativeMass message digest ^ n + n * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) := by
+  let : MeasurableSpace (Option (DeviceSignatureSalt × P256Point)) := ⊤
+  refine (prEvent_le_prEvent_add_measureETVDist _
+    (cappedDeviceSignature (saltedSignatureAttempt idealDeviceSignaturePointAttempt message digest) n)
+    (· = none) Measurable.of_discrete).trans ?_
+  exact add_le_add (cappedIdealDeviceSignaturePoint_abort message digest n).le
+    (cappedDeviceSignaturePoint_tv hd message digest n)
+
+end DeviceBinding

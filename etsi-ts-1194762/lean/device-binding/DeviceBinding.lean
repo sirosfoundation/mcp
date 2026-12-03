@@ -52,3 +52,4 @@ import DeviceBinding.PreNonceKeyAverage
 import DeviceBinding.DerivedAuthentication
 import DeviceBinding.ConcreteChallengeProjection
 import DeviceBinding.NoncePointPrivacy
+import DeviceBinding.SignatureSaltPrivacy

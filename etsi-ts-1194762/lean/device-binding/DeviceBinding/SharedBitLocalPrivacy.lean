@@ -641,6 +641,20 @@ structure RetryBound (C : Context G1 Tom cfg) (w : Witness C) (tail : ℝ≥0∞
   positive : ∀ rho : Fin C.stmt.commitments.length → TomScalar, retryFailure C w (tomValues C w rho) < 1
   tail_le : ∀ rho : Fin C.stmt.commitments.length → TomScalar, retryFailure C w (tomValues C w rho) ^ C.cap ≤ tail
 
+omit [AddCommGroup G1] [Module BLSScalar G1] in
+/-- The termination and tail premises can be checked using only the actual
+zero-representative fractions of the reached tagged messages. -/
+theorem retryBound_of_zeroRepresentativeMass (C : Context G1 Tom cfg) (w : Witness C) (hd : w.d ≠ 0)
+    (tail : ℝ≥0∞)
+    (positive : ∀ rho : Fin C.stmt.commitments.length → TomScalar,
+      zeroRepresentativeMass (C.message (tomValues C w rho)) C.digest < 1)
+    (bound : ∀ rho : Fin C.stmt.commitments.length → TomScalar,
+      let α := zeroRepresentativeMass (C.message (tomValues C w rho)) C.digest
+      (α + SignatureRetry.chordBudget * (1 - α)) ^ C.cap ≤ tail) : RetryBound C w tail where
+  positive rho := SignatureRetry.saltedSignatureWithScale_positive hd _ _ (positive rho)
+  tail_le rho := (pow_le_pow_left' (SignatureRetry.saltedSignatureWithScale_failure_le hd
+    (C.message (tomValues C w rho)) C.digest) C.cap).trans (bound rho)
+
 /-- The actual local preparation using fresh salts until the signer succeeds,
 followed by the given continuation. The sampled transfer sets and on-curve
 first message are kept across retries. -/

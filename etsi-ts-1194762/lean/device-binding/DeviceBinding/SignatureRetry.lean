@@ -61,7 +61,8 @@ noncomputable def eventual (attempt : ProbComp (Option A)) : Measure (Option A) 
   Measure.sum fun j : Nat => failureMass attempt ^ j • accepted attempt
 
 omit [DiscreteMeasurableSpace (Option A)] in
-/-- Conditioning a try on success gives the same output law as first success. -/
+/-- At positive success mass, conditioning one attempt on success gives the
+first-success law. -/
 theorem eventual_eq_conditional (attempt : ProbComp (Option A)) :
     eventual attempt = (1 - failureMass attempt)⁻¹ • accepted attempt := by
   ext s hs
@@ -173,7 +174,7 @@ theorem capped_eventual_tv (attempt : ProbComp (Option A)) (h : failureMass atte
     rwa [← failureMass_measure, capped_failureMass, eventual_none, ENNReal.absDiff_zero_right] at hs
 
 /-- With positive success, the finite-cutoff laws converge in total variation
- to the first-success law. -/
+to the first-success law. -/
 theorem capped_eventual_tendsto (attempt : ProbComp (Option A)) (h : failureMass attempt < 1) :
     Filter.Tendsto (fun n => (𝒟[cappedDeviceSignature attempt n]).statEDist (eventual attempt))
       Filter.atTop (nhds 0) := by
@@ -214,5 +215,113 @@ theorem eventualThen_univ {X Y : Type} [MeasurableSpace X] [DiscreteMeasurableSp
     _ = 1 := by rw [lintegral_const, evalDist_apply_univ_eq_one, mul_one]
 
 end Measure
+
+private theorem failureMass_map {A B : Type} (f : A → B) (attempt : ProbComp (Option A)) :
+    failureMass (Option.map f <$> attempt) = failureMass attempt := by
+  unfold failureMass
+  rw [prEvent_map]
+  exact prEvent_congr _ _ _ (by intro a; cases a <;> simp)
+
+/-- The nonzero-representative failure budget for an honest randomized raw signer. -/
+noncomputable def chordBudget : ℝ≥0∞ := 8 / ((p256Order - 5 : Nat) : ℝ≥0∞)
+
+private theorem failureMass_nonzero {d h : P256Scalar} (hd : d ≠ 0) (hh : h ≠ 0) :
+    failureMass (deviceSignatureAttemptWithScale d h) ≤ chordBudget := by
+  let : MeasurableSpace (Option P256Point) := ⊤
+  rw [← failureMass_map Prod.fst, deviceSignatureAttemptWithScale_projection, failureMass]
+  refine (prEvent_le_prEvent_add_measureETVDist _ (idealDeviceSignaturePointAttempt h)
+    (· = none) Measurable.of_discrete).trans ?_
+  rw [show Pr{let x ← idealDeviceSignaturePointAttempt h}[x = none] = 0 by
+    simp [idealDeviceSignaturePointAttempt, hh], zero_add]
+  exact deviceSignaturePointAttempt_tv hd h
+
+/-- The zero-representative fraction is exact for the fixed message function
+and digest. Conditional on a usable representative, the established raw
+signer comparison bounds the extra failure probability by `chordBudget`. -/
+theorem saltedSignatureWithScale_failure_le {d : P256Scalar} (hd : d ≠ 0)
+    (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest) :
+    let α := zeroRepresentativeMass message digest
+    failureMass (saltedSignatureWithScale d message digest) ≤ α + chordBudget * (1 - α) := by
+  classical
+  let m (salt : DeviceSignatureSalt) := deviceSignatureRepresentative (digest (message salt))
+  let bad (salt : DeviceSignatureSalt) := m salt = 0
+  let weight (salt : DeviceSignatureSalt) := Pr{let x ← $ᵗ DeviceSignatureSalt}[x = salt]
+  let z (salt : DeviceSignatureSalt) := if bad salt then weight salt else 0
+  let nz (salt : DeviceSignatureSalt) := if ¬ bad salt then weight salt else 0
+  intro α
+  have hz : (∑' salt, z salt) = α := (prEvent_eq_tsum_ite ($ᵗ DeviceSignatureSalt) bad).symm
+  have hnz : (∑' salt, nz salt) = 1 - α :=
+    (prEvent_eq_tsum_ite ($ᵗ DeviceSignatureSalt) (fun salt => ¬ bad salt)).symm.trans
+      (prEvent_not_eq_one_sub _ _)
+  unfold failureMass saltedSignatureWithScale
+  rw [prEvent_bind_eq_tsum]
+  calc
+    _ ≤ ∑' salt, (z salt + chordBudget * nz salt) := by
+      apply tsum_le_tsum
+      intro salt
+      change weight salt * failureMass (Option.map (salt, ·) <$> deviceSignatureAttemptWithScale d (m salt)) ≤ _
+      rw [failureMass_map]
+      by_cases h : bad salt
+      · simp only [z, nz, h, ↓reduceIte, not_true_eq_false, mul_zero, add_zero]
+        exact mul_le_of_le_one_right' (failureMass_le_one _)
+      · simp only [z, nz, h, ↓reduceIte, not_false_eq_true, zero_add]
+        rw [mul_comm chordBudget]
+        gcongr
+        exact failureMass_nonzero hd h
+    _ = _ := by rw [tsum_add, ENNReal.tsum_mul_left, hz, hnz]
+
+private theorem chordBudget_lt_one : chordBudget < 1 := by
+  rw [chordBudget, ENNReal.div_lt_iff (Or.inr (by norm_num)) (Or.inl (ENNReal.natCast_ne_top _)), one_mul]
+  exact_mod_cast (show 8 < p256Order - 5 by decide)
+
+/-- Any positive fraction of salts with nonzero representatives suffices
+for almost-sure completion under the checked fresh raw signing policy. -/
+theorem saltedSignatureWithScale_positive {d : P256Scalar} (hd : d ≠ 0)
+    (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest)
+    (h : zeroRepresentativeMass message digest < 1) :
+    failureMass (saltedSignatureWithScale d message digest) < 1 := by
+  let α := zeroRepresentativeMass message digest
+  have hs : chordBudget * (1 - α) < 1 - α := by
+    simpa only [one_mul] using ENNReal.mul_lt_mul_left (tsub_pos_of_lt h).ne'
+      (ne_top_of_le_ne_top ENNReal.one_ne_top tsub_le_self) chordBudget_lt_one
+  calc
+    _ ≤ α + chordBudget * (1 - α) := saltedSignatureWithScale_failure_le hd message digest
+    _ < α + (1 - α) := ENNReal.add_lt_add_left (ne_top_of_le_ne_top ENNReal.one_ne_top h.le) hs
+    _ = 1 := by rw [add_comm, tsub_add_cancel_of_le h.le]
+
+/-- A fixed digest assigning zero representatives to every possible salt
+causes the actual raw signer stage to retry forever. -/
+theorem saltedSignatureWithScale_no_success {d : P256Scalar} (hd : d ≠ 0)
+    (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest)
+    (h : zeroRepresentativeMass message digest = 1) :
+    failureMass (saltedSignatureWithScale d message digest) = 1 := by
+  let rep (salt : DeviceSignatureSalt) := deviceSignatureRepresentative (digest (message salt))
+  have allZero (salt : DeviceSignatureSalt) : rep salt = 0 := by
+    by_contra hn
+    have hp := (prEvent_pos_iff ($ᵗ DeviceSignatureSalt) (fun s => ¬ rep s = 0)).2
+      ⟨salt, by simp [support_uniformSample], hn⟩
+    rw [prEvent_not_eq_one_sub] at hp
+    change 0 < 1 - zeroRepresentativeMass message digest at hp
+    simp [h] at hp
+  apply prEvent_eq_one_of_forall_mem_support
+  intro out ho
+  rw [saltedSignatureWithScale, mem_support_bind_iff] at ho
+  obtain ⟨salt, _, ho⟩ := ho
+  rw [support_map] at ho
+  obtain ⟨none | ⟨K, scale⟩, hraw, rfl⟩ := ho
+  · rfl
+  · obtain ⟨_, _, _, _, hn, _⟩ := deviceSignatureAttemptWithScale_supported hd hraw
+    exact (hn (allZero salt)).elim
+
+/-- The termination test for the honest raw signer depends only on whether
+some salt can give a nonzero representative under the fixed digest. -/
+theorem saltedSignatureWithScale_positive_iff {d : P256Scalar} (hd : d ≠ 0)
+    (message : DeviceSignatureSalt → ByteArray) (digest : ByteArray → BindingDigest) :
+    failureMass (saltedSignatureWithScale d message digest) < 1 ↔ zeroRepresentativeMass message digest < 1 := by
+  refine ⟨fun h => ?_, saltedSignatureWithScale_positive hd message digest⟩
+  by_contra! hAll
+  have hOne : zeroRepresentativeMass message digest = 1 := le_antisymm (prEvent_le_one _) hAll
+  rw [saltedSignatureWithScale_no_success hd message digest hOne] at h
+  exact (lt_irrefl _ h)
 
 end DeviceBinding.SignatureRetry

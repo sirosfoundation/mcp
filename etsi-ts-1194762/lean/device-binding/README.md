@@ -95,7 +95,11 @@ law. If its per-attempt failure mass is `p < 1`, almost surely a call
 returns, and its output is exactly `p^N` in total variation from an
 `N`-attempt cutoff that reports exhaustion. The measure can run through the
 original randomized continuation with the average tail over the sampled
-prefix. An always-zero representative function has no successful attempt.
+prefix. For the honest raw signer, a call can succeed exactly when some
+salt gives a nonzero representative under the fixed digest. If `α` is its
+fraction of zero representatives, the cutoff tail is bounded by
+`(α + (1 − α)·8/(n − 5))^N`. An always-zero representative function has
+no successful attempt.
 The [local](DeviceBinding/SharedBitLocalPrivacy.lean) and
 [native](DeviceBinding/SharedBitFSPrivacy.lean) uncapped real laws use the
 same initially prepared Tom commitments and transfer and on-curve first

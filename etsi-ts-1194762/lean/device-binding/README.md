@@ -58,6 +58,19 @@ primitive also requires a probability argument for repeated and previously
 queried inputs. Device privacy, deterministic signing and end-to-end running
 time are outside this authentication result.
 
+## Credential issuance after the request nonce
+
+`liveIssuerNativeAuthentication` opens a BBS credential port to the original
+presentation client and its replays. Every successful request binds the same
+enrolled device key at the designated signed positions. The fixed-key native
+theorem retains the usual challenge, replay and randomized P-256 signing
+terms. Its break event checks a named socket break or a valid core signature
+at an ineligible domain or limb vector. The latter remains fresh against
+every successful credential call, including calls made only on a replay.
+The finite eligibility enumeration occurs only inside the proof. Other device
+enrollments are outside this game. The input correspondence and the concrete
+work costs remain separate obligations.
+
 ## Reproduce the Lean audit
 
 Run these commands from this package directory with the pinned Lean toolchain.
@@ -72,3 +85,9 @@ build audited 3,293 declarations in 102 modules for the separate-oracle
 theorem and the concrete word projections. The audit found only `propext`,
 `Classical.choice` and `Quot.sound`. Human review of the authentication
 theorems and their correspondence to the profile is pending.
+
+`randomKeyLiveIssuerNativeAuthentication` samples the honest device key and the request nonce in the game. The client can request eligible credentials before and after the nonce. The ECDSA reduction forwards at most `(T+1)*per` signing queries. The verifier still has explicit wiring and signed-index premises, and issuance is restricted to the enrolled public key under a fixed BBS issuer.
+
+`randomKeyLiveSeparateDeviceAuthentication` gives the same enrolled client separate ideal root, derivation and scalar ports together with a physical randomized signer. The bound adds `(qH+1)(qH+1+qG)/2^256` for the verifier and client on their original run. The inner message hash is a fixed function in this theorem.
+
+`enrolledPresentationBreak_forge` charges a valid out-of-enrollment BBS signature under its issuer’s own domain to the ordinary BBS forgery experiment. Pre-issuance, the independently sampled nonce, and every native presentation replay share the real filtered signing port. The challenger samples the credential key. A fixed device key, fixed signature generators, one enrollment, and the explicit residual event for other domains and core or binding breaks delimit this comparison.

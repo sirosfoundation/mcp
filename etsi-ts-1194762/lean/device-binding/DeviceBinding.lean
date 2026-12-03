@@ -64,6 +64,8 @@ import DeviceBinding.CanonicalLiveAuthentication
 import DeviceBinding.CanonicalNativeAuthentication
 import DeviceBinding.NativeQueryRates
 import DeviceBinding.PreNonceIssuance
+import DeviceBinding.LiveIssuerClient
+import DeviceBinding.LiveIssuerPolicy
 import DeviceBinding.CanonicalKeyAverage
 import DeviceBinding.CanonicalEnrollment
 import DeviceBinding.PreNonceAuthentication
@@ -73,4 +75,16 @@ import DeviceBinding.ConcreteChallengeProjection
 import DeviceBinding.AcceptedTranscriptSocket
 import DeviceBinding.AcceptedBindingTail
 import DeviceBinding.AcceptedDigestAuthentication
-import DeviceBinding.AcceptedWireAuthentication
+import DeviceBinding.AcceptedWireLiveAuthentication
+import DeviceBinding.LiveIssuerAuthentication
+import DeviceBinding.LiveIssuerKeyAverage
+import DeviceBinding.LiveSeparateAuthentication
+import DeviceBinding.LiveIssuerForge
+import DeviceBinding.LiveIssuerExtract
+import DeviceBinding.LiveIssuerNativeExtract
+import DeviceBinding.LiveIssuerCandidate
+import DeviceBinding.LiveIssuerCandidateLaw
+import DeviceBinding.LiveIssuerAttribution
+import DeviceBinding.LiveIssuerForgedPresentation
+import DeviceBinding.LiveIssuerMixture
+import DeviceBinding.LiveSeparateCredentialAuthentication

@@ -27,3 +27,6 @@ import Agm.Proofs.KeyedUnforge
 import Agm.Proofs.GuardedIssuerPort
 import Agm.Proofs.ZeroSigningScalar
 import Agm.Proofs.CachedSignerRefusals
+import Agm.Proofs.ProjectedCoreSign
+import Agm.Proofs.GuardedRawGame
+import Agm.Proofs.RawIssuerBudget

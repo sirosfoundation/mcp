@@ -161,3 +161,7 @@ Agm.Bbs.filterIssuer_algebraic
 Agm.Bbs.filterIssuer_budget
 Agm.Bbs.signingZero_budget
 Agm.Bbs.cachedRefusal_loss
+Agm.Bbs.checkedSplit_eligible
+Agm.Bbs.coreSignTypedTrial_early
+Agm.Bbs.guardedRawAlgRun
+Agm.Bbs.rawAlgRun_issuerBudget

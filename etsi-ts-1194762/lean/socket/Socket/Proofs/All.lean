@@ -10,7 +10,7 @@ import Socket.Proofs.S1
 import Socket.Proofs.Toy.Socket
 import Socket.Proofs.Toy.Present
 import Socket.Proofs.Priv.Stat
-import Socket.Proofs.Priv.BbsDateJoint
+import Socket.Proofs.Priv.BbsDateSimulator
 import Socket.Proofs.Priv.ScalarSampling
 import Socket.Proofs.Derived.Bridge
 import Socket.Proofs.S3.Theorem

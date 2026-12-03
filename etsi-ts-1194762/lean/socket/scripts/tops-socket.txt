@@ -35,6 +35,9 @@ Socket.wordResidue_48octets_tv  # per-scalar distance at most 2^-128 in the A.6.
 Socket.BbsDate.attemptAt_eq_public # NP-2 on the challenge-querying path, including response aborts
 Socket.BbsDate.wiPerChallenge_entry # exact fixed-challenge law for the group-level BBS entry
 Socket.BbsDate.jointAttemptAt_bbsDate # concrete ideal BBS and date-range attempts at one commitment
+Socket.DateRange.honestExecution_eq_simulate # exact date-range HVZK law
+Socket.BbsDate.honestExecution_eq_simulate # exact honest-issuer BBS HVZK law after the prehash check
+Socket.BbsDate.honestJoint_eq_simulateJoint # honest-issuer simulator for the shared-commitment experiment
 Socket.s3                      # s3Statement h Adm priv Qp (S3): oracle form, q_p·Σ b_i
 Socket.s3Prime                 # s3PrimeStatement Z ζ β Qp (S3′): simulation, programming term
 # slot 3 (Socket/Statements/S2Tree.lean): M3, WP2c

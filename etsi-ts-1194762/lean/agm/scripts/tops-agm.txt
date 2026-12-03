@@ -172,3 +172,6 @@ Agm.Bbs.guardedKeyedAnnexPresentationUnforgeability
 Agm.Bbs.compilePublic_algebraic
 Agm.Bbs.compilePublic_budget
 Agm.Bbs.coinScalar_law
+Agm.Bbs.publicRawAlgRun_issuerBudget
+Agm.Bbs.coreSignPublicPresentation_rawWin
+Agm.Bbs.coreSignPublicPresentation_scalarLoss

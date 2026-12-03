@@ -50,7 +50,8 @@ private theorem envBudget (n0 nh : Nat) (genLbl : List Lbl) (t : Fin (n0 + nh) �
     · simp only [rejectWrongArity, StateT.run, hw, ite_false]
       exact isQueryBoundP_pure _ _ _
 
-private theorem handlerBudget (n0 nh : Nat) (genLbl : List Lbl) (t : Fin (n0 + nh) → G)
+/-- Each typed issuance request can forward at most one external signing call. -/
+theorem rawGameHandler_issuerBudget (n0 nh : Nat) (genLbl : List Lbl) (t : Fin (n0 + nh) → G)
     (q : (RawSpec F G H Lbl enc).Domain) (st : GState F G H (RState F Lbl × List (RawIssueAttempt Raw F))) :
     IsQueryBoundP ((rawGameHandler enc A (rejectWrongArity L (envS n0 nh genLbl t)) q).run st)
       (fun q => q.isRight = true) (if isIssueReq (q.value.data.encoded enc) = true then 1 else 0) := by
@@ -91,7 +92,8 @@ private theorem verifyAt_noSign {σ : Type} (h : H) (st : GState F G H σ) :
     exact isQueryBoundP_pure _ _ 0
 
 omit [DecidableEq F] in
-private theorem verifyAll_noSign {σ : Type} {n : Nat} (keys : Fin n → H) (st : GState F G H σ) :
+/-- The ordinary verifier adds no external signing call. -/
+theorem verifyAll_noSign {σ : Type} {n : Nat} (keys : Fin n → H) (st : GState F G H σ) :
     IsQueryBoundP ((seqFin fun i => verifyAt (sp := SignPort F G) A (keys i)).run st) (fun q => q.isRight = true) 0 := by
   induction n generalizing st with
   | zero => exact isQueryBoundP_pure _ _ _
@@ -111,7 +113,7 @@ theorem rawAlgRun_issuerBudget (n0 nh : Nat) (genLbl : List Lbl) (t : Fin (n0 + 
   unfold rawAlgRun
   rw [show qs = 0 + (qs + (0 + 0)) by simp]
   refine isQueryBoundP_bind (isQueryBoundP_pure _ _ 0) (fun st _ => ?_)
-  refine isQueryBoundP_bind (h.simulateQ_run_StateT_of_step (handlerBudget enc A _ _ _ _) _) (fun z _ => ?_)
+  refine isQueryBoundP_bind (h.simulateQ_run_StateT_of_step (rawGameHandler_issuerBudget enc A _ _ _ _) _) (fun z _ => ?_)
   exact isQueryBoundP_bind (verifyAll_noSign A _ _) (fun _ _ => isQueryBoundP_pure _ _ 0)
 
 end Agm.Bbs

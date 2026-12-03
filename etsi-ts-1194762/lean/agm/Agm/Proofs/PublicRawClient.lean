@@ -36,7 +36,8 @@ algebraic client. Repeated public queries consult the same simulated cell. -/
 noncomputable def coinScalar : Fin (Fintype.card F - 1 + 1) ≃ F :=
   (finCongr (Nat.sub_add_cancel (Fintype.card_pos : 0 < Fintype.card F))).trans (Fintype.equivFin F).symm
 
-private noncomputable def compilePublicStep : QueryImpl (PublicRawSpec F G H Lbl enc)
+/-- Interpret one query while preserving the original raw issuer and verifier ports. -/
+noncomputable def compilePublicStep : QueryImpl (PublicRawSpec F G H Lbl enc)
     (StateT (ScalarTable F) (OracleComp (RawSpec F G H Lbl enc)))
   | ⟨⟨.inl r, gs⟩, cs⟩ => StateT.lift ((RawSpec F G H Lbl enc).query ⟨⟨r, gs⟩, cs⟩)
   | ⟨⟨.inr key, gs⟩, cs⟩ => fun st => match st key with

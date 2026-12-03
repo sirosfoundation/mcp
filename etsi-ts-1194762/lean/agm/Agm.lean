@@ -33,3 +33,5 @@ import Agm.Proofs.RawIssuerBudget
 import Agm.Proofs.GuardedPublicSigning
 import Agm.Proofs.GuardedKeyedUnforge
 import Agm.Proofs.PublicRawClient
+import Agm.Proofs.PublicRawGame
+import Agm.Proofs.PublicCorePresentation

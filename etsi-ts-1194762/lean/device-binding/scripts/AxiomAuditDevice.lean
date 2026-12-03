@@ -82,3 +82,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.CanonicalFourSlot.liveEnrolledIssuer_extends
 #print axioms DeviceBinding.CanonicalFourSlot.liveEnrolledIssuer_valid
 #print axioms DeviceBinding.CanonicalFourSlot.liveEnrolledIssuer_scope
+#print axioms DeviceBinding.CanonicalFourSlot.singleEnrollment_credentialReply
+#print axioms DeviceBinding.CanonicalFourSlot.liveEnrolledIssuer_history
+#print axioms DeviceBinding.CanonicalFourSlot.liveEnrolledIssuer_replay

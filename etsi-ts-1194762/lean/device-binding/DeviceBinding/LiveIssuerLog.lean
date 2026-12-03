@@ -34,7 +34,7 @@ def liveEnrolledIssuer : QueryImpl (aux + SignSpec BLSScalar G1 L)
 
 /-- A successful credential query records the entire vector, including a
 duplicate issuance. A rejected or unsuccessful request leaves the log alone. -/
-private theorem issuer_step (m : Fin L → BLSScalar) (initial : IssuedVectors L) :
+theorem singleEnrollment_credentialReply (m : Fin L → BLSScalar) (initial : IssuedVectors L) :
     (singleEnrollmentSignImpl I k signedIndex issuedLimbs (.inr m)).run initial =
       if matchesIssuedDeviceValues signedIndex issuedLimbs m then
         match I.sign k m with
@@ -77,7 +77,7 @@ theorem liveEnrolledIssuer_extends
       change mid ∈ support (do
         let (reply, log) ← (singleEnrollmentSignImpl I k signedIndex issuedLimbs (.inr m)).run st.2
         pure (reply, st.1, log)) at hm
-      rw [issuer_step] at hm
+      rw [singleEnrollment_credentialReply] at hm
       by_cases he : matchesIssuedDeviceValues signedIndex issuedLimbs m = true
       · cases hs : I.sign k m with
         | none =>

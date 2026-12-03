@@ -97,3 +97,6 @@ import DeviceBinding.SharedShaReplayMessage
 import DeviceBinding.SharedShaReplayFusion
 import DeviceBinding.SharedShaReplayPositional
 import DeviceBinding.SharedShaNativeTargets
+import DeviceBinding.SharedShaNativeCache
+import DeviceBinding.SharedShaAuthenticationRepresentativeAverage
+import DeviceBinding.SharedShaAuthenticationRepresentativeProjection

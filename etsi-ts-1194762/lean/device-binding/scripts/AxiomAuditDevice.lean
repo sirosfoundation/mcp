@@ -232,3 +232,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.immutableTargetRun_compiler_agrees
 #print axioms DeviceBinding.SharedShaReplay.registeredPositional_accepts
 #print axioms DeviceBinding.SharedShaReplay.registeredPositionalStrong_agrees
+#print axioms DeviceBinding.SharedShaReplay.JointRouter.viaNative_lazy
+#print axioms DeviceBinding.SharedShaReplay.JointRouter.publicSha_nativeTargets
+#print axioms DeviceBinding.SharedShaReplay.registeredPositionalStrong_closed
+#print axioms DeviceBinding.SharedShaReplay.lateProgram_original_le_identityRepresentative

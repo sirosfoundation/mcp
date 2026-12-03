@@ -225,6 +225,25 @@ noncomputable def mismatch {A : Type} (classify : B0Classifier) (targets : Targe
     (c : Cache) (log : SigningLog) : ENNReal :=
   Pr{let z ← execute .check classify targets physical secret P c log}[z = none]
 
+/-- A byte-signing request at an already held, unmarked address incurs a
+certain mismatch when the branch digest differs from the immutable digest. -/
+theorem mismatch_cached_sign {A : Type} (classify : B0Classifier) (targets : TargetKey → Word48)
+    (physical : ByteArray → BindingDigest) (secret : P256Scalar) (msg : ByteArray)
+    (next : Option (Signing.Signature P256Scalar) → OracleComp PublicPhysical A) (c : Cache) (log : SigningLog)
+    (unmarked : classify msg = none) {digest : BindingDigest}
+    (held : c msg = some digest) (different : digest ≠ physical msg) :
+    mismatch classify targets physical secret
+      ((PublicPhysical.query (.inl (.inr msg)) : OracleComp PublicPhysical _) >>= next) c log = 1 := by
+  have stop : execute .check classify targets physical secret
+      ((PublicPhysical.query (.inl (.inr msg)) : OracleComp PublicPhysical _) >>= next) c log = pure none := by
+    change (fixedTargetSha classify targets msg c >>= fun (reply, c') => match reply with
+      | none => pure (some ((none,c'),log))
+      | some d => if Endpoint.check = Endpoint.check ∧ d ≠ physical msg then pure none else do
+          let s ← digestSign secret (if Endpoint.check = Endpoint.physical then physical msg else d)
+          execute .check classify targets physical secret (next s) c' (appendReply log msg s)) = pure none
+    simp [fixedTargetSha_cached classify targets msg c digest unmarked held, different]
+  simp [mismatch, stop]
+
 /-- The virtual signer and the open real byte signer agree up to the
 probability of a digest discrepancy at an actual signing request. The score
 can inspect the entire chronological log, including original and replay

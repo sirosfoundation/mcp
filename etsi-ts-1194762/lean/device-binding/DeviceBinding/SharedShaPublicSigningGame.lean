@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.SharedShaReplayFusion
 import DeviceBinding.SharedShaReplayLateWin
+import DeviceBinding.SharedShaJointRouter
 
 /-! # The standard byte-message signing game with a public random oracle
 
@@ -114,6 +115,33 @@ theorem recovered_le_byteTrial (secret : P256Scalar) (hSecret : secret ≠ 0) (s
   unfold trial
   rw [← replay_eq]
   exact lateProgram_original_le_strong secret hSecret shake client fallback initial q budget
+
+/-- A recovered original-log win in the chronological joint-target replay
+is bounded by the ordinary public-SHA byte challenger. This transports the
+recovery event through the joint router with its explicit programming loss. -/
+theorem jointTargets_recovered_le_byteTrial {limbs reps : Nat} (fits : limbs * reps ≤ 65536)
+    (secret : P256Scalar) (hSecret : secret ≠ 0) (shake : ByteArray → Prefix128)
+    (client : ReplayClient) (fallback : ByteArray) (initial : Cache) (keys : Finset ByteArray)
+    (covered : Covers keys initial) (qOriginal qReplays qReplaySign : Nat)
+    (hOriginal : PFunctor.FreeM.IsChargeBound
+      (client.original (secret • p256Generator)) clientShaCharge qOriginal)
+    (hReplays : ∀ state, PFunctor.FreeM.IsChargeBound
+      (client.replays (secret • p256Generator) state) clientShaCharge qReplays)
+    (hSigns : ∀ state, IsQueryBoundP (client.replays (secret • p256Generator) state)
+      (fun t => physicalSignCost t = true) qReplaySign) :
+    let q := qOriginal + qReplays + 1
+    let routed := Signing.Table.run (fun _ => $ᵗ Word48)
+      (JointRouter.jointClient limbs reps (lateProgram secret shake client fallback) initial) (fun _ => none)
+    Pr{let z ← routed}[∃ out, z.1 = some out ∧ observedOriginalWin secret out] ≤
+      Pr{let b ← trial (externalLateAdversary shake client fallback) secret initial}[b = true] +
+        qReplaySign * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞)) +
+        (q : ℝ≥0∞) * stageLoss (keys.card + 4*q) 0 := by
+  intro q routed
+  have charged := lateProgram_sha_budget secret shake client fallback qOriginal qReplays hOriginal hReplays
+  have hop := (JointRouter.publicSha_jointTargets fits (lateProgram secret shake client fallback)
+    q charged initial keys covered (observedOriginalWin secret)).2
+  exact hop.trans (add_le_add
+    (recovered_le_byteTrial secret hSecret shake client fallback initial qReplaySign hSigns) le_rfl)
 
 open Classical in
 /-- The enrollment secret is sampled once, independently of the initial SHA

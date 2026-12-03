@@ -57,7 +57,7 @@ abbrev hashIn (i : Fin 2) : Stmts F G G₂ u n i → Firsts G n i → Address F 
   Fin.cases (motive := fun i => Stmts F G G₂ u n i → Firsts G n i → Address F G G₂ u n)
     (fun s a => .inl (s, a)) (fun _ s a => .inr (s, a)) i
 
-private noncomputable def coreFS :
+noncomputable def coreFS :
     CompactFS (BbsDate.Statement F G G₂ u) (BbsDate.Proof F G u) (BbsDate.First G) F where
   checks s π := by
     classical

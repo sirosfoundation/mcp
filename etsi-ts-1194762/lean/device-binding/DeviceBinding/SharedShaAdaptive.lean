@@ -83,26 +83,29 @@ theorem expand_queryBound (msg dst : ByteArray) :
     IsQueryBoundP (expand msg dst) (· matches .inr _) 3 := by
   simp [expand, raw, isQueryBoundP_query_bind_iff]
 
-/-- After an adaptive raw SHA prefix, selecting and programming one uniform
-XMD target costs the probability that the prefix already queried its b0 address,
-plus a seeded-round loss on the branch where b0 is fresh. -/
-theorem publicPrefix_target_tv {A : Type} (P : OracleComp Raw ByteArray) (table : Cache)
-    (keys : Finset ByteArray) (hcover : Covers keys table) (q : ℕ)
-    (hq : IsQueryBoundP P (· matches .inr _) q) (dst : ByteArray)
-    (next : ByteArray → ExpansionResult → ProbComp A) :
+/-- The actual public XMD step adds at most the three requested raw addresses. -/
+theorem lazyExpansion_cover (table : Cache) (msg dst : ByteArray) (keys : Finset ByteArray)
+    (hc : Covers keys table) {result : ExpansionResult} (hr : result ∈ support (lazyExpansion table msg dst)) :
+    ∃ seen : Finset ByteArray, seen.card ≤ keys.card + 3 ∧ Covers seen result.2 := by
+  rw [lazyExpansion, support_map] at hr
+  obtain ⟨z, hz, rfl⟩ := hr
+  exact runPublic_cover (expand msg dst) table keys hc 3 (expand_queryBound msg dst) z hz
+
+private theorem prefixTarget_tv {A : Type} (prefixRun : ProbComp (ByteArray × Cache))
+    (limit : ℕ)
+    (hcover : ∀ z ∈ support prefixRun, ∃ keys : Finset ByteArray, keys.card ≤ limit ∧ Covers keys z.2)
+    (dst : ByteArray) (next : ByteArray → ExpansionResult → ProbComp A) :
     letI : MeasurableSpace A := ⊤
-    let prefixRun := runPublic P table
     measureETVDist
       (prefixRun >>= fun z => lazyExpansion z.2 z.1 dst >>= next z.1)
       (prefixRun >>= fun z => (($ᵗ Word48) >>= programTarget z.2 z.1 dst) >>= next z.1) ≤
       Pr{let z ← prefixRun}[z.2 (b0Key z.1 dst) ≠ none] +
-        (2 * ((keys.card + q : ℕ) : ℝ≥0∞) * (2 ^ 256 : ℝ≥0∞)⁻¹) *
+        (2 * (limit : ℝ≥0∞) * (2 ^ 256 : ℝ≥0∞)⁻¹) *
           Pr{let z ← prefixRun}[z.2 (b0Key z.1 dst) = none] := by
   let : MeasurableSpace A := ⊤
   let : MeasurableSpace (ByteArray × Cache) := ⊤
-  let prefixRun := runPublic P table
   let bad : Set (ByteArray × Cache) := {z | z.2 (b0Key z.1 dst) ≠ none}
-  let ε := 2 * ((keys.card + q : ℕ) : ℝ≥0∞) * (2 ^ 256 : ℝ≥0∞)⁻¹
+  let ε := 2 * (limit : ℝ≥0∞) * (2 ^ 256 : ℝ≥0∞)⁻¹
   have hstep := measureETVDist_bind_bind_le_of_bad prefixRun
     (fun z => lazyExpansion z.2 z.1 dst >>= next z.1)
     (fun z => (($ᵗ Word48) >>= programTarget z.2 z.1 dst) >>= next z.1)
@@ -118,11 +121,71 @@ theorem publicPrefix_target_tv {A : Type} (P : OracleComp Raw ByteArray) (table 
   · apply ae_evalDist_of_forall_mem_support
     intro z hz hfresh
     change ¬ z.2 (b0Key z.1 dst) ≠ none at hfresh
-    obtain ⟨seen, hm, hc⟩ := runPublic_cover P table keys hcover q hq z hz
+    obtain ⟨seen, hm, hc⟩ := hcover z hz
     refine (lazyExpansion_target_context_tv z.2 z.1 dst seen hc (not_ne_iff.mp hfresh) (next z.1)).trans ?_
     dsimp only [ε]
-    have hcard : (seen.card : ℝ≥0∞) ≤ ((keys.card + q : ℕ) : ℝ≥0∞) := by exact_mod_cast hm
+    have hcard : (seen.card : ℝ≥0∞) ≤ (limit : ℝ≥0∞) := by exact_mod_cast hm
     exact mul_le_mul' (mul_le_mul' le_rfl hcard) le_rfl
+
+/-- After an adaptive raw SHA prefix, selecting and programming one uniform
+XMD target costs the probability that the prefix already queried its b0 address,
+plus a seeded-round loss on the branch where b0 is fresh. -/
+theorem publicPrefix_target_tv {A : Type} (P : OracleComp Raw ByteArray) (table : Cache)
+    (keys : Finset ByteArray) (hcover : Covers keys table) (q : ℕ)
+    (hq : IsQueryBoundP P (· matches .inr _) q) (dst : ByteArray)
+    (next : ByteArray → ExpansionResult → ProbComp A) :
+    letI : MeasurableSpace A := ⊤
+    let prefixRun := runPublic P table
+    measureETVDist
+      (prefixRun >>= fun z => lazyExpansion z.2 z.1 dst >>= next z.1)
+      (prefixRun >>= fun z => (($ᵗ Word48) >>= programTarget z.2 z.1 dst) >>= next z.1) ≤
+      Pr{let z ← prefixRun}[z.2 (b0Key z.1 dst) ≠ none] +
+        (2 * ((keys.card + q : ℕ) : ℝ≥0∞) * (2 ^ 256 : ℝ≥0∞)⁻¹) *
+          Pr{let z ← prefixRun}[z.2 (b0Key z.1 dst) = none] :=
+  prefixTarget_tv (runPublic P table) (keys.card + q)
+    (fun z hz => runPublic_cover P table keys hcover q hq z hz) dst next
+
+/-- The selected message is sampled after the table is fixed. With conditional
+point mass at most β, its b0 address hits at most `keys.card * β` prior mass. -/
+theorem sampledPayload_b0_hit_le (table : Cache) (keys : Finset ByteArray) (hcover : Covers keys table)
+    (dst : ByteArray) (draw : ProbComp ByteArray) (β : ℝ≥0∞)
+    (hpoint : ∀ text, Pr{let x ← draw}[x = text] ≤ β) :
+    Pr{let text ← draw}[table (b0Key text dst) ≠ none] ≤ (keys.card : ℝ≥0∞) * β := by
+  refine (prEvent_mono draw _ (fun x => b0Key x dst ∈ keys) (fun x hx => hcover _ hx)).trans ?_
+  apply prEvent_hits_finset
+  intro key
+  by_cases h : ∃ text, b0Key text dst = key
+  · obtain ⟨text, rfl⟩ := h
+    rw [prEvent_congr draw _ (· = text) (fun x => (b0Key_injective dst).eq_iff)]
+    exact hpoint text
+  · have hn : Pr{let x ← draw}[b0Key x dst = key] = 0 :=
+      prEvent_eq_zero_of_forall_mem_support draw _ (fun x _ hx => h ⟨x, hx⟩)
+    rw [hn]
+    exact zero_le
+
+/-- A message sampled after fixing the raw cache supports programming without
+an assumed fresh b0. The first charge is its actual conditional point-mass loss. -/
+theorem sampledPayload_target_tv {A : Type} (table : Cache) (keys : Finset ByteArray)
+    (hcover : Covers keys table) (dst : ByteArray) (draw : ProbComp ByteArray) (β : ℝ≥0∞)
+    (hpoint : ∀ text, Pr{let x ← draw}[x = text] ≤ β)
+    (next : ByteArray → ExpansionResult → ProbComp A) :
+    letI : MeasurableSpace A := ⊤
+    measureETVDist
+      (draw >>= fun text => lazyExpansion table text dst >>= next text)
+      (draw >>= fun text => (($ᵗ Word48) >>= programTarget table text dst) >>= next text) ≤
+      (keys.card : ℝ≥0∞) * β + 2 * (keys.card : ℝ≥0∞) * (2 ^ 256 : ℝ≥0∞)⁻¹ := by
+  let : MeasurableSpace A := ⊤
+  let prefixRun := (fun text : ByteArray => (text, table)) <$> draw
+  have hc : ∀ z ∈ support prefixRun, ∃ seen : Finset ByteArray, seen.card ≤ keys.card ∧ Covers seen z.2 := by
+    intro z hz
+    dsimp only [prefixRun] at hz
+    rw [support_map] at hz
+    obtain ⟨_, _, rfl⟩ := hz
+    exact ⟨keys, le_rfl, hcover⟩
+  have he := prefixTarget_tv prefixRun keys.card hc dst next
+  simp only [prefixRun, bind_map_left, prEvent_map] at he
+  refine he.trans (add_le_add (sampledPayload_b0_hit_le table keys hcover dst draw β hpoint) ?_)
+  exact (mul_le_mul' le_rfl (prEvent_le_one _)).trans_eq (mul_one _)
 
 abbrev PublicAddressAnswer := Nat ⊕ BindingDigest
 
@@ -148,6 +211,34 @@ private def projectScalar (z : ExpansionResult) : Option PublicAddressAnswer × 
 noncomputable def lazyRegisteredScalar (table : Cache) (i : Fin 3) (text : ByteArray) :
     ProbComp (Option PublicAddressAnswer × Cache) :=
   (fun z => (some z.1, z.2)) <$> runPublic (evalPublicAddress (mixedAddress i.castSucc text)) table
+
+/-- Program the selected registered scalar slot through the raw SHA table. -/
+noncomputable def programmedRegisteredScalar (table : Cache) (i : Fin 3) (text : ByteArray) :
+    ProbComp (Option PublicAddressAnswer × Cache) :=
+  projectScalar <$> (($ᵗ Word48) >>= programTarget table text (mixedScalarDST i))
+
+/-- Public execution of a registered scalar call adds at most three raw keys. -/
+theorem lazyRegisteredScalar_cover (table : Cache) (i : Fin 3) (text : ByteArray)
+    (keys : Finset ByteArray) (hc : Covers keys table) {result : Option PublicAddressAnswer × Cache}
+    (hr : result ∈ support (lazyRegisteredScalar table i text)) :
+    ∃ seen : Finset ByteArray, seen.card ≤ keys.card + 3 ∧ Covers seen result.2 := by
+  rw [lazyRegisteredScalar, support_map] at hr
+  obtain ⟨z, hz, rfl⟩ := hr
+  have hq : IsQueryBoundP (evalPublicAddress (mixedAddress i.castSucc text)) (· matches .inr _) 3 := by
+    rw [evalPublicAddress_registered_scalar]
+    simp [expand, raw, map_eq_bind_pure_comp, bind_assoc, pure_bind, isQueryBoundP_query_bind_iff]
+  exact runPublic_cover _ table keys hc 3 hq z hz
+
+/-- Guarded programming of a registered scalar call has the same raw key budget. -/
+theorem programmedRegisteredScalar_cover (table : Cache) (i : Fin 3) (text : ByteArray)
+    (keys : Finset ByteArray) (hc : Covers keys table) {result : Option PublicAddressAnswer × Cache}
+    (hr : result ∈ support (programmedRegisteredScalar table i text)) :
+    ∃ seen : Finset ByteArray, seen.card ≤ keys.card + 3 ∧ Covers seen result.2 := by
+  rw [programmedRegisteredScalar, support_map] at hr
+  obtain ⟨z, hz, rfl⟩ := hr
+  rw [mem_support_bind_iff] at hz
+  obtain ⟨w, _, hz⟩ := hz
+  exact programTarget_cover table text (mixedScalarDST i) w keys hc hz
 
 private theorem lazyRegisteredScalar_eq (table : Cache) (i : Fin 3) (text : ByteArray) :
     lazyRegisteredScalar table i text = projectScalar <$> lazyExpansion table text (mixedScalarDST i) := by
@@ -175,5 +266,36 @@ theorem registeredScalar_publicPrefix_tv {A : Type} (P : OracleComp Raw ByteArra
   simpa only [lazyRegisteredScalar_eq, bind_map_left] using
     publicPrefix_target_tv P table keys hcover q hq (mixedScalarDST i)
       (fun text z => next text (projectScalar z))
+
+/-- Late sampling makes the b0 prequery loss quantitative at any registered
+scalar slot. The message sampler may depend on the earlier public transcript,
+provided its conditional point masses satisfy the bound. -/
+theorem registeredScalar_sampledPayload_tv {A : Type} (table : Cache) (keys : Finset ByteArray)
+    (hcover : Covers keys table) (i : Fin 3) (draw : ProbComp ByteArray) (β : ℝ≥0∞)
+    (hpoint : ∀ text, Pr{let x ← draw}[x = text] ≤ β)
+    (next : ByteArray → (Option PublicAddressAnswer × Cache) → ProbComp A) :
+    letI : MeasurableSpace A := ⊤
+    measureETVDist
+      (draw >>= fun text => lazyRegisteredScalar table i text >>= next text)
+      (draw >>= fun text => programmedRegisteredScalar table i text >>= next text) ≤
+      (keys.card : ℝ≥0∞) * β + 2 * (keys.card : ℝ≥0∞) * (2 ^ 256 : ℝ≥0∞)⁻¹ := by
+  simpa only [lazyRegisteredScalar_eq, programmedRegisteredScalar, bind_map_left] using
+    sampledPayload_target_tv table keys hcover (mixedScalarDST i) draw β hpoint
+      (fun text z => next text (projectScalar z))
+
+/-- A uniformly sampled finite, injectively encoded payload family gives a
+concrete point-mass loss for any of the registered scalar slots. -/
+theorem registeredScalar_uniformPayload_tv {A Seed : Type} [SampleableType Seed]
+    (table : Cache) (keys : Finset ByteArray) (hcover : Covers keys table) (i : Fin 3)
+    (encode : Seed ↪ ByteArray) (next : ByteArray → (Option PublicAddressAnswer × Cache) → ProbComp A) :
+    letI : MeasurableSpace A := ⊤
+    let draw := encode <$> ($ᵗ Seed)
+    measureETVDist
+      (draw >>= fun text => lazyRegisteredScalar table i text >>= next text)
+      (draw >>= fun text => programmedRegisteredScalar table i text >>= next text) ≤
+      (keys.card : ℝ≥0∞) * (Nat.card Seed : ℝ≥0∞)⁻¹ +
+        2 * (keys.card : ℝ≥0∞) * (2 ^ 256 : ℝ≥0∞)⁻¹ := by
+  refine registeredScalar_sampledPayload_tv table keys hcover i _ _ (fun text => ?_) next
+  simpa only [prEvent_map] using SampleableType.prEvent_uniformSample_apply_eq_le encode.injective text
 
 end DeviceBinding.SharedShaXmd

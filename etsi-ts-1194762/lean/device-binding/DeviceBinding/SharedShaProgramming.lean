@@ -138,7 +138,38 @@ theorem lazyExpansion_tape (table : Cache) (msg dst : ByteArray) :
 def Covers (keys : Finset ByteArray) (table : Cache) : Prop :=
   ∀ key, table key ≠ none → key ∈ keys
 
-private theorem prEvent_hits_finset {A K : Type} [DecidableEq K]
+private theorem program_cover {table updated : Cache} {key : ByteArray} {value : BindingDigest}
+    (keys : Finset ByteArray) (hc : Covers keys table) (h : program table key value = some updated) :
+    Covers (insert key keys) updated := by
+  intro k hk
+  by_cases he : k = key
+  · subst k
+    exact Finset.mem_insert_self _ _
+  · rw [program_other h he] at hk
+    exact Finset.mem_insert_of_mem (hc k hk)
+
+/-- A programmed step extends the cover by at most its three candidate raw keys. -/
+theorem programmedWith_cover (table : Cache) (msg dst : ByteArray) (t : ExpansionTape)
+    (keys : Finset ByteArray) (hc : Covers keys table) :
+    ∃ seen : Finset ByteArray, seen.card ≤ keys.card + 3 ∧ Covers seen (programmedWith table msg dst t).2 := by
+  cases hp : programExpansion table msg dst t.1 t.2.1 t.2.2 with
+  | none => exact ⟨keys, Nat.le_add_right _ _, by simpa only [programmedWith, hp] using hc⟩
+  | some updated =>
+      obtain ⟨t0, h0, hrest⟩ := Option.bind_eq_some_iff.mp hp
+      obtain ⟨t1, h1, h2⟩ := Option.bind_eq_some_iff.mp hrest
+      let k0 := b0Key msg dst
+      let k1 := blockKey t.1.val 1 dst
+      let k2 := blockKey (t.1.val ^^^ t.2.1.val) 2 dst
+      refine ⟨insert k2 (insert k1 (insert k0 keys)), ?_, ?_⟩
+      · have hk0 := Finset.card_insert_le k0 keys
+        have hk1 := Finset.card_insert_le k1 (insert k0 keys)
+        have hk2 := Finset.card_insert_le k2 (insert k1 (insert k0 keys))
+        omega
+      · simpa only [programmedWith, hp] using
+          program_cover _ (program_cover _ (program_cover _ hc h0) h1) h2
+
+/-- A singleton bound gives a finite union bound on hits in a key cover. -/
+theorem prEvent_hits_finset {A K : Type} [DecidableEq K]
     (draw : ProbComp A) (key : A → K) (keys : Finset K) (ε : ℝ≥0∞)
     (hkey : ∀ k, Pr{let x ← draw}[key x = k] ≤ ε) :
     Pr{let x ← draw}[key x ∈ keys] ≤ (keys.card : ℝ≥0∞) * ε := by
@@ -274,6 +305,15 @@ theorem programTarget_success {table : Cache} {msg dst : ByteArray} {target : Wo
     | none => exact (hs (by simp only [programmedWith, hp])).elim
     | some updated => simp only [programmedWith, hp, he]
   exact ⟨hret, programmedWith_recomputed hret fallback⟩
+
+/-- The guarded operation uses the same three-cell cover bound for every selected target. -/
+theorem programTarget_cover (table : Cache) (msg dst : ByteArray) (target : Word48)
+    (keys : Finset ByteArray) (hc : Covers keys table) {result : ExpansionResult}
+    (hr : result ∈ support (programTarget table msg dst target)) :
+    ∃ seen : Finset ByteArray, seen.card ≤ keys.card + 3 ∧ Covers seen result.2 := by
+  rw [programTarget, support_map] at hr
+  obtain ⟨r, _, rfl⟩ := hr
+  exact programmedWith_cover table msg dst (tapeTarget.symm (target, r)) keys hc
 
 /-- The selected word and its raw table may be passed to any common continuation.
 In particular, direct SHA queries and publicly recomputed XMD after the step can use that table. -/

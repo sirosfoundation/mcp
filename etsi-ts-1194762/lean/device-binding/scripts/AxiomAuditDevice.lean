@@ -152,3 +152,13 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaXmd.evalPublicAddress_registered_scalar
 #print axioms DeviceBinding.SharedShaXmd.evalPublicAddress_device
 #print axioms DeviceBinding.SharedShaXmd.registeredScalar_publicPrefix_tv
+
+#print axioms DeviceBinding.SharedShaXmd.programmedWith_cover
+#print axioms DeviceBinding.SharedShaXmd.programTarget_cover
+#print axioms DeviceBinding.SharedShaXmd.lazyExpansion_cover
+#print axioms DeviceBinding.SharedShaXmd.sampledPayload_b0_hit_le
+#print axioms DeviceBinding.SharedShaXmd.sampledPayload_target_tv
+#print axioms DeviceBinding.SharedShaXmd.lazyRegisteredScalar_cover
+#print axioms DeviceBinding.SharedShaXmd.programmedRegisteredScalar_cover
+#print axioms DeviceBinding.SharedShaXmd.registeredScalar_sampledPayload_tv
+#print axioms DeviceBinding.SharedShaXmd.registeredScalar_uniformPayload_tv

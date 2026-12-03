@@ -281,7 +281,8 @@ private theorem program_compatible (table : Cache) (key : ByteArray) (value : Bi
   | none => simp [program, compatible, h]
   | some old => by_cases hv : old = value <;> simp [program, compatible, h, hv]
 
-private theorem program_other {table updated : Cache} {key other : ByteArray} {value : BindingDigest}
+/-- A guarded write preserves every other raw cell. -/
+theorem program_other {table updated : Cache} {key other : ByteArray} {value : BindingDigest}
     (h : program table key value = some updated) (hne : other ≠ key) : updated other = table other := by
   unfold program at h
   cases ht : table key with

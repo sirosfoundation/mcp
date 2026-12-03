@@ -147,3 +147,5 @@ Agm.Bbs.rawAnnexPresentationUnforgeability
 Agm.Bbs.signingKeyGuess_value
 Agm.Bbs.sharedSigningHash_untilKey
 Agm.Bbs.sharedSigningHash_loss
+Agm.Bbs.forwardHashClient_run
+Agm.Bbs.publicHashSigningTrial_keyRecovery

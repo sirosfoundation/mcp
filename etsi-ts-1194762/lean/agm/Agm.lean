@@ -19,3 +19,4 @@ import Agm.Proofs.RawPresentation
 import Agm.Proofs.RawClient
 import Agm.Proofs.RawPresentationUnforge
 import Agm.Proofs.SigningPublicHash
+import Agm.Proofs.SigningKeyRecovery

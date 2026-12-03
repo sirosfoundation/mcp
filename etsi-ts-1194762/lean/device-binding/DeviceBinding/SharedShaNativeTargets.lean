@@ -23,18 +23,18 @@ private theorem scalarSalt_registered (slot : Fin 3) : scalarSalt (mixedScalarDS
 private theorem fieldSalt_other (role : FieldRole) : scalarSalt (deviceFieldDST role.tag) = false := by
   cases role <;> simp only [FieldRole.tag] <;> decide
 
-private def addSuffix (digest : BindingDigest) : ProbComp Word48 :=
+def addSuffix (digest : BindingDigest) : ProbComp Word48 :=
   (fun suffix => (digest,suffix)) <$> ($ᵗ Prefix128)
 
 /-- Instructions for a single external lookup. `coins` handles a public
 XMD call whose bytes do not encode a device or registered scalar challenge. -/
-private inductive Need (limbs reps : Nat) where
+inductive NativeRequest (limbs reps : Nat) where
   | coins
   | scalar (site : TargetKey)
   | root (site : BindingKey limbs reps)
   | derive (site : InnerDigestNative.DerivationKey limbs reps)
 
-private def need {limbs reps : Nat} : Site limbs reps → Need limbs reps
+def requestFor {limbs reps : Nat} : Site limbs reps → NativeRequest limbs reps
   | .inr (.inl site) => .root site
   | .inr (.inr site) => .derive (site.1, .inl site.2)
   | .inl site =>
@@ -45,8 +45,8 @@ private def need {limbs reps : Nat} : Site limbs reps → Need limbs reps
 
 /-- The native sign and issuance handlers do not occur in this query
 program. They remain available to the calling authentication game. -/
-noncomputable def targetFromNative {limbs reps : Nat} (site : Site limbs reps) :
-    OracleComp (InnerDigestNative.Source limbs reps) (Option Word48) := match need site with
+noncomputable def NativeRequest.fetch {limbs reps : Nat} (request : NativeRequest limbs reps) :
+    OracleComp (InnerDigestNative.Source limbs reps) (Option Word48) := match request with
   | .coins => liftComp (some <$> ($ᵗ Word48)) _
   | .scalar key => do
       let n ← (InnerDigestNative.Source limbs reps).query (.inr (.inl key))
@@ -58,27 +58,29 @@ noncomputable def targetFromNative {limbs reps : Nat} (site : Site limbs reps) :
       let w ← (InnerDigestNative.Source limbs reps).query (.inr (.inr key))
       pure (some (toFieldWord.symm w))
 
+noncomputable def targetFromNative {limbs reps : Nat} (site : Site limbs reps) := (requestFor site).fetch
+
 theorem targetFromNative_field {limbs reps : Nat} (digest : BindingDigest) (role : FieldRole) :
     targetFromNative (limbs := limbs) (reps := reps) (.inl (role.target digest)) = (do
       let w ← (InnerDigestNative.Source limbs reps).query (.inr (.inr (digest,role.derivation)))
       pure (some (toFieldWord.symm w))) := by
   have different : scalarSalt (role.target digest).1 = false := fieldSalt_other role
-  simp only [targetFromNative, need, different, Bool.false_eq_true, ite_false,
+  simp only [targetFromNative, requestFor, NativeRequest.fetch, different, Bool.false_eq_true, ite_false,
     (FieldRole.read_spec _ _ _).mpr rfl]
 
 theorem targetFromNative_scalar {limbs reps : Nat} (slot : Fin 3) (text : ByteArray) :
     targetFromNative (limbs := limbs) (reps := reps) (.inl (mixedScalarDST slot,text)) = (do
       let n ← (InnerDigestNative.Source limbs reps).query (.inr (.inl (mixedScalarDST slot,text)))
       liftComp (targetFromScalar n) _) := by
-  simp only [targetFromNative, need, scalarSalt_registered, ite_true]
+  simp only [targetFromNative, requestFor, NativeRequest.fetch, scalarSalt_registered, ite_true]
 
-private theorem uniformWord : (toFieldWord.symm <$> ($ᵗ FieldWord)) =ᵈ ($ᵗ Word48) := by
+theorem uniformWord : (toFieldWord.symm <$> ($ᵗ FieldWord)) =ᵈ ($ᵗ Word48) := by
   apply EvalDistEq.of_forall_prEvent_eq
   intro p
   rw [prEvent_map]
   exact SampleableType.prEvent_uniformSample_equiv toFieldWord.symm p
 
-private theorem scalarSample_law :
+theorem scalarSample_law :
     ((bbsScalarView <$> ($ᵗ FieldWord)) >>= targetFromScalar) =ᵈ
       (some <$> ($ᵗ Word48)) := by
   have he : ((bbsScalarView <$> ($ᵗ FieldWord)) >>= targetFromScalar) =
@@ -96,13 +98,13 @@ private theorem scalarSample_law :
 /-- The first visit to a native root uses a uniform digest and independent
 suffix. The scalar, transfer, and field sites use the native 384-bit sampling
 law. Each port's fresh target is uniform, with no bias charged twice. -/
-private noncomputable def fresh {limbs reps : Nat} : Need limbs reps → ProbComp (Option Word48)
+noncomputable def fresh {limbs reps : Nat} : NativeRequest limbs reps → ProbComp (Option Word48)
   | .coins => some <$> ($ᵗ Word48)
   | .derive _ => (fun w => some (toFieldWord.symm w)) <$> ($ᵗ FieldWord)
   | .root _ => ($ᵗ BindingDigest) >>= fun digest => some <$> addSuffix digest
   | .scalar _ => (bbsScalarView <$> ($ᵗ FieldWord)) >>= targetFromScalar
 
-private theorem fresh_law {limbs reps : Nat} (request : Need limbs reps) :
+theorem fresh_law {limbs reps : Nat} (request : NativeRequest limbs reps) :
     fresh request =ᵈ (some <$> ($ᵗ Word48)) := by
   cases request with
   | coins => rfl
@@ -141,20 +143,67 @@ private theorem firstRead_lift {limbs reps : Nat} {A : Type}
 theorem targetFromNative_fresh {limbs reps : Nat} (site : Site limbs reps)
     (inner : ByteArray → ProbComp BindingDigest) (signer : ByteArray → ProbComp (Option (Signing.Signature P256Scalar))) :
     simulateQ (nativeFirstRead inner signer) (targetFromNative site) =ᵈ (some <$> ($ᵗ Word48)) := by
-  refine EvalDistEq.trans ?_ (fresh_law (need site))
+  refine EvalDistEq.trans ?_ (fresh_law (requestFor site))
   unfold targetFromNative
-  generalize need site = request
+  generalize requestFor site = request
   cases request with
-  | coins => rw [firstRead_lift]; rfl
+  | coins => rw [NativeRequest.fetch, firstRead_lift]; rfl
   | scalar key =>
-    simp only [simulateQ_bind, simulateQ_spec_query, firstRead_lift, nativeFirstRead, fresh]
+    simp only [NativeRequest.fetch, simulateQ_bind, simulateQ_spec_query, firstRead_lift, nativeFirstRead, fresh]
     rfl
   | root key =>
-    simp only [simulateQ_bind, simulateQ_spec_query, firstRead_lift, nativeFirstRead, fresh]
+    simp only [NativeRequest.fetch, simulateQ_bind, simulateQ_spec_query, firstRead_lift, nativeFirstRead, fresh]
     rfl
   | derive key =>
-    simp only [simulateQ_bind, simulateQ_spec_query, simulateQ_pure, nativeFirstRead, fresh,
+    simp only [NativeRequest.fetch, simulateQ_bind, simulateQ_spec_query, simulateQ_pure, nativeFirstRead, fresh,
       map_eq_bind_pure_comp, Function.comp_def]
+    rfl
+
+/-- The native challenge tables use disjoint domains for the root, word and
+scalar ports, as in the separate-oracle device theorem. -/
+abbrev NativeKey (limbs reps : Nat) :=
+  BindingKey limbs reps ⊕ (InnerDigestNative.DerivationKey limbs reps ⊕ TargetKey)
+
+def NativeRequest.cell {limbs reps : Nat} : NativeRequest limbs reps → Option (NativeKey limbs reps)
+  | .coins => none
+  | .scalar site => some (.inr (.inr site))
+  | .root site => some (.inl site)
+  | .derive site => some (.inr (.inl site))
+
+/-- Inverse for native cells actually used inside the SHA router. The SM bit
+challenge is derived by SHAKE and occupies no SHA-256 cell. -/
+def nativeSite {limbs reps : Nat} : NativeKey limbs reps → Option (Site limbs reps)
+  | .inl k => some (.inr (.inl k))
+  | .inr (.inr s) => some (.inl s)
+  | .inr (.inl (d,.inl entry)) => some (.inr (.inr (d,entry)))
+  | .inr (.inl (d,.inr (.inl ()))) => some (.inl (FieldRole.onCurve.target d))
+  | .inr (.inl (d,.inr (.inr (.inl ())))) => some (.inl (FieldRole.link.target d))
+  | .inr (.inl (_,.inr (.inr (.inr (.inl ()))))) => none
+  | .inr (.inl (d,.inr (.inr (.inr (.inr i))))) => some (.inl ((FieldRole.pa i).target d))
+
+private theorem fieldSite {limbs reps : Nat} (d : BindingDigest) (role : FieldRole) :
+    nativeSite (limbs := limbs) (reps := reps) (.inr (.inl (d,role.derivation))) = some (.inl (role.target d)) := by
+  cases role <;> rfl
+
+def nativeCell {limbs reps : Nat} (site : Site limbs reps) : Option (NativeKey limbs reps) := (requestFor site).cell
+
+theorem nativeSite_readback {limbs reps : Nat} (site : Site limbs reps) (key : NativeKey limbs reps)
+    (used : nativeCell site = some key) : nativeSite key = some site := by
+  rcases site with key' | (root | transfer)
+  · simp only [nativeCell, requestFor] at used
+    split at used
+    · obtain rfl := Option.some.inj used
+      rfl
+    · cases h : FieldRole.read key' with
+      | none => simp [h, NativeRequest.cell] at used
+      | some field =>
+        obtain ⟨d,role⟩ := field
+        simp only [h, NativeRequest.cell, Option.some.injEq] at used
+        subst key
+        rw [fieldSite, (FieldRole.read_spec _ _ _).mp h]
+  · obtain rfl := Option.some.inj used
+    rfl
+  · obtain rfl := Option.some.inj used
     rfl
 
 end DeviceBinding.SharedShaReplay.JointRouter

@@ -25,17 +25,18 @@ theorem provisioned_strong_game_eq
     (width : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128) (outsideShake : ByteArray → Prefix128)
     (signedIndex : Fin limbs → Fin L)
     (pre : ∀ a, (issuers a).PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
-    (wallet : State → Nonce → P256Point → OracleComp Client Out) (fallback : ByteArray) (T U V : Nat) :
+    (wallet : State → Nonce → P256Point → OracleComp Client Out) (fallback : ByteArray) (T U V : Nat)
+    (outside : (↥keys → BindingDigest) → ByteArray → BindingDigest := bbsOutsideBytes) :
     let draw := Signing.sampleSigningKey P256Scalar
     let ext := $ᵗ (↥keys → BindingDigest)
-    let dom := fun x => bbsScalarView (toFieldWord (fixedExpand (bbsOutsideBytes x) payload issuerDomainTag))
+    let dom := fun x => bbsScalarView (toFieldWord (fixedExpand (outside x) payload issuerDomainTag))
     (draw >>= fun d => ext >>= fun x =>
       (enrolledRecoveryGamesAtExterior (profile := profile) pg (verify (dom x)) (parsed (dom x)) encodeNonce GT HT
-        valid schemaWidth (bbsOutsideBytes x) d.val outsideShake signedIndex
+        valid schemaWidth (outside x) d.val outsideShake signedIndex
         (signingKeyEnrollment cfg.bx width d).issuedLimbs (pre (dom x)) wallet fallback T U V).strong) =ᵈ
       (do let x ← ext
           let (seed, sh, w) ← sampleStrongWorld limbs cfg.reps
-          let table := sha (bbsOutside (bbsOutsideBytes x) seed) w
+          let table := sha (bbsOutside (outside x) seed) w
           Signing.strongForgeExperiment p256XModOrder p256Generator (InnerDigestSigning.p256Representative ∘ table)
             (selectedEnrollmentStrongAdversary (profile := profile) pg (verify (dom x)) (parsed (dom x)) encodeNonce
               GT HT valid schemaWidth width signedIndex (pre (dom x)) wallet fallback table outsideShake sh)) := by
@@ -50,11 +51,11 @@ theorem provisioned_strong_game_eq
   let trial := fun (d : EnrollmentSecret) (k : I.K)
       (z : (State × List (Fin L → BLSScalar)) × Nonce) (world : SeedTable × Sample × World limbs cfg.reps) =>
     strongAtDraw (profile := profile) pg (verify (dom x) z.2) GT HT valid k schemaWidth
-      (encodeNonce z.2) (bbsOutside (bbsOutsideBytes x) world.1) outsideShake (parsed (dom x) z.2)
+      (encodeNonce z.2) (bbsOutside (outside x) world.1) outsideShake (parsed (dom x) z.2)
       (wallet z.1.1 z.2) d.val fallback world.2.1 world.2.2
   have original (d : EnrollmentSecret) :
       (enrolledRecoveryGamesAtExterior (profile := profile) pg (verify (dom x)) (parsed (dom x)) encodeNonce GT HT
-        valid schemaWidth (bbsOutsideBytes x) d.val outsideShake signedIndex
+        valid schemaWidth (outside x) d.val outsideShake signedIndex
         (signingKeyEnrollment cfg.bx width d).issuedLimbs (pre (dom x)) wallet fallback T U V).strong =
       (I.keyGen >>= fun k => setup d k >>= fun z => coins >>= trial d k z) := by
     simp only [enrolledRecoveryGamesAtExterior,registeredStrongDraw,coins,sampleStrongWorld,bind_assoc,pure_bind,setup,trial,I]

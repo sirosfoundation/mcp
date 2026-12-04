@@ -246,5 +246,6 @@ import DeviceBinding.DisclosureOctetsReplay
 import DeviceBinding.MixedProvisionedRead
 import DeviceBinding.MixedPublicShakeExecution
 import DeviceBinding.MixedProvisionedAuthentication
+import DeviceBinding.RegisteredSchemaAuthentication
 import DeviceBinding.DisclosurePublication
 import DeviceBinding.DisclosurePublicationAuthentication

@@ -34,4 +34,35 @@ theorem provisionIssuer_public_execution {A : Type} {limbs reps : Nat} (fits : l
     issuerDomain_replay fits]
   exact EvalDistEq.rfl
 
+/-- An already registered SHA coordinate is retained while the issuer performs
+its real, adaptive domain expansion. Each replay uses that same exterior
+coordinate and the resulting issuer. -/
+theorem provisionIssuer_public_execution_from_one {A : Type} {limbs reps : Nat} (fits : limbs * reps ≤ 65536)
+    (payload : ByteArray) (use : Nat → OracleComp Raw A)
+    (seed : ByteArray) (digest : BindingDigest)
+    (bbs : readFirst bbsTag seed = none) (device : readRole limbs reps seed = none) :
+    ∃ footprint : Finset ByteArray, ∀ keys : Finset ByteArray, footprint ⊆ keys →
+      (($ᵗ (BbsWorldDraw limbs reps keys)) >>= fun z =>
+        let outside := Function.update (bbsOutsideBytes z.2) seed digest
+        let domain := bbsScalarView (toFieldWord (fixedExpand outside payload issuerDomainTag))
+        simulateQ (Signing.Table.fixed (sha (bbsOutside outside z.1.2) z.1.1)) (use domain))
+      =ᵈ Prod.fst <$> runPublic (provisionIssuer payload use) (Function.update (fun _ => none) seed (some digest)) := by
+  let initial : Cache := Function.update (fun _ => none) seed (some digest)
+  obtain ⟨ft, law⟩ := signedRaw_public_execution_from fits (provisionIssuer payload use) initial
+  refine ⟨ft, fun keys incl => (EvalDistEq.trans ?_ (law keys incl))⟩
+  apply _root_.EvalDistEq.bind_right
+  intro z
+  have tableEq : (fun k => (initial k).getD (bbsPublicFunction z k)) =
+      sha (bbsOutside (Function.update (bbsOutsideBytes z.2) seed digest) z.1.2) z.1.1 := by
+    rw [schemaCell_replayOutside fits _ _ _ seed digest bbs device]
+    funext k
+    by_cases same : k = seed
+    · subst k
+      simp [initial]
+    · simp [initial, same, bbsPublicFunction]
+      rfl
+  rw [tableEq]
+  simp only [provisionIssuer, simulateQ_bind, nativeExpand_fixed, pure_bind, issuerDomain_replay fits]
+  exact EvalDistEq.rfl
+
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon

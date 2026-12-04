@@ -170,6 +170,36 @@ theorem sampledShaTrials_after_setup {S R : Type} [Fintype R] {limbs reps : Nat}
   intro k hk
   exact incl (Finset.mem_biUnion.mpr ⟨i,Finset.mem_univ _,hk⟩)
 
+/-- A finite family of post-setup trials shares a footprint and original
+cache. The query loss is for one trial before applying the union bound. -/
+theorem sampledShaTrials_after_setup_from_one {S R : Type} [Fintype R] {limbs reps : Nat}
+    (fits : limbs*reps ≤ 65536) (setup : OracleComp RawSHA S)
+    (select : R → S → OracleComp RawSHA (ByteArray × ByteArray))
+    (p q : Nat) (setupBudget : IsQueryBoundP setup (fun _ => True) p)
+    (budget : ∀ i s, IsQueryBoundP (select i s) (fun _ => True) q)
+    (seed : ByteArray) (digest : BindingDigest) :
+    ∃ footprint : Finset ByteArray, ∀ keys : Finset ByteArray, footprint ⊆ keys →
+      Pr{let z ← $ᵗ (BbsWorldDraw limbs reps keys)}[
+        ∃ i, let table := Function.update (bbsPublicFunction z) seed digest
+             let pair := run (select i (run setup table)) table
+             collideAt table pair.1 pair.2] ≤
+      (Fintype.card R : ℝ≥0∞) *
+        ((((p+q+2) * (p+q+3) / 2 : Nat) : ℝ≥0∞) * (2 * (2^256 : ℝ≥0∞)⁻¹)) := by
+  classical
+  let trials := fun i => checkedAddresses (setup >>= select i)
+  refine ⟨Finset.univ.biUnion (fun i => possibleQueryKeys (trials i)),fun keys incl => ?_⟩
+  let bad (i : R) (z : BbsWorldDraw limbs reps keys) :=
+    let table := Function.update (bbsPublicFunction z) seed digest
+    let pair := run (select i (run setup table)) table
+    collideAt table pair.1 pair.2
+  apply prEvent_exists_le_card_mul ($ᵗ (BbsWorldDraw limbs reps keys)) bad
+  intro i
+  refine sampledShaCells_after_setup_one fits setup (select i) p q setupBudget (fun s _ => budget i s)
+    keys ?_ seed digest
+  apply (allQueriesSatisfy_possibleQueryKeys (trials i)).mono
+  intro k hk
+  exact incl (Finset.mem_biUnion.mpr ⟨i,Finset.mem_univ _,hk⟩)
+
 section Selected
 
 variable {S G1 Tom Out : Type} {limbs coreCount L : Nat} {cfg : TransferConfig}
@@ -215,6 +245,52 @@ theorem selectedBbsCollision_after_setup (fits : limbs*cfg.reps ≤ 65536)
     simp only [select,pair,run,simulateQ_map]
     rfl
   change collideAt table (run (select i s) table).1 (run (select i s) table).2
+  rw [law]
+  exact ⟨fun eq => found.1 (b0Key_injective bbsTag eq),found.2⟩
+
+omit [AddCommGroup Tom] [Module TomScalar Tom] in
+/-- The selected BBS collision is covered even when the verifier, payload
+and entire deterministic replay client are chosen by the actual setup.
+The setup runs before either pass and the same result is retained in both. -/
+theorem selectedBbsCollision_after_setup_from_one (fits : limbs*cfg.reps ≤ 65536)
+    (setup : OracleComp RawSHA S) (client : S → OracleComp RawSHA (PhysicalReport Obs Obs))
+    (p q : Nat) (setupBudget : IsQueryBoundP setup (fun _ => True) p)
+    (budget : ∀ s, IsQueryBoundP (client s) (fun _ => True) q) {V : Nat} (ys : Fin V → BindingDigest)
+    (seed : ByteArray) (digest : BindingDigest)
+    (outsideBbs : readFirst bbsTag seed = none) (outsideDevice : readRole limbs cfg.reps seed = none) :
+    ∃ footprint : Finset ByteArray, ∀ keys : Finset ByteArray, footprint ⊆ keys →
+      ∀ score : S → Obs × SigningLog → Bool,
+        Pr{let z ← $ᵗ (BbsWorldDraw limbs cfg.reps keys)}[
+          let s := run setup (Function.update (bbsPublicFunction z) seed digest)
+          let outside := Function.update (bbsOutsideBytes z.2) seed digest
+          BbsB0Collision pg (v s) outside (score s)
+            (fun ws => run (client s) (sha (bbsOutside outside ws.2) ws.1)) z.1.1 z.1.2 ys] ≤
+        V * ((((p+2*q+3) * (p+2*q+4) / 2 : Nat) : ℝ≥0∞) * (2 * (2^256 : ℝ≥0∞)⁻¹)) := by
+  let payload (s : S) (r : PhysicalReport Obs Obs) := bbsPayload pg (v s) r.1.1.1.output
+  let select (i : Fin V) (s : S) := (fun z : ByteArray × ByteArray =>
+    (b0Key z.1 bbsTag,b0Key z.2 bbsTag)) <$> bbsTrialPayloads (client s) (payload s) (ys i)
+  have count (i : Fin V) (s : S) : IsQueryBoundP (select i s) (fun _ => True) (2*q+1) :=
+    (isQueryBoundP_map_iff _ _ _).mpr (bbsTrialPayloads_budget _ _ _ q (budget s))
+  obtain ⟨footprint,bound⟩ := sampledShaTrials_after_setup_from_one fits setup select p (2*q+1) setupBudget count seed digest
+  refine ⟨footprint,fun keys incl score => ?_⟩
+  have h := bound keys incl
+  rw [Fintype.card_fin,show p + (2*q+1) + 2 = p+2*q+3 by omega,
+    show p + (2*q+1) + 3 = p+2*q+4 by omega] at h
+  refine (prEvent_mono _ _ _ (fun z hit => ?_)).trans h
+  let table := Function.update (bbsPublicFunction z) seed digest
+  let s := run setup table
+  let outside := Function.update (bbsOutsideBytes z.2) seed digest
+  have actual : sha (bbsOutside outside z.1.2) z.1.1 = table :=
+    schemaCell_replayOutside fits _ _ _ seed digest outsideBbs outsideDevice
+  obtain ⟨i,found⟩ := selectedBbsCollision_in_trials pg (v s) fits outside (score s) _ (client s)
+    (fun _ _ => rfl) z.1.1 z.1.2 ys hit
+  refine ⟨i, ?_⟩
+  let pair := run (bbsTrialPayloads (client s) (payload s) (ys i)) table
+  have law : run (select i s) table = (b0Key pair.1 bbsTag,b0Key pair.2 bbsTag) := by
+    simp only [select,pair,run,simulateQ_map]
+    rfl
+  change collideAt table (run (select i s) table).1 (run (select i s) table).2
+  rw [actual] at found
   rw [law]
   exact ⟨fun eq => found.1 (b0Key_injective bbsTag eq),found.2⟩
 
@@ -268,6 +344,60 @@ theorem selectedDeviceCollision_after_setup {R : Type} [Fintype R] {bits T U : N
   let record : SearchRecord Obs limbs cfg.reps T U := (x,((F,z.1.1),xs))
   obtain ⟨i,found⟩ := selectedCollision_in_trials pg (v s) fits base (parsed s) rounds (score s) record hit
   refine ⟨i,?_⟩
+  change collideAt (sha base z.1.1)
+    (run (trialAddresses pg (v s) (parsed s) (client s) _ _) (sha base z.1.1)).1
+    (run (trialAddresses pg (v s) (parsed s) (client s) _ _) (sha base z.1.1)).2
+  rw [trialAddresses_registered pg (v s) indexFits (parsed s) (client s) base F (fun _ => rfl)]
+  exact found
+
+omit [AddCommGroup Tom] [Module TomScalar Tom] in
+/-- The actual selected device collision uses the same adaptive setup in the
+physical, transfer, link and point-addition trials. The selected trial is
+covered by the finite union over all candidates, including the fallback. -/
+theorem selectedDeviceCollision_after_setup_from_one {R : Type} [Fintype R] {bits T U : Nat}
+    (fits : bits ≤ 256) (indexFits : limbs*cfg.reps ≤ 65536)
+    (setup : OracleComp RawSHA S) (parsed : ∀ s, ParsedBindingTail pg (v s))
+    (rounds : R → SMRound) (x : Sample) (xs : SearchCoins cfg.reps T U)
+    (client : S → OracleComp RawSHA (PhysicalReport Obs Obs)) (p q : Nat)
+    (setupBudget : IsQueryBoundP setup (fun _ => True) p)
+    (budget : ∀ s, IsQueryBoundP (client s) (fun _ => True) q)
+    (seed : ByteArray) (digest : BindingDigest)
+    (outsideBbs : readFirst bbsTag seed = none) (outsideDevice : readRole limbs cfg.reps seed = none) :
+    ∃ footprint : Finset ByteArray, ∀ keys : Finset ByteArray, footprint ⊆ keys →
+      ∀ score : S → Obs × SigningLog → Bool,
+        Pr{let z ← $ᵗ (BbsWorldDraw limbs cfg.reps keys)}[
+          let s := run setup (Function.update (bbsPublicFunction z) seed digest)
+          let outside := Function.update (bbsOutsideBytes z.2) seed digest
+          deviceSelectedBad pg (v s) fits (parsed s) rounds (score s) outside z.1.2 z.1.1
+            (fun ws => run (client s) (sha (bbsOutside outside ws.2) ws.1)) x xs] ≤
+        ((2 + limbs*(T+1)*2 + (Fintype.card R+1)*(U+1)*3 : Nat) : ℝ≥0∞) *
+          ((((p+2*q+5) * (p+2*q+6) / 2 : Nat) : ℝ≥0∞) * (2 * (2^256 : ℝ≥0∞)⁻¹)) := by
+  let select (i : DeviceTrialIndex limbs T U R) (s : S) :=
+    let (role,site) := indexedDeviceTrial rounds xs i
+    trialAddresses pg (v s) (parsed s) (client s) role site
+  have count (i : DeviceTrialIndex limbs T U R) (s : S) : IsQueryBoundP (select i s) (fun _ => True) (2*q+3) := by
+    rcases h : indexedDeviceTrial rounds xs i with ⟨role,site⟩
+    simp only [select,h,trialAddresses]
+    exact isQueryBoundP_bind (n := 2*q+1) (m := 2) (deviceTrialViews_budget _ _ role q (budget s)) fun pair _ =>
+      isQueryBoundP_bind (deviceSite_budget pg v s (parsed s) site pair.1) fun _ _ =>
+      isQueryBoundP_bind (deviceSite_budget pg v s (parsed s) site pair.2) fun _ _ => isQueryBoundP_pure _ _ 0
+  obtain ⟨footprint,bound⟩ := sampledShaTrials_after_setup_from_one indexFits setup select p (2*q+3) setupBudget count seed digest
+  refine ⟨footprint,fun keys incl score => ?_⟩
+  have h := bound keys incl
+  rw [deviceTrialIndex_card,show p + (2*q+3) + 2 = p+2*q+5 by omega,
+    show p + (2*q+3) + 3 = p+2*q+6 by omega] at h
+  refine (prEvent_mono _ _ _ (fun z hit => ?_)).trans h
+  let table := Function.update (bbsPublicFunction z) seed digest
+  let s := run setup table
+  let base := bbsOutside (Function.update (bbsOutsideBytes z.2) seed digest) z.1.2
+  let F := fun w : World limbs cfg.reps => run (client s) (sha base w)
+  let record : SearchRecord Obs limbs cfg.reps T U := (x,((F,z.1.1),xs))
+  obtain ⟨i,found⟩ := selectedCollision_in_trials pg (v s) fits base (parsed s) rounds (score s) record hit
+  refine ⟨i,?_⟩
+  have actual : sha base z.1.1 = table :=
+    schemaCell_replayOutside indexFits _ _ _ seed digest outsideBbs outsideDevice
+  change collideAt table (run (select i s) table).1 (run (select i s) table).2
+  rw [← actual]
   change collideAt (sha base z.1.1)
     (run (trialAddresses pg (v s) (parsed s) (client s) _ _) (sha base z.1.1)).1
     (run (trialAddresses pg (v s) (parsed s) (client s) _ _) (sha base z.1.1)).2

@@ -67,32 +67,45 @@ private theorem collect_bytes_agree (ks : List ByteArray) (cache : Cache) (f : B
         · subst x; exact Or.inr (by simp)
         · exact Or.inr (by simpa [Function.update_of_ne eq] using cached)
 
-/-- One lazy public SHA table exactly implements the sampled world for an arbitrary raw client
-with private coins. The finite footprint is an existence device and does not change query cost. -/
-theorem signedRaw_public_execution {A : Type} {limbs reps : Nat} (fits : limbs*reps ≤ 65536)
-    (P : OracleComp Raw A) :
+/-- The finite public table can also start with previously read replies. Private
+coins and the original signing log can stay inside the raw program. -/
+theorem signedRaw_public_execution_from {A : Type} {limbs reps : Nat} (fits : limbs*reps ≤ 65536)
+    (P : OracleComp Raw A) (initial : Cache) :
     ∃ footprint : Finset ByteArray, ∀ keys : Finset ByteArray, footprint ⊆ keys →
-      (($ᵗ (BbsWorldDraw limbs reps keys)) >>= fun z => simulateQ (Signing.Table.fixed (bbsPublicFunction z)) P)
-        =ᵈ Prod.fst <$> runPublic P (fun _ => none) := by
+      (($ᵗ (BbsWorldDraw limbs reps keys)) >>= fun z => simulateQ
+        (Signing.Table.fixed (fun k => (initial k).getD (bbsPublicFunction z k))) P)
+        =ᵈ Prod.fst <$> runPublic P initial := by
   classical
   obtain ⟨addresses,reach⟩ := Signing.Table.finiteKeys P
-  let empty : Cache := fun _ => none
-  let reader := collectBytes addresses empty
+  let reader := collectBytes addresses initial
   refine ⟨possibleQueryKeys reader, fun keys covers => ?_⟩
-  have law := bbsPublicExecution (limbs := limbs) (reps := reps) fits reader keys
-    ((allQueriesSatisfy_possibleQueryKeys reader).mono (fun k hk => covers hk))
+  have law := bbsPublicExecution_from (limbs := limbs) (reps := reps) fits reader keys
+    ((allQueriesSatisfy_possibleQueryKeys reader).mono (fun k hk => covers hk)) initial
   rw [collect_presample] at law
   simp only [Functor.map_map] at law
   let resume := fun cache : Cache => simulateQ (Signing.Table.fixed (fun k => (cache k).getD 0)) P
   have step := law.bind_left resume
   simp only [bind_map_left] at step
   refine EvalDistEq.trans (_root_.EvalDistEq.bind_right _ fun z => ?_) (step.trans ?_)
-  · have eq := fixed_agree P addresses reach (bbsPublicFunction z)
-      (fun k => (run reader (bbsPublicFunction z) k).getD 0) (by
+  · let answers := fun k => (initial k).getD (bbsPublicFunction z k)
+    have agrees : ∀ k d, initial k = some d → d = answers k := by
+      intro k d cell
+      simp [answers, cell]
+    have eq := fixed_agree P addresses reach answers
+      (fun k => (run reader answers k).getD 0) (by
         intro k hk
-        have read := collect_bytes_agree addresses empty (bbsPublicFunction z) (by simp [empty]) k (Or.inl hk)
+        have read := collect_bytes_agree addresses initial answers agrees k (Or.inl hk)
         simp only [reader,read,Option.getD_some])
     rw [eq]
-  · exact Signing.Table.fixedTableFrom (fun _ => $ᵗ BindingDigest) P addresses 0 empty reach
+  · exact Signing.Table.fixedTableFrom (fun _ => $ᵗ BindingDigest) P addresses 0 initial reach
+
+/-- One lazy public SHA table exactly implements the sampled world for an arbitrary raw client
+with private coins. The finite footprint is an existence device and does not change query cost. -/
+theorem signedRaw_public_execution {A : Type} {limbs reps : Nat} (fits : limbs*reps ≤ 65536)
+    (P : OracleComp Raw A) :
+    ∃ footprint : Finset ByteArray, ∀ keys : Finset ByteArray, footprint ⊆ keys →
+      (($ᵗ (BbsWorldDraw limbs reps keys)) >>= fun z => simulateQ (Signing.Table.fixed (bbsPublicFunction z)) P)
+        =ᵈ Prod.fst <$> runPublic P (fun _ => none) :=
+  signedRaw_public_execution_from fits P (fun _ => none)
 
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon

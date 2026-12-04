@@ -182,15 +182,16 @@ theorem provisioned_enrolled_kept_le_recovery [DecidableEq G1] [DecidableEq Tom]
     (framed : ∀ d k n (o : InnerDigestNative.Observation Out limbs cfg.reps × SigningLog),
       registeredScore (profile := profile) pg (verify d n) GT HT valid k schemaWidth (encodeNonce n) o = true →
       ∃ salt m hn, innerMessage pg (verify d n) o.1.output = deviceMessageAddress salt m hn ∧ 16 ≤ m.size ∧ 32 ≤ hn.size)
-    (sg : SigGens G1 L) :
+    (sg : SigGens G1 L)
+    (outside : (↥keys → BindingDigest) → ByteArray → BindingDigest := bbsOutsideBytes) :
     let draw := $ᵗ (↥keys → BindingDigest)
     let domain := fun x : ↥keys → BindingDigest =>
-      bbsScalarView (toFieldWord (fixedExpand (bbsOutsideBytes x) payload issuerDomainTag))
+      bbsScalarView (toFieldWord (fixedExpand (outside x) payload issuerDomainTag))
     let g := fun x => enrolledRecoveryGamesAtExterior (profile := profile) pg (verify (domain x)) (parsed (domain x))
-      encodeNonce GT HT valid schemaWidth (bbsOutsideBytes x) secret outsideShake signedIndex enrollment.issuedLimbs
+      encodeNonce GT HT valid schemaWidth (outside x) secret outsideShake signedIndex enrollment.issuedLimbs
       (pre (domain x)) wallet fallback T U V
     let games := fun x => registeredEnrollmentGames (profile := profile) pg (verify (domain x)) (parsed (domain x))
-      encodeNonce GT HT valid schemaWidth (bbsOutsideBytes x) secret outsideShake enrollment signedIndex (pre (domain x))
+      encodeNonce GT HT valid schemaWidth (outside x) secret outsideShake enrollment signedIndex (pre (domain x))
       wallet [] T U V sg
     adv (draw >>= fun x => (games x).kept) ≤
       (adv (draw >>= fun x => (g x).strong) + s * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞))) +
@@ -199,7 +200,7 @@ theorem provisioned_enrolled_kept_le_recovery [DecidableEq G1] [DecidableEq Tom]
   intro draw domain g games
   refine averageRecoveryBound draw (fun x => (games x).kept) g _ fun x => ?_
   exact enrolled_kept_le_recovery_fixed_exterior (profile := profile) pg (verify (domain x)) (parsed (domain x))
-    encodeNonce indexFits GT HT valid schemaWidth (bbsOutsideBytes x) secret nonzero outsideShake enrollment signedIndex
+    encodeNonce indexFits GT HT valid schemaWidth (outside x) secret nonzero outsideShake enrollment signedIndex
     (pre (domain x)) wallet fallback s T U V budget (framed (domain x)) sg
 
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon

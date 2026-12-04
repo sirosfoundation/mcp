@@ -9,12 +9,13 @@ open CanonicalFourSlot Socket
 private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
 set_option maxRecDepth 10000
 
-theorem lazy_adv_mono_of_fixed (P R : OracleComp Raw Bool)
-    (bound : ∀ table, adv (simulateQ (Signing.Table.fixed table) P) ≤ adv (simulateQ (Signing.Table.fixed table) R)) :
-    adv (Prod.fst <$> runPublic P (fun _ => none)) ≤ adv (Prod.fst <$> runPublic R (fun _ => none)) := by
+theorem lazy_adv_mono_of_fixed_from (P R : OracleComp Raw Bool) (initial : Cache)
+    (bound : ∀ table, (∀ key digest, initial key = some digest → table key = digest) → adv (simulateQ (Signing.Table.fixed table) P) ≤ adv (simulateQ (Signing.Table.fixed table) R))
+    :
+    adv (Prod.fst <$> runPublic P initial) ≤ adv (Prod.fst <$> runPublic R initial) := by
   classical
-  obtain ⟨p,hp⟩ := signedRaw_public_execution (limbs := 0) (reps := 0) (by decide) P
-  obtain ⟨r,hr⟩ := signedRaw_public_execution (limbs := 0) (reps := 0) (by decide) R
+  obtain ⟨p,hp⟩ := signedRaw_public_execution_from (limbs := 0) (reps := 0) (by decide) P initial
+  obtain ⟨r,hr⟩ := signedRaw_public_execution_from (limbs := 0) (reps := 0) (by decide) R initial
   let keys := p ∪ r
   have ep := (hp keys Finset.subset_union_left).prEvent_eq (· = true)
   have er := (hr keys Finset.subset_union_right).prEvent_eq (· = true)
@@ -22,7 +23,14 @@ theorem lazy_adv_mono_of_fixed (P R : OracleComp Raw Bool)
   rw [← ep, ← er]
   apply prEvent_bind_mono_of_forall_le
   intro x
-  exact bound (bbsPublicFunction x)
+  exact bound (fun k => (initial k).getD (bbsPublicFunction x k))
+    (fun key digest present => by simp [present])
+
+theorem lazy_adv_mono_of_fixed (P R : OracleComp Raw Bool)
+    (bound : ∀ table, adv (simulateQ (Signing.Table.fixed table) P) ≤ adv (simulateQ (Signing.Table.fixed table) R))
+    (initial : Cache := fun _ => none) :
+    adv (Prod.fst <$> runPublic P initial) ≤ adv (Prod.fst <$> runPublic R initial) :=
+  lazy_adv_mono_of_fixed_from P R initial (fun table _ => bound table)
 
 variable {G1 Tom Out State Nonce : Type} {limbs coreCount L : Nat} {profile : Profile} {cfg : TransferConfig}
 variable [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom]

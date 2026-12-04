@@ -153,4 +153,97 @@ theorem selectedCollisions_after_setup {R : Type} [Fintype R] {bits T U V : Nat}
   simp only [decide_eq_true_eq]
   exact (prEvent_or_le world dBad bBad).trans (add_le_add device bbs)
 
+open Classical in
+omit [AddCommGroup Tom] [Module TomScalar Tom] in
+/-- Selected device and BBS collision trials after adaptive setup and private
+issuance preserve a single registered exterior SHA cell. -/
+theorem selectedCollisions_after_setup_from_one {R : Type} [Fintype R] {bits T U V : Nat}
+    (fits : bits ≤ 256) (indexFits : limbs*cfg.reps ≤ 65536)
+    (setup : OracleComp RawSHA S) (draw : S → ProbComp A)
+    (parsed : ∀ s a, ParsedBindingTail pg (v s a)) (score : S → A → Obs × SigningLog → Bool)
+    (rounds : R → SMRound) (x : Sample) (xs : SearchCoins cfg.reps T U) (ys : Fin V → BindingDigest)
+    (client : A → OracleComp RawSHA (PhysicalReport Obs Obs)) (p q : Nat)
+    (setupBudget : IsQueryBoundP setup (fun _ => True) p)
+    (budget : ∀ s a, a ∈ support (draw s) → IsQueryBoundP (client a) (fun _ => True) q)
+    (seed : ByteArray) (digest : BindingDigest)
+    (outsideBbs : readFirst bbsTag seed = none) (outsideDevice : readRole limbs cfg.reps seed = none) :
+    ∃ footprint : Finset ByteArray, ∀ keys : Finset ByteArray, footprint ⊆ keys →
+      Pr{let b ← (do
+        let z ← $ᵗ (BbsWorldDraw limbs cfg.reps keys)
+        let s := run setup (Function.update (bbsPublicFunction z) seed digest)
+        let a ← draw s
+        let outside := Function.update (bbsOutsideBytes z.2) seed digest
+        let family := fun ws : World limbs cfg.reps × SeedTable => run (client a) (sha (bbsOutside outside ws.2) ws.1)
+        pure (decide (deviceSelectedBad pg (v s a) fits (parsed s a) rounds (score s a)
+            outside z.1.2 z.1.1 family x xs ∨
+          BbsB0Collision pg (v s a) outside (score s a) family z.1.1 z.1.2 ys)))}[b = true] ≤
+        ((2 + limbs*(T+1)*2 + (Fintype.card R+1)*(U+1)*3 : Nat) : ℝ≥0∞) *
+          ((((p+2*q+5) * (p+2*q+6) / 2 : Nat) : ℝ≥0∞) * (2 * (2^256 : ℝ≥0∞)⁻¹)) +
+        V * ((((p+2*q+3) * (p+2*q+4) / 2 : Nat) : ℝ≥0∞) * (2 * (2^256 : ℝ≥0∞)⁻¹)) := by
+  classical
+  let possible := Set.range fun table : ByteArray → BindingDigest => run setup table
+  let Setup := ↥possible
+  let setupFinite : Fintype Setup := (finiteSetupOutput setup).fintype
+  let read (table : ByteArray → BindingDigest) : Setup := ⟨run setup table,table,rfl⟩
+  obtain ⟨tapes,supported,law⟩ := presampleSetupPrivateDraw (fun s : Setup => draw s.val)
+  let choice (tape : Setup → A) (s : S) : A := if h : s ∈ possible then tape ⟨s,h⟩ else tape (read (fun _ => 0))
+  have spent (tape : Setup → A) (ht : tape ∈ support tapes) (s : S) :
+      IsQueryBoundP (client (choice tape s)) (fun _ => True) q := by
+    unfold choice
+    split
+    · rename_i h
+      exact budget s _ (supported tape ht ⟨s,h⟩)
+    · exact budget (read (fun _ => 0)).val _ (supported tape ht (read (fun _ => 0)))
+  let Tape := ↥(support tapes)
+  let tapeFinite : Fintype Tape := (finite_private_support tapes).fintype
+  choose deviceKeys deviceBound using fun tape : Tape =>
+    selectedDeviceCollision_after_setup_from_one pg (fun s => v s (choice tape.val s)) fits indexFits setup
+      (fun s => parsed s (choice tape.val s)) rounds x xs (fun s => client (choice tape.val s)) p q
+      setupBudget (spent tape.val tape.property) seed digest outsideBbs outsideDevice
+  choose bbsKeys bbsBound using fun tape : Tape =>
+    selectedBbsCollision_after_setup_from_one pg (fun s => v s (choice tape.val s)) indexFits setup
+      (fun s => client (choice tape.val s)) p q setupBudget (spent tape.val tape.property) ys
+      seed digest outsideBbs outsideDevice
+  refine ⟨Finset.univ.biUnion (fun tape => deviceKeys tape ∪ bbsKeys tape),fun keys incl => ?_⟩
+  let finish (z : BbsWorldDraw limbs cfg.reps keys) (a : A) : ProbComp Bool := do
+    let s := run setup (Function.update (bbsPublicFunction z) seed digest)
+    let outside := Function.update (bbsOutsideBytes z.2) seed digest
+    let family := fun ws : World limbs cfg.reps × SeedTable => run (client a) (sha (bbsOutside outside ws.2) ws.1)
+    pure (decide (deviceSelectedBad pg (v s a) fits (parsed s a) rounds (score s a)
+        outside z.1.2 z.1.1 family x xs ∨
+      BbsB0Collision pg (v s a) outside (score s a) family z.1.1 z.1.2 ys))
+  change Pr{let b ← (($ᵗ (BbsWorldDraw limbs cfg.reps keys)) >>= fun z =>
+    draw (read (Function.update (bbsPublicFunction z) seed digest)).val >>= finish z)}[b = true] ≤ _
+  rw [(law _ (fun z => read (Function.update (bbsPublicFunction z) seed digest)) finish).prEvent_eq]
+  apply prEvent_bind_le_of_forall_le_of_support
+  intro tape ht
+  let t : Tape := ⟨tape,ht⟩
+  have sub : deviceKeys t ∪ bbsKeys t ⊆ keys := by
+    intro k hk
+    exact incl (Finset.mem_biUnion.mpr ⟨t,Finset.mem_univ _,hk⟩)
+  have device := deviceBound t keys (Finset.subset_union_left.trans sub) (fun s => score s (choice tape s))
+  have bbs := bbsBound t keys (Finset.subset_union_right.trans sub) (fun s => score s (choice tape s))
+  have chosen (table : ByteArray → BindingDigest) : choice tape (run setup table) = tape (read table) := by
+    have mem : run setup table ∈ possible := ⟨table,rfl⟩
+    simp only [choice,mem,dite_true,read]
+  let world := ($ᵗ (BbsWorldDraw limbs cfg.reps keys))
+  let dBad (z : BbsWorldDraw limbs cfg.reps keys) :=
+    let s := run setup (Function.update (bbsPublicFunction z) seed digest)
+    let a := choice tape s
+    let outside := Function.update (bbsOutsideBytes z.2) seed digest
+    deviceSelectedBad pg (v s a) fits (parsed s a) rounds (score s a) outside z.1.2 z.1.1
+      (fun ws => run (client a) (sha (bbsOutside outside ws.2) ws.1)) x xs
+  let bBad (z : BbsWorldDraw limbs cfg.reps keys) :=
+    let s := run setup (Function.update (bbsPublicFunction z) seed digest)
+    let a := choice tape s
+    let outside := Function.update (bbsOutsideBytes z.2) seed digest
+    BbsB0Collision pg (v s a) outside (score s a)
+      (fun ws => run (client a) (sha (bbsOutside outside ws.2) ws.1)) z.1.1 z.1.2 ys
+  have project : (world >>= fun z => finish z (tape (read (Function.update (bbsPublicFunction z) seed digest)))) =
+      (fun z => decide (dBad z ∨ bBad z)) <$> world := by
+    simp only [finish,← chosen,dBad,bBad,map_eq_bind_pure_comp,Function.comp_def]
+  rw [project,prEvent_map]
+  simp only [decide_eq_true_eq]
+  exact (prEvent_or_le world dBad bBad).trans (add_le_add device bbs)
+
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon

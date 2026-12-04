@@ -85,6 +85,61 @@ noncomputable def provisionedEnrolledReadVerifier (payload : ByteArray) (issuers
 
 /-- A source byte verifier implies the padded selected score on the same
 provisioned domain, issuer key, nonce, wallet output, and physical signing log. -/
+theorem provisionedEnrolledReadVerifier_le_padded_from
+    (payload : ByteArray) (pad : Fin 2 → ByteArray) (issuers : Nat → Issuer BLSScalar G1 L)
+    (original : ∀ d, Nonce → PreNonceVerifier G1 Tom Out limbs coreCount L cfg (issuers d) pg)
+    (originalParsed : ∀ d n, ParsedBindingTail pg (original d n))
+    (verifier : ∀ d, Nonce → PreNonceVerifier G1 Tom (Out × (Fin 2 → Nat)) limbs coreCount L cfg (issuers d) pg)
+    (parsed : ∀ d n, ParsedBindingTail pg (verifier d n)) (encodeNonce : Nonce → ByteArray)
+    (read : ∀ d, (issuers d).PK → Nonce → Out → OracleComp VerifierReads (Option ByteArray))
+    (selected : ∀ d, (issuers d).K → Nonce → (Obs Out) × SigningLog → Bool)
+    (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
+    (secret : P256Scalar) (outsideShake : ByteArray → Prefix128) (signedIndex : Fin limbs → Fin L)
+    (issuedLimbs : List Nat)
+    (pre : ∀ d, (issuers d).PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (wallet : State → Nonce → P256Point → OracleComp Client Out) (log : SigningLog)
+    (initial : Cache)
+    (point : ∀ d k n table sh o l,
+      (∀ key digest, initial key = some digest → table key = digest) →
+      d = bbsScalarView (toFieldWord (fixedExpand table payload issuerDomainTag)) →
+      registeredScore (profile := profile) pg (verifier d n) GT HT valid k schemaWidth (encodeNonce n)
+        (fixedObservation (profile := profile) pg (verifier d n) table sh (parsed d n) (o,padAnswer table pad),l) =
+      selected d k n (fixedObservation (profile := profile) pg (original d n) table sh (originalParsed d n) o,l))
+    (sound : ∀ d k n table sh o l m,
+      (∀ key digest, initial key = some digest → table key = digest) →
+      d = bbsScalarView (toFieldWord (fixedExpand table payload issuerDomainTag)) →
+      evalVerifierReads table sh (read d ((issuers d).pk k) n o) = some m →
+      Signing.MessageFresh l m →
+      selected d k n (fixedObservation (profile := profile) pg (original d n) table sh (originalParsed d n) o,l) = true)
+    :
+    let source := provisionedEnrolledReadVerifier payload issuers read secret outsideShake signedIndex issuedLimbs pre wallet log
+    let padded := provisionIssuer payload fun d => enrolledRawScore (profile := profile) pg (verifier d) (parsed d) encodeNonce
+      GT HT valid schemaWidth secret outsideShake signedIndex issuedLimbs (pre d) (fun st n Q => padWallet pad (wallet st n Q)) log
+    adv (Prod.fst <$> runPublic source initial) ≤ adv (Prod.fst <$> runPublic padded initial) := by
+  intro source padded
+  apply lazy_adv_mono_of_fixed_from source padded initial
+  intro table known
+  simp only [adv, source, padded, provisionedEnrolledReadVerifier, provisionIssuer, simulateQ_bind, nativeExpand_fixed,
+    pure_bind, enrolledReadVerifier, enrolledRawScore, Signing.simulateQ_fixed_liftCoins]
+  apply prEvent_bind_mono_of_forall_le
+  intro k
+  apply prEvent_bind_mono_of_forall_le
+  intro z
+  let d := bbsScalarView (toFieldWord (fixedExpand table payload issuerDomainTag))
+  let originalWallet := wallet z.1.1 z.2 (secret • p256Generator)
+  have law := originalRawScore_pad (profile := profile) pg pad (original d z.2) (verifier d z.2)
+    (originalParsed d z.2) (parsed d z.2) originalWallet secret outsideShake log (selected d k z.2)
+    (registeredScore (profile := profile) pg (verifier d z.2) GT HT valid k schemaWidth (encodeNonce z.2))
+    table (fun sh o l => point d k z.2 table sh o l known rfl)
+  change _ ≤ adv (simulateQ (Signing.Table.fixed table) (originalRawScore (profile := profile) pg (verifier d z.2)
+    secret outsideShake (parsed d z.2) (padWallet pad originalWallet) log
+    (registeredScore (profile := profile) pg (verifier d z.2) GT HT valid k schemaWidth (encodeNonce z.2))))
+  rw [law]
+  exact provisionedOriginalRead_le (profile := profile) pg (original d z.2) (originalParsed d z.2)
+    originalWallet secret outsideShake log _ (selected d k z.2) table (fun sh o l m => sound d k z.2 table sh o l m known rfl)
+
+/-- A source byte verifier implies the padded selected score on the same
+provisioned domain, issuer key, nonce, wallet output, and physical signing log. -/
 theorem provisionedEnrolledReadVerifier_le_padded
     (payload : ByteArray) (pad : Fin 2 → ByteArray) (issuers : Nat → Issuer BLSScalar G1 L)
     (original : ∀ d, Nonce → PreNonceVerifier G1 Tom Out limbs coreCount L cfg (issuers d) pg)
@@ -107,31 +162,15 @@ theorem provisionedEnrolledReadVerifier_le_padded
       d = bbsScalarView (toFieldWord (fixedExpand table payload issuerDomainTag)) →
       evalVerifierReads table sh (read d ((issuers d).pk k) n o) = some m →
       Signing.MessageFresh l m →
-      selected d k n (fixedObservation (profile := profile) pg (original d n) table sh (originalParsed d n) o,l) = true) :
+      selected d k n (fixedObservation (profile := profile) pg (original d n) table sh (originalParsed d n) o,l) = true)
+    (initial : Cache := fun _ => none) :
     let source := provisionedEnrolledReadVerifier payload issuers read secret outsideShake signedIndex issuedLimbs pre wallet log
     let padded := provisionIssuer payload fun d => enrolledRawScore (profile := profile) pg (verifier d) (parsed d) encodeNonce
       GT HT valid schemaWidth secret outsideShake signedIndex issuedLimbs (pre d) (fun st n Q => padWallet pad (wallet st n Q)) log
-    adv (Prod.fst <$> runPublic source (fun _ => none)) ≤ adv (Prod.fst <$> runPublic padded (fun _ => none)) := by
-  intro source padded
-  apply lazy_adv_mono_of_fixed
-  intro table
-  simp only [adv, source, padded, provisionedEnrolledReadVerifier, provisionIssuer, simulateQ_bind, nativeExpand_fixed,
-    pure_bind, enrolledReadVerifier, enrolledRawScore, Signing.simulateQ_fixed_liftCoins]
-  apply prEvent_bind_mono_of_forall_le
-  intro k
-  apply prEvent_bind_mono_of_forall_le
-  intro z
-  let d := bbsScalarView (toFieldWord (fixedExpand table payload issuerDomainTag))
-  let originalWallet := wallet z.1.1 z.2 (secret • p256Generator)
-  have law := originalRawScore_pad (profile := profile) pg pad (original d z.2) (verifier d z.2)
-    (originalParsed d z.2) (parsed d z.2) originalWallet secret outsideShake log (selected d k z.2)
-    (registeredScore (profile := profile) pg (verifier d z.2) GT HT valid k schemaWidth (encodeNonce z.2))
-    table (fun sh o l => point d k z.2 table sh o l rfl)
-  change _ ≤ adv (simulateQ (Signing.Table.fixed table) (originalRawScore (profile := profile) pg (verifier d z.2)
-    secret outsideShake (parsed d z.2) (padWallet pad originalWallet) log
-    (registeredScore (profile := profile) pg (verifier d z.2) GT HT valid k schemaWidth (encodeNonce z.2))))
-  rw [law]
-  exact provisionedOriginalRead_le (profile := profile) pg (original d z.2) (originalParsed d z.2)
-    originalWallet secret outsideShake log _ (selected d k z.2) table (fun sh o l m => sound d k z.2 table sh o l m rfl)
+    adv (Prod.fst <$> runPublic source initial) ≤ adv (Prod.fst <$> runPublic padded initial) :=
+  provisionedEnrolledReadVerifier_le_padded_from (profile := profile) pg payload pad issuers original originalParsed
+    verifier parsed encodeNonce read selected GT HT valid schemaWidth secret outsideShake signedIndex issuedLimbs pre wallet log initial
+    (fun d k n table sh o l _ => point d k n table sh o l)
+    (fun d k n table sh o l m _ => sound d k n table sh o l m)
 
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon

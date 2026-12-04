@@ -110,4 +110,52 @@ theorem provisioned_enrolled_acceptance (payload : ByteArray) (fits : limbs*cfg.
   rfl
 
 
+/-- The selected acceptance event and real pre-nonce issuance can retain
+one exterior SHA reply from registration in every verifier replay. -/
+theorem provisioned_enrolled_acceptance_from_one (payload : ByteArray) (fits : limbs*cfg.reps ≤ 65536)
+    (issuers : Nat → Issuer BLSScalar G1 L)
+    (verify : ∀ d, Nonce → PreNonceVerifier G1 Tom Out limbs coreCount L cfg (issuers d) pg)
+    (parsed : ∀ d n, ParsedBindingTail pg (verify d n)) (encodeNonce : Nonce → ByteArray)
+    (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
+    (secret : P256Scalar) (outsideShake : ByteArray → Prefix128)
+    (enrollment : DeviceEnrollment cfg.bx (secret • p256Generator)) (signedIndex : Fin limbs → Fin L)
+    (pre : ∀ d, (issuers d).PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (wallet : State → Nonce → P256Point → OracleComp Client Out) (log : SigningLog) (T U V : Nat) (sg : SigGens G1 L)
+    (seed : ByteArray) (digest : BindingDigest)
+    (outsideBbs : readFirst bbsTag seed = none) (outsideDevice : readRole limbs cfg.reps seed = none) :
+    let program := fun d => enrolledRawScore (profile := profile) pg (verify d) (parsed d) encodeNonce GT HT valid schemaWidth
+      secret outsideShake signedIndex enrollment.issuedLimbs (pre d) wallet log
+    ∃ footprint : Finset ByteArray, ∀ keys : Finset ByteArray, footprint ⊆ keys →
+      (($ᵗ (↥keys → BindingDigest)) >>= fun x =>
+        let outside := Function.update (bbsOutsideBytes x) seed digest
+        let d := bbsScalarView (toFieldWord (fixedExpand outside payload issuerDomainTag))
+        (registeredEnrollmentGames (profile := profile) pg (verify d) (parsed d) encodeNonce GT HT valid schemaWidth
+          outside secret outsideShake enrollment signedIndex (pre d) wallet log T U V sg).accept)
+      =ᵈ Prod.fst <$> runPublic (provisionIssuer payload program) (Function.update (fun _ => none) seed (some digest)) := by
+  intro program
+  obtain ⟨footprint, law⟩ := provisionIssuer_public_execution_from_one fits payload program seed digest outsideBbs outsideDevice
+  refine ⟨footprint, fun keys incl => ?_⟩
+  let E := ↥keys → BindingDigest
+  let W := World limbs cfg.reps
+  let perm : (E × SeedTable × W) ≃ BbsWorldDraw limbs cfg.reps keys :=
+    ⟨fun z => ((z.2.2,z.2.1),z.1), fun z => (z.2,z.1.2,z.1.1), fun _ => rfl, fun _ => rfl⟩
+  let run := fun (z : BbsWorldDraw limbs cfg.reps keys) =>
+    let outside := Function.update (bbsOutsideBytes z.2) seed digest
+    let d := bbsScalarView (toFieldWord (fixedExpand outside payload issuerDomainTag))
+    simulateQ (Signing.Table.fixed (sha (bbsOutside outside z.1.2) z.1.1)) (program d)
+  have shuffle := (SampleableType.map_uniformSample_evalDistEq_of_bijective perm.bijective).bind_left run
+  refine EvalDistEq.trans ?_ (shuffle.trans (law keys incl))
+  rw [bind_map_left,SampleableType.uniformSample_prod_eq_bind E (SeedTable × W),bind_assoc]
+  apply _root_.EvalDistEq.bind_right
+  intro x
+  let outside := Function.update (bbsOutsideBytes x) seed digest
+  let d := bbsScalarView (toFieldWord (fixedExpand outside payload issuerDomainTag))
+  have slice := enrolled_acceptance_fixed_exterior (profile := profile) pg (verify d) (parsed d) encodeNonce
+    GT HT valid schemaWidth secret outsideShake enrollment signedIndex (pre d) wallet log T U V sg outside
+  simp only [SampleableType.uniformSample_prod_eq_bind SeedTable W, perm, program, Equiv.coe_fn_mk,
+    bind_assoc, pure_bind]
+  simp only [bind_assoc, pure_bind] at slice
+  convert slice using 1
+
+
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon

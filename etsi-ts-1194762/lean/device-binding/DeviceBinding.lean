@@ -123,3 +123,4 @@ import DeviceBinding.ShakeForkOriginalLaw
 import DeviceBinding.ShakeForkProfile
 import DeviceBinding.ShakeForkSigningTable
 import DeviceBinding.ShakeForkPublicBudget
+import DeviceBinding.ShakeForkCounting

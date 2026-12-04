@@ -95,6 +95,8 @@ import DeviceBinding.SocketDeviceTransport
 import DeviceBinding.SocketBbsPairing
 import DeviceBinding.SocketBbsChallenge
 import DeviceBinding.SelectedOriginalAuthentication
+import DeviceBinding.NonceFamilyRawReadback
+import DeviceBinding.NonceFamilyObserver
 import DeviceBinding.LiveIssuerAuthentication
 import DeviceBinding.LiveIssuerKeyAverage
 import DeviceBinding.LiveSeparateAuthentication

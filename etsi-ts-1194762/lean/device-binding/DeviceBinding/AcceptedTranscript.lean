@@ -417,6 +417,19 @@ def frameDeviceMessage (m : MessageFields) : Option ByteArray :=
       framedField "nh" m.nh))
   else none
 
+/-- Only the public nonce width is new when framing the same inner
+    statement and holder nonce at another admitted request nonce. -/
+theorem frameDeviceMessage_rebindNonce {fields : MessageFields} {message : ByteArray}
+    (read : frameDeviceMessage fields = some message) (nonce : Octets) (width : nonce.length < 256 ^ 4) :
+    ∃ rebound, frameDeviceMessage { fields with nonce := nonce } = some rebound := by
+  unfold frameDeviceMessage at read ⊢
+  split at read
+  next fits =>
+    obtain ⟨pluginIndex, plugin, attributeWidth, params, env, tom, statement, _, holder⟩ := fits
+    refine ⟨_, ite_eq_left ?_⟩
+    exact ⟨pluginIndex, plugin, attributeWidth, params, env, tom, statement, width, holder⟩
+  next => cases read
+
 theorem readMessageFields_frame {m : MessageFields} {message : ByteArray}
     (h : frameDeviceMessage m = some message) : readMessageFields message = some m := by
   unfold frameDeviceMessage at h

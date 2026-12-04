@@ -63,21 +63,28 @@ def SelectedPhysicalPremises (valid : base.transfer.Valid) (k : K) (width : Nat)
     checkConcreteEPH (fun _ => InnerDigestSigning.p256Representative trace.1.inner) base.pedersen
       (selectedDeviceReply (profile := profile) valid trace) out.retained.retained.2.statement out.retained.retained.2.wire = true
 
-/-- A matched source-selected read proves the two necessary checks at the
-    original observation and signing log. -/
-theorem selectedPhysicalScore_of_matched_read (valid : base.transfer.Valid) (k : K) (width : Nat)
+/-- The selected score consumes the native BBS algebraic checks and the
+    actual observed scalar. The verifier proof can use the trial's hash. -/
+theorem selectedPhysicalScore_of_observed_checks (valid : base.transfer.Valid) (k : K) (width : Nat)
     (n : Nonce) (trace : RawTrace)
-    (matched : family.SelectedPhysicalPremises (profile := profile) valid k width n trace) :
+    (out : BbsEphOutput (family.registration.atNonce (family.nonce n)).native)
+    (read : family.readRaw n trace.1.output = some out)
+    (guard : family.selectedPhysicalGuard (profile := profile) k width n trace.2 out)
+    (challengeHash : BbsHashToScalar)
+    (bbs : checkBbsVerifierInput family.pairing family.bp2 challengeHash out.bbs = true)
+    (reply : trace.1.scalars 0 = out.bbs.proof.c.val)
+    (device : checkConcreteEPH (fun _ => InnerDigestSigning.p256Representative trace.1.inner) base.pedersen
+      (selectedDeviceReply (profile := profile) valid trace) out.retained.retained.2.statement
+      out.retained.retained.2.wire = true) :
     family.selectedPhysicalScore (profile := profile) valid k width n trace = true := by
   classical
-  obtain ⟨out, read, guard, bbs, reply, device⟩ := matched
   let request := (family.registration.atNonce (family.nonce n)).native
   let v := family.decoded n
   have slot : (v.scalar 0).fs.accepts ((v.scalar 0).statement out) ((v.scalar 0).proof out) (trace.1.scalars 0) = true := by
     change (bbsPortFs request.bbsPortRequest (request.pairingData family.pairing family.bp2)).accepts
       (BbsPortStatement.ofNative L coreCount out.bbs.statement) out.bbs.proof (trace.1.scalars 0) = true
     rw [reply, bbsPortFs_accepts, (readBbsVerifierInput_fitsPort out.bbsRead).2]
-    have checks := (checkBbsVerifierInput_iff family.pairing family.bp2 base.hashToScalar out.bbs).mp bbs
+    have checks := (checkBbsVerifierInput_iff family.pairing family.bp2 challengeHash out.bbs).mp bbs
     change ((Agm.Bbs.fs ⟨family.pairing, family.bp2, request.issuer⟩).checks out.bbs.statement out.bbs.proof &&
       decide (out.bbs.proof.c = out.bbs.proof.c)) = true
     rw [← out.issuer]
@@ -90,6 +97,16 @@ theorem selectedPhysicalScore_of_matched_read (valid : base.transfer.Valid) (k :
       (selectedDeviceReply (profile := profile) valid trace) out.retained.retained.2.statement out.retained.retained.2.wire) =
     true
   simp only [decide_eq_true guard, slot, device, Bool.and_self]
+
+/-- The selected score from a matched source read and the original
+    physical observation. -/
+theorem selectedPhysicalScore_of_matched_read (valid : base.transfer.Valid) (k : K) (width : Nat)
+    (n : Nonce) (trace : RawTrace)
+    (matched : family.SelectedPhysicalPremises (profile := profile) valid k width n trace) :
+    family.selectedPhysicalScore (profile := profile) valid k width n trace = true := by
+  obtain ⟨out, read, guard, bbs, reply, device⟩ := matched
+  exact family.selectedPhysicalScore_of_observed_checks (profile := profile) valid k width n trace
+    out read guard base.hashToScalar bbs reply device
 
 /-- On support of the same original physical pass the score can use the
     physical signer log returned by the execution. -/

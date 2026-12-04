@@ -128,3 +128,9 @@ configured callback at the accepted proof's BBS preimage, and the sampled
 public challenge at that preimage are distinct agreements. The callback
 premise is specific to a matched input. The source event is a pure Boolean
 of the registered observation, raw bytes, key, nonce, and physical log.
+
+`selectedPhysicalScore_of_observed_source` checks the same source
+component equations with the BBS proof hash drawn from the actual
+sampled table. It needs the configured domain value and a source hash
+agreement at the observed BBS challenge preimage. Freshness applies
+to the retained device signing message in the original log.

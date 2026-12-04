@@ -94,6 +94,7 @@ import DeviceBinding.SMTransport
 import DeviceBinding.SocketDeviceTransport
 import DeviceBinding.SocketBbsPairing
 import DeviceBinding.SocketBbsChallenge
+import DeviceBinding.SelectedOriginalAuthentication
 import DeviceBinding.LiveIssuerAuthentication
 import DeviceBinding.LiveIssuerKeyAverage
 import DeviceBinding.LiveSeparateAuthentication

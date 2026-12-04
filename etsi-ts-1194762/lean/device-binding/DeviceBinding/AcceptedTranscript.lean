@@ -440,6 +440,69 @@ theorem readMessageFields_frame {m : MessageFields} {message : ByteArray}
       lastField_framed "T" _ (by decide) ht]
   next => cases h
 
+private def signingFrameBE (width value : Nat) : ByteArray :=
+  ⟨Array.ofFn fun i : Fin width => UInt8.ofNat (value >>> (8 * (width - 1 - i.val)))⟩
+
+private theorem frameUint_eq_signingFrameBE (width value : Nat) :
+    frameUint width value = octets (signingFrameBE width value) := by
+  induction width generalizing value with
+  | zero => rfl
+  | succ width ih =>
+    simp only [octets, signingFrameBE, Array.toList_ofFn] at ih ⊢
+    rw [frameUint, ih, List.ofFn_succ_last]
+    congr 1
+    · congr 1
+      funext i
+      simp only [Fin.val_castSucc]
+      have hShift : 8 * (width + 1 - 1 - i.val) = 8 + 8 * (width - 1 - i.val) := by omega
+      rw [hShift, Nat.shiftRight_add, Nat.shiftRight_eq_div_pow value 8]
+    · simp [Fin.val_last]
+
+private theorem bytes_frameUint_signingFrameBE (width value : Nat) :
+    bytes (frameUint width value) = signingFrameBE width value := by
+  rw [frameUint_eq_signingFrameBE, bytes_octets]
+
+private theorem bytes_append_octets (a b : Octets) : bytes (a ++ b) = bytes a ++ bytes b := by
+  ext1
+  simp only [bytes, ByteArray.data_append, ← Array.toList_inj, Array.toList_append]
+
+private theorem bytes_size_octets (a : Octets) : (bytes a).size = a.length := by
+  simp [bytes, ByteArray.size]
+
+private theorem octets_length_byteArray (a : ByteArray) : (octets a).length = a.size := by
+  exact Array.length_toList
+
+private def appendSigningFrameField (acc : ByteArray) (field : String × ByteArray) : ByteArray :=
+  let label := field.1.toUTF8
+  let value := field.2
+  acc ++ signingFrameBE 1 label.size ++ label ++ signingFrameBE 4 value.size ++ value
+
+/-- The outer A.7.2.6 unsigned signing frame, in the ByteArray form used by
+    the shared SHA observer. This is a byte address before hashing. -/
+def annexSigningMessageAddress (statement nonce holderNonce : ByteArray) : ByteArray :=
+  let dst := "ETSI-TS-119-476-2/BBS-CD/1/ecdsa-pop/device-message".toUTF8
+  [("statement", statement), ("nv", nonce), ("nh", holderNonce)].foldl appendSigningFrameField
+    (signingFrameBE 1 dst.size ++ dst)
+
+/-- A successful concrete encoder supplies the exact observer-style framing
+    and the original 32-byte holder nonce, without decoding a new message. -/
+theorem frameDeviceMessage_signingAddress {fields : MessageFields} {message : ByteArray}
+    (h : frameDeviceMessage fields = some message) :
+    ∃ statement : ByteArray, message = annexSigningMessageAddress statement (bytes fields.nonce) (bytes fields.nh) ∧
+      (bytes fields.nh).size = 32 := by
+  unfold frameDeviceMessage at h
+  split at h
+  next fits =>
+    have hMessage := Option.some.inj h
+    refine ⟨bytes (frameDeviceStatement fields), hMessage.symm.trans ?_, ?_⟩
+    · simp only [annexSigningMessageAddress, appendSigningFrameField, List.foldl_cons, List.foldl_nil,
+        framedLabel, framedField, bytes_append_octets, bytes_frameUint_signingFrameBE,
+        bytes_size_octets, ascii, octets_length_byteArray, bytes_octets, ByteArray.append_assoc]
+      rfl
+    · rw [bytes_size_octets]
+      exact fits.2.2.2.2.2.2.2.2
+  next => cases h
+
 /-- A.7.1.8 credential framing on already serialized public field values. Widths of
     caller-supplied values are the side conditions of the readback lemma. -/
 def frameCredential (c : CredentialReadback) : Octets :=

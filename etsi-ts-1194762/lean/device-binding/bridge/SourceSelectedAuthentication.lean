@@ -1,0 +1,206 @@
+-- Copyright (c) 2026 The SIROS Foundation
+-- SPDX-License-Identifier: Apache-2.0
+import MatchedSelectedAuthentication
+
+namespace DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily
+
+open OracleComp OracleSpec SharedShaXmd ShakeFork Rewinding Socket Star CanonicalFourSlot AcceptedTranscript
+
+set_option maxRecDepth 10000
+set_option maxHeartbeats 6000000
+
+private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
+
+variable {limbs coreCount L : Nat} {profile : Profile}
+variable {base : BbsEphRequest limbs coreCount L} {template : AnnexPresentationRequest}
+variable {Nonce K PairingTarget : Type}
+variable [AddCommGroup PairingTarget] [Module BLSScalar PairingTarget] [DecidableEq PairingTarget]
+variable (family : ConfiguredRawFamily base template Nonce K PairingTarget)
+
+local notation "RawTrace" => InnerDigestNative.Observation BbsEphRawPresentation limbs base.transfer.reps × SigningLog
+
+/-- Source-check evidence on the fixed observation of one actual byte input.
+    The configured reader domain and the observed proof challenge carry separate
+    agreements. The EPH equations use the observed digest and device reply. -/
+structure SourceSelectedPairMatch (valid : base.transfer.Valid) (k : K) (width : Nat) (n : Nonce)
+    (table : ByteArray → BindingDigest) (sh : ByteArray → Prefix128) (raw : BbsEphRawPresentation) (log : SigningLog)
+    (Bls Tom SourceG2 SourceGT : Type) where
+  wire : CanonicalSelectedBbsReadback (family.registration.atNonce (family.nonce n)).native raw.envelope raw.presentation
+  frame : CanonicalSelectedEphFrame wire
+  bls : CD7RecomputeInterpretation Bls
+  tom : TomLinkInterpretation Tom
+  link : SocketLinkInputs Tom
+  curve : SocketOnCurveInputs Tom
+  transfer : SocketTransferInputs Bls Tom limbs
+    (family.registration.atNonce (family.nonce n)).native.transfer.reps
+  sm : SocketSMInputs Tom
+  scale : (Nat × Nat) → Nat → Option (Nat × Nat)
+  linkAgreement :
+    let obs := fixedObservation (profile := profile) base.pedersen (family.verifier n) table sh (family.parsed n) raw
+    RegisteredLinkAgreement frame tom link (fun _ => InnerDigestSigning.p256Representative obs.inner)
+      (selectedDeviceReply (profile := profile) valid (obs, log))
+  curveAgreement :
+    let obs := fixedObservation (profile := profile) base.pedersen (family.verifier n) table sh (family.parsed n) raw
+    RegisteredOnCurveAgreement frame tom curve (selectedDeviceReply (profile := profile) valid (obs, log))
+  transferAgreement :
+    let obs := fixedObservation (profile := profile) base.pedersen (family.verifier n) table sh (family.parsed n) raw
+    RegisteredTransferAgreement frame bls.toBlsTransferInterpretation tom transfer
+      (selectedDeviceReply (profile := profile) valid (obs, log))
+  smAgreement :
+    let obs := fixedObservation (profile := profile) base.pedersen (family.verifier n) table sh (family.parsed n) raw
+    RegisteredSMAgreement frame tom sm scale (selectedDeviceReply (profile := profile) valid (obs, log))
+  publicGuards : SocketDevicePublicGuards transfer.cfg limbs link.representative link.nonceX
+  linkCheck : tom.sourceChecks (tom.linkStatement base.transfer.bx link.tomCommitments link.hPoint link.linkedPoint)
+    link.announcement link.challenge link.response
+  curveCheck : tom.sourceOnCurveChecks (tom.foldCommitments base.transfer.bx curve.tomCommitments)
+    curve.first curve.challenge curve.response
+  transferChecks : ∀ j i, bls.toBlsTransferInterpretation.sourceChecks tom transfer.cfg transfer.y0 transfer.y1
+    (transfer.statement j i) (transfer.response (finProdFinEquiv (j, i)))
+  smChecks : ∀ i, tom.sourceSMChecks (scale sm.noncePoint (sm.response i).alpha)
+    sm.linkedPoint (sm.first i) (sm.bit i) (sm.challenge i) (sm.response i)
+  pairing : BlsPairingInterpretation Bls SourceG2 SourceGT PairingTarget
+  pairingEq : pairing.pair = family.pairing
+  bbs : CD7ChallengeInputs Bls
+  issuer : SourceG2
+  bp2Eq : pairing.g2 pairing.sourceBP2 = family.bp2
+  pairCheck : pairing.sourceCheck bbs.recompute.Abar bbs.recompute.Bbar issuer
+  encode : Bls → Octets
+  encodeEq : ∀ point, encode point = serializeG1 (bls.point point)
+  sourceHash : Octets → Octets → Nat
+  callbackChallenge :
+    base.hashToScalar bbsChallengeDst (bls.challengePreimage encode bbs) =
+      some (sourceHash (bls.challengePreimage encode bbs) bbsChallengeDst : BLSScalar)
+  observedChallenge :
+    bbsChallengeReplyAt table (bls.challengePreimage encode bbs) =
+      (sourceHash (bls.challengePreimage encode bbs) bbsChallengeDst : BLSScalar)
+  challengeCheck : sourceHash (bls.challengePreimage encode bbs) bbsChallengeDst = bbs.recompute.c
+  bbsMatch : ∀ out : BbsEphOutput (family.registration.atNonce (family.nonce n)).native,
+    family.readRaw n raw = some out →
+    out.bbs.SourceShape ∧
+    pairing.g1 bbs.recompute.Abar = out.bbs.statement.Abar ∧
+    pairing.g1 bbs.recompute.Bbar = out.bbs.statement.Bbar ∧
+    pairing.g2 issuer = out.bbs.issuer ∧
+    bls.ChallengeAgreement bbs out.bbs
+  domain : BLSScalar
+  generators : ((base.generators.Q1 :: List.ofFn base.generators.H).all
+    (fun point => point != 0 && point != base.generators.P1)) = true ∧
+    (base.generators.Q1 :: List.ofFn base.generators.H).Nodup
+  configuredDomain : base.hashToScalar bbsDomainDst
+    (bbsDomainPayload wire.selected.credential.issuerPk wire.selected.credential.header base.generators) = some domain
+  guard : ∀ out : BbsEphOutput (family.registration.atNonce (family.nonce n)).native,
+    family.readRaw n raw = some out → family.selectedPhysicalGuard (profile := profile) k width n log out
+
+/-- The selected byte verifier reuses the supplied source equations and
+    interpretations at the exact registered input and public observation. -/
+theorem selectedPhysicalPremises_of_source
+    (valid : base.transfer.Valid) (k : K) (width : Nat) (n : Nonce)
+    (table : ByteArray → BindingDigest) (sh : ByteArray → Prefix128) (raw : BbsEphRawPresentation) (log : SigningLog)
+    {Bls Tom SourceG2 SourceGT : Type}
+    (source : family.SourceSelectedPairMatch (profile := profile) valid k width n table sh raw log
+      Bls Tom SourceG2 SourceGT) :
+    let obs := fixedObservation (profile := profile) base.pedersen (family.verifier n) table sh (family.parsed n) raw
+    family.SelectedPhysicalPremises (profile := profile) valid k width n (obs, log) := by
+  intro obs
+  let registration := family.registration.atNonce (family.nonce n)
+  have read_eq {out : BbsEphOutput registration.native}
+      (read : readRegisteredBbsEphOutput base (template.atNonce (family.nonce n)) raw.envelope raw.presentation =
+        some ⟨registration, out⟩) : family.readRaw n raw = some out := by
+    rw [nonceFamily_readRaw_registered family.registration (family.nonce n) raw] at read
+    cases hRead : family.readRaw n raw with
+    | none =>
+      change nonceFamily_readRaw family.registration (family.nonce n) raw = none at hRead
+      simp [hRead] at read
+    | some decoded =>
+      change nonceFamily_readRaw family.registration (family.nonce n) raw = some decoded at hRead
+      simp only [hRead, Option.map_some, Option.some.injEq, Sigma.mk.inj_iff] at read
+      exact congrArg some (eq_of_heq read.2)
+  obtain ⟨out, read, _, _, _, _, _, _, _, _, _, _, _, _, _, _, eph, bbs⟩ :=
+    readRegisteredBbsEphOutput_acceptsSelectedPair_of_source registration source.wire source.frame
+      source.bls source.tom source.link source.curve source.transfer source.sm source.scale
+      (fun _ => InnerDigestSigning.p256Representative obs.inner)
+      (selectedDeviceReply (profile := profile) valid (obs, log))
+      source.linkAgreement source.curveAgreement source.transferAgreement source.smAgreement source.publicGuards
+      source.linkCheck source.curveCheck source.transferChecks source.smChecks
+      source.pairing source.bbs source.issuer family.bp2 source.bp2Eq source.pairCheck
+      source.encode source.encodeEq source.sourceHash bbsChallengeDst rfl source.callbackChallenge source.challengeCheck
+      (fun out h => source.bbsMatch out (read_eq h)) source.domain source.generators source.configuredDomain
+  have rawRead := read_eq read
+  have agreement := (source.bbsMatch out rawRead).2.2.2.2
+  have scalar := family.fixedObservation_selected_scalar (profile := profile) n table sh raw out rawRead
+  change obs.scalars 0 = _ at scalar
+  rw [← source.bls.challengePreimage_eq source.encode source.encodeEq source.bbs out.bbs agreement,
+    source.observedChallenge, source.challengeCheck, agreement.arithmetic.c] at scalar
+  exact ⟨out, rawRead, source.guard out rawRead, source.pairingEq ▸ bbs, scalar, eph⟩
+
+open ShakeFork.Counting AuxiliaryXmd AuxiliaryTrials ENNReal
+
+/-- Specialize the matched source bound to the selected-pair transfer,
+    with the original physical pass and public replies. -/
+theorem source_selected_lazy_bound
+    {State Bls Tom SourceG2 SourceGT : Type} [SampleableType Nonce]
+    (payload : Fin 2 → ByteArray) (valid : base.transfer.Valid)
+    (bitsMatch : base.layout.deviceAttribute.bits = base.transfer.bx)
+    (paramsMatch : base.layout.params = deviceParamsBytes profile base.transfer)
+    (secret : P256Scalar) (nonzero : secret ≠ 0) (outsideShake : ByteArray → Prefix128)
+    (enrollment : DeviceEnrollment base.transfer.bx (secret • p256Generator))
+    (pre : family.issuerModel.PK → P256Point →
+      OracleComp (unifSpec + SignSpec BLSScalar BlsG1 L) State)
+    (wallet : State → Nonce → P256Point → OracleComp Client BbsEphRawPresentation) (fallbackMessage : ByteArray)
+    (qH qG s : Nat)
+    (signBudget : ∀ st n, IsQueryBoundP (wallet st n (secret • p256Generator)) (fun t => physicalSignCost t = true) s)
+    (shaBudget : ∀ st n, PFunctor.FreeM.IsChargeBound (wallet st n (secret • p256Generator)) clientShaCharge qH)
+    (shakeBudget : ∀ st n, IsQueryBoundP (wallet st n (secret • p256Generator)) asksShake qG)
+    (ht hx T U hb V : Nat)
+    (source : K → Nonce → RawTrace → Bool)
+    (matched : ∀ k n table sh raw log,
+      let obs := fixedObservation (profile := profile) base.pedersen (family.verifier n) table sh
+        (family.parsed n) raw
+      source k n (obs, log) = true →
+      Nonempty (family.SourceSelectedPairMatch (profile := profile) valid k base.layout.deviceAttribute.bits
+        n table sh raw log Bls Tom SourceG2 SourceGT)) :
+    let signedIndex := base.layout.layout.limbsSignedIndex
+    let width := base.layout.deviceAttribute.bits
+    let padded := family.paddedVerifier payload false
+    let paddedTail := family.paddedParsed payload false
+    let P : State → Nonce → P256Point → OracleComp Client (BbsEphRawPresentation × (Fin 2 → Nat)) := fun st n Q => padWallet payload (wallet st n Q)
+    let cost := qH + 6 + registeredVerifierShaCharge profile limbs base.transfer.reps
+    ∃ footprint : Finset ByteArray, ∀ keys : Finset ByteArray, footprint ⊆ keys →
+    let Q := secret • p256Generator
+    let Z := IssuedSearchState (↥keys → BindingDigest) K State Nonce L
+    let setup : ProbComp Z := publicIssuedState (I := family.issuerModel) keys Q signedIndex enrollment.issuedLimbs pre
+    let run := fun (z : Z) => bbsCont (profile := profile) (T := T) (U := U) (V := V) base.pedersen padded paddedTail
+      (bbsOutsideBytes z.1) secret outsideShake P [] z.2.2.1.1 z.2.2.2
+    let coeffs := fun (z : Z) => bbsRelationVectorsAt (profile := profile) base.pedersen padded family.nonceBytes tomGT tomHT valid
+      width (bbsOutsideBytes z.1) secret z.2.1 z.2.2.2
+    let strong := fun (z : Z) => registeredStrongDraw (profile := profile) base.pedersen (padded z.2.2.2) tomGT tomHT valid
+      z.2.1 width (family.nonceBytes z.2.2.2) (bbsOutsideBytes z.1) outsideShake (paddedTail z.2.2.2)
+      (P z.2.2.1.1 z.2.2.2) secret fallbackMessage
+    let ext := $ᵗ (↥keys → BindingDigest)
+    let game := fun x => registeredEnrollmentGames (profile := profile) base.pedersen padded paddedTail family.nonceBytes tomGT tomHT valid
+      width (bbsOutsideBytes x) secret outsideShake enrollment signedIndex pre P [] T U V base.generators
+    let actual := enrolledScoreProgram (profile := profile) base.pedersen family.verifier family.parsed source
+      secret outsideShake signedIndex enrollment.issuedLimbs pre wallet []
+    let p := (adv (Prod.fst <$> runPublic actual (fun _ => none))).toReal
+    let loss := scarcityAllowance limbs base.transfer.reps base.transfer.bc (cost+cost) (Fintype.card (PARoles profile)) ht hx +
+      trialAllowance limbs base.transfer.reps (Fintype.card (PARoles profile)) ht hx T U
+    let localLoss :=
+      (adv (setup >>= strong) + s * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞))) +
+      (adv (relExp [tomGT,tomHT] (setup >>= fun z => (fun r => (coeffs z r).1) <$> run z)) +
+       adv (relExp [base.pedersen.Y0,base.pedersen.Y1] (setup >>= fun z => (fun r => (coeffs z r).2) <$> run z))) +
+      (deviceTrialLoss limbs T U (Fintype.card (PARoles profile)) (cost+cost) +
+       V * ((((4*cost+3) * ((4*cost+3)-1) / 2 : Nat) : ℝ≥0∞) * (2 * (2^256 : ℝ≥0∞)⁻¹)))
+    p^2 ≤ ((qG+1 : Nat) : ℝ) *
+      ((min 1 localLoss).toReal + (adv (ext >>= fun x => (game x).forge)).toReal +
+       (adv (ext >>= fun x => (game x).key)).toReal + (adv (ext >>= fun x => (game x).relation)).toReal +
+       ((min 1 loss).toReal + (bbsAllowance (cost+cost) hb V).toReal) + p / (2^128 : Nat)) := by
+  apply family.matched_source_lazy_bound (profile := profile) payload valid bitsMatch paramsMatch secret nonzero
+    outsideShake enrollment pre wallet fallbackMessage qH qG s signBudget shaBudget shakeBudget ht hx T U hb V source
+  intro k n table sh raw log obs accepted
+  obtain ⟨correspondence⟩ := matched k n table sh raw log accepted
+  exact family.selectedPhysicalPremises_of_source (profile := profile) valid k base.layout.deviceAttribute.bits
+    n table sh raw log correspondence
+
+end DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily
+
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.selectedPhysicalPremises_of_source
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.source_selected_lazy_bound

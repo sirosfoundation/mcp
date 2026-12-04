@@ -19,8 +19,8 @@ The check produces a compiled overlay in the output directory and writes its
 dependency path to `lean-path`. Set `LEAN_PATH` from that file when invoking
 Lean on source that imports `ConfiguredRawAuthentication`,
 `SelectedPhysicalAcceptance`, `LazyConfiguredAuthentication`,
-`PaddedSelectedVerifier`, or `MatchedSelectedAuthentication`. For isolated
-builds, `AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the
+`PaddedSelectedVerifier`, `MatchedSelectedAuthentication`, or
+`SourceSelectedAuthentication`. For isolated builds, `AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the
 version-matched compiled package paths. The checker verifies
 the auth checkout pin and the circuit adapter ancestry before importing
 the artifacts. The caller can run the check under its usual build cap.
@@ -117,3 +117,14 @@ physical signing log. The statement combines this pointwise implication
 with the selected bound and has the source event probability on both
 sides of the quadratic inequality. This route uses only the selected
 socket checks and the evidence listed in the matching premise.
+
+`ConfiguredRawFamily.source_selected_lazy_bound` specializes the
+statement to `SourceSelectedPairMatch`. It calls the native selected-pair
+transfer using source component equations, the canonical frames and the
+source primitive interpretations. The device equations use the observed
+inner digest and device reply. The slot-zero scalar comes from the fixed
+observer at the actual BBS preimage. The configured reader domain, the
+configured callback at the accepted proof's BBS preimage, and the sampled
+public challenge at that preimage are distinct agreements. The callback
+premise is specific to a matched input. The source event is a pure Boolean
+of the registered observation, raw bytes, key, nonce, and physical log.

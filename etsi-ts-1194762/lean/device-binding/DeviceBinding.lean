@@ -168,3 +168,5 @@ import DeviceBinding.AuxiliaryScheduledChecks
 import DeviceBinding.AuxiliaryNativeRecovery
 import DeviceBinding.AuxiliaryProfileSchedule
 import DeviceBinding.AuxiliaryObservedRecovery
+import DeviceBinding.AuxiliarySelectedViews
+import DeviceBinding.AuxiliarySelectedAnchors

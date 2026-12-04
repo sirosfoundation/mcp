@@ -165,3 +165,4 @@ import DeviceBinding.AuxiliaryPhysicalRound
 import DeviceBinding.AuxiliaryScoredDevice
 import DeviceBinding.AuxiliaryObservedPartners
 import DeviceBinding.AuxiliaryScheduledChecks
+import DeviceBinding.AuxiliaryNativeRecovery

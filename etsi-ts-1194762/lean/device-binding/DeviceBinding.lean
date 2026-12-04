@@ -93,6 +93,7 @@ import DeviceBinding.TransferTransport
 import DeviceBinding.SMTransport
 import DeviceBinding.EphPreparedTransport
 import DeviceBinding.P256SourceScaleTransport
+import DeviceBinding.P256SourceAffineTransport
 import DeviceBinding.SocketDeviceTransport
 import DeviceBinding.SocketBbsPairing
 import DeviceBinding.SocketBbsChallenge

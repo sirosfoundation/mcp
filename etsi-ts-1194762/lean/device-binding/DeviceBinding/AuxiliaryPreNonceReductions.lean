@@ -44,22 +44,22 @@ private theorem average_query (n : Nat) (next : Fin (n+1) → ProbComp Bool) :
   rw [one, Finset.card_singleton]
   simp [ENNReal.toReal_mul, ENNReal.toReal_add, div_eq_inv_mul]
 
-/-- A mixture of environments keeps the quadratic bound with a constant term. -/
-theorem mix_rate_const {S : Type} (draw : ProbComp S) (first second : S → ProbComp Bool) (Q N c : ℝ)
+/-- Average a quadratic acceptance bound over a common draw, retaining each named reduction with coefficient one. -/
+theorem mix_rate_const_family {S J : Type} [Fintype J] (draw : ProbComp S) (first : S → ProbComp Bool) (second : J → S → ProbComp Bool) (Q N c : ℝ)
     (bound : ∀ s ∈ support draw,
       (Pr{let b ← first s}[b = true]).toReal ^ 2 ≤
-        Q * ((Pr{let b ← second s}[b = true]).toReal + c + (Pr{let b ← first s}[b = true]).toReal / N)) :
+        Q * ((∑ j, (Pr{let b ← second j s}[b = true]).toReal) + c + (Pr{let b ← first s}[b = true]).toReal / N)) :
     (Pr{let b ← draw >>= first}[b = true]).toReal ^ 2 ≤
-      Q * ((Pr{let b ← draw >>= second}[b = true]).toReal + c +
+      Q * ((∑ j, (Pr{let b ← draw >>= second j}[b = true]).toReal) + c +
         (Pr{let b ← draw >>= first}[b = true]).toReal / N) := by
-  change rate (draw >>= first) ^ 2 ≤ Q * (rate (draw >>= second) + c + rate (draw >>= first) / N)
+  change rate (draw >>= first) ^ 2 ≤ Q * ((∑ j, rate (draw >>= second j)) + c + rate (draw >>= first) / N)
   induction draw using OracleComp.inductionOn with
   | pure s =>
     simp only [pure_bind]
     exact bound s (by simp)
   | query_bind n next ih =>
     let e := fun i => rate (next i >>= first)
-    let p := fun i => rate (next i >>= second)
+    let p := fun i => ∑ j, rate (next i >>= second j)
     have localBound i : e i ^ 2 ≤ Q * (p i + c + e i / N) :=
       ih i fun s hs => bound s ((mem_support_bind_iff _ _ _).mpr ⟨i, mem_support_query n i, hs⟩)
     have cs : (∑ i, e i)^2 ≤ ((n+1 : Nat) : ℝ) * ∑ i, e i^2 := by
@@ -68,6 +68,9 @@ theorem mix_rate_const {S : Type} (draw : ProbComp S) (first second : S → Prob
     simp only [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.sum_div, Finset.sum_const,
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at total
     simp only [bind_assoc, average_query]
+    have mean : (∑ j, (∑ i, rate (next i >>= second j)) / (n+1 : Nat)) = (∑ i, p i) / (n+1 : Nat) := by
+      rw [← Finset.sum_div,Finset.sum_comm]
+    rw [mean]
     change ((∑ i, e i) / ((n+1 : Nat) : ℝ))^2 ≤
       Q * ((∑ i, p i) / ((n+1 : Nat) : ℝ) + c + ((∑ i, e i) / ((n+1 : Nat) : ℝ))/N)
     let count : ℝ := ((n+1 : Nat) : ℝ)
@@ -81,6 +84,17 @@ theorem mix_rate_const {S : Type} (draw : ProbComp S) (first second : S → Prob
         field_simp [positive.ne']
         simp only [count]
         ring
+
+/-- A mixture of environments keeps the quadratic bound with a constant term. -/
+theorem mix_rate_const {S : Type} (draw : ProbComp S) (first second : S → ProbComp Bool) (Q N c : ℝ)
+    (bound : ∀ s ∈ support draw,
+      (Pr{let b ← first s}[b = true]).toReal ^ 2 ≤
+        Q * ((Pr{let b ← second s}[b = true]).toReal + c + (Pr{let b ← first s}[b = true]).toReal / N)) :
+    (Pr{let b ← draw >>= first}[b = true]).toReal ^ 2 ≤
+      Q * ((Pr{let b ← draw >>= second}[b = true]).toReal + c +
+        (Pr{let b ← draw >>= first}[b = true]).toReal / N) := by
+  simpa only [Fintype.sum_unique] using
+    mix_rate_const_family (J := Unit) draw first (fun _ => second) Q N c (by simpa only [Fintype.sum_unique] using bound)
 
 variable {G1 Tom Out : Type} {limbs coreCount L : Nat} {profile : Profile} {cfg : TransferConfig}
 variable [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom]

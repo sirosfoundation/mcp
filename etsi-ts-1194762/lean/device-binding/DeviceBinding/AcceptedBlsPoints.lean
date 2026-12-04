@@ -391,6 +391,139 @@ theorem readBlsG1_encode {allowIdentity : Bool} (point : BlsG1)
   exact Option.bind_eq_some_iff.mpr ⟨point.val, readBlsG1CurvePoint_encode point.val,
     finishBlsPoint_encode encodeBlsG1Point allowIdentity point hIdentity⟩
 
+private theorem blsBaseRoot_checked {value root : BlsBase} (h : blsBaseRoot value = some root) :
+    root ^ 2 = value := by
+  unfold blsBaseRoot at h
+  dsimp only at h
+  split at h
+  next hSquare =>
+    cases h
+    exact hSquare
+  next => cases h
+
+private theorem blsBaseRoot_neg_sq_none {y : BlsBase} (hNonzero : y ≠ 0) :
+    blsBaseRoot (-(y ^ 2)) = none := by
+  cases h : blsBaseRoot (-(y ^ 2)) with
+  | none => rfl
+  | some root =>
+    have hSquare := blsBaseRoot_checked h
+    have hRatio : (root / y) ^ 2 = -1 := by
+      rw [div_pow, hSquare, neg_div, div_self (pow_ne_zero 2 hNonzero)]
+    exact (bls_neg_one_not_square (root / y) (by simpa using hRatio)).elim
+
+private theorem blsExtensionRoot_nonreal_value {a b root : BlsBase} (ha : a ≠ 0)
+    (hSquare : root ^ 2 = a ^ 2) :
+    root ≠ 0 ∧ (⟨root, (2 * a * b) / (2 * root)⟩ : BlsExtension) ^ 2 = (⟨a, b⟩ : BlsExtension) ^ 2 := by
+  have hTwo : (2 : BlsBase) ≠ 0 := by decide
+  rcases sq_eq_sq_iff_eq_or_eq_neg.mp hSquare with hr | hr
+  · subst root
+    have hQuot : (2 * a * b) / (2 * a) = b := (div_eq_iff (mul_ne_zero hTwo ha)).mpr (by ring)
+    exact ⟨ha, by rw [hQuot]⟩
+  · subst root
+    have hNeg : -a ≠ 0 := neg_ne_zero.mpr ha
+    have hQuot : (2 * a * b) / (2 * -a) = -b := (div_eq_iff (mul_ne_zero hTwo hNeg)).mpr (by ring)
+    refine ⟨hNeg, ?_⟩
+    rw [hQuot, show (⟨-a, -b⟩ : BlsExtension) = -(⟨a, b⟩ : BlsExtension) from rfl, neg_sq]
+
+/-- The extension root routine succeeds on every square. The returned root
+    can have either sign, which the compressed point reader checks next. -/
+private theorem blsExtensionRoot_sq (point : BlsExtension) :
+    ∃ root, blsExtensionRoot (point ^ 2) = some root ∧ root ^ 2 = point ^ 2 := by
+  obtain ⟨a, b⟩ := point
+  have hRe : ((⟨a, b⟩ : BlsExtension) ^ 2).re = a ^ 2 - b ^ 2 := by
+    simp only [pow_two, QuadraticAlgebra.re_mul]
+    change a * a + (-1) * b * b = a * a - b * b
+    ring
+  have hIm : ((⟨a, b⟩ : BlsExtension) ^ 2).im = 2 * a * b := by
+    simp only [pow_two, QuadraticAlgebra.im_mul]
+    change a * b + b * a + 0 * b * b = 2 * a * b
+    ring
+  by_cases hb : b = 0
+  · subst b
+    obtain ⟨root, hRoot, hSquare⟩ := blsBaseRoot_sq a
+    refine ⟨⟨root, 0⟩, ?_, ?_⟩
+    · simp only [blsExtensionRoot, hRe, hIm, mul_zero, zero_pow (by decide : (2 : Nat) ≠ 0),
+        sub_zero, ite_true, hRoot]
+    · apply QuadraticAlgebra.ext
+      · simpa [pow_two] using hSquare
+      · simp [pow_two]
+  by_cases ha : a = 0
+  · subst a
+    obtain ⟨root, hRoot, hSquare⟩ := blsBaseRoot_sq b
+    refine ⟨⟨0, root⟩, ?_, ?_⟩
+    · simp only [blsExtensionRoot, hRe, hIm, mul_zero, zero_mul,
+        zero_pow (by decide : (2 : Nat) ≠ 0), zero_sub, neg_neg, ite_true,
+        blsBaseRoot_neg_sq_none hb, hRoot, Option.map_some]
+    · apply QuadraticAlgebra.ext
+      · simpa [pow_two] using congrArg Neg.neg hSquare
+      · simp [pow_two]
+  have hTwo : (2 : BlsBase) ≠ 0 := by decide
+  have hImNe : 2 * a * b ≠ 0 := mul_ne_zero (mul_ne_zero hTwo ha) hb
+  have hNormEq : (a ^ 2 - b ^ 2) ^ 2 + (2 * a * b) ^ 2 = (a ^ 2 + b ^ 2) ^ 2 := by ring
+  obtain ⟨normRoot, hNorm, hNormSq⟩ := blsBaseRoot_sq (a ^ 2 + b ^ 2)
+  obtain ⟨root, hRealRoot, hRealSq⟩ := blsBaseRoot_sq a
+  have hChoose :
+      (blsBaseRoot ((a ^ 2 - b ^ 2 + normRoot) / 2)).orElse
+        (fun _ => blsBaseRoot ((a ^ 2 - b ^ 2 - normRoot) / 2)) = some root := by
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hNormSq with h | h
+    · have hPlus : (a ^ 2 - b ^ 2 + normRoot) / 2 = a ^ 2 :=
+        (div_eq_iff hTwo).mpr (by rw [h]; ring)
+      simp [hPlus, hRealRoot]
+    · have hPlus : (a ^ 2 - b ^ 2 + normRoot) / 2 = -(b ^ 2) :=
+        (div_eq_iff hTwo).mpr (by rw [h]; ring)
+      have hMinus : (a ^ 2 - b ^ 2 - normRoot) / 2 = a ^ 2 :=
+        (div_eq_iff hTwo).mpr (by rw [h]; ring)
+      simp [hPlus, hMinus, blsBaseRoot_neg_sq_none hb, hRealRoot]
+  obtain ⟨hRootNe, hResult⟩ := blsExtensionRoot_nonreal_value (b := b) ha hRealSq
+  refine ⟨⟨root, (2 * a * b) / (2 * root)⟩, ?_, hResult⟩
+  simp only [blsExtensionRoot, hRe, hIm, hImNe, ite_false, hNormEq]
+  exact Option.bind_eq_some_iff.mpr ⟨normRoot, hNorm,
+    Option.bind_eq_some_iff.mpr ⟨root, hChoose, ite_eq_right hRootNe⟩⟩
+
+private theorem readBlsG2CurvePoint_encode (point : blsG2Curve.Point) :
+    readBlsG2CurvePoint (encodeBlsG2Point point) = some point := by
+  cases point with
+  | zero => rfl
+  | some x y hPoint =>
+    obtain ⟨first, tail, hFrame, hFirst⟩ := blsCoordinate_frame x.im
+    have hImWidth : tail.length + 1 = 48 := by
+      simpa only [hFrame, List.length_cons] using frameUint_length 48 x.im.val
+    have hWidth : (tail ++ frameUint 48 x.re.val).length + 1 = 96 := by
+      simp only [List.length_append, frameUint_length]
+      omega
+    let word := frameUint 48 x.im.val ++ frameUint 48 x.re.val
+    have hRead : readBlsCompressed 96 (putBlsFlags (blsGreatestExtension y) word) =
+        some (.finite (blsGreatestExtension y) word) := by
+      unfold word
+      rw [hFrame, List.cons_append, ← hWidth]
+      exact readBlsCompressed_putBlsFlags (blsGreatestExtension y) first _ hFirst
+    have hTake : word.take 48 = frameUint 48 x.im.val := by
+      exact List.take_left' (frameUint_length 48 x.im.val)
+    have hDrop : word.drop 48 = frameUint 48 x.re.val := by
+      exact List.drop_left' (frameUint_length 48 x.im.val)
+    have hEquation : y ^ 2 = x ^ 3 + ⟨4, 4⟩ := by
+      simpa [blsG2Curve, shortCurve] using (blsG2Curve.equation_iff x y).mp hPoint.1
+    obtain ⟨root, hRoot, hSquare⟩ := blsExtensionRoot_sq y
+    have hSign : (if blsGreatestExtension root = blsGreatestExtension y then root else -root) = y := by
+      rcases sq_eq_sq_iff_eq_or_eq_neg.mp hSquare with hr | hr
+      · simp [hr]
+      · by_cases hy : y = 0
+        · simp [hr, hy]
+        · simp [hr, blsGreatestExtension_neg hy]
+    change readBlsG2CurvePoint (putBlsFlags (blsGreatestExtension y) word) = some _
+    simp [readBlsG2CurvePoint, hRead, hTake, hDrop, unsigned_frameUint _ _ (blsCoordinate_fits x.re),
+      unsigned_frameUint _ _ (blsCoordinate_fits x.im), x.re.val_lt.not_ge, x.im.val_lt.not_ge,
+      ← hEquation, hRoot, hSign, hSquare, shortPointOfEquation]
+    rfl
+
+/-- Every canonically encoded nonidentity E2 subgroup point is read back as
+    the same issuer key by the Annex reader. -/
+theorem readBlsIssuerKey_encode (point : BlsG2) (hNonidentity : point.val ≠ 0) :
+    readBlsIssuerKey (encodeBlsG2Point point.val) = some point := by
+  unfold readBlsIssuerKey
+  exact Option.bind_eq_some_iff.mpr ⟨point.val, readBlsG2CurvePoint_encode point.val,
+    finishBlsPoint_encode encodeBlsG2Point false point (fun _ => hNonidentity)⟩
+
 private theorem blsG2Payload_eq {x y : BlsExtension}
     (h : frameUint 48 x.im.val ++ frameUint 48 x.re.val =
       frameUint 48 y.im.val ++ frameUint 48 y.re.val) : x = y := by

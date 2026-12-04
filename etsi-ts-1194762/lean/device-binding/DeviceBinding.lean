@@ -90,6 +90,7 @@ import DeviceBinding.AnnexRequestRegistration
 import DeviceBinding.LinkTransport
 import DeviceBinding.OnCurveTransport
 import DeviceBinding.TransferTransport
+import DeviceBinding.SMTransport
 import DeviceBinding.LiveIssuerAuthentication
 import DeviceBinding.LiveIssuerKeyAverage
 import DeviceBinding.LiveSeparateAuthentication

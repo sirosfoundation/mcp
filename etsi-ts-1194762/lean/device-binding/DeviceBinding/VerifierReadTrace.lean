@@ -3,6 +3,7 @@
 import DeviceBinding.EnrolledReadVerifier
 import DeviceBinding.SharedShaDirectReader
 import VCVio.OracleComp.QueryTracking.RandomOracle.FreshQuery
+import VCVio.OracleComp.QueryTracking.RandomOracle.CachePartial
 
 namespace DeviceBinding.SharedShaReplay.AuxiliaryCommon
 
@@ -102,12 +103,15 @@ def verifierReadAlists (trace : VerifierReads.QueryLog) : VerifierReadAlists whe
 private def decodeReply (width : Nat) {m : Nat} (positive : 0 < m) (bytes : List UInt8) : Option (Fin m) :=
   if bytes.length = width then some ⟨readBigNat ⟨bytes.toArray⟩ % m, Nat.mod_lt _ positive⟩ else none
 
+private def alistCache (tables : VerifierReadAlists) : VerifierReads.QueryCache :=
+  ⟨fun
+    | .inl key => (tables.sha.lookup key.data.toList).bind (decodeReply 32 (m := 2 ^ 256) (by decide))
+    | .inr key => (tables.shake.lookup key.data.toList).bind (fun b => decodeReply 16 (m := 2 ^ 128) (by decide) b.reverse)⟩
+
 /-- Replay the read-only verifier against first-match octet alists. A
 missing key or incorrectly sized reply fails the corresponding call. -/
 def replayVerifierReadAlists {A : Type} (tables : VerifierReadAlists) (P : OracleComp VerifierReads A) : Option A :=
-  simulateQ (r := Option) (fun
-    | .inl key => (tables.sha.lookup key.data.toList).bind (decodeReply 32 (m := 2 ^ 256) (by decide))
-    | .inr key => (tables.shake.lookup key.data.toList).bind (fun b => decodeReply 16 (m := 2 ^ 128) (by decide) b.reverse)) P
+  simulateQ (alistCache tables).toPartialImpl P
 
 private theorem decodeReply_be (width : Nat) {m : Nat} (positive : 0 < m) (word : Fin m)
     (bound : word.val < 256 ^ width) :
@@ -221,5 +225,67 @@ theorem replayVerifierReadAlists_trace {A : Type} (sha : ByteArray → BindingDi
     dsimp only [reply]
     rw [List.reverse_reverse]
     exact decodeReply_be 16 (by decide) word (by simpa only [show (256 : Nat)^16 = 2^128 by decide] using word.isLt)
+
+/-- A joint table preserves a trace if the first byte reply at each of its
+recorded keys remains the same. -/
+def VerifierReadAlists.Extends (joint trace : VerifierReadAlists) : Prop :=
+  (∀ key reply, trace.sha.lookup key = some reply → joint.sha.lookup key = some reply) ∧
+  (∀ key reply, trace.shake.lookup key = some reply → joint.shake.lookup key = some reply)
+
+/-- Add rows from another read-only procedure to the same SHA and SHAKE
+world. The left alist takes priority at keys appearing on both sides. -/
+def VerifierReadAlists.append (left right : VerifierReadAlists) : VerifierReadAlists :=
+  ⟨left.sha ++ right.sha, left.shake ++ right.shake⟩
+
+theorem VerifierReadAlists.append_extends_left (left right : VerifierReadAlists) :
+    (left.append right).Extends left := by
+  constructor <;> intro k reply known <;> simp [VerifierReadAlists.append, List.lookup_append, known]
+
+/-- On overlapping cells, check the exact first replies. A common table
+then preserves either read-only procedure's existing finite trace. -/
+theorem VerifierReadAlists.append_extends_right (left right : VerifierReadAlists)
+    (sha : ∀ key leftReply rightReply,
+      left.sha.lookup key = some leftReply → right.sha.lookup key = some rightReply → leftReply = rightReply)
+    (shake : ∀ key leftReply rightReply,
+      left.shake.lookup key = some leftReply → right.shake.lookup key = some rightReply → leftReply = rightReply) :
+    (left.append right).Extends right := by
+  constructor
+  · intro key reply known
+    rw [VerifierReadAlists.append, List.lookup_append]
+    cases seen : left.sha.lookup key with
+    | none => exact known
+    | some a => exact congrArg some (sha key a reply seen known)
+  · intro key reply known
+    rw [VerifierReadAlists.append, List.lookup_append]
+    cases seen : left.shake.lookup key with
+    | none => exact known
+    | some a => exact congrArg some (shake key a reply seen known)
+
+/-- Successful concrete byte replay survives the addition of cells used by
+another procedure on the same public tables. -/
+theorem replayVerifierReadAlists_of_extends {A : Type} (P : OracleComp VerifierReads A)
+    (joint trace : VerifierReadAlists) (preserves : joint.Extends trace) {a : A}
+    (read : replayVerifierReadAlists trace P = some a) : replayVerifierReadAlists joint P = some a := by
+  apply OracleSpec.QueryCache.simulateQ_toPartialImpl_mono (_ : alistCache trace ≤ alistCache joint) P read
+  intro q v seen
+  cases q with
+  | inl key =>
+    obtain ⟨reply, stored, decoded⟩ := Option.bind_eq_some_iff.mp seen
+    change (joint.sha.lookup key.data.toList).bind _ = some v
+    rw [preserves.1 _ _ stored, Option.bind_some]
+    exact decoded
+  | inr key =>
+    obtain ⟨reply, stored, decoded⟩ := Option.bind_eq_some_iff.mp seen
+    change (joint.shake.lookup key.data.toList).bind _ = some v
+    rw [preserves.2 _ _ stored, Option.bind_some]
+    exact decoded
+
+/-- The selected verifier can replay on a joint finite table containing the
+cells it actually read, even when the source verifier used additional cells. -/
+theorem replayVerifierReadAlists_trace_of_extends {A : Type} (sha : ByteArray → BindingDigest)
+    (shake : ByteArray → Prefix128) (P : OracleComp VerifierReads A) (joint : VerifierReadAlists)
+    (preserves : joint.Extends (verifierReadAlists (verifierReadTrace sha shake P))) :
+    replayVerifierReadAlists joint P = some (evalVerifierReads sha shake P) :=
+  replayVerifierReadAlists_of_extends P joint _ preserves (replayVerifierReadAlists_trace sha shake P)
 
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon

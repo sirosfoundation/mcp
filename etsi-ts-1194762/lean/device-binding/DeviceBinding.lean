@@ -89,6 +89,7 @@ import DeviceBinding.ConcreteCommonOutputBounds
 import DeviceBinding.AnnexRequestRegistration
 import DeviceBinding.LinkTransport
 import DeviceBinding.OnCurveTransport
+import DeviceBinding.TransferTransport
 import DeviceBinding.LiveIssuerAuthentication
 import DeviceBinding.LiveIssuerKeyAverage
 import DeviceBinding.LiveSeparateAuthentication

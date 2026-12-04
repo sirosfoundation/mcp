@@ -132,3 +132,4 @@ import DeviceBinding.BbsWireShape
 import DeviceBinding.BbsWireOperands
 import DeviceBinding.BbsWireCheck
 import DeviceBinding.PublicXmdWireEncoding
+import DeviceBinding.RegisteredSchemaXmd

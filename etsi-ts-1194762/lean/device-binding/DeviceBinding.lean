@@ -247,5 +247,6 @@ import DeviceBinding.MixedProvisionedRead
 import DeviceBinding.MixedPublicShakeExecution
 import DeviceBinding.MixedProvisionedAuthentication
 import DeviceBinding.RegisteredSchemaAuthentication
+import DeviceBinding.RegisteredSchemaAverage
 import DeviceBinding.DisclosurePublication
 import DeviceBinding.DisclosurePublicationAuthentication

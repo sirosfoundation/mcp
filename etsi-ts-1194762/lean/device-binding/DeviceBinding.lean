@@ -242,3 +242,4 @@ import DeviceBinding.RandomProvisionedAuthentication
 import DeviceBinding.ExteriorShakeAuthentication
 import DeviceBinding.ExteriorShakeTable
 import DeviceBinding.DisclosureOctets
+import DeviceBinding.DisclosureOctetsReplay

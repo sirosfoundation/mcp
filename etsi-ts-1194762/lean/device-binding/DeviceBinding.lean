@@ -161,3 +161,4 @@ import DeviceBinding.AuxiliaryTransferWitness
 import DeviceBinding.AuxiliaryXmdWitness
 import DeviceBinding.AuxiliaryReplaySite
 import DeviceBinding.AuxiliaryRegisteredAnchor
+import DeviceBinding.AuxiliaryPhysicalRound

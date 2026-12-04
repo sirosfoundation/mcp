@@ -247,3 +247,4 @@ import DeviceBinding.MixedProvisionedRead
 import DeviceBinding.MixedPublicShakeExecution
 import DeviceBinding.MixedProvisionedAuthentication
 import DeviceBinding.DisclosurePublication
+import DeviceBinding.DisclosurePublicationAuthentication

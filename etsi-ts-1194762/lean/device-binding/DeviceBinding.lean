@@ -155,3 +155,4 @@ import DeviceBinding.AuxiliaryScoredPair
 import DeviceBinding.AuxiliaryRegisteredReplay
 import DeviceBinding.AuxiliaryRegisteredLoss
 import DeviceBinding.AuxiliaryRegisteredCoverage
+import DeviceBinding.AuxiliaryRegisteredReadback

@@ -1,10 +1,11 @@
 # Configured raw authentication bridge
 
 The overlay pins the configured circuit adapter at `41c4e53` and the auth
-package at `b6abeb1f`, which includes the selected bound, the ordinary
-lazy full bound at `b934d431`, the public-table bound at `5683659`, and the
-registered recovery games at `7376ec5`. It keeps both package histories and connects their checked Lean
-modules through one `ConfiguredRawFamily`.
+package at `74598223`, which includes the source-event probability transfer,
+the selected bound at `b6abeb1f`, the ordinary lazy full bound at
+`b934d431`, the public-table bound at `5683659`, and the registered
+recovery games at `7376ec5`. It connects the checked Lean modules from the
+two packages through one `ConfiguredRawFamily`.
 
 Build the DeviceBinding package in each exact input checkout with its own
 Lean toolchain and Lake dependencies. From the circuit device-binding
@@ -17,8 +18,9 @@ bash bridge/check-configured-raw.sh /absolute/path/to/auth-checkout /absolute/pa
 The check produces a compiled overlay in the output directory and writes its
 dependency path to `lean-path`. Set `LEAN_PATH` from that file when invoking
 Lean on source that imports `ConfiguredRawAuthentication`,
-`SelectedPhysicalAcceptance`, `LazyConfiguredAuthentication`, or
-`PaddedSelectedVerifier`. For isolated builds, `AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the
+`SelectedPhysicalAcceptance`, `LazyConfiguredAuthentication`,
+`PaddedSelectedVerifier`, or `MatchedSelectedAuthentication`. For isolated
+builds, `AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the
 version-matched compiled package paths. The checker verifies
 the auth checkout pin and the circuit adapter ancestry before importing
 the artifacts. The caller can run the check under its usual build cap.
@@ -57,9 +59,8 @@ projection supplies the selected checks.
 `LazyConfiguredAuthentication` supplies `lazyFullProgram_eq` and
 `lazy_enrolled_full_bound` for the newly pinned one-pass lazy client.
 The client uses the same pre-nonce issuance, ordinary public SHA queries,
-original physical pass and signing log. Its original score evaluates the
-actual read-or-reject verifier. The six-game bounds in this overlay are
-for full registered acceptance.
+original physical pass and signing log. Its full original score evaluates
+the actual read-or-reject verifier.
 
 ## Selected checks on the identical physical pass
 
@@ -104,3 +105,15 @@ event. The pinned padded wallet equality specializes the selected bound
 to the original issuing, nonce, wallet, and physical signing run.
 The named reductions make two extra scalar reads, charged as six SHA
 operations, with the original signing and SHAKE budgets.
+
+## Matched source event
+
+`MatchedSelectedAuthentication` supplies `matched_source_lazy_bound`. The
+caller interprets source acceptance as a Boolean event of the original
+registered key, sampled nonce, and observed raw trace. For every fixed
+SHA and SHAKE table, an accepted source event must give
+`SelectedPhysicalPremises` for the actual observation and the original
+physical signing log. The statement combines this pointwise implication
+with the selected bound and has the source event probability on both
+sides of the quadratic inequality. This route uses only the selected
+socket checks and the evidence listed in the matching premise.

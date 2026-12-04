@@ -150,3 +150,4 @@ import DeviceBinding.AuxiliaryPhysicalShaBudget
 import DeviceBinding.AuxiliaryPhysicalAvailability
 import DeviceBinding.AuxiliaryPartnerTests
 import DeviceBinding.AuxiliaryBoundedSearch
+import DeviceBinding.AuxiliaryJointSearch

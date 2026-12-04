@@ -121,3 +121,4 @@ import DeviceBinding.ShakeForkParsedRecovery
 import DeviceBinding.ShakeForkRegisteredPass
 import DeviceBinding.ShakeForkOriginalLaw
 import DeviceBinding.ShakeForkProfile
+import DeviceBinding.ShakeForkSigningTable

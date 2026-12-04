@@ -61,12 +61,12 @@ PYTHON
 
 export LEAN_PATH="$module_union:$auth_path:$circuit_path"
 cd -- "$circuit_pkg"
-lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
-  -o "$module_union/DeviceBinding/FullEnvelopeFraming.olean" DeviceBinding/FullEnvelopeFraming.lean
-for module in SocketBbsChallenge BbsWireCanonical BbsWireShape BbsWireOperands BbsWireCheck \
+for module in AcceptedTranscript AcceptedWireResponse RawOutputReaderDomain FullEnvelopeFraming \
+  SocketBbsChallenge BbsWireCanonical BbsWireShape BbsWireOperands BbsWireCheck \
   FullEnvelopeSelected FullEnvelopeSourceRows BbsSourceWords PublicXmdWireEncoding RegisteredSchemaXmd BbsSourceChecks \
   EphPreparedTransport P256SourceScaleTransport P256SourceAffineTransport SourceEphAttachment \
-  SourceEphEquationCalls FixedEphSource FixedBbsSource OriginalLimbCommitments RegisteredSchemaRequest; do
+  SourceEphEquationCalls FixedEphSource FixedBbsSource OriginalLimbCommitments RegisteredSchemaRequest \
+  RegisteredSchemaRequestLengths RegisteredParserContext; do
   for artifact in "$module_union/DeviceBinding/$module".*; do
     if [[ -L "$artifact" ]]; then
       unlink "$artifact"

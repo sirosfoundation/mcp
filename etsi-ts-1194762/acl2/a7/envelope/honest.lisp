@@ -138,8 +138,27 @@
                              ev-nth-message-types-loop-0 a7-find-attribute ev-attr-at-loop
                              ev-d-part))))))
 
-;; Every index of d_idx is the index of an Octets attribute (validate_request: disclosed
-;; attributes are Octets), so its type is OCTETS.
+;; Every index of d_idx has OCTETS type. The argument depends only on the
+;; schema and disclosure names. The requesting verifier checks these fields
+;; separately from the request's schema digest.
+(defthm ev-type-at-disclosed-index-of-disclose-ok
+  (let* ((names (a7-creq-disclose (nth k (a7-req-credentials request))))
+         (d-idx (nth 1 (a7-message-indexes request k schema))))
+    (implies (and (a7-valid-schema schema)
+                  (a7-disclose-ok names schema -1)
+                  (member-equal j d-idx))
+             (equal (nth j (a7-schema-message-types schema)) :octets)))
+  :hints (("Goal"
+           :use (ev-message-indexes-offset-form
+                 (:instance ev-disclose-octets-of-disclose-ok
+                            (ds (a7-creq-disclose (nth k (a7-req-credentials request))))
+                            (last -1))
+                 (:instance ev-type-at-d-part
+                            (committed (a7-committed-attributes request k schema))
+                            (ds (a7-creq-disclose (nth k (a7-req-credentials request))))))
+           :in-theory (union-theories (theory 'minimal-theory)
+                                      '(car-cons cdr-cons nth (:e zp))))))
+
 (defthm ev-type-at-disclosed-index
   (let* ((schema (a7-ip-schema (nth k issuers)))
          (d-idx (nth 1 (a7-message-indexes request k schema))))
@@ -149,20 +168,11 @@
                   (member-equal j d-idx))
              (equal (nth j (a7-schema-message-types schema)) :octets)))
   :hints (("Goal"
-           :use (ev-validate-facts
-                 (:instance ev-valid-schemas-nth)
-                 (:instance ev-message-indexes-offset-form (schema (a7-ip-schema (nth k issuers))))
+           :use (ev-validate-facts ev-valid-schemas-nth
                  (:instance ev-credentials-ok-nth (creqs (a7-req-credentials request)))
-                 (:instance ev-disclose-octets-of-disclose-ok
-                            (ds (a7-creq-disclose (nth k (a7-req-credentials request))))
-                            (schema (a7-ip-schema (nth k issuers))) (last -1))
-                 (:instance ev-type-at-d-part
-                            (schema (a7-ip-schema (nth k issuers)))
-                            (committed (a7-committed-attributes
-                                        request k (a7-ip-schema (nth k issuers))))
-                            (ds (a7-creq-disclose (nth k (a7-req-credentials request))))))
-           :in-theory (union-theories (theory 'minimal-theory)
-                                      '(car-cons cdr-cons nth (:e zp) natp)))))
+                 (:instance ev-type-at-disclosed-index-of-disclose-ok
+                            (schema (a7-ip-schema (nth k issuers)))))
+           :in-theory (theory 'minimal-theory))))
 
 ;; The disclosed values that holder_statements takes: select(messages, d_idx) whose
 ;; messages_to_scalars with the types at d_idx (all OCTETS) succeeded are octet strings.
@@ -171,6 +181,19 @@
       t
     (and (equal (car types) :octets)
          (ev-all-octets-p (cdr types)))))
+
+(defthm ev-all-octets-of-select-for-disclose-ok
+  (let ((names (a7-creq-disclose (nth k (a7-req-credentials request)))))
+    (implies (and (a7-valid-schema schema)
+                  (a7-disclose-ok names schema -1)
+                  (subsetp-equal sub (nth 1 (a7-message-indexes request k schema))))
+             (ev-all-octets-p (mm-select (a7-schema-message-types schema) sub))))
+  :rule-classes nil
+  :hints (("Goal" :induct (len sub)
+           :in-theory (disable a7-valid-schema a7-disclose-ok a7-message-indexes
+                               ev-message-indexes-offset-form a7-schema-message-types))))
+
+(in-theory (disable ev-type-at-disclosed-index-of-disclose-ok))
 
 (defthm ev-all-octets-of-select
   (implies (and (equal (a7-validate-request request issuers) :valid)

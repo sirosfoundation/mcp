@@ -274,3 +274,13 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.preNonceDraw_scope
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.enrolled_registered_bound_of_issuanceSplit
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.enrolled_registered_bound_preNonce
+#print axioms DeviceBinding.SharedShaReplay.EagerRestrict.eagerTable_comp
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.sha_bbsOutside
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.jointOutputs_at
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.bbs_raw_few_partners
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.bbs_pair_or_collision
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.bbs_search_miss
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.bbsSearch_record
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.bbsSearch_miss
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.enrolled_registered_bound_of_bbsReplay
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.enrolled_registered_bound_of_bbsReplay_preNonce

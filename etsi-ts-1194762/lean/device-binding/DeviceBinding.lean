@@ -179,3 +179,7 @@ import DeviceBinding.AuxiliarySignedDigestWin
 import DeviceBinding.AuxiliarySampledSigningBound
 import DeviceBinding.AuxiliaryLoggedOpenings
 import DeviceBinding.AuxiliaryPreNonceIssuance
+import DeviceBinding.AuxiliaryEagerRestrict
+import DeviceBinding.AuxiliaryBbsSeeds
+import DeviceBinding.AuxiliaryBbsPair
+import DeviceBinding.AuxiliaryBbsSearch

@@ -9,7 +9,7 @@ open CanonicalFourSlot Socket
 private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
 set_option maxRecDepth 10000
 
-private theorem fixedOriginalMap {A B : Type} (table : ByteArray → BindingDigest)
+theorem fixedOriginalMap {A B : Type} (table : ByteArray → BindingDigest)
     (shake : ByteArray → Prefix128) (P : OracleComp Client A) (R : OracleComp Client B) (f : A → B)
     (law : fixedClient table shake R = f <$> fixedClient table shake P) :
     fixedClient table shake (originalClient R) =

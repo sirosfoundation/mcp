@@ -248,3 +248,16 @@ reads. The typed Lean configured family takes its disclosure word map
 as part of its request. General same-table OCTETS disclosures require
 per-output mapping replies in that preparation and alignment together
 with the concrete group and generator interpretation.
+
+## Per-output disclosed OCTETS
+
+`disclosureOctetsPlan` extracts all disclosed OCTETS from the original
+presentation, at the registered credential counts and order.
+`disclosureOctetsPlan_count` bounds its length by the sum of those
+counts. `readDecoratedRegisteredBbsEphOutput` takes the original raw
+bytes with the decorator's scalar rows. It checks every credential
+envelope disclosure field at the configured positions, and uses the
+actual selected row to supply the selected reader's disclosure map.
+The successful selected BBS statement uses exactly that row, in its
+original signed positions. The ordinary device and BBS parser receives
+the original envelope, presentation, request nonce and issuer setup.

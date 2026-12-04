@@ -83,6 +83,8 @@ lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true 
   -o "$module_union/RetainedSourceReadAuthentication.olean" RetainedSourceReadAuthentication.lean
 lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
   -o "$module_union/ProvisionedRetainedSourceRead.olean" ProvisionedRetainedSourceRead.lean
+lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
+  -o "$module_union/DecoratedDisclosureReader.olean" DecoratedDisclosureReader.lean
 printf '%s\n' "$LEAN_PATH" > "$out/lean-path"
 trap - EXIT
 printf 'Checked overlay: %s\n' "$module_union/ConfiguredRawAuthentication.olean"

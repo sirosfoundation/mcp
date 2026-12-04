@@ -352,3 +352,25 @@ guard for every credential carried by the built envelope.
 `readDecoratedBbsEphOutput_of_fullEnvelopeFrames` uses that guard and
 the canonical selected source frames to construct the successful
 decorated read with the source signing message.
+
+## Original raw full verifier and reachable disclosure rows
+
+`provisioned_raw_prepared_source_authentication` takes the interpreted
+full verifier on the raw presentation itself. Its source witness is
+needed at the actual public disclosure replies on each provisioned
+world. The publication guard recognizes exactly those replies.
+`publishedRowsAt_eq_disclosedScalarsAt` identifies them with the
+ordered Annex OCTETS map from the shared SHA table.
+`mixedRandomProvisionedRead_guarded_publication` proves that using
+the guard after genuine publication preserves the original raw
+verifier's result distribution. The wallet, issuer, nonce, physical
+signing log, exact target and full acceptance rate stay the same.
+
+The registered request, issuer parameters, schema digests and context
+are fixed for this game. The issuer domain uses the actual public
+setup XMD reply and the request uses the actual sampled nonce. A full
+source schema digest comparison remains an ordinary public verifier
+check in that game. The bound includes the source rejections it
+causes. A setup that first queries the public table and then chooses
+the registered request's schema digest requires its own setup
+construction and bound.

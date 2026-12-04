@@ -64,7 +64,7 @@ cd -- "$circuit_pkg"
 lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
   -o "$module_union/DeviceBinding/FullEnvelopeFraming.olean" DeviceBinding/FullEnvelopeFraming.lean
 for module in BbsWireCanonical BbsWireShape BbsWireOperands BbsWireCheck FullEnvelopeSelected \
-  EphPreparedTransport P256SourceScaleTransport P256SourceAffineTransport SourceEphAttachment; do
+  EphPreparedTransport P256SourceScaleTransport P256SourceAffineTransport SourceEphAttachment PublicXmdWireEncoding; do
   lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
     -o "$module_union/DeviceBinding/$module.olean" "DeviceBinding/$module.lean"
 done
@@ -108,6 +108,10 @@ lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true 
 lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
   -o "$module_union/DecoratedAcceptedOperands.olean" DecoratedAcceptedOperands.lean
 for module in DecoratedFullEnvelopeSource DecoratedObservedBbs DecoratedPreparedSource DecoratedPreparedAuthentication; do
+  lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
+    -o "$module_union/$module.olean" "$module.lean"
+done
+for module in RawSourcePublication RawPreparedAuthentication; do
   lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
     -o "$module_union/$module.olean" "$module.lean"
 done

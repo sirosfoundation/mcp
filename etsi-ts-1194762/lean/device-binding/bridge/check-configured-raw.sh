@@ -63,8 +63,15 @@ export LEAN_PATH="$module_union:$auth_path:$circuit_path"
 cd -- "$circuit_pkg"
 lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
   -o "$module_union/DeviceBinding/FullEnvelopeFraming.olean" DeviceBinding/FullEnvelopeFraming.lean
-for module in BbsWireCanonical BbsWireShape BbsWireOperands BbsWireCheck FullEnvelopeSelected \
-  EphPreparedTransport P256SourceScaleTransport P256SourceAffineTransport SourceEphAttachment PublicXmdWireEncoding; do
+for module in SocketBbsChallenge BbsWireCanonical BbsWireShape BbsWireOperands BbsWireCheck \
+  FullEnvelopeSelected FullEnvelopeSourceRows BbsSourceWords PublicXmdWireEncoding BbsSourceChecks \
+  EphPreparedTransport P256SourceScaleTransport P256SourceAffineTransport SourceEphAttachment \
+  SourceEphEquationCalls FixedEphSource; do
+  for artifact in "$module_union/DeviceBinding/$module".*; do
+    if [[ -L "$artifact" ]]; then
+      unlink "$artifact"
+    fi
+  done
   lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
     -o "$module_union/DeviceBinding/$module.olean" "DeviceBinding/$module.lean"
 done
@@ -112,6 +119,10 @@ for module in DecoratedFullEnvelopeSource DecoratedObservedBbs DecoratedPrepared
     -o "$module_union/$module.olean" "$module.lean"
 done
 for module in RawSourcePublication RawPreparedAuthentication; do
+  lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
+    -o "$module_union/$module.olean" "$module.lean"
+done
+for module in AcceptedFullSourceRows AcceptedSourceObserver AcceptedSourceInput AcceptedBbsProjection AcceptedFullOperands; do
   lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
     -o "$module_union/$module.olean" "$module.lean"
 done

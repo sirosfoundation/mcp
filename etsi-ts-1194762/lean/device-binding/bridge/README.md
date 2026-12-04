@@ -374,3 +374,23 @@ check in that game. The bound includes the source rejections it
 causes. A setup that first queries the public table and then chooses
 the registered request's schema digest requires its own setup
 construction and bound.
+
+## Building the source witness from accepted operands
+
+`AcceptedFullSourceRows.selected_forRaw` builds the full envelope and
+the canonical selected readback before the native verifier runs.
+The input records the full source presentation's framing and the
+source credential rows. `CanonicalEnvelopeCredential.of_sourceWords`
+produces a canonical credential row from the actual CD5 words and
+their admitted source codecs.
+
+`PreparedSelectedSource.of_fullSourceFrames` constructs the witness
+for the raw numerical bound. It runs the native decorated reader on
+the canonical source frame and original publication rows, interprets
+the source EPH comparisons at its exact observed message and tail,
+and transports the source BBS pairing and numerical challenge checks
+to that reader. The source codec, grouping and pairing meanings are
+fixed across runs. For each accepted source trace the constructor
+uses the actual byte origins, comparison outcomes, public words and
+returned target. This identifies the executable selected event for
+the original full accepted run.

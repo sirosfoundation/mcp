@@ -9,7 +9,7 @@ open CanonicalFourSlot Socket
 private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
 set_option maxRecDepth 10000
 
-private theorem lazy_adv_mono_of_fixed (P R : OracleComp Raw Bool)
+theorem lazy_adv_mono_of_fixed (P R : OracleComp Raw Bool)
     (bound : ∀ table, adv (simulateQ (Signing.Table.fixed table) P) ≤ adv (simulateQ (Signing.Table.fixed table) R)) :
     adv (Prod.fst <$> runPublic P (fun _ => none)) ≤ adv (Prod.fst <$> runPublic R (fun _ => none)) := by
   classical

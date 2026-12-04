@@ -141,3 +141,4 @@ import DeviceBinding.AuxiliaryXmdRouting
 import DeviceBinding.AuxiliaryXmdSigned
 import DeviceBinding.AuxiliaryReplayTrials
 import DeviceBinding.AuxiliaryCommonSha
+import DeviceBinding.AuxiliaryCommonBounds

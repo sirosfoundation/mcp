@@ -160,6 +160,40 @@ theorem AnnexRequestRegistration.read {base : BbsEphRequest limbs coreCount L}
           registration.issuer⟩).elim
   next hWidth => exact (hWidth registration.widths).elim
 
+/-- The selected BBS proof, issuer and scope from the original registered
+    presentation, with its selected device-plugin position. -/
+structure CanonicalSelectedBbsReadback (r : BbsEphRequest limbs coreCount L)
+    (envelope : Octets) (input : ByteArray) where
+  presentation : PresentationReadback
+  credential : PresentationCredential
+  plugin : PresentationPlugin
+  selected : SelectedCredential
+  presentationRead : readAnnexPresentation r.scope.disclosureCounts r.scope.pluginIds input = some presentation
+  credentialAt : presentation.credentials[r.layout.credentialIndex]? = some credential
+  pluginAt : presentation.plugins[r.layout.pluginIndex]? = some plugin
+  devicePlugin : plugin.id = octets "ecdsa-pop/1".toUTF8
+  selectionRead : readSelectedCredential r.layout.credentialIndex envelope = some selected
+  context : selected.context = r.scope.context
+  issuer : selected.credential.issuerPk = r.scope.issuerKey
+  issuerFrame : r.scope.issuerKey = octets (encodeBlsG2Point r.issuer.val)
+  issuerNonidentity : r.issuer.val ≠ 0
+  header : selected.credential.header = frameCredentialHeader L r.scope.issuerSchema
+  committed : selected.credential.core.committed =
+    (List.ofFn r.layout.layout.indexes).flatMap (fun index => frameUint 2 index.val)
+  disclosures : List (Fin L × BLSScalar)
+  disclosureCount : credential.disclosed.length = r.scope.disclosureIndexes.length
+  disclosureMapRead : (r.scope.disclosureIndexes.zip credential.disclosed).mapM
+    (fun (index, word) => (fun scalar => (index, scalar)) <$> r.disclosures index word) = some disclosures
+  disclosed : readDisclosures L selected.credential.disclosed = some disclosures
+  disclosedWidth : credential.disclosed.length ≤ L
+  committedWidth : coreCount ≤ L - credential.disclosed.length
+  words : BbsProofWords (L - credential.disclosed.length) coreCount
+  proofFrame : credential.bbsProof = words.frame
+  proofCanonical : words.Canonical
+  commitments : words.commitmentBytes = selected.credential.core.points
+  outer : EnvelopeReadback
+  envelopeRead : readEnvelope envelope = some outer
+
 /-- Independently obtained inputs for the selected credential and the
     EPH-only proof reader. The raw BBS proof and issuer key are supplied as
     canonical encodings, before either BLS reader has run. -/
@@ -255,5 +289,98 @@ theorem readRegisteredBbsEphOutput_frame {base : BbsEphRequest limbs coreCount L
     (retainConcreteAnnexEnvelope_original hEph).2.2, (readBbsVerifierInput_commitmentPoints hBbs).trans hC⟩
   exact Option.bind_eq_some_iff.mpr ⟨registration, registration.read,
     Option.bind_eq_some_iff.mpr ⟨output, output.read, rfl⟩⟩
+
+/-- Canonical source fields for the EPH proof at the selected plugin. The
+    proof and message frames preserve the original bytes. The transfer E1
+    words in the binding tail use the concrete BLS representation. -/
+structure CanonicalSelectedEphFrame {r : BbsEphRequest limbs coreCount L}
+    {envelope : Octets} {input : ByteArray}
+    (wire : CanonicalSelectedBbsReadback r envelope input) where
+  proof : EPHProofFrame limbs r.transfer.reps
+  fits : proof.Fits r.transfer
+  proofFrame : bytes wire.plugin.proof = proof.encode r.transfer
+  message : ByteArray
+  messageFrame : frameDeviceMessage (annexDeviceMessageFields r.layout r.nonce wire.outer proof.wire) =
+    some message
+  schemaWidth : wire.selected.credential.core.schemaWidth = L
+  tom : Fin limbs → TomPoint
+  tomFrame : proof.wire.tomCommitments = frameTomPointWords tom
+  points : BindingTailPoints BlsG1 TomPoint limbs r.transfer.reps
+  pointFrame : ConcreteBindingTailFrame points proof.wire.tail
+
+/-- The selected BBS and EPH inputs prepared from the original registered
+    presentation. The EPH-only read is derived from the canonical source
+    fields, using the same ordered E1 commitments as the selected BBS proof.
+    The E1/E2 interpretation and BBS domain answer enter as explicit byte
+    and oracle conditions. -/
+theorem readRegisteredBbsEphOutput_of_pointFrames {base : BbsEphRequest limbs coreCount L}
+    {request : AnnexPresentationRequest} {envelope : Octets} {input : ByteArray}
+    (registration : AnnexRequestRegistration base request)
+    (wire : CanonicalSelectedBbsReadback registration.native envelope input)
+    (frame : CanonicalSelectedEphFrame wire)
+    (domain : BLSScalar)
+    (hGenerators : ((base.generators.Q1 :: List.ofFn base.generators.H).all
+        (fun point => point != 0 && point != base.generators.P1)) = true ∧
+      (base.generators.Q1 :: List.ofFn base.generators.H).Nodup)
+    (hDomain : base.hashToScalar bbsDomainDst
+      (bbsDomainPayload wire.selected.credential.issuerPk wire.selected.credential.header base.generators) = some domain) :
+    ∃ output : BbsEphOutput registration.native,
+      readRegisteredBbsEphOutput base request envelope input = some ⟨registration, output⟩ ∧
+      output.envelope = envelope ∧ output.presentation = input ∧
+      output.retained.selected = wire.selected ∧ output.retained.plugin = wire.plugin ∧
+      output.bbs.issuer = base.issuer ∧ output.bbs.proof = wire.words.nativeProof ∧
+      output.bbs.statement.Abar = wire.words.firstPoints 0 ∧
+      output.bbs.statement.Bbar = wire.words.firstPoints 1 ∧
+      output.bbs.statement.D = wire.words.firstPoints 2 ∧
+      output.bbs.statement.C = List.ofFn wire.words.commitments ∧
+      output.bbs.statement.cidx = (List.ofFn base.layout.layout.indexes).map Fin.val ∧
+      output.bbs.statement.ctx = framePresentationHeader (octets request.nonce) base.scope.context ∧
+      output.retained.retained.2.statement.val = frame.message ∧
+      output.retained.retained.2.wire.proof = bytes wire.plugin.proof ∧
+      registration.native.codec.hashIn output.retained.retained.2.statement
+        output.retained.retained.2.wire.first = (frame.message, frame.proof.wire.tail) ∧
+      DeviceCanonicalCodecs.First.decoded registration.native.codec output.retained.retained.2.wire.first =
+        frame.points.announcements ∧
+      output.retained.retained.2.wire.responses = frame.proof.responses ∧
+      List.ofFn (DeviceCanonicalCodecs.Stmt.decoded registration.native.codec
+        output.retained.retained.2.statement).coreCommitments = List.ofFn wire.words.commitments := by
+  let r := registration.native
+  let core : CoreView BlsG1 L coreCount := ⟨r.layout.layout.indexes, wire.words.commitments⟩
+  have hCoreWords : wire.selected.credential.core.points = frameBlsCorePointWords core.commitments :=
+    wire.commitments.symm.trans wire.proofCanonical.commitmentFrame
+  have hLimit : L ≤ 256 ^ 2 := r.width.trans (by decide)
+  obtain ⟨s, first, retained, hEph, hRetention, hStatement, hFirst, _, _, hResponse, hKey, _, _, hFirstDecoded⟩ :=
+    retainConcreteAnnexEnvelope_of_pointFrames wire.envelopeRead wire.selectionRead
+      frame.proof frame.fits frame.proofFrame frame.messageFrame core frame.tom frame.schemaWidth hLimit
+      wire.committed rfl hCoreWords frame.tomFrame frame.points frame.pointFrame
+      r.issuer (wire.issuer.trans wire.issuerFrame) wire.issuerNonidentity
+  let assembled : CanonicalBbsEphReadback r envelope input :=
+    { wire with ephStatement := s, ephFirst := first, ephResponses := frame.proof.responses, ephRead := hEph }
+  obtain ⟨output, hRead, hEnvelope, hInput, hIssuer, hBbs, hA, hB, hD, hC, hIndexes, hContext, _, hProof, hCommitments⟩ :=
+    readRegisteredBbsEphOutput_frame registration assembled domain hGenerators hDomain
+  have hOriginalPresentation :=
+    (congrArg (readAnnexPresentation r.scope.disclosureCounts r.scope.pluginIds) hInput).symm.trans
+      output.retained.presentationRead
+  have hPres := Option.some.inj (hOriginalPresentation.symm.trans wire.presentationRead)
+  have hPluginRead := output.retained.pluginAt
+  rw [hPres] at hPluginRead
+  have hPlugin := Option.some.inj (hPluginRead.symm.trans wire.pluginAt)
+  have hSelect :=
+    (congrArg (readSelectedCredential r.layout.credentialIndex) hEnvelope).symm.trans
+      output.retained.selectionRead
+  have hSelected := Option.some.inj (hSelect.symm.trans wire.selectionRead)
+  have hRetentionInputs := congrArg₂ (retainConcreteAnnexEnvelope r.transfer r.layout r.nonce)
+    hEnvelope (congrArg (fun plugin : PresentationPlugin => bytes plugin.proof) hPlugin)
+  have hRetained := Option.some.inj ((output.retained.retentionRead.symm.trans hRetentionInputs).trans hRetention)
+  have hBytes : s.val = frame.message := congrArg Prod.fst hKey
+  refine ⟨output, hRead, hEnvelope, hInput, hSelected, hPlugin, hIssuer, hBbs, hA, hB, hD, hC, hIndexes,
+    hContext, ?_, hProof, ?_, ?_, ?_, hCommitments⟩
+  · rw [hRetained, hStatement, hBytes]
+  · rw [hRetained, hFirst]
+    rw [← hStatement] at hKey
+    exact hKey
+  · rw [hRetained, hFirst]
+    exact hFirstDecoded
+  · rwa [hRetained]
 
 end DeviceBinding.AcceptedTranscript

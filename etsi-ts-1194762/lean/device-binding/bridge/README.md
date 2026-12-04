@@ -1,8 +1,8 @@
 # Configured raw authentication bridge
 
 The overlay pins the configured circuit adapter at `41c4e53` and the auth
-package at `5683659`, which includes the registered recovery games at
-`7376ec5`. It keeps both package histories and connects their checked Lean
+package at `b934d431`, which includes the public-table bound at
+`5683659` and the registered recovery games at `7376ec5`. It keeps both package histories and connects their checked Lean
 modules through one `ConfiguredRawFamily`.
 
 Build the DeviceBinding package in each exact input checkout with its own
@@ -15,8 +15,9 @@ bash bridge/check-configured-raw.sh /absolute/path/to/auth-checkout /absolute/pa
 
 The check produces a compiled overlay in the output directory and writes its
 dependency path to `lean-path`. Set `LEAN_PATH` from that file when invoking
-Lean on source that imports `ConfiguredRawAuthentication`. For isolated
-builds, `AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the
+Lean on source that imports `ConfiguredRawAuthentication`,
+`SelectedPhysicalAcceptance`, or `LazyConfiguredAuthentication`. For
+isolated builds, `AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the
 version-matched compiled package paths. The checker verifies
 the auth checkout pin and the circuit adapter ancestry before importing
 the artifacts. The caller can run the check under its usual build cap.
@@ -49,6 +50,15 @@ on the same run, with the original nonce, issuer, physical signing log, and
 the exterior and other-plugin checks accounted for. The selected socket
 projection supplies the selected checks.
 
+
+## Ordinary lazy public SHA
+
+`LazyConfiguredAuthentication` supplies `lazyFullProgram_eq` and
+`lazy_enrolled_full_bound` for the newly pinned one-pass lazy client.
+The client uses the same pre-nonce issuance, ordinary public SHA queries,
+original physical pass and signing log. Its original score evaluates the
+actual read-or-reject verifier. The six-game bounds in this overlay are
+for full registered acceptance.
 
 ## Selected checks on the identical physical pass
 

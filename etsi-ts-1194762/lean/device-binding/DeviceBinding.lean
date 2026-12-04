@@ -202,3 +202,4 @@ import DeviceBinding.EnrolledIssuancePublicCollision
 import DeviceBinding.EnrolledIssuanceRecovery
 import DeviceBinding.ParsedRecoveryRelations
 import DeviceBinding.NativeRecoveryRelations
+import DeviceBinding.ObservedRecoveryRelations

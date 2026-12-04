@@ -184,3 +184,5 @@ import DeviceBinding.AuxiliaryBbsSeeds
 import DeviceBinding.AuxiliaryBbsPair
 import DeviceBinding.AuxiliaryBbsSearch
 import DeviceBinding.AuxiliaryCollisionFootprint
+import DeviceBinding.AuxiliaryPreNonceReductions
+import DeviceBinding.AuxiliaryPreNonceComposition

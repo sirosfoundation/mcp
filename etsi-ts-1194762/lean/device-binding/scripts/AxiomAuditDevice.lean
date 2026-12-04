@@ -284,3 +284,14 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.bbsSearch_miss
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.enrolled_registered_bound_of_bbsReplay
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.enrolled_registered_bound_of_bbsReplay_preNonce
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.mix_rate_const
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.registeredScore_at
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.policyForward_world
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.preNonceAdversary_world
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.adv_forge_preNonce
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.adv_key_preNonce
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.adv_rel_preNonce
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.forgeOutput_wins
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.keyOutput_wins
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.relOutput_wins
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.enrolled_registered_bound_of_preNonceIssuance

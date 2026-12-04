@@ -17,12 +17,12 @@ variable (v : PreNonceVerifier G1 Tom Out limbs coreCount L cfg I pg)
 local notation "Obs" => InnerDigestNative.Observation Out limbs cfg.reps
 local notation "Joint" => World limbs cfg.reps × SeedTable → PhysicalReport Obs Obs
 
-private theorem within_union {A B : Type} [Fintype A] [DecidableEq B] (f : A → Finset B)
+theorem searchFootprint_subset {A B : Type} [Fintype A] [DecidableEq B] (f : A → Finset B)
     (a : A) (s : Finset B) (h : Finset.univ.biUnion f ⊆ s) : f a ⊆ s := by
   intro b hb
   exact h (Finset.mem_biUnion.mpr ⟨a,Finset.mem_univ a,hb⟩)
 
-private def reorderDraws (O W S X Y : Type) : (O × S × X × W × Y) ≃ (X × Y × (W × S) × O) where
+def outsideSearchDrawEquiv (O W S X Y : Type) : (O × S × X × W × Y) ≃ (X × Y × (W × S) × O) where
   toFun := fun ⟨o,s,x,w,y⟩ => (x,y,(w,s),o)
   invFun := fun ⟨x,y,⟨w,s⟩,o⟩ => (o,s,x,w,y)
   left_inv := fun _ => rfl
@@ -86,7 +86,7 @@ theorem bbsSearch_public_collision_le (fits : limbs*cfg.reps ≤ 65536)
     intro w
     simpa only [map_eq_bind_pure_comp,Function.comp_def] using
       OracleComp.EvalDistEq.bind_bind_swap (joint x ext) ($ᵗ Y) (fun G ys => pure (bad ext s w ys G))
-  let e := reorderDraws E W SeedTable Sample Y
+  let e := outsideSearchDrawEquiv E W SeedTable Sample Y
   have two := (SampleableType.map_uniformSample_evalDistEq_of_bijective e.symm.bijective).bind_left tail
   have target := one.trans two.symm
   have hp := target.prEvent_eq (· = true)
@@ -101,7 +101,7 @@ theorem bbsSearch_public_collision_le (fits : limbs*cfg.reps ≤ 65536)
   rw [SampleableType.uniformSample_prod_eq_bind Y (BbsWorldDraw limbs cfg.reps keys),bind_assoc]
   apply prEvent_bind_le_of_forall_le
   intro ys
-  have incl := within_union need x keys subset
+  have incl := searchFootprint_subset need x keys subset
   have bound := good x keys incl score ys
   have arithmetic : 2*(cost+cost)+3 = 4*cost+3 := by omega
   rw [arithmetic] at bound

@@ -197,3 +197,4 @@ import DeviceBinding.DeviceTrialRawReader
 import DeviceBinding.DeviceTrialCollision
 import DeviceBinding.SelectedDeviceCollisionTrials
 import DeviceBinding.SelectedDevicePublicCollision
+import DeviceBinding.DeviceSearchPublicCollision

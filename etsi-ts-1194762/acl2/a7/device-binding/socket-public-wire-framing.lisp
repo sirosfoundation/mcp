@@ -210,3 +210,71 @@
            :in-theory (union-theories (theory 'ground-zero)
                         '(ep-public-presentation-accepts ep-public-validate-request
                           ep-wire-plugins-not-invalid-p-of-request)))))
+
+;; A successful device registration reads the complete parameter string.
+;; These are the exact octets consumed by the native mode-1 registration.
+(defun ep-frame-device-params (decoded)
+  (append (mm-i2osp (nth 0 decoded) 1)
+          (ep-frame-wire-var 1 (nth 1 decoded))
+          (mm-i2osp (nth 2 decoded) 1)
+          (mm-i2osp (nth 3 decoded) 2)
+          (mm-i2osp (nth 4 decoded) 2)))
+
+(defthm ep-accepted-device-params-canonical
+  (let ((decoded (ep-decode-params params)))
+    (implies (not (equal decoded :invalid))
+             (and (mm-octetsp params)
+                  (or (equal (nth 0 decoded) 1) (equal (nth 0 decoded) 2))
+                  (or (equal (nth 1 decoded) *ep-profile-shared*)
+                      (equal (nth 1 decoded) *ep-profile-separate*))
+                  (equal (ep-frame-device-params decoded) params))))
+  :rule-classes nil
+  :hints (("Goal" :use
+           ((:instance a7-read-uint-framing (width 1) (input params))
+            (:instance ep-read-var-success-framing (width 1) (bound 64)
+                       (input (mv-nth 1 (a7-read-u8 params))))
+            (:instance a7-read-uint-framing (width 1)
+                       (input (mv-nth 1 (a7-read-var8 64 (mv-nth 1 (a7-read-u8 params))))))
+            (:instance a7-read-uint-framing (width 2)
+                       (input (mv-nth 1 (a7-read-u8 (mv-nth 1 (a7-read-var8 64
+                                 (mv-nth 1 (a7-read-u8 params))))))))
+            (:instance a7-read-uint-framing (width 2)
+                       (input (mv-nth 1 (a7-read-u16 (mv-nth 1 (a7-read-u8
+                               (mv-nth 1 (a7-read-var8 64 (mv-nth 1 (a7-read-u8 params)))))))))))
+           :in-theory (union-theories (theory 'ground-zero)
+                  '(ep-decode-params ep-frame-device-params a7-read-u8 a7-read-u16 a7-read-var8
+                    ep-wire-at-end-empty acl2::append-associative acl2::append-of-nil-arg2
+                    acl2::true-list-fix-when-true-listp mm-true-listp-of-i2osp nth-0-cons nth-add1 car-cons cdr-cons
+                    (:executable-counterpart binary-+) (:executable-counterpart nth))))))
+
+;; A selected source acceptance fixes the native mode-1 registration
+;; bytes, the signed limb count, and the actual transfer parameters.
+(defthm ep-public-accepted-device-registration-bytes
+  (let* ((plugins (a7-req-plugins request)) (entry (nth p plugins))
+         (parsed (a7-parse-presentation presentation issuers request))
+         (stmts (ep-public-verifier-statements sha issuers request parsed))
+         (view (nth p (nth 1 stmts))) (attribute (a7-cv-attribute view))
+         (params (a7-pe-params entry)) (decoded (ep-decode-params params))
+         (width (a7-attr-bits attribute)))
+    (implies (and (ep-public-presentation-accepts sha shake registry issuers request presentation)
+                  (natp p) (< p (len plugins)) (equal (a7-pe-plugin-id entry) *a7-plugin-id-device-binding*))
+             (and (equal (nth 0 decoded) 1)
+                  (or (equal (nth 1 decoded) *ep-profile-shared*) (equal (nth 1 decoded) *ep-profile-separate*))
+                  (equal (ep-frame-device-params decoded) params)
+                  (ep-limb-bits-p width)
+                  (equal (len (a7-cv-commitments view)) (* 2 (ep-limbs-per-coordinate width)))
+                  (ep-valid-transfer-config-p width (nth 2 decoded) (nth 3 decoded) (nth 4 decoded)))))
+  :rule-classes nil
+  :hints (("Goal"
+           :use ((:instance ep-public-all-plugins-at (n (len (a7-req-plugins request)))
+                        (parsed (a7-parse-presentation presentation issuers request))
+                        (statements (ep-public-verifier-statements sha issuers request
+                                        (a7-parse-presentation presentation issuers request))))
+                 (:instance ep-ecdsa-pop-check-request-shape
+                        (attr (a7-cv-attribute (nth p (nth 1 (ep-public-verifier-statements sha issuers request
+                               (a7-parse-presentation presentation issuers request))))))
+                        (params (a7-pe-params (nth p (a7-req-plugins request)))))
+                 (:instance ep-accepted-device-params-canonical
+                        (params (a7-pe-params (nth p (a7-req-plugins request))))))
+           :in-theory (union-theories (theory 'ground-zero)
+                           '(ep-public-presentation-accepts ep-public-plugin-at (:type-prescription len))))))

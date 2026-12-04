@@ -216,3 +216,4 @@ import DeviceBinding.EnrolledRawScore
 import DeviceBinding.LazyEnrolledAcceptance
 import DeviceBinding.LazyEnrolledAuthentication
 import DeviceBinding.SelectedWalletPadding
+import DeviceBinding.SelectedWalletScore

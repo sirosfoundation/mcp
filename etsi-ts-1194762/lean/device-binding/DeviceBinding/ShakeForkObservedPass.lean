@@ -37,6 +37,18 @@ private theorem tapePass_map {K V A B : Type} (P : OracleComp (Signing.Table.Spe
     (fun z => (f z.1,z.2)) <$> ((fun z => (z.1,z.2.1)) <$> (simulateQ Signing.fixedTapePassImpl P).run (world,Rewinding.fixedTape.begin))
   simp only [simulateQ_map, StateT.run_map, Functor.map_map]
 
+/-- A deterministic relabeling of a fixed-table physical program preserves its
+private tape, logical signing log and addressed signing memo. -/
+theorem mappedTapePass {A B : Type} (table : ByteArray → BindingDigest) (shake : ByteArray → Prefix128)
+    (P : OracleComp Client A) (R : OracleComp Client B) (f : A → B)
+    (eq : fixedClient table shake R = f <$> fixedClient table shake P) (memo : ReplayMemo) :
+    fixedClient table shake (tapePass R memo) = attach f <$> fixedClient table shake (tapePass P memo) := by
+  have addressed (world : Rewinding.fixedTape.World) :
+      addressedPass table shake R world = attach f <$> addressedPass table shake P world := by
+    simp only [addressedPass, eq, simulateQ_map, StateT.run_map, tapePass_map, Functor.map_map]
+    rfl
+  simp only [fixed_tapePass, addressed, simulateQ_map, StateT.run_map, Functor.map_map, attach]
+
 omit [AddCommGroup Tom] [Module TomScalar Tom] in
 theorem observedAddressedPass (shaFn : ByteArray → BindingDigest) (shake : ByteArray → Prefix128)
     (parsed : ParsedBindingTail pg v) (P : OracleComp Client Out) (world : Rewinding.fixedTape.World) :

@@ -10,7 +10,8 @@ open OracleComp OracleSpec SharedShaXmd
 abbrev Addressed := Signing.Table.ReplySpec P256Scalar ByteArray
 abbrev ReplayMemo := Signing.SigningTapeMemo P256Scalar ByteArray
 
-private def addressPhysical : QueryImpl Physical
+/-- Forward a logical signing request at its ordinal and retain its reply in the pass log. -/
+def addressPhysical : QueryImpl Physical
     (StateT (Signing.PassLog P256Scalar ByteArray) (OracleComp Addressed))
   | .inl n => StateT.lift (Addressed.query (.inl n))
   | .inr msg => fun log => (fun reply => (reply, Signing.advanceLog log msg reply)) <$>

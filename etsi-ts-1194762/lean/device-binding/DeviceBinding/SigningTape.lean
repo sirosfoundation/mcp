@@ -71,7 +71,7 @@ theorem fixedTapePass_fixed (tab : K → V) (oa : OracleComp (Table.Spec K V) A)
     (simulateQ fixedTapePassImpl oa).run (w, fixedTape.begin)) = _
   rw [simulateQ_map, fixedTapePassImpl_fixed]
 
-private theorem fresh_cacheQuery {w : FixedTape.tapeSpec.QueryCache} {cursor : FixedTape.Cursor}
+theorem fresh_cacheQuery {w : FixedTape.tapeSpec.QueryCache} {cursor : FixedTape.Cursor}
     (fresh : FixedTape.Fresh w cursor) (n : ℕ) (u : Fin (n + 1)) :
     FixedTape.Fresh (w.cacheQuery (n, cursor n) u) (FixedTape.advance cursor n) := by
   intro size index hindex

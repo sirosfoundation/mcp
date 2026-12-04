@@ -119,3 +119,4 @@ import DeviceBinding.ShakeForkAnchorBound
 import DeviceBinding.ShakeForkLink
 import DeviceBinding.ShakeForkParsedRecovery
 import DeviceBinding.ShakeForkRegisteredPass
+import DeviceBinding.ShakeForkOriginalLaw

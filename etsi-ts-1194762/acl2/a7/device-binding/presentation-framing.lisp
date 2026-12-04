@@ -5,6 +5,7 @@
 
 (include-book "verifier")
 (include-book "../envelope/present-parse")
+(local (include-book "../envelope/read-framing"))
 (local (include-book "std/lists/take" :dir :system))
 (local (include-book "std/lists/nthcdr" :dir :system))
 (local (include-book "std/lists/append" :dir :system))
@@ -18,46 +19,6 @@
                      mm-octetsp mm-i2osp mm-os2ip octets-to-proof)))
 
 (local
- (defthm ep-read-octets-framing
-   (let ((value (mv-nth 0 (a7-read width input)))
-         (rest (mv-nth 1 (a7-read width input))))
-     (implies (and (mm-octetsp input) (not (eq value :invalid)))
-              (and (equal (len value) width)
-                   (mm-octetsp value)
-                   (mm-octetsp rest)
-                   (equal (append value rest) input))))
-   :rule-classes nil
-   :hints (("Goal" :in-theory (enable a7-read mm-octetsp)))))
-
-(local
- (defthm ep-mm-os2ip-cd5
-   (equal (mm-os2ip input) (os2ip input))
-   :hints (("Goal" :in-theory (enable mm-os2ip os2ip)))))
-
-(local
- (defthm ep-mm-i2osp-cd5
-   (equal (mm-i2osp value width) (i2osp value width))
-   :hints (("Goal" :in-theory (enable mm-i2osp i2osp)))))
-
-(local (in-theory (disable ep-mm-os2ip-cd5 ep-mm-i2osp-cd5)))
-
-(local
- (defthm ep-read-uint-framing
-   (let ((value (mv-nth 0 (a7-read-uint width input)))
-         (rest (mv-nth 1 (a7-read-uint width input))))
-     (implies (and (mm-octetsp input) (not (eq value :invalid)))
-              (and (natp value)
-                   (< value (expt 2 (* 8 width)))
-                   (mm-octetsp rest)
-                   (equal (append (mm-i2osp value width) rest) input))))
-   :rule-classes nil
-   :hints (("Goal" :use (ep-read-octets-framing
-                          (:instance i2osp-of-os2ip (n width) (octets (mv-nth 0 (a7-read width input))))
-                          (:instance os2ip-upper-bound (octets (mv-nth 0 (a7-read width input)))))
-            :in-theory (e/d (a7-read-uint mm-octetsp ep-mm-os2ip-cd5 ep-mm-i2osp-cd5)
-                            (i2osp-of-os2ip (:linear os2ip-upper-bound)))))))
-
-(local
  (defthm ep-read-var-framing
    (let ((value (mv-nth 0 (a7-read-var width maximum input)))
          (rest (mv-nth 1 (a7-read-var width maximum input))))
@@ -67,8 +28,8 @@
                    (<= (len value) maximum)
                    (equal (append (mm-i2osp (len value) width) value rest) input))))
    :rule-classes nil
-   :hints (("Goal" :use (ep-read-uint-framing
-                          (:instance ep-read-octets-framing
+   :hints (("Goal" :use (a7-read-uint-framing
+                          (:instance a7-read-octets-framing
                                      (width (mv-nth 0 (a7-read-uint width input)))
                                      (input (mv-nth 1 (a7-read-uint width input)))))
             :in-theory (enable a7-read-var)))))
@@ -194,7 +155,7 @@
    :hints (("Goal" :induct (a7-parse-credentials k issuers request input)
             :in-theory (e/d (a7-parse-credentials a7-read-u16 a7-read-var32)
                             (a7-read-var a7-read-uint)))
-           ("Subgoal *1/7" :use ((:instance ep-read-uint-framing (width 2))
+           ("Subgoal *1/7" :use ((:instance a7-read-uint-framing (width 2))
                                   (:instance ep-parse-disclosed-framing
                                              (n (mv-nth 0 (a7-read-uint 2 input)))
                                              (input (mv-nth 1 (a7-read-uint 2 input))))
@@ -264,13 +225,13 @@
                    (ep-parsed-plugins-fit-frame (a7-req-plugins request) proofs))))
    :rule-classes nil
    :hints (("Goal"
-            :use ((:instance ep-read-octets-framing (width 5) (input presentation))
-                  (:instance ep-read-uint-framing (width 1)
+            :use ((:instance a7-read-octets-framing (width 5) (input presentation))
+                  (:instance a7-read-uint-framing (width 1)
                              (input (ep-presentation-after-magic presentation)))
                   (:instance ep-parse-credentials-framing (k 0)
                              (input (mv-nth 1 (a7-read-u8
                                                (ep-presentation-after-magic presentation)))))
-                  (:instance ep-read-uint-framing (width 1)
+                  (:instance a7-read-uint-framing (width 1)
                              (input (cadr (ep-presentation-read-credentials presentation issuers request))))
                   (:instance ep-parse-plugins-framing (entries (a7-req-plugins request))
                              (input (mv-nth 1 (a7-read-u8 (cadr (ep-presentation-read-credentials

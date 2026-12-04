@@ -1,8 +1,9 @@
 # Configured raw authentication bridge
 
 The overlay pins the configured circuit adapter at `41c4e53` and the auth
-package at `b934d431`, which includes the public-table bound at
-`5683659` and the registered recovery games at `7376ec5`. It keeps both package histories and connects their checked Lean
+package at `b6abeb1f`, which includes the selected bound, the ordinary
+lazy full bound at `b934d431`, the public-table bound at `5683659`, and the
+registered recovery games at `7376ec5`. It keeps both package histories and connects their checked Lean
 modules through one `ConfiguredRawFamily`.
 
 Build the DeviceBinding package in each exact input checkout with its own
@@ -16,8 +17,8 @@ bash bridge/check-configured-raw.sh /absolute/path/to/auth-checkout /absolute/pa
 The check produces a compiled overlay in the output directory and writes its
 dependency path to `lean-path`. Set `LEAN_PATH` from that file when invoking
 Lean on source that imports `ConfiguredRawAuthentication`,
-`SelectedPhysicalAcceptance`, or `LazyConfiguredAuthentication`. For
-isolated builds, `AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the
+`SelectedPhysicalAcceptance`, `LazyConfiguredAuthentication`, or
+`PaddedSelectedVerifier`. For isolated builds, `AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the
 version-matched compiled package paths. The checker verifies
 the auth checkout pin and the circuit adapter ancestry before importing
 the artifacts. The caller can run the check under its usual build cap.
@@ -86,6 +87,20 @@ both scalar checks in the unchanged six-game score. In particular every
 remaining compact proof must carry the actual challenge observed at its
 own address. `readerOnlyFull_of_selected_and_scalar` supplies the outside
 gate from the actual read in a separate verifier instance, with the two
-scalar checks as its remaining premise. An upper bound for selected
-acceptance would require a security proof for that event or a one-way
-transport into all the score gates of an applicable bound.
+scalar checks as its remaining premise. The unchanged full-score bound uses that stronger event.
+
+
+## Selected authentication with two explicit reply reads
+
+`PaddedSelectedVerifier` supplies the separate selected-event bound
+`selected_lazy_bound`. The two auxiliary proof ports carry the actual
+answers to two fixed XMD addresses, with one unit statement and first
+message per port. Their extraction meanings have empty commitment
+views. The BBS address, device signing message, binding tail, and
+selected replies stay the same. `paddedFixedScore_eq` gives the exact
+fixed-table score with either the original outside gate or the reader
+gate. `paddedFixedScore_readerOnly` uses the reader gate for the selected
+event. The pinned padded wallet equality specializes the selected bound
+to the original issuing, nonce, wallet, and physical signing run.
+The named reductions make two extra scalar reads, charged as six SHA
+operations, with the original signing and SHAKE budgets.

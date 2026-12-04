@@ -30,7 +30,7 @@ def selectedPhysicalGuard (k : K) (width : Nat) (n : Nonce) (log : SigningLog)
   Signing.MessageFresh log (innerMessage base.pedersen v out) ∧ v.core.pk ((v.scalar 0).statement out) =
     family.issuerModel.pk k
 
-private noncomputable def deviceReply (valid : base.transfer.Valid) (trace : RawTrace) :
+noncomputable def selectedDeviceReply (valid : base.transfer.Valid) (trace : RawTrace) :
     DeviceAnswer profile limbs base.transfer.reps base.transfer.bc :=
   let project := Signing.rawDeviceTupleEquiv profile limbs base.transfer.reps base.transfer.bc
     (valid.challengeMax.trans (by decide))
@@ -49,7 +49,7 @@ noncomputable def selectedPhysicalScore (valid : base.transfer.Valid) (k : K) (w
       decide (family.selectedPhysicalGuard (profile := profile) k width n trace.2 out) &&
       (v.scalar 0).fs.accepts ((v.scalar 0).statement out) ((v.scalar 0).proof out) (trace.1.scalars 0) &&
       checkConcreteEPH (fun _ => InnerDigestSigning.p256Representative trace.1.inner) base.pedersen
-        (deviceReply (profile := profile) valid trace) out.retained.retained.2.statement out.retained.retained.2.wire
+        (selectedDeviceReply (profile := profile) valid trace) out.retained.retained.2.statement out.retained.retained.2.wire
 
 /-- The one-way inputs for the selected score. A source proof can supply
     the two byte-verifier checks through the existing selected-pair transfer.
@@ -61,7 +61,7 @@ def SelectedPhysicalPremises (valid : base.transfer.Valid) (k : K) (width : Nat)
     checkBbsVerifierInput family.pairing family.bp2 base.hashToScalar out.bbs = true ∧
     trace.1.scalars 0 = out.bbs.proof.c.val ∧
     checkConcreteEPH (fun _ => InnerDigestSigning.p256Representative trace.1.inner) base.pedersen
-      (deviceReply (profile := profile) valid trace) out.retained.retained.2.statement out.retained.retained.2.wire = true
+      (selectedDeviceReply (profile := profile) valid trace) out.retained.retained.2.statement out.retained.retained.2.wire = true
 
 /-- A matched source-selected read proves the two necessary checks at the
     original observation and signing log. -/
@@ -87,7 +87,7 @@ theorem selectedPhysicalScore_of_matched_read (valid : base.transfer.Valid) (k :
   change ((decide (family.selectedPhysicalGuard (profile := profile) k width n trace.2 out) &&
       (v.scalar 0).fs.accepts ((v.scalar 0).statement out) ((v.scalar 0).proof out) (trace.1.scalars 0)) &&
     checkConcreteEPH (fun _ => InnerDigestSigning.p256Representative trace.1.inner) base.pedersen
-      (deviceReply (profile := profile) valid trace) out.retained.retained.2.statement out.retained.retained.2.wire) =
+      (selectedDeviceReply (profile := profile) valid trace) out.retained.retained.2.statement out.retained.retained.2.wire) =
     true
   simp only [decide_eq_true guard, slot, device, Bool.and_self]
 
@@ -194,7 +194,7 @@ theorem readerOnlyFull_of_selected_and_scalar (valid : base.transfer.Valid) (k :
   classical
   let v := family.readerOnlyOutside.decoded n
   let arguments : Fin 4 → Nat ⊕ DeviceAnswer profile limbs base.transfer.reps base.transfer.bc :=
-    Fin.lastCases (.inr (deviceReply (profile := profile) valid trace)) (fun i => .inl (trace.1.scalars i))
+    Fin.lastCases (.inr (selectedDeviceReply (profile := profile) valid trace)) (fun i => .inl (trace.1.scalars i))
   let check := fun i =>
     nativeCheckAt (profile := profile) v.codec v.scalar v.device p256_order_annihilates
       (fun _ => InnerDigestSigning.p256Representative trace.1.inner) base.pedersen tomGT tomHT i out (arguments i)

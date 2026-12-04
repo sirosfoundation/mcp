@@ -91,6 +91,7 @@ import DeviceBinding.LinkTransport
 import DeviceBinding.OnCurveTransport
 import DeviceBinding.TransferTransport
 import DeviceBinding.SMTransport
+import DeviceBinding.EphPreparedTransport
 import DeviceBinding.SocketDeviceTransport
 import DeviceBinding.SocketBbsPairing
 import DeviceBinding.SocketBbsChallenge

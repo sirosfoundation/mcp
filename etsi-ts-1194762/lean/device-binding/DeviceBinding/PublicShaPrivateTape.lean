@@ -5,7 +5,7 @@ import DeviceBinding.AuxiliaryBbsSeeds
 namespace DeviceBinding.SharedShaReplay.AuxiliaryCommon
 open OracleComp OracleSpec SharedShaXmd ShakeFork AuxiliaryXmd AuxiliaryTransfer Rewinding
 
-private theorem fixed_agree {A : Type} (P : OracleComp Raw A) (keys : List ByteArray)
+theorem fixed_agree {A : Type} (P : OracleComp Raw A) (keys : List ByteArray)
     (reachable : IsQueryBoundP P (fun t => Signing.Table.outside keys t = true) 0)
     (f g : ByteArray → BindingDigest) (same : ∀ k ∈ keys, f k = g k) :
     simulateQ (Signing.Table.fixed f) P = simulateQ (Signing.Table.fixed g) P := by

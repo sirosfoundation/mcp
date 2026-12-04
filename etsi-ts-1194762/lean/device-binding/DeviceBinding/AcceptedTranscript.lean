@@ -809,6 +809,24 @@ def readCore {G1 : Type} (decodePoint : ByteArray → Option G1)
   let points ← readVector (fun word => decodePoint (bytes word)) 48 coreCount raw.points
   pure ⟨indexes, points⟩
 
+/-- Re-read the core from its original schema width, big-endian signed
+    indexes and ordered point words. -/
+theorem readCore_frame {G1 : Type} {L coreCount : Nat} {raw : CredentialFields}
+    {decodePoint : ByteArray → Option G1} (view : CoreView G1 L coreCount)
+    (hSchema : raw.schemaWidth = L) (hLimit : L ≤ 256 ^ 2)
+    (hIndexes : raw.committed = (List.ofFn view.indexes).flatMap (fun i => frameUint 2 i.val))
+    (hPoints : readVector (fun word => decodePoint (bytes word)) 48 coreCount raw.points =
+      some view.commitments) :
+    readCore decodePoint L coreCount raw = some view := by
+  have hIndexWord (i : Fin L) : checkedIndex L (frameUint 2 i.val) = some i := by
+    unfold checkedIndex
+    rw [unsigned_frameUint _ _ (i.isLt.trans_le hLimit), dite_eq_left i.isLt]
+  have hi : readVector (checkedIndex L) 2 coreCount raw.committed = some view.indexes := by
+    rw [hIndexes]
+    exact @readVector_frame (Fin L) (checkedIndex L) 2 coreCount (fun i => frameUint 2 i.val)
+      view.indexes (fun _ => frameUint_length _ _) (fun i => hIndexWord (view.indexes i))
+  simp [readCore, hSchema, hi, hPoints]
+
 /-- The two vectors cover `committed` and `D` exactly with fixed-width words, in
     source order. Each decoded commitment comes from the corresponding point word. -/
 theorem readCore_provenance {G1 : Type} {decodePoint : ByteArray → Option G1}
@@ -917,6 +935,20 @@ def readParsedMessage {G1 Tom : Type} {limbs coreCount schemaWidth : Nat}
   let core ← readCheckedCore request decodeG1 fields.env
   let tom ← readVector (fun word => decodeTom (bytes word)) 33 limbs fields.tom
   pure ⟨fields, core.val, core.property, tom⟩
+
+/-- The selected credential and the `T` vector are taken from the one
+    original message. The index comparison uses the registered order. -/
+theorem readParsedMessage_frame {G1 Tom : Type} {limbs coreCount L : Nat}
+    {request : RegisteredRequest limbs coreCount L} {decodeG1 : ByteArray → Option G1}
+    {decodeTom : ByteArray → Option Tom} {message : ByteArray} {fields : MessageFields}
+    {raw : CredentialFields} (core : CoreView G1 L coreCount) (view : Fin limbs → Tom)
+    (hFields : readMessageFields message = some fields)
+    (hSelected : readCredential request.credentialIndex fields.env = some raw)
+    (hCore : readCore decodeG1 L coreCount raw = some core)
+    (hIndexes : core.indexes = request.layout.indexes)
+    (hTom : readVector (fun word => decodeTom (bytes word)) 33 limbs fields.tom = some view) :
+    readParsedMessage request decodeG1 decodeTom message = some ⟨fields,core,hIndexes,view⟩ := by
+  simp [readParsedMessage, readCheckedCore, hFields, hSelected, hCore, hIndexes, hTom]
 
 /-- The projections come from the selected credential of the decoded environment.
     The Tom vector is read from the matching statement's own `T` bytes. -/

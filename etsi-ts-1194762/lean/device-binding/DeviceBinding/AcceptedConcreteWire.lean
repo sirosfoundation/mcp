@@ -45,6 +45,120 @@ abbrev concreteBindingCodec {limbs reps coreCount L : Nat}
     (request : RegisteredRequest limbs coreCount L) (nonce : ByteArray) :=
   bindingCodec (reps := reps) request nonce (readBlsG1 true) readTomCompressed
 
+private def tomPointWord (point : TomPoint) : Octets := octets (encodeTomCompressed point)
+
+private theorem tomPointWord_length (point : TomPoint) : (tomPointWord point).length = 33 := by
+  cases point with
+  | zero => rfl
+  | some x y h =>
+    simp [tomPointWord, encodeTomCompressed, tomCanonicalCoordinates, bytes, octets, frameUint_length]
+
+/-- The ordered canonical words in the original `T` and Tom announcement vectors. -/
+def frameTomPointWords {n : Nat} (points : Fin n → TomPoint) : Octets :=
+  (List.ofFn points).flatMap tomPointWord
+
+private theorem frameTomPointWords_length {n : Nat} (points : Fin n → TomPoint) :
+    (frameTomPointWords points).length = n * 33 := by
+  rw [frameTomPointWords, flatMap_fixedLength tomPointWord tomPointWord_length, List.length_ofFn]
+
+private theorem readTomPointWords_frame {n : Nat} (points : Fin n → TomPoint) :
+    readVector (fun word => readTomCompressed (bytes word)) 33 n (frameTomPointWords points) = some points :=
+  @readVector_frame TomPoint (fun word => readTomCompressed (bytes word)) 33 n tomPointWord points
+    (fun i => tomPointWord_length (points i)) (fun i => by
+      simpa only [tomPointWord, bytes_octets] using readTomCompressed_encode (points i))
+
+private def blsCorePointWord (point : BlsG1) : Octets := octets (encodeBlsG1Point point.val)
+
+/-- Ordered canonical E1 words of the source representation. -/
+def frameBlsCorePointWords {n : Nat} (points : Fin n → BlsG1) : Octets :=
+  (List.ofFn points).flatMap blsCorePointWord
+
+private theorem readBlsCorePointWords_frame {n : Nat} (points : Fin n → BlsG1) :
+    readVector (fun word => readBlsG1 true (bytes word)) 48 n (frameBlsCorePointWords points) = some points :=
+  @readVector_frame BlsG1 (fun word => readBlsG1 true (bytes word)) 48 n blsCorePointWord points
+    (fun i => encodeBlsG1Point_length (points i).val) (fun i => by
+      simpa only [blsCorePointWord, bytes_octets] using readBlsG1_encode (points i) (fun h => by cases h))
+
+def transferPointWord (point : BlsG1 × TomPoint) : Octets :=
+  blsCorePointWord point.1 ++ tomPointWord point.2
+
+private theorem transferPointWord_length (point : BlsG1 × TomPoint) : (transferPointWord point).length = 81 := by
+  simp [transferPointWord, blsCorePointWord, encodeBlsG1Point_length, tomPointWord_length]
+
+private theorem readTransferPointWord_frame (point : BlsG1 × TomPoint) :
+    readTransferAnnouncement (readBlsG1 true) readTomCompressed (transferPointWord point) = some point := by
+  have hFirst : (blsCorePointWord point.1).length = 48 := encodeBlsG1Point_length point.1.val
+  have hG1 := readBlsG1_encode point.1 (fun h : true = false => by cases h)
+  have hTom := readTomCompressed_encode point.2
+  have hSplit : (transferPointWord point).take 48 = blsCorePointWord point.1 ∧
+      (transferPointWord point).drop 48 = tomPointWord point.2 := by
+    rw [← hFirst]
+    simp [transferPointWord]
+  simp [readTransferAnnouncement, hSplit.1, hSplit.2, blsCorePointWord, tomPointWord, bytes_octets, hG1, hTom]
+
+/-- Original binding tail words, ordered exactly as in the admitted source:
+    limb-major transfer rows, nine on-curve points, twelve link points, and
+    128 scalar-multiplication rows of fourteen points each.
+
+    The E1 slices being the canonical words of the represented subgroup
+    points is the BLS primitive interpretation premise. -/
+structure ConcreteBindingTailFrame {limbs reps : Nat} (points : BindingTailPoints BlsG1 TomPoint limbs reps)
+    (tail : DeviceBindingTailBytes) : Prop where
+  nonce : ∃ x y, p256CanonicalCoordinates points.noncePoint = some (x, y) ∧ tail.noncePoint = frameSec1Finite x y
+  transfers : octets tail.transfers = (List.ofFn points.transfers).flatMap transferPointWord
+  onCurve : octets tail.onCurve = frameTomPointWords points.onCurve
+  link : octets tail.link = frameTomPointWords points.link
+  sm : octets tail.scalarMultiplication = (List.ofFn points.scalarMultiplication).flatMap frameTomPointWords
+
+/-- Assemble the five original digest fields with the actual group readers. -/
+theorem readBindingTailPoints_frame {limbs reps : Nat} {tail : DeviceBindingTailBytes}
+    (points : BindingTailPoints BlsG1 TomPoint limbs reps) (frame : ConcreteBindingTailFrame points tail) :
+    readBindingTailPoints readP256Compressed (readBlsG1 true) readTomCompressed tail = some points := by
+  obtain ⟨x, y, hCoords, hNonce⟩ := frame.nonce
+  have hSize : tail.noncePoint.size = 33 := by
+    rw [hNonce]
+    simp [frameSec1Finite, bytes, ByteArray.size, frameUint_length]
+  have hK := readP256Compressed_of_coordinates hCoords
+  have hTransfers : readVector (readTransferAnnouncement (readBlsG1 true) readTomCompressed)
+      81 (limbs * reps) (octets tail.transfers) = some points.transfers := by
+    rw [frame.transfers]
+    exact readVector_frame transferPointWord points.transfers (fun i => transferPointWord_length (points.transfers i))
+      (fun i => readTransferPointWord_frame (points.transfers i))
+  have hSM : readVector (readVector (fun word => readTomCompressed (bytes word)) 33 14) 462 128
+      (octets tail.scalarMultiplication) = some points.scalarMultiplication := by
+    rw [frame.sm]
+    exact readVector_frame frameTomPointWords points.scalarMultiplication
+      (fun i => frameTomPointWords_length (points.scalarMultiplication i))
+      (fun i => readTomPointWords_frame (points.scalarMultiplication i))
+  unfold readBindingTailPoints
+  rw [ite_eq_right (not_ne_iff.mpr hSize), hNonce]
+  simp [hK, hTransfers, frame.onCurve, frame.link, hSM, readTomPointWords_frame]
+
+/-- The original selected statement retains its actual ordered indexes and
+    E1 commitments, and its own Tom commitment words. -/
+theorem readConcreteParsedMessage_frame {limbs coreCount L : Nat}
+    {request : RegisteredRequest limbs coreCount L} {message : ByteArray} {fields : MessageFields}
+    {selected : SelectedCredential} (core : CoreView BlsG1 L coreCount) (tom : Fin limbs → TomPoint)
+    (hFields : readMessageFields message = some fields)
+    (hSelected : readSelectedCredential request.credentialIndex fields.env = some selected)
+    (hSchema : selected.credential.core.schemaWidth = L) (hLimit : L ≤ 256 ^ 2)
+    (hIndexes : selected.credential.core.committed = (List.ofFn core.indexes).flatMap (fun i => frameUint 2 i.val))
+    (hOrder : core.indexes = request.layout.indexes)
+    (hBlsWords : selected.credential.core.points = frameBlsCorePointWords core.commitments)
+    (hTomWords : fields.tom = frameTomPointWords tom) :
+    readParsedMessage request (readBlsG1 true) readTomCompressed message =
+      some ⟨fields,core,hOrder,tom⟩ := by
+  have hRaw : readCredential request.credentialIndex fields.env = some selected.credential.core := by
+    simp [readCredential, hSelected]
+  have hBls : readVector (fun word => readBlsG1 true (bytes word)) 48 coreCount selected.credential.core.points =
+      some core.commitments := by
+    rw [hBlsWords]
+    exact readBlsCorePointWords_frame core.commitments
+  have hTom : readVector (fun word => readTomCompressed (bytes word)) 33 limbs fields.tom = some tom := by
+    rw [hTomWords]
+    exact readTomPointWords_frame tom
+  exact readParsedMessage_frame core tom hFields hRaw (readCore_frame core hSchema hLimit hIndexes hBls) hOrder hTom
+
 /-- The concrete wire reader's retained statement, proof and selected issuer
     point. Its checked proof can be used as an input to `WirePorts`. -/
 structure ConcreteRetainedEPH {limbs coreCount L : Nat} (cfg : TransferConfig)
@@ -204,6 +318,60 @@ theorem retainConcreteAnnexEnvelope_of_ephFrame {limbs coreCount L : Nat} {cfg :
   have hResponseEq := congrArg (fun t => t.2.2) hEqual
   exact ⟨s, first, retained, hEph, hRetained, hs, hi, hOriginal, hFirstEq, hResponseEq,
     hExact, hStatement, hFirst⟩
+
+/-- Complete the same-byte EPH-only read from the canonical A.7.2 proof
+    and the source's represented point words. The E1 and E2 encoding
+    equalities are the explicit BLS representation conditions. -/
+theorem retainConcreteAnnexEnvelope_of_pointFrames {limbs coreCount L : Nat} {cfg : TransferConfig}
+    {request : RegisteredRequest limbs coreCount L} {nonce proof message : ByteArray} {envelope : Octets}
+    {outer : EnvelopeReadback} {selected : SelectedCredential}
+    (hEnvelope : readEnvelope envelope = some outer)
+    (hSelected : readSelectedCredential request.credentialIndex envelope = some selected)
+    (p : EPHProofFrame limbs cfg.reps) (h : p.Fits cfg) (hProof : proof = p.encode cfg)
+    (hMessage : frameDeviceMessage (annexDeviceMessageFields request nonce outer p.wire) = some message)
+    (core : CoreView BlsG1 L coreCount) (tom : Fin limbs → TomPoint)
+    (hSchema : selected.credential.core.schemaWidth = L) (hLimit : L ≤ 256 ^ 2)
+    (hIndexes : selected.credential.core.committed = (List.ofFn core.indexes).flatMap (fun i => frameUint 2 i.val))
+    (hOrder : core.indexes = request.layout.indexes)
+    (hBlsWords : selected.credential.core.points = frameBlsCorePointWords core.commitments)
+    (hTomWords : p.wire.tomCommitments = frameTomPointWords tom)
+    (points : BindingTailPoints BlsG1 TomPoint limbs cfg.reps)
+    (hPointFrame : ConcreteBindingTailFrame points p.wire.tail)
+    (issuer : BlsG2) (hIssuer : selected.credential.issuerPk = octets (encodeBlsG2Point issuer.val))
+    (hNonidentity : issuer.val ≠ 0) :
+    let parsed : ParsedMessage BlsG1 TomPoint request :=
+      ⟨annexDeviceMessageFields request nonce outer p.wire,core,hOrder,tom⟩
+    ∃ (s : (concreteBindingCodec (reps := cfg.reps) request nonce).Stmt)
+      (first : (concreteBindingCodec (reps := cfg.reps) request nonce).First)
+      (retained : (outer : EnvelopeReadback) × ConcreteRetainedEPH cfg request nonce outer),
+      retainAnnexEPH cfg request nonce (readBlsG1 true) readTomCompressed outer proof =
+        some (s, first, p.responses) ∧
+      retainConcreteAnnexEnvelope cfg request nonce envelope proof = some retained ∧
+      retained.2.statement = s ∧ retained.2.wire.first = first ∧ retained.2.issuer = issuer ∧
+      retained.2.wire.proof = proof ∧ retained.2.wire.responses = p.responses ∧
+      (concreteBindingCodec request nonce).hashIn s first = (message, p.wire.tail) ∧
+      readParsedMessage request (readBlsG1 true) readTomCompressed s.val = some parsed ∧
+      (∀ j, parsed.core.indexes (request.layout.position j) = request.layout.limbsSignedIndex j) ∧
+      DeviceCanonicalCodecs.First.decoded (concreteBindingCodec request nonce) first = points.announcements := by
+  let fields := annexDeviceMessageFields request nonce outer p.wire
+  have hFields : readMessageFields message = some fields := readMessageFields_frame hMessage
+  have hSel : readSelectedCredential request.credentialIndex fields.env = some selected := by
+    change readSelectedCredential request.credentialIndex (frameEnvelope outer) = _
+    rw [readEnvelope_reframe hEnvelope]
+    exact hSelected
+  have hp := readConcreteParsedMessage_frame core tom hFields hSel hSchema hLimit hIndexes hOrder hBlsWords hTomWords
+  have hf := readBindingTailPoints_frame points hPointFrame
+  obtain ⟨s, first, retained, hEph, hRetained, hs, hi, hOriginal, hFirst, hResp, hExact, _, hFirstDec⟩ :=
+    retainConcreteAnnexEnvelope_of_ephFrame hEnvelope hSelected p h hProof hMessage _ hp points hf
+      issuer hIssuer hNonidentity
+  have hMessageBytes : s.val = message := congrArg Prod.fst hExact
+  refine ⟨s, first, retained, hEph, hRetained, hs, hFirst, hi, hOriginal, hResp, hExact, ?_, ?_, hFirstDec⟩
+  · rw [hMessageBytes]
+    exact hp
+  · intro j
+    change core.indexes (request.layout.position j) = request.layout.limbsSignedIndex j
+    rw [hOrder]
+    exact request.layout.atPosition j
 
 /-- Both BLS readings come from the same credential of the retained statement.
     Re-encoding the issuer point and ordered commitment vector recovers their

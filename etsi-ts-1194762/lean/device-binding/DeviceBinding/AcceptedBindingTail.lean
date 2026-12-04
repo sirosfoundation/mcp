@@ -103,6 +103,22 @@ theorem readP256Compressed_of_residue {x y : Nat} (hx : x < tomOrder) (hy : y < 
     simp only [p256PointOfEquation, p256CanonicalCoordinates, ZMod.val_natCast_of_lt hx,
       ZMod.val_natCast_of_lt hy]⟩
 
+/-- A finite point's canonical coordinates determine exactly what the
+    original nonce word reader returns. -/
+theorem readP256Compressed_of_coordinates {point : P256Point} {x y : Nat}
+    (h : p256CanonicalCoordinates point = some (x, y)) :
+    readP256Compressed (frameSec1Finite x y) = some point := by
+  cases point with
+  | zero => cases h
+  | some px py hp =>
+    have hXY := Prod.mk.inj (Option.some.inj h)
+    obtain ⟨rfl, rfl⟩ := hXY
+    have he := (p256Curve.equation_iff px py).mp hp.1
+    change py ^ 2 + 0 * px * py + 0 * py = px ^ 3 + 0 * px ^ 2 + (-3) * px + p256B at he
+    have hEq : py ^ 2 = px ^ 3 - 3 * px + p256B := by
+      simpa only [zero_mul, add_zero, neg_mul, sub_eq_add_neg] using he
+    exact readP256Compressed_frame px py hEq
+
 structure BindingTailPoints (G1 Tom : Type) (limbs reps : Nat) where
   noncePoint : P256Point
   transfers : Fin (limbs * reps) → G1 × Tom

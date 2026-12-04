@@ -188,3 +188,4 @@ import DeviceBinding.AuxiliaryPreNonceReductions
 import DeviceBinding.AuxiliaryPreNonceComposition
 import DeviceBinding.AuxiliaryBbsCollisionReads
 import DeviceBinding.BbsSeedReplayReader
+import DeviceBinding.PublicShaPrivateTape

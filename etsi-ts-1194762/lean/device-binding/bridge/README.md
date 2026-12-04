@@ -1,7 +1,8 @@
 # Configured raw authentication bridge
 
 The overlay pins the configured circuit adapter at `41c4e53` and the auth
-package at `74598223`, which includes the source-event probability transfer,
+package at `ff3a4ab3`, which includes the post-wallet read-only verifier,
+the source-event probability transfer at `74598223`,
 the selected bound at `b6abeb1f`, the ordinary lazy full bound at
 `b934d431`, the public-table bound at `5683659`, and the registered
 recovery games at `7376ec5`. It connects the checked Lean modules from the
@@ -20,7 +21,7 @@ dependency path to `lean-path`. Set `LEAN_PATH` from that file when invoking
 Lean on source that imports `ConfiguredRawAuthentication`,
 `SelectedPhysicalAcceptance`, `LazyConfiguredAuthentication`,
 `PaddedSelectedVerifier`, `MatchedSelectedAuthentication`, or
-`SourceSelectedAuthentication`. For isolated builds, `AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the
+`SourceSelectedAuthentication`, or `ReadOnlySourceAuthentication`. For isolated builds, `AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the
 version-matched compiled package paths. The checker verifies
 the auth checkout pin and the circuit adapter ancestry before importing
 the artifacts. The caller can run the check under its usual build cap.
@@ -134,3 +135,23 @@ component equations with the BBS proof hash drawn from the actual
 sampled table. It needs the configured domain value and a source hash
 agreement at the observed BBS challenge preimage. Freshness applies
 to the retained device signing message in the original log.
+
+## Read-only source verifier
+
+`ConfiguredRawFamily.read_only_source_lazy_bound` specializes the pinned
+read-only verifier to the configured dynamic selected checks. The source
+receives the original issuer public key, sampled nonce, and wallet
+envelope and presentation bytes. It may read both public tables after
+the wallet, including reads for exterior or other-plugin vetoes. On
+accepted bytes it must return the actual retained device signing message.
+The game checks that message against the original physical signer log;
+the implication to the selected score uses this exact equality.
+
+The external instance must connect accepted source executions to
+`SourceSelectedPairMatch` at the same bytes and sampled table replies.
+This includes the primitive and verifier-equation interpretations,
+configured domain, and source target equality. The BBS proof hash uses
+the sampled SHA table; the fixed registered reader uses the provisioned
+domain. The accepted full source event is bounded using just the
+selected score, with the original named games and the selected reduction
+cost of six additional SHA operations.

@@ -5,7 +5,7 @@ set -euo pipefail
 
 bridge_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 circuit_pkg=$(cd -- "$bridge_dir/.." && pwd)
-auth_commit=7459822391fc44f33099f64d735b9bd64abba97d
+auth_commit=ff3a4ab304fa2651f00fbb02c14f3d72e0bde8d9
 recovery_commit=7376ec527204fbba847f06d3af89fc4eb1f9362f
 circuit_commit=41c4e53b4ea1eca4538f15029259dd4fffe251cc
 
@@ -54,7 +54,7 @@ for path in (*sys.argv[2].split(os.pathsep), *sys.argv[3].split(os.pathsep)):
             if not target.is_file():
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.symlink_to(artifact.resolve())
-for module in ("ConfiguredBbsIssuer", "RawOutputReaderDomain", "LazyEnrolledAuthentication", "EnrolledPublicAuthentication", "RegisteredRecoveryGames", "SelectedEnrolledAuthentication", "EnrolledSourceEvent"):
+for module in ("ConfiguredBbsIssuer", "RawOutputReaderDomain", "LazyEnrolledAuthentication", "EnrolledPublicAuthentication", "RegisteredRecoveryGames", "SelectedEnrolledAuthentication", "EnrolledSourceEvent", "EnrolledReadVerifier"):
     if not (out / f"{module}.olean").is_file():
         raise SystemExit(f"Build both input packages before checking the bridge. Missing {module}.olean.")
 PYTHON
@@ -73,6 +73,8 @@ lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true 
   -o "$module_union/MatchedSelectedAuthentication.olean" MatchedSelectedAuthentication.lean
 lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
   -o "$module_union/SourceSelectedAuthentication.olean" SourceSelectedAuthentication.lean
+lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
+  -o "$module_union/ReadOnlySourceAuthentication.olean" ReadOnlySourceAuthentication.lean
 printf '%s\n' "$LEAN_PATH" > "$out/lean-path"
 trap - EXIT
 printf 'Checked overlay: %s\n' "$module_union/ConfiguredRawAuthentication.olean"

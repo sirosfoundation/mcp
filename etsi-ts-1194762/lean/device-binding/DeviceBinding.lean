@@ -119,3 +119,5 @@ import DeviceBinding.LiveSeparateCredentialAuthentication
 import DeviceBinding.BbsWireCanonical
 import DeviceBinding.FullEnvelopeFraming
 import DeviceBinding.BbsWireShape
+import DeviceBinding.BbsWireOperands
+import DeviceBinding.BbsWireCheck

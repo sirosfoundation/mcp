@@ -1,3 +1,5 @@
+-- Copyright (c) 2026 The SIROS Foundation
+-- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.BbsWireCanonical
 import DeviceBinding.SocketBbsChallenge
 import Mathlib.Data.Finset.Card

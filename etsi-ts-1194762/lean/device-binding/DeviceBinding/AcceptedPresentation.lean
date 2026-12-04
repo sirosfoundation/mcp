@@ -220,6 +220,101 @@ theorem readAnnexPresentation_exact {disclosures : List Nat} {pluginIds : List O
               ← not_ne_iff.mp hCCEq, readUint_exact hCC, ← not_ne_iff.mp hMagicEq, (readFixed_exact hMagic).2]
           next => cases hNext
 
+private theorem readFixed_frame (value rest : Octets) :
+    readFixed value.length (value ++ rest) = some (value, rest) := by
+  simp [readFixed]
+
+private theorem readUint_frame (width n : Nat) (rest : Octets) (h : n < 256 ^ width) :
+    readUint width (frameUint width n ++ rest) = some (n, rest) := by
+  have hFixed : readFixed width (frameUint width n ++ rest) = some (frameUint width n, rest) := by
+    simpa only [frameUint_length] using readFixed_frame (frameUint width n) rest
+  simp [readUint, hFixed, unsigned_frameUint width n h]
+
+private theorem readBounded_frame {width maximum : Nat} (value rest : Octets)
+    (hMax : maximum < 256 ^ width) (hValue : value.length ≤ maximum) :
+    readBounded width maximum (frameVar width value ++ rest) = some (value, rest) := by
+  simp [readBounded, frameVar, List.append_assoc, readUint_frame width value.length _ (hValue.trans_lt hMax),
+    Nat.not_lt_of_ge hValue, readFixed_frame]
+
+private theorem readMany_frame {A Shape : Type} {read : Shape → Octets → Option (A × Octets)}
+    (frame : A → Octets) (shapeOf : A → Shape) (valid : A → Prop)
+    (hRead : ∀ a, valid a → ∀ rest, read (shapeOf a) (frame a ++ rest) = some (a, rest))
+    (entries : List A) (rest : Octets) (hEntries : ∀ a ∈ entries, valid a) :
+    readMany read (entries.map shapeOf) (entries.flatMap frame ++ rest) = some (entries, rest) := by
+  induction entries with
+  | nil => rfl
+  | cons a entries ih =>
+    have hHead := hRead a (hEntries a List.mem_cons_self) (entries.flatMap frame ++ rest)
+    have hTail := ih (fun b hb => hEntries b (List.mem_cons_of_mem _ hb))
+    simp [readMany, List.append_assoc, hHead, hTail]
+
+/-- Width bounds for a raw credential part of the presentation. -/
+def PresentationCredential.fitsFrame (credential : PresentationCredential) : Prop :=
+  credential.disclosed.length < 65536 ∧
+  (∀ value ∈ credential.disclosed, value.length ≤ 4096) ∧ credential.bbsProof.length ≤ 2 ^ 14
+
+/-- Width bounds for a raw plugin part of the presentation. -/
+def PresentationPlugin.fitsFrame (plugin : PresentationPlugin) : Prop :=
+  plugin.id.length ≤ 64 ∧ plugin.proof.length ≤ 2 ^ 20
+
+private theorem readPresentationCredential_frame (credential : PresentationCredential)
+    (h : credential.fitsFrame) (rest : Octets) :
+    readPresentationCredential credential.disclosed.length (framePresentationCredential credential ++ rest) =
+      some (credential, rest) := by
+  have hValues := readMany_frame (read := fun (_ : Unit) => readBounded 4 4096) (frameVar 4) (fun _ : Octets => ()) (fun value => value.length ≤ 4096)
+    (fun value hValue suffix => readBounded_frame value suffix (by decide : 4096 < 256 ^ 4) hValue)
+    credential.disclosed (frameVar 4 credential.bbsProof ++ rest) h.2.1
+  have hShapes : credential.disclosed.map (fun _ => ()) = List.replicate credential.disclosed.length () := by
+    induction credential.disclosed with
+    | nil => rfl
+    | cons head tail ih => simp only [List.map_cons, List.length_cons, List.replicate_succ, ih]
+  rw [hShapes] at hValues
+  have hProof := readBounded_frame credential.bbsProof rest (by decide : 16384 < 256 ^ 4) h.2.2
+  simp [readPresentationCredential, framePresentationCredential, List.append_assoc,
+    readUint_frame 2 _ _ h.1, hValues, hProof]
+
+private theorem readPresentationPlugin_frame (plugin : PresentationPlugin) (h : plugin.fitsFrame)
+    (rest : Octets) :
+    readPresentationPlugin plugin.id (framePresentationPlugin plugin ++ rest) = some (plugin, rest) := by
+  have hId := readBounded_frame plugin.id (frameVar 4 plugin.proof ++ rest)
+    (by decide : 64 < 256 ^ 1) h.1
+  have hProof := readBounded_frame plugin.proof rest (by decide : 1048576 < 256 ^ 4) h.2
+  simp [readPresentationPlugin, framePresentationPlugin, List.append_assoc, hId, hProof]
+
+/-- A bounded canonical frame establishes the raw reader premise for the
+    independently supplied request shapes. The result retains just the raw
+    bytes, before BBS and EPH verification. -/
+theorem readAnnexPresentation_frame {disclosures : List Nat} {pluginIds : List Octets}
+    {input : ByteArray} {parsed : PresentationReadback}
+    (hFrame : frameAnnexPresentation parsed = octets input)
+    (hSize : input.size ≤ 2 ^ 22)
+    (hCredentialCount : 1 ≤ parsed.credentials.length ∧ parsed.credentials.length ≤ 8)
+    (hPluginCount : parsed.plugins.length ≤ 16)
+    (hCredentials : ∀ credential ∈ parsed.credentials, credential.fitsFrame)
+    (hPlugins : ∀ plugin ∈ parsed.plugins, plugin.fitsFrame)
+    (hDisclosures : parsed.credentials.map (fun entry => entry.disclosed.length) = disclosures)
+    (hIds : parsed.plugins.map PresentationPlugin.id = pluginIds) :
+    readAnnexPresentation disclosures pluginIds input = some parsed := by
+  subst disclosures
+  subst pluginIds
+  have hNonempty : parsed.credentials.isEmpty = false := by
+    cases hList : parsed.credentials with
+    | nil => simp [hList] at hCredentialCount
+    | cons => rfl
+  have hCWidth : parsed.credentials.length < 256 ^ 1 := hCredentialCount.2.trans_lt (by decide)
+  have hPWidth : parsed.plugins.length < 256 ^ 1 := hPluginCount.trans_lt (by decide)
+  let pluginPart := frameUint 1 parsed.plugins.length ++ parsed.plugins.flatMap framePresentationPlugin
+  have hMagic (rest : Octets) : readFixed 5 (presentationMagic ++ rest) = some (presentationMagic, rest) := by
+    simpa only [show presentationMagic.length = 5 from rfl] using readFixed_frame presentationMagic rest
+  have hCs := readMany_frame framePresentationCredential (fun entry => entry.disclosed.length)
+    PresentationCredential.fitsFrame readPresentationCredential_frame parsed.credentials pluginPart hCredentials
+  have hPs := readMany_frame framePresentationPlugin PresentationPlugin.id
+    PresentationPlugin.fitsFrame readPresentationPlugin_frame parsed.plugins [] hPlugins
+  rw [List.append_nil] at hPs
+  simp [readAnnexPresentation, ← hFrame, frameAnnexPresentation, List.append_assoc, pluginPart, hMagic,
+    hNonempty, (show input.size ≤ 4194304 from hSize), Nat.not_lt_of_ge hCredentialCount.2, Nat.not_lt_of_ge hPluginCount,
+    readUint_frame _ _ _ hCWidth, hCs, readUint_frame _ _ _ hPWidth, hPs]
+
 private def nonzeroBlsScalar (word : Octets) : Option BLSScalar :=
   let value := unsigned word
   if value = 0 ∨ value ≥ blsOrder then none else some (value : BLSScalar)

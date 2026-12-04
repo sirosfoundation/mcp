@@ -178,3 +178,4 @@ import DeviceBinding.AuxiliaryFixedSigningClient
 import DeviceBinding.AuxiliarySignedDigestWin
 import DeviceBinding.AuxiliarySampledSigningBound
 import DeviceBinding.AuxiliaryLoggedOpenings
+import DeviceBinding.AuxiliaryPreNonceIssuance

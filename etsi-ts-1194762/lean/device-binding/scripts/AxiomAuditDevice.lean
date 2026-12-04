@@ -269,3 +269,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.ShakeProjection.projectedVerifier_eagerLazy
 #print axioms DeviceBinding.SharedShaReplay.ShakeProjection.readDeviceAnswer_fixed_smBit
 #print axioms DeviceBinding.SharedShaReplay.ShakeProjection.publicRead_nativeReadback
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.issuance_case_split
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.not_enrolled_split
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.preNonceDraw_scope
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.enrolled_registered_bound_of_issuanceSplit
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.enrolled_registered_bound_preNonce

@@ -160,3 +160,4 @@ import DeviceBinding.AuxiliaryRegisteredReadback
 import DeviceBinding.AuxiliaryTransferWitness
 import DeviceBinding.AuxiliaryXmdWitness
 import DeviceBinding.AuxiliaryReplaySite
+import DeviceBinding.AuxiliaryRegisteredAnchor

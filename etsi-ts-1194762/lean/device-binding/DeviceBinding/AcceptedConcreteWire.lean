@@ -162,6 +162,49 @@ theorem retainConcreteAnnexEnvelope_of_issuerFrame {limbs coreCount L : Nat} {cf
       subst issuer'
       rfl
 
+/-- Reconstruct the EPH-only output at the concrete byte entry point. The
+    original proof and signing input, decoded EPH fields, and selected issuer
+    survive the read. The separate statement and first-message reads isolate
+    the point-codec correspondence from proof and envelope framing. -/
+theorem retainConcreteAnnexEnvelope_of_ephFrame {limbs coreCount L : Nat} {cfg : TransferConfig}
+    {request : RegisteredRequest limbs coreCount L} {nonce proof message : ByteArray} {envelope : Octets}
+    {outer : EnvelopeReadback} {selected : SelectedCredential}
+    (hEnvelope : readEnvelope envelope = some outer)
+    (hSelected : readSelectedCredential request.credentialIndex envelope = some selected)
+    (p : EPHProofFrame limbs cfg.reps) (h : p.Fits cfg) (hProof : proof = p.encode cfg)
+    (hMessage : frameDeviceMessage (annexDeviceMessageFields request nonce outer p.wire) = some message)
+    (parsed : ParsedMessage BlsG1 TomPoint request)
+    (hParsed : readParsedMessage request (readBlsG1 true) readTomCompressed message = some parsed)
+    (points : BindingTailPoints BlsG1 TomPoint limbs cfg.reps)
+    (hPoints : readBindingTailPoints readP256Compressed (readBlsG1 true) readTomCompressed p.wire.tail =
+      some points)
+    (issuer : BlsG2) (hIssuer : selected.credential.issuerPk = octets (encodeBlsG2Point issuer.val))
+    (hNonidentity : issuer.val ≠ 0) :
+    ∃ (s : (concreteBindingCodec (reps := cfg.reps) request nonce).Stmt)
+      (first : (concreteBindingCodec (reps := cfg.reps) request nonce).First)
+      (retained : (outer : EnvelopeReadback) × ConcreteRetainedEPH cfg request nonce outer),
+      retainAnnexEPH cfg request nonce (readBlsG1 true) readTomCompressed outer proof =
+        some (s, first, p.responses) ∧
+      retainConcreteAnnexEnvelope cfg request nonce envelope proof = some retained ∧
+      retained.2.statement = s ∧ retained.2.issuer = issuer ∧ retained.2.wire.proof = proof ∧
+      retained.2.wire.first = first ∧ retained.2.wire.responses = p.responses ∧
+      (concreteBindingCodec request nonce).hashIn s first = (message, p.wire.tail) ∧
+      DeviceCanonicalCodecs.Stmt.decoded (concreteBindingCodec request nonce) s = parsed.deviceMessage ∧
+      DeviceCanonicalCodecs.First.decoded (concreteBindingCodec request nonce) first = points.announcements := by
+  obtain ⟨s, first, hEph, hExact, hStatement, hFirst⟩ :=
+    retainAnnexEPH_frame p h hProof hMessage parsed hParsed points hPoints
+  obtain ⟨retained, hRetained, hs, hi⟩ :=
+    retainConcreteAnnexEnvelope_of_issuerFrame hEnvelope hSelected hEph issuer hIssuer hNonidentity
+  have hOriginal := (retainConcreteAnnexEnvelope_original hRetained).2.2
+  have hRetainedWire := retained.2.wire.parsed
+  have hStatementBytes := congrArg Subtype.val hs
+  rw [hStatementBytes, hOriginal] at hRetainedWire
+  have hEqual := Option.some.inj (hRetainedWire.symm.trans (retainAnnexEPH_envelope hEph).1)
+  have hFirstEq := congrArg (fun t => t.2.1) hEqual
+  have hResponseEq := congrArg (fun t => t.2.2) hEqual
+  exact ⟨s, first, retained, hEph, hRetained, hs, hi, hOriginal, hFirstEq, hResponseEq,
+    hExact, hStatement, hFirst⟩
+
 /-- Both BLS readings come from the same credential of the retained statement.
     Re-encoding the issuer point and ordered commitment vector recovers their
     exact original byte fields. -/

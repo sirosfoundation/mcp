@@ -17,7 +17,8 @@ set_option maxHeartbeats 4000000
 /-- The nonzero secret sampled by the ordinary P-256 signing game. -/
 abbrev EnrollmentSecret := {d : P256Scalar // d ≠ 0}
 
-private theorem runPublic_lift_draw {A : Type} (draw : ProbComp A) (table : Cache) :
+/-- Private sampling preserves the entire shared public SHA cache. -/
+theorem runPublic_lift_draw {A : Type} (draw : ProbComp A) (table : Cache) :
     runPublic (liftComp draw Raw) table = (fun a => (a, table)) <$> draw := by
   unfold runPublic
   rw [OracleComp.liftComp_eq_liftM]

@@ -323,3 +323,32 @@ answer and the independent issuer and registration guards to return
 the retained signing message on the same public tables. These are
 the executable selected-reader facts needed by the full-source
 bound's exact-target implication.
+
+`DecoratedBbsEphRead.fullEnvelope_selected` obtains the selected
+canonical readback from a successfully built full envelope. It uses
+the original credential bytes and mapped rows. The built credential
+proves strict disclosed index order, which identifies the per-output
+callback results for each original OCTETS word.
+
+`checkBbsVerifierInput_of_observedWireChecks` reuses the configured
+issuer domain and reads the proof challenge at the reconstructed CD7
+address on the public table. `concreteDecoratedWireRead_of_preparedSource`
+combines that BBS verdict with the accepted prepared EPH clauses and
+their corresponding registered byte read. It proves that the selected
+verifier returns the same message carried by the accepted source
+execution at the same issuer, nonce, original presentation and table.
+
+`provisioned_prepared_source_authentication` specializes the mixed
+numerical bound to a read-only full verifier that supplies its accepted
+`PreparedSelectedSource` operands. The witness records the original
+presentation, issuer, nonce, selected proof fields and actual public
+replies. It also records the returned source message, whose equality
+to the selected verifier's result is proved by the bridge. The
+six-game bound applies directly to the full execution with its
+original physical signing log.
+
+`checkDecoratedDisclosures_of_buildFullEnvelope` proves the disclosure
+guard for every credential carried by the built envelope.
+`readDecoratedBbsEphOutput_of_fullEnvelopeFrames` uses that guard and
+the canonical selected source frames to construct the successful
+decorated read with the source signing message.

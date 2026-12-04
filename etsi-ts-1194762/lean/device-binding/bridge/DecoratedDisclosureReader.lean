@@ -1,6 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 import ProvisionedRetainedSourceRead
+import DeviceBinding.FullEnvelopeFraming
 
 namespace DeviceBinding.AcceptedTranscript
 
@@ -111,7 +112,7 @@ structure DecoratedBbsEphRead (r : BbsEphRequest limbs coreCount L)
     (r.withOutputDisclosures (disclosureMapFromOutput r.scope.disclosureIndexes credential.disclosed values))
     raw.1.envelope raw.1.presentation = some output
   selectedScalars : output.retained.credentialMatch.disclosures =
-    r.scope.disclosureIndexes.zip (values.map fun x => (x : BLSScalar))
+    r.scope.disclosureIndexes.zip (values.map fun x : Nat => (x : BLSScalar))
 
 /-- Execute the ordinary raw reader with the checked selected row.
     The actual wallet envelope is checked and passed through. -/
@@ -134,7 +135,7 @@ def readDecoratedBbsEphOutput (r : BbsEphRequest limbs coreCount L) (positions :
             | none => none
             | some out =>
               if hValues : out.retained.credentialMatch.disclosures =
-                  r.scope.disclosureIndexes.zip (values.map fun x => (x : BLSScalar)) then
+                  r.scope.disclosureIndexes.zip (values.map fun x : Nat => (x : BLSScalar)) then
                 some ⟨readback, credential, values, out, hp, hc, hPositions, hv, hRows, hRead, hValues⟩
               else none
     else none
@@ -171,7 +172,7 @@ theorem DecoratedBbsEphRead.original_bytes_and_disclosures {r : BbsEphRequest li
     (read : DecoratedBbsEphRead r positions raw) :
     read.output.envelope = raw.1.envelope ∧ read.output.presentation = raw.1.presentation ∧
     read.output.bbs.statement.disclosed = (List.ofFn fun i : Fin L =>
-      (((r.scope.disclosureIndexes.zip (read.values.map fun x => (x : BLSScalar))).find?
+      (((r.scope.disclosureIndexes.zip (read.values.map fun x : Nat => (x : BLSScalar))).find?
         (fun entry => entry.1 == i)).map Prod.snd)) := by
   have ⟨envelope, presentation⟩ := readBbsEphOutput_bytes read.bytesRead
   have ⟨_, _, _, _, _, _, _, _, _, disclosed, _, _⟩ :=
@@ -179,7 +180,67 @@ theorem DecoratedBbsEphRead.original_bytes_and_disclosures {r : BbsEphRequest li
   rw [read.selectedScalars] at disclosed
   exact ⟨envelope, presentation, disclosed⟩
 
+private theorem disclosureFieldFromRows_canonical {width : Nat}
+    (pairs : List (Fin width × BLSScalar)) :
+    disclosureFieldFromRows width (pairs.map fun p => p.1.val) (pairs.map fun p => p.2.val) =
+      some (frameDisclosures pairs) := by
+  have paired : (pairs.map fun p => p.1.val).zip (pairs.map fun p => p.2.val) =
+      pairs.map (fun p => (p.1.val, p.2.val)) := by
+    induction pairs with
+    | nil => rfl
+    | cons head tail ih => simp only [List.map_cons, List.zip_cons_cons, ih]
+  have bounded : (pairs.map fun p => (p.1.val, p.2.val)).all
+      (fun p => decide (p.1 < width ∧ p.2 < blsOrder)) = true := by
+    apply List.all_eq_true.mpr
+    intro entry member
+    obtain ⟨pair, _, rfl⟩ := List.mem_map.mp member
+    exact decide_eq_true ⟨pair.1.isLt, ZMod.val_lt pair.2⟩
+  unfold disclosureFieldFromRows
+  simp only [List.length_map, paired, bounded, and_self, ite_true, List.flatMap_map]
+  rfl
+
+private theorem checkDecoratedDisclosureFields_of_build {configs : List FullEnvelopeCredentialConfig}
+    {credentials : List PresentationCredential} {mapped : List (List Nat)} {rows : List CredentialReadback}
+    (built : buildEnvelopeCredentials configs credentials mapped = some rows) :
+    checkDecoratedDisclosureFields (rows.map frameCredential) (configs.map (·.disclosedIndexes)) mapped = true := by
+  induction configs generalizing credentials mapped rows with
+  | nil =>
+    cases credentials <;> cases mapped <;> simp [buildEnvelopeCredentials] at built
+    subst rows
+    rfl
+  | cons config configs ih =>
+    cases credentials with
+    | nil => simp [buildEnvelopeCredentials] at built
+    | cons credential credentials =>
+      cases mapped with
+      | nil => simp [buildEnvelopeCredentials] at built
+      | cons values mapped =>
+        obtain ⟨head, headRead, built⟩ := Option.bind_eq_some_iff.mp built
+        obtain ⟨tail, tailRead, rowsEq⟩ := Option.bind_eq_some_iff.mp built
+        cases Option.some.inj rowsEq
+        have origin := buildEnvelopeCredential_origin headRead
+        obtain ⟨pairs, indices, valuesEq, _, serialized, _⟩ := origin.disclosed
+        have field : disclosureFieldFromRows head.core.schemaWidth config.disclosedIndexes values = some head.disclosed := by
+          rw [origin.width, ← indices, ← valuesEq, serialized]
+          exact disclosureFieldFromRows_canonical pairs
+        simp only [List.map_cons, checkDecoratedDisclosureFields, origin.readback, field, decide_true,
+          Bool.true_and]
+        exact ih tailRead
+
+/-- An envelope built from the full registered credential configuration
+    already carries the canonical public disclosure field of every row. -/
+theorem checkDecoratedDisclosures_of_buildFullEnvelope {configs : List FullEnvelopeCredentialConfig}
+    {context : Octets} {pluginIds : List Octets} {raw : DecoratedRawPresentation}
+    (built : buildFullEnvelope context configs pluginIds raw.1.presentation raw.2 = some raw.1.envelope) :
+    checkDecoratedDisclosures (configs.map (·.disclosedIndexes)) raw = true := by
+  obtain ⟨_, _, _, _, _, _, builtRows, _, _, _, _, envelopeRead, _⟩ := buildFullEnvelope_readback built
+  unfold checkDecoratedDisclosures
+  rw [envelopeRead]
+  exact checkDecoratedDisclosureFields_of_build builtRows
+
 end DeviceBinding.AcceptedTranscript
 
 #print axioms DeviceBinding.AcceptedTranscript.disclosureMapFromOutput_of_row
 #print axioms DeviceBinding.AcceptedTranscript.DecoratedBbsEphRead.original_bytes_and_disclosures
+
+#print axioms DeviceBinding.AcceptedTranscript.checkDecoratedDisclosures_of_buildFullEnvelope

@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 The SIROS Foundation
+# SPDX-License-Identifier: Apache-2.0
+set -euo pipefail
+
+bridge_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+circuit_pkg=$(cd -- "$bridge_dir/.." && pwd)
+auth_commit=56836599305b74f45632f179bf283572fdc5a821
+recovery_commit=7376ec527204fbba847f06d3af89fc4eb1f9362f
+circuit_commit=41c4e53b4ea1eca4538f15029259dd4fffe251cc
+
+if [[ $# != 2 ]]; then
+  printf 'Usage: %s AUTH_CHECKOUT OUTPUT_DIRECTORY\n' "$0" >&2
+  exit 2
+fi
+auth_root=$(cd -- "$1" && pwd)
+auth_pkg="$auth_root/etsi-ts-1194762/lean/device-binding"
+mkdir -p -- "$2"
+out=$(cd -- "$2" && pwd)
+
+if [[ $(git -C "$auth_root" rev-parse HEAD) != "$auth_commit" ]]; then
+  printf 'The auth checkout must be at %s.\n' "$auth_commit" >&2
+  exit 1
+fi
+git -C "$auth_root" merge-base --is-ancestor "$recovery_commit" "$auth_commit"
+git -C "$circuit_pkg" merge-base --is-ancestor "$circuit_commit" HEAD
+printf 'Auth pin %s, recovery ancestor %s, circuit source %s\n' \
+  "$auth_commit" "$recovery_commit" "$(git -C "$circuit_pkg" rev-parse HEAD)"
+
+auth_path=${AUTH_LEAN_PATH:-$(cd -- "$auth_pkg" && lake env printenv LEAN_PATH)}
+circuit_path=${CIRCUIT_LEAN_PATH:-$(cd -- "$circuit_pkg" && lake env printenv LEAN_PATH)}
+module_union=$(mktemp -d "$out/configured-auth-XXXXXX")
+trap 'rm -rf -- "$module_union"' EXIT
+
+# Lean resolves one directory for each module prefix. Merge the two checked
+# sets of DeviceBinding artifacts, preferring the auth artifact for a shared
+# module and retaining the circuit-only byte readers and issuer adapter.
+python3 - "$module_union" "$auth_path" "$circuit_path" <<'PYTHON'
+import os
+from pathlib import Path
+import sys
+
+out = Path(sys.argv[1]) / "DeviceBinding"
+out.mkdir()
+for path in (*sys.argv[2].split(os.pathsep), *sys.argv[3].split(os.pathsep)):
+    if not path:
+        continue
+    root = Path(path) / "DeviceBinding"
+    if not root.is_dir():
+        continue
+    for artifact in root.rglob("*"):
+        if artifact.is_file():
+            target = out / artifact.relative_to(root)
+            if not target.is_file():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.symlink_to(artifact.resolve())
+for module in ("ConfiguredBbsIssuer", "RawOutputReaderDomain", "EnrolledPublicAuthentication", "RegisteredRecoveryGames"):
+    if not (out / f"{module}.olean").is_file():
+        raise SystemExit(f"Build both input packages before checking the bridge. Missing {module}.olean.")
+PYTHON
+
+export LEAN_PATH="$module_union:$auth_path:$circuit_path"
+cd -- "$bridge_dir"
+lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
+  -o "$module_union/ConfiguredRawAuthentication.olean" ConfiguredRawAuthentication.lean
+printf '%s\n' "$LEAN_PATH" > "$out/lean-path"
+trap - EXIT
+printf 'Checked overlay: %s\n' "$module_union/ConfiguredRawAuthentication.olean"

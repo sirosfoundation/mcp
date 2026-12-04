@@ -441,9 +441,9 @@ retains the single prefetched schema cell.
 `PublicSchemaSourceDeployment` fixes the issuer key law and secrets
 across replies, requires the registered wire for every configured key
 index, and uses one supplied issuer signing routine parameterized by
-the actual BBS domain. `RegisteredBbsPrivateKey.issuer` constructs
-the fixed-key application with a singleton key index. The cryptographic
-issuer reduction uses that supplied signing routine.
+the actual BBS domain. `PublicSchemaSourceDeployment.ofFixedKey` builds
+the fixed-key application from the registered scalar, a singleton key
+index, and that supplied signing routine.
 
 The remaining author correspondence identifies `readFull` with the
 original callable ACL2 full verifier under its public-oracle
@@ -456,3 +456,12 @@ original OCTETS disclosure replies. The fixed primitive interpretations
 explain the source codecs, groups and arithmetic comparisons. The
 Lean construction derives the native selected read and verdict from
 these fields.
+
+`OriginalAcceptedSource.reads_original_wire` exposes the one-way
+verifier comparison directly. At the same raw input and public tables,
+the reader `originalWireSelectedRead` obtains its own OCTETS disclosure
+rows and runs the concrete selected BBS and EPH reader. The original
+source operands imply that it returns the exact retained message. The
+full source reader can impose any additional vetoes before supplying
+those operands. ACL2 `ep-public-full-reader` returns the selected target
+only after the full public-table verifier accepts.

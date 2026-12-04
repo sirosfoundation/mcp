@@ -309,3 +309,17 @@ callback returns the scalar from its exact original signed index and
 OCTETS word when the registered indices are distinct. The callback
 and request update are public so a caller can reuse them when matching
 the source read's retained operands.
+
+`DecoratedRegisteredSources` transports an accepted decorated record
+to the ordinary registered byte reader with the exact selected
+callback. It preserves the registration, nonce, raw bytes and output.
+The source-direction row and byte witnesses also prove success of the
+decorated reader itself.
+
+`decoratedWireObservation_scalar` identifies the observed selected BBS
+reply at the actual CD7 challenge payload of the accepted typed record.
+`concreteDecoratedWireRead_of_native` uses that reply, the observed EPH
+answer and the independent issuer and registration guards to return
+the retained signing message on the same public tables. These are
+the executable selected-reader facts needed by the full-source
+bound's exact-target implication.

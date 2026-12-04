@@ -23,7 +23,9 @@ variable (family : ConfiguredRawFamily base template Nonce K PairingTarget)
 abbrev DecoratedWire := ByteArray × List (List Nat)
 abbrev DecoratedEnvelope := DecoratedWire → Option Octets
 
-private def supplyEnvelope (envelope : DecoratedEnvelope) (raw : DecoratedWire) : DecoratedRawPresentation :=
+/-- Attach the independently reconstructed envelope to the untouched
+    raw presentation and the public mapped scalar rows. -/
+def supplyEnvelope (envelope : DecoratedEnvelope) (raw : DecoratedWire) : DecoratedRawPresentation :=
   (⟨(envelope raw).getD [], raw.1⟩, raw.2)
 
 noncomputable def decoratedWireVerifier (envelope : DecoratedEnvelope) (positions : DisclosurePositions) (n : Nonce) :
@@ -116,7 +118,8 @@ def padDecoratedWireParsed (payload : Fin 2 → ByteArray) {v : WireVerifier}
   tail output := parsed.tail output.1
   sameBytes output := parsed.sameBytes output.1
 
-private noncomputable def wireDeviceAnswer (valid : base.transfer.Valid) (obs : WireObs) :
+/-- The selected device answer from the original registered observation. -/
+noncomputable def wireDeviceAnswer (valid : base.transfer.Valid) (obs : WireObs) :
     DeviceAnswer profile limbs base.transfer.reps base.transfer.bc :=
   let project := Signing.rawDeviceTupleEquiv profile limbs base.transfer.reps base.transfer.bc
     (valid.challengeMax.trans (by decide))

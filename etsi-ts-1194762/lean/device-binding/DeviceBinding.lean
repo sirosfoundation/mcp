@@ -166,3 +166,5 @@ import DeviceBinding.AuxiliaryScoredDevice
 import DeviceBinding.AuxiliaryObservedPartners
 import DeviceBinding.AuxiliaryScheduledChecks
 import DeviceBinding.AuxiliaryNativeRecovery
+import DeviceBinding.AuxiliaryProfileSchedule
+import DeviceBinding.AuxiliaryObservedRecovery

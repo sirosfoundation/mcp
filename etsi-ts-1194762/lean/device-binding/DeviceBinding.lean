@@ -170,3 +170,5 @@ import DeviceBinding.AuxiliaryProfileSchedule
 import DeviceBinding.AuxiliaryObservedRecovery
 import DeviceBinding.AuxiliarySelectedViews
 import DeviceBinding.AuxiliarySelectedAnchors
+import DeviceBinding.AuxiliaryEnrolledSchedule
+import DeviceBinding.AuxiliaryEnrolledBound

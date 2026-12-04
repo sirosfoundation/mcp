@@ -17,7 +17,7 @@ open OracleComp OracleSpec Rewinding
 
 variable {K V Q A B : Type}
 
-private theorem simulateQ_fixed_liftCoins (tab : K → V) (oa : ProbComp A) :
+theorem simulateQ_fixed_liftCoins (tab : K → V) (oa : ProbComp A) :
     simulateQ (Table.fixed tab) (liftComp oa (Table.Spec K V)) = oa := by
   induction oa using OracleComp.inductionOn with
   | pure a => rfl

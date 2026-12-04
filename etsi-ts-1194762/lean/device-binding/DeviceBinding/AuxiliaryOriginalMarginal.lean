@@ -30,6 +30,21 @@ theorem signedOutputs_marginal {limbs reps : Nat} {A : Type}
 def originalClient {A : Type} (P : OracleComp Client A) : OracleComp Client (A × SigningLog) :=
   Prod.fst <$> tapePass P (fixedTape.empty, fun _ => none)
 
+/-- The scored first output and its logical signing log have the law of the original physical pass. -/
+theorem physical_pair_original {A B : Type} (table : ByteArray → BindingDigest) (secret : P256Scalar)
+    (shake : ByteArray → Prefix128) (P : OracleComp Client A)
+    (choose : A × SigningLog → (ByteArray → Prefix128) × OracleComp Client B) (log : SigningLog) :
+    let handler := Signing.signingImpl p256XModOrder p256Generator (InnerDigestSigning.p256Representative ∘ table) secret
+    (Prod.fst <$> (simulateQ handler (fixedClient table shake (originalClient P))).run log) =ᵈ
+      Prod.fst <$> (simulateQ handler (physicalPair table shake P choose)).run' log := by
+  intro handler
+  simp only [originalClient, physicalPair, fixedClient, simulateQ_map, StateT.run_map, StateT.run'_eq,
+    simulateQ_bind, simulateQ_pure, StateT.run_bind, StateT.run_pure, Functor.map_map, map_bind, map_pure]
+  rw [map_eq_bind_pure_comp]
+  apply _root_.EvalDistEq.bind_right
+  rintro ⟨⟨original,memo⟩,afterFirst⟩
+  exact (OracleComp.EvalDistEq.bind_const _ (pure original)).symm
+
 /-- The child may be chosen adaptively and make further physical signing
 calls. Projecting the original response and its logical signing log gives
 the same law as scoring that original client in the auxiliary family.
@@ -49,12 +64,7 @@ theorem physical_original_marginal {limbs reps : Nat} {A B : Type} (outside : By
   refine observed.trans ?_
   change (Prod.fst <$> (simulateQ handler (fixedClient table shake (originalClient P))).run log) =ᵈ
     Prod.fst <$> (simulateQ handler (physicalPair table shake P choose)).run' log
-  simp only [originalClient, physicalPair, fixedClient, simulateQ_map, StateT.run_map, StateT.run'_eq,
-    simulateQ_bind, simulateQ_pure, StateT.run_bind, StateT.run_pure, Functor.map_map, map_bind, map_pure]
-  rw [map_eq_bind_pure_comp]
-  apply _root_.EvalDistEq.bind_right
-  rintro ⟨⟨original,memo⟩,afterFirst⟩
-  exact (OracleComp.EvalDistEq.bind_const _ (pure original)).symm
+  exact physical_pair_original table secret shake P choose log
 
 private theorem weighted_query (t : Client.Domain) :
     PFunctor.FreeM.IsChargeBound (Client.query t : OracleComp Client _) clientShaCharge (clientShaCharge t) := by

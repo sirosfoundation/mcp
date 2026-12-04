@@ -211,3 +211,6 @@ import DeviceBinding.EnrolledPublicKeptBound
 import DeviceBinding.PublicEnrollmentQuadratic
 import DeviceBinding.EnrolledPublicAuthentication
 import DeviceBinding.SignedRawPublicExecution
+
+import DeviceBinding.EnrolledRawScore
+import DeviceBinding.LazyEnrolledAcceptance

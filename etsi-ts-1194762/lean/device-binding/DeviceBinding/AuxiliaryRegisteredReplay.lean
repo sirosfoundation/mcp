@@ -10,7 +10,7 @@ open OracleComp OracleSpec SharedShaXmd ShakeFork Rewinding Socket CanonicalFour
 
 private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
 
-private theorem signing_coins {A : Type} (pc : ProbComp A) (log : SigningLog)
+theorem signing_coins {A : Type} (pc : ProbComp A) (log : SigningLog)
     (hash : ByteArray → P256Scalar) (secret : P256Scalar) :
     (simulateQ (Signing.signingImpl p256XModOrder p256Generator hash secret)
       (liftComp pc Physical)).run log = (fun a => (a,log)) <$> pc := by

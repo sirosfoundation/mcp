@@ -96,6 +96,7 @@ import DeviceBinding.P256SourceScaleTransport
 import DeviceBinding.P256SourceAffineTransport
 import DeviceBinding.SourceEphAttachment
 import DeviceBinding.SourceEphEquationCalls
+import DeviceBinding.FixedEphSource
 import DeviceBinding.SocketDeviceTransport
 import DeviceBinding.SocketBbsPairing
 import DeviceBinding.SocketBbsChallenge

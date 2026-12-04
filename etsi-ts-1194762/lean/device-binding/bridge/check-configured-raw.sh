@@ -64,7 +64,7 @@ cd -- "$circuit_pkg"
 lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
   -o "$module_union/DeviceBinding/FullEnvelopeFraming.olean" DeviceBinding/FullEnvelopeFraming.lean
 for module in SocketBbsChallenge BbsWireCanonical BbsWireShape BbsWireOperands BbsWireCheck \
-  FullEnvelopeSelected FullEnvelopeSourceRows BbsSourceWords PublicXmdWireEncoding BbsSourceChecks \
+  FullEnvelopeSelected FullEnvelopeSourceRows BbsSourceWords PublicXmdWireEncoding RegisteredSchemaXmd BbsSourceChecks \
   EphPreparedTransport P256SourceScaleTransport P256SourceAffineTransport SourceEphAttachment \
   SourceEphEquationCalls FixedEphSource FixedBbsSource OriginalLimbCommitments; do
   for artifact in "$module_union/DeviceBinding/$module".*; do
@@ -78,6 +78,8 @@ done
 cd -- "$bridge_dir"
 lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
   -o "$module_union/NativeObservedChallengeRows.olean" NativeObservedChallengeRows.lean
+lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
+  -o "$module_union/RegisteredSchemaRouter.olean" RegisteredSchemaRouter.lean
 lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
   -o "$module_union/ConfiguredRawAuthentication.olean" ConfiguredRawAuthentication.lean
 lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \

@@ -1,14 +1,10 @@
 # Configured raw authentication bridge
 
-The overlay pins the configured circuit adapter at `41c4e53` and the auth
-package at `2e1f1069`, which includes sampled-key enrollment and
-issuer-domain replay, the registered read-only observer at `99f7cca8`,
-the post-wallet verifier at `ff3a4ab3`, the source-event probability
-transfer at `74598223`,
-the selected bound at `b6abeb1f`, the ordinary lazy full bound at
-`b934d431`, the public-table bound at `5683659`, and the registered
-recovery games at `7376ec5`. It connects the checked Lean modules from the
-two packages through one `ConfiguredRawFamily`.
+The overlay pins auth package `35050df6` and uses the configured circuit
+adapter from `41c4e53`. It includes the registered read-only verifier,
+the selected source bridge, and the numeric bound for actual public issuer
+provisioning with sampled-device enrollment. Earlier endpoints remain
+usable on the same pair of package histories.
 
 Build the DeviceBinding package in each exact input checkout with its own
 Lean toolchain and Lake dependencies. From the circuit device-binding
@@ -18,17 +14,12 @@ directory, run
 bash bridge/check-configured-raw.sh /absolute/path/to/auth-checkout /absolute/path/to/output
 ```
 
-The check produces a compiled overlay in the output directory and writes its
-dependency path to `lean-path`. Set `LEAN_PATH` from that file when invoking
-Lean on source that imports `ConfiguredRawAuthentication`,
-`SelectedPhysicalAcceptance`, `LazyConfiguredAuthentication`,
-`PaddedSelectedVerifier`, `MatchedSelectedAuthentication`, or
-`SourceSelectedAuthentication`, `ReadOnlySourceAuthentication`, or
-`ConcreteSelectedReadVerifier`, or
-`RandomConfiguredReadAuthentication`. For isolated builds, `AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the
-version-matched compiled package paths. The checker verifies
-the auth checkout pin and the circuit adapter ancestry before importing
-the artifacts. The caller can run the check under its usual build cap.
+The checker builds the modules named in `check-configured-raw.sh` and
+writes their dependency path to `lean-path`. Set `LEAN_PATH` from that
+file when invoking Lean on an importing source. For isolated builds,
+`AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the version-matched
+compiled package paths. The checker verifies the exact auth pin and
+circuit adapter ancestry. Run it under the usual build cap.
 
 The family takes the original registration, an admitted encoding of
 each sampled nonce, one genuine successful raw read, the configured
@@ -229,3 +220,31 @@ recheck in its named finite reply model. To instantiate the Lean
 preparation, a cross-language check must match the ACL2 parse, selected
 request and setup, and the result of its public reads to the compared
 operands. The native source checks are evaluated by the resulting proof.
+
+## Same-table issuer provisioning
+
+`ProvisionedRetainedSourceRead` supplies
+`provisioned_retained_source_read_authentication`. The program samples
+the nonzero P-256 device secret, obtains the issuer domain from the
+three public SHA reads at the configured issuer key, header, and
+generator payload, and runs issuance, the original wallet, and the
+interpreted source verifier on that same table. The configured reader
+uses the resulting domain at precisely this registered address.
+`provisionedOutput_domain` identifies that domain in every successful
+reader output of the corresponding configured family. The six-game
+bound accounts for the domain setup and the selected reduction costs.
+
+The bridge takes the configured issuer/registration family and a
+read-only source operand preparation. The alignment hypothesis applies
+to a prepared result on the actual world selected by the domain read.
+It supplies canonical bytes, registered layout and guards, group and
+encoding interpretations, and actual public reply agreements. The
+source equations, retained target equality, and score inclusion follow
+from the checker. Applying the theorem to the ACL2 source requires
+identifying the ACL2 preparation with this operand preparation. The
+certified ACL2 `ep-provisioned-socket-target-of-full-acceptance` supplies
+the source-side implication using the real domain and disclosed OCTETS
+reads. The typed Lean configured family takes its disclosure word map
+as part of its request. General same-table OCTETS disclosures require
+per-output mapping replies in that preparation and alignment together
+with the concrete group and generator interpretation.

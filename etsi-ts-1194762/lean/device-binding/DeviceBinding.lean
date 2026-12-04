@@ -191,3 +191,4 @@ import DeviceBinding.BbsSeedReplayReader
 import DeviceBinding.PublicShaPrivateTape
 import DeviceBinding.BbsPublicTableLaw
 import DeviceBinding.BbsPublicExecution
+import DeviceBinding.BbsSelectedPublicCollision

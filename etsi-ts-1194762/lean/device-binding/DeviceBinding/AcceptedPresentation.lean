@@ -380,6 +380,93 @@ theorem readBbsProofWords_exact {schemaWidth disclosed committed : Nat} {proof :
           hFirst, hResponses, hPoints, hOpenings⟩
     next => cases hNext
 
+/-- Canonical compressed encoding of a concrete E1 subgroup point. -/
+def serializeG1 (point : BlsG1) : Octets := octets (encodeBlsG1Point point.val)
+
+/-- Ordered canonical E1 words used by the BBS proof and selected credential. -/
+def frameBbsPointWords {n : Nat} (points : Fin n → BlsG1) : Octets :=
+  (List.ofFn points).flatMap serializeG1
+
+private def frameBbsScalarWords {n : Nat} (scalars : Fin n → BLSScalar) : Octets :=
+  (List.ofFn scalars).flatMap (fun x => frameUint 32 x.val)
+
+private theorem readVector_bbsPoints {n : Nat} (points : Fin n → BlsG1)
+    (hNonidentity : ∀ i, (points i).val ≠ 0) :
+    readVector (fun word => readBlsG1 false (bytes word)) 48 n (frameBbsPointWords points) = some points := by
+  refine readVector_frame serializeG1 points (fun i => encodeBlsG1Point_length (points i).val) ?_
+  intro i
+  change readBlsG1 false (bytes (octets (encodeBlsG1Point (points i).val))) = some (points i)
+  rw [bytes_octets]
+  exact readBlsG1_encode (points i) (fun _ => hNonidentity i)
+
+private theorem nonzeroBlsScalar_frame (scalar : BLSScalar) (hNonzero : scalar ≠ 0) :
+    nonzeroBlsScalar (frameUint 32 scalar.val) = some scalar := by
+  have hValue : scalar.val ≠ 0 := fun h =>
+    hNonzero (ZMod.val_injective _ (h.trans ZMod.val_zero.symm))
+  have hFit : scalar.val < 256 ^ 32 := scalar.val_lt.trans (by decide : blsOrder < 256 ^ 32)
+  simp [nonzeroBlsScalar, unsigned_frameUint _ _ hFit, hValue, scalar.val_lt.not_ge]
+
+private theorem readVector_bbsScalars {n : Nat} (scalars : Fin n → BLSScalar)
+    (hNonzero : ∀ i, scalars i ≠ 0) :
+    readVector nonzeroBlsScalar 32 n (frameBbsScalarWords scalars) = some scalars := by
+  unfold frameBbsScalarWords
+  exact @readVector_frame BLSScalar nonzeroBlsScalar 32 n (fun scalar => frameUint 32 scalar.val)
+    scalars (fun i => frameUint_length 32 (scalars i).val) (fun i => nonzeroBlsScalar_frame (scalars i) (hNonzero i))
+
+/-- The nonzero CD-5 proof words, with commitment octets supplied by the
+    ordered canonical encodings of the same commitment points. -/
+structure BbsProofWords.Canonical {undisclosed committed : Nat}
+    (words : BbsProofWords undisclosed committed) : Prop where
+  firstNonidentity : ∀ i, (words.firstPoints i).val ≠ 0
+  responseNonzero : ∀ i, words.responses i ≠ 0
+  commitmentNonidentity : ∀ i, (words.commitments i).val ≠ 0
+  openingNonzero : ∀ i, words.openingsAndChallenge i ≠ 0
+  commitmentFrame : words.commitmentBytes = frameBbsPointWords words.commitments
+
+/-- A.6.2.4.5 point and scalar words in proof order. -/
+def BbsProofWords.frame {undisclosed committed : Nat} (words : BbsProofWords undisclosed committed) : Octets :=
+  frameUint 8 committed ++ frameBbsPointWords words.firstPoints ++ frameBbsScalarWords words.responses ++
+    frameBbsPointWords words.commitments ++ frameBbsScalarWords words.openingsAndChallenge
+
+/-- At the independently registered dimensions, the actual CD-5 parser
+    recovers all values from their canonical proof bytes. -/
+theorem readBbsProofWords_frame {schemaWidth disclosed committed : Nat}
+    (words : BbsProofWords (schemaWidth - disclosed) committed)
+    (hDisclosed : disclosed ≤ schemaWidth) (hCommitted : committed ≤ schemaWidth - disclosed)
+    (hWidth : schemaWidth ≤ 128) (hCanonical : words.Canonical) :
+    readBbsProofWords schemaWidth disclosed committed words.frame = some words := by
+  have hDimensions : ¬ (disclosed > schemaWidth ∨ committed > schemaWidth - disclosed ∨ schemaWidth > 128) := by
+    omega
+  have hCount : unsigned (frameUint 8 committed) = committed :=
+    unsigned_frameUint 8 committed ((show committed ≤ 128 by omega).trans_lt (by decide))
+  let fields := [frameUint 8 committed, frameBbsPointWords words.firstPoints,
+    frameBbsScalarWords words.responses, frameBbsPointWords words.commitments,
+    frameBbsScalarWords words.openingsAndChallenge]
+  have hPointLength {n : Nat} (points : Fin n → BlsG1) : (frameBbsPointWords points).length = n * 48 := by
+    unfold frameBbsPointWords
+    rw [flatMap_fixedLength serializeG1 (fun point => encodeBlsG1Point_length point.val), List.length_ofFn]
+  have hScalarLength {n : Nat} (scalars : Fin n → BLSScalar) : (frameBbsScalarWords scalars).length = n * 32 := by
+    unfold frameBbsScalarWords
+    rw [flatMap_fixedLength (fun scalar : BLSScalar => frameUint 32 scalar.val)
+      (fun scalar => frameUint_length 32 scalar.val), List.length_ofFn]
+  have hLengths : fields.map List.length =
+      [8, 144, 32 * (3 + (schemaWidth - disclosed)), 48 * committed, 32 * (committed + 1)] := by
+    simp only [fields, List.map_cons, List.map_nil, frameUint_length, hPointLength, hScalarLength]
+    simp [Nat.mul_comm]
+  have hBlocks : wireBlocks [8, 144, 32 * (3 + (schemaWidth - disclosed)), 48 * committed, 32 * (committed + 1)]
+      words.frame = some fields := by
+    rw [← hLengths]
+    simpa [fields, BbsProofWords.frame, List.append_assoc] using wireBlocks_frame fields
+  have hFirst := readVector_bbsPoints words.firstPoints hCanonical.firstNonidentity
+  have hResponses := readVector_bbsScalars words.responses hCanonical.responseNonzero
+  have hCommitments : readVector (fun word => readBlsG1 false (bytes word)) 48 committed
+      words.commitmentBytes = some words.commitments := by
+    rw [hCanonical.commitmentFrame]
+    exact readVector_bbsPoints words.commitments hCanonical.commitmentNonidentity
+  have hOpenings := readVector_bbsScalars words.openingsAndChallenge hCanonical.openingNonzero
+  simp [readBbsProofWords, hDimensions, hBlocks, fields, hCount, hFirst, hResponses, hCommitments, hOpenings,
+    ← hCanonical.commitmentFrame]
+
 /-- The selected commitments occupy precisely the original block between
     the message responses and the opening responses and challenge. -/
 theorem readBbsCommitmentBytes_exact {schemaWidth disclosed committed : Nat} {proof commitments : Octets}
@@ -491,6 +578,71 @@ def retainPresentationEPH {limbs coreCount L : Nat} (cfg : TransferConfig)
               | some retained => some ⟨presentation, credential, plugin, selected, retained,
                   hp, hc, ha, hi, hs, linked, hr⟩
         else none
+
+private theorem PresentationCredentialMatch.read {limbs coreCount L : Nat}
+    {request : RegisteredRequest limbs coreCount L} {scope : PresentationScope L}
+    {disclosureMap : DisclosureScalarMap L} {source : PresentationCredential}
+    {selected : SelectedCredential}
+    (matched : PresentationCredentialMatch request scope disclosureMap source selected) :
+    checkPresentationCredential request scope disclosureMap source selected = some matched := by
+  unfold checkPresentationCredential
+  split
+  next hMatch =>
+    split
+    next hNone => rw [matched.disclosureMapRead] at hNone; cases hNone
+    next values hSome =>
+      have hSame := Option.some.inj (hSome.symm.trans matched.disclosureMapRead)
+      subst values
+      split
+      next h => cases matched; rfl
+      next h => exact (h matched.disclosed).elim
+  next hMatch =>
+    exact (hMatch ⟨matched.context, matched.issuer, matched.header, matched.committed,
+      matched.disclosureCount, matched.commitments⟩).elim
+
+/-- The selected byte reader combines exactly these individually checked
+    presentation, credential, and EPH inputs. -/
+theorem RetainedPresentationEPH.read {limbs coreCount L : Nat} {cfg : TransferConfig}
+    {request : RegisteredRequest limbs coreCount L} {nonce input : ByteArray} {scope : PresentationScope L}
+    {disclosureMap : DisclosureScalarMap L} {envelope : Octets}
+    (retained : RetainedPresentationEPH cfg request nonce scope disclosureMap envelope input) :
+    retainPresentationEPH cfg request nonce scope disclosureMap envelope input = some retained := by
+  unfold retainPresentationEPH
+  split
+  next hNone => rw [retained.presentationRead] at hNone; cases hNone
+  next presentation hp =>
+    have hPresentation := Option.some.inj (hp.symm.trans retained.presentationRead)
+    subst presentation
+    split
+    next hNone => rw [retained.credentialAt] at hNone; cases hNone
+    next credential hc =>
+      have hCredential := Option.some.inj (hc.symm.trans retained.credentialAt)
+      subst credential
+      split
+      next hNone => rw [retained.pluginAt] at hNone; cases hNone
+      next plugin ha =>
+        have hPlugin := Option.some.inj (ha.symm.trans retained.pluginAt)
+        subst plugin
+        split
+        next hi =>
+          split
+          next hNone => rw [retained.selectionRead] at hNone; cases hNone
+          next selected hs =>
+            have hSelected := Option.some.inj (hs.symm.trans retained.selectionRead)
+            subst selected
+            split
+            next hNone => rw [retained.credentialMatch.read] at hNone; cases hNone
+            next linked hm =>
+              have hLinked := Option.some.inj (hm.symm.trans retained.credentialMatch.read)
+              subst linked
+              split
+              next hNone => rw [retained.retentionRead] at hNone; cases hNone
+              next ep hr =>
+                have hEph := Option.some.inj (hr.symm.trans retained.retentionRead)
+                subst ep
+                cases retained
+                rfl
+        next hi => exact (hi retained.devicePlugin).elim
 
 /-- Original full presentation, selected credential fields, registered
     commitment positions, and the proof used by typed EPH retention agree. -/

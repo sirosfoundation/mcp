@@ -110,6 +110,58 @@ theorem retainConcreteAnnexEnvelope_original {limbs coreCount L : Nat} {cfg : Tr
   exact ⟨hOuter, result.canonicalEnvelope.trans (readEnvelope_reframe hOuter),
     retainConcreteAnnexEPH_proof hResult⟩
 
+/-- A successful EPH-only read extends to the concrete envelope reader when
+    the selected key bytes are the canonical encoding of this issuer. -/
+theorem retainConcreteAnnexEnvelope_of_issuerFrame {limbs coreCount L : Nat} {cfg : TransferConfig}
+    {request : RegisteredRequest limbs coreCount L} {nonce proof : ByteArray} {envelope : Octets}
+    {outer : EnvelopeReadback} {selected : SelectedCredential}
+    {s : (concreteBindingCodec (reps := cfg.reps) request nonce).Stmt}
+    {first : (concreteBindingCodec (reps := cfg.reps) request nonce).First}
+    {responses : DeviceResponses limbs cfg.reps}
+    (hEnvelope : readEnvelope envelope = some outer)
+    (hSelected : readSelectedCredential request.credentialIndex envelope = some selected)
+    (hEph : retainAnnexEPH cfg request nonce (readBlsG1 true) readTomCompressed outer proof =
+      some (s, first, responses))
+    (issuer : BlsG2) (hIssuer : selected.credential.issuerPk = octets (encodeBlsG2Point issuer.val))
+    (hNonidentity : issuer.val ≠ 0) :
+    ∃ retained, retainConcreteAnnexEnvelope cfg request nonce envelope proof = some retained ∧
+      retained.2.statement = s ∧ retained.2.issuer = issuer := by
+  have origin := retainAnnexEPH_envelope hEph
+  obtain ⟨parsed, hp, hd⟩ := retainedStatement request nonce (readBlsG1 true) readTomCompressed
+    (readBindingTail readP256Compressed (readBlsG1 true) readTomCompressed) s
+  have hEnv : parsed.fields.env = envelope := by
+    have h := origin.2.trans (readEnvelope_reframe hEnvelope)
+    change octets (DeviceCanonicalCodecs.Stmt.decoded
+      (codec request nonce (readBlsG1 true) readTomCompressed
+        (readBindingTail readP256Compressed (readBlsG1 true) readTomCompressed)) s).env = envelope at h
+    simpa [hd, ParsedMessage.deviceMessage, bytes, octets] using h
+  have hRead : readCredentialIssuerKey request.credentialIndex s.val = some issuer := by
+    unfold readCredentialIssuerKey
+    rw [(readParsedMessage_provenance hp).1]
+    change (readSelectedCredential request.credentialIndex parsed.fields.env >>= fun selected =>
+      readBlsIssuerKey (bytes selected.credential.issuerPk)) = _
+    rw [hEnv, hSelected]
+    change readBlsIssuerKey (bytes selected.credential.issuerPk) = some issuer
+    rw [hIssuer, bytes_octets]
+    exact readBlsIssuerKey_encode issuer hNonidentity
+  let concrete : ConcreteRetainedEPH cfg request nonce outer :=
+    ⟨s, ⟨proof, first, responses, origin.1⟩, issuer, hRead, origin.2⟩
+  refine ⟨⟨outer, concrete⟩, ?_, rfl, rfl⟩
+  refine Option.bind_eq_some_iff.mpr ⟨outer, hEnvelope,
+    Option.bind_eq_some_iff.mpr ⟨concrete, ?_, rfl⟩⟩
+  unfold retainConcreteAnnexEPH
+  split
+  next h => rw [hEph] at h; cases h
+  next s' first' responses' h =>
+    have hSame := Option.some.inj (h.symm.trans hEph)
+    cases hSame
+    split
+    next hi => rw [hRead] at hi; cases hi
+    next issuer' hi =>
+      have hIssuerSame := Option.some.inj (hi.symm.trans hRead)
+      subst issuer'
+      rfl
+
 /-- Both BLS readings come from the same credential of the retained statement.
     Re-encoding the issuer point and ordered commitment vector recovers their
     exact original byte fields. -/

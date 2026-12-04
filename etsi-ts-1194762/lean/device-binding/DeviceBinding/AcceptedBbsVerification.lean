@@ -17,8 +17,6 @@ def bbsDomainDst : Octets := bbsApiId ++ octets "H2S_".toUTF8
 
 def bbsChallengeDst : Octets := bbsApiId ++ octets "COM_DIS_ETSI_PROOF_V1_H2S_".toUTF8
 
-def serializeG1 (point : BlsG1) : Octets := octets (encodeBlsG1Point point.val)
-
 /-- The A.6.2.3 hash payload, from the independently configured generators,
     exact compressed issuer key and canonical credential header. -/
 def bbsDomainPayload {schemaWidth : Nat} (issuer header : Octets)
@@ -90,6 +88,43 @@ theorem readBbsVerifierInput_original {limbs coreCount L : Nat} {cfg : TransferC
     obtain ⟨_, hDomain, hResult⟩ := Option.bind_eq_some_iff.mp hNext
     cases Option.some.inj hResult
     exact ⟨proof, hProof, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hDomain⟩
+
+/-- The selected native BBS preparation succeeds on a canonically framed
+    proof once the independently configured generators and actual domain
+    answer are supplied. It keeps the original typed proof words. -/
+theorem readBbsVerifierInput_frame {limbs coreCount L : Nat} {cfg : TransferConfig}
+    {request : RegisteredRequest limbs coreCount L} {nonce input : ByteArray} {scope : PresentationScope L}
+    {disclosureMap : DisclosureScalarMap L} {envelope : Octets}
+    (r : RetainedPresentationEPH cfg request nonce scope disclosureMap envelope input)
+    (generators : SigGens BlsG1 L) (pedersen : PedGens BlsG1)
+    (hashToScalar : BbsHashToScalar) (domain : BLSScalar)
+    (words : BbsProofWords (L - r.credential.disclosed.length) coreCount)
+    (hFrame : r.credential.bbsProof = words.frame)
+    (hCanonical : words.Canonical)
+    (hDisclosed : r.credential.disclosed.length ≤ L)
+    (hCommitted : coreCount ≤ L - r.credential.disclosed.length)
+    (hWidth : L ≤ 128)
+    (hGenerators : ((generators.Q1 :: List.ofFn generators.H).all (fun pt => pt != 0 && pt != generators.P1)) = true ∧
+      (generators.Q1 :: List.ofFn generators.H).Nodup)
+    (hDomain : hashToScalar bbsDomainDst
+      (bbsDomainPayload r.selected.credential.issuerPk r.selected.credential.header generators) = some domain) :
+    ∃ prepared, readBbsVerifierInput r generators pedersen hashToScalar = some prepared ∧
+      prepared.issuer = r.retained.2.issuer ∧ prepared.proof = words.nativeProof ∧
+      prepared.statement.Abar = words.firstPoints 0 ∧ prepared.statement.Bbar = words.firstPoints 1 ∧
+      prepared.statement.D = words.firstPoints 2 ∧ prepared.statement.C = List.ofFn words.commitments ∧
+      prepared.statement.cidx = (List.ofFn request.layout.indexes).map Fin.val ∧
+      prepared.statement.ctx = framePresentationHeader (octets nonce) scope.context := by
+  have hProof : readBbsProofWords L r.credential.disclosed.length coreCount r.credential.bbsProof = some words := by
+    rw [hFrame]
+    exact readBbsProofWords_frame words hDisclosed hCommitted hWidth hCanonical
+  have hRead : ∃ prepared, readBbsVerifierInput r generators pedersen hashToScalar = some prepared := by
+    simp [readBbsVerifierInput, hGenerators.1, hGenerators.2, hProof, hDomain]
+  obtain ⟨prepared, hRead⟩ := hRead
+  obtain ⟨wordRead, hWordRead, hIssuer, hNative, hA, hB, hD, hC, hIndexes, _, hContext, _⟩ :=
+    readBbsVerifierInput_original hRead
+  have hSame : wordRead = words := Option.some.inj (hWordRead.symm.trans hProof)
+  subst wordRead
+  exact ⟨prepared, hRead, hIssuer, hNative, hA, hB, hD, hC, hIndexes, hContext⟩
 
 /-- The sparse signed-index sequence serialized in the BBS challenge. -/
 def bbsDisclosedRecords (table : List (Option BLSScalar)) : List (Nat × BLSScalar) :=

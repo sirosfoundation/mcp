@@ -40,6 +40,13 @@ theorem wireBlocks_exact {widths : List Nat} {raw : Octets} {fields : List Octet
       obtain ⟨len, concat⟩ := ih hr
       simp [len, concat, List.length_take, Nat.min_eq_left (Nat.le_of_not_gt hsize)]
 
+/-- Concatenated fields split back into the original fields at their declared widths. -/
+theorem wireBlocks_frame (fields : List Octets) :
+    wireBlocks (fields.map List.length) fields.flatten = some fields := by
+  induction fields with
+  | nil => rfl
+  | cons field fields ih => simp [wireBlocks, ih]
+
 def checkedTom (word : Octets) : Option TomScalar :=
   if word.length = 32 ∧ unsigned word < tomOrder then some (unsigned word : TomScalar) else none
 

@@ -47,6 +47,25 @@ def readBbsEphOutput (r : BbsEphRequest limbs coreCount L) (envelope : Octets) (
     | none => none
     | some bbs => if hi : bbs.issuer = r.issuer then some ⟨envelope, presentation, retained, bbs, h, hs, hi⟩ else none
 
+/-- Compose the actual byte read from the selected wire, prepared BBS input,
+    and checked issuer equality retained on the same output. -/
+theorem BbsEphOutput.read {r : BbsEphRequest limbs coreCount L} (o : BbsEphOutput r) :
+    readBbsEphOutput r o.envelope o.presentation = some o := by
+  unfold readBbsEphOutput
+  split
+  next hNone => rw [o.wireRead] at hNone; cases hNone
+  next retained hRead =>
+    have hRetained := Option.some.inj (hRead.symm.trans o.wireRead)
+    subst retained
+    split
+    next hNone => rw [o.bbsRead] at hNone; cases hNone
+    next bbs hPrepared =>
+      have hBbs := Option.some.inj (hPrepared.symm.trans o.bbsRead)
+      subst bbs
+      split
+      next hIssuer => cases o; rfl
+      next hIssuer => exact (hIssuer o.issuer).elim
+
 /-- The selected original credential's independently configured issuer
     bytes decode to the issuer point retained by the EPH proof. -/
 theorem RetainedPresentationEPH.read_scopeIssuer {cfg : TransferConfig}

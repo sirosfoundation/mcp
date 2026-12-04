@@ -10,6 +10,10 @@ abbrev Octets := List UInt8
 def bytes (value : Octets) : ByteArray := ⟨value.toArray⟩
 def octets (value : ByteArray) : Octets := value.data.toList
 
+theorem bytes_octets (input : ByteArray) : bytes (octets input) = input := by
+  cases input
+  simp [bytes, octets]
+
 private def ascii (label : String) : Octets := octets label.toUTF8
 
 private def takeExactly (width : Nat) (input : Octets) : Option (Octets × Octets) :=
@@ -687,6 +691,66 @@ theorem readVector_provenance {α : Type} {decode : Octets → Option α}
   obtain ⟨hlen, hflatten, hwidth⟩ := words_partition hw
   rw [← exactVector_ofFn hvec] at hv
   exact ⟨chunks, hlen, hflatten, hwidth, hv⟩
+
+theorem flatMap_fixedLength {A : Type} (frame : A → Octets)
+    {width : Nat} (wordLength : ∀ x, (frame x).length = width) (list : List A) :
+    (list.flatMap frame).length = list.length * width := by
+  induction list with
+  | nil => simp
+  | cons a tail ih => simp [wordLength, ih, Nat.succ_mul, Nat.add_comm]
+
+private theorem words_frame {width : Nat} {chunks : List Octets}
+    (hWidth : ∀ word ∈ chunks, word.length = width) :
+    words width chunks.length chunks.flatten = some chunks := by
+  induction chunks with
+  | nil => rfl
+  | cons word rest ih =>
+    have hHead : word.length = width := hWidth word List.mem_cons_self
+    have hRead : takeExactly width (word ++ rest.flatten) = some (word, rest.flatten) := by
+      simpa only [hHead] using takeExactly_append word rest.flatten
+    have hTail := ih (fun w hw => hWidth w (List.mem_cons_of_mem _ hw))
+    simp [words, hRead, hTail]
+
+private theorem mapM_encode {α : Type} {decode : Octets → Option α} {encode : α → Octets}
+    (values : List α) (hRead : ∀ value ∈ values, decode (encode value) = some value) :
+    (values.map encode).mapM decode = some values := by
+  induction values with
+  | nil => rfl
+  | cons value values ih =>
+    have hHead := hRead value List.mem_cons_self
+    have hTail := ih (fun s hs => hRead s (List.mem_cons_of_mem _ hs))
+    simp [List.mapM_cons, hHead, hTail]
+
+/-- Fixed-width encoding and pointwise inverse reads reconstruct the original
+    dependent vector in its serialized order. -/
+theorem readVector_frame {α : Type} {decode : Octets → Option α}
+    {width count : Nat} (encode : α → Octets) (vec : Fin count → α)
+    (hWidth : ∀ i, (encode (vec i)).length = width)
+    (hRead : ∀ i, decode (encode (vec i)) = some (vec i)) :
+    readVector decode width count ((List.ofFn vec).flatMap encode) = some vec := by
+  let values := List.ofFn vec
+  let chunks := values.map encode
+  have hChunks : ∀ word ∈ chunks, word.length = width := by
+    intro word hw
+    obtain ⟨value, hm, rfl⟩ := List.mem_map.mp hw
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hm
+    exact hWidth i
+  have hWords : words width count (values.flatMap encode) = some chunks := by
+    simpa [chunks, values, List.flatMap_def] using words_frame hChunks
+  have hValues : chunks.mapM decode = some values := by
+    apply mapM_encode
+    intro value hv
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv
+    exact hRead i
+  have hVector : exactVector count values = some vec := by
+    unfold exactVector
+    split
+    · congr
+      funext i
+      simp [values]
+    next h => simp [values] at h
+  exact Option.bind_eq_some_iff.mpr ⟨chunks, hWords,
+    Option.bind_eq_some_iff.mpr ⟨values, hValues, hVector⟩⟩
 
 /-- A point policy that retains every admitted word preserves any successful
     fixed-width vector read, including the original order of the values. -/

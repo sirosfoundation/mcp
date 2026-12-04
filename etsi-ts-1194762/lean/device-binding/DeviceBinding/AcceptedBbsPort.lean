@@ -76,13 +76,6 @@ private theorem countWord_inj {a b : Nat} (ha : a < 256 ^ 8) (hb : b < 256 ^ 8)
   have hword := congrArg unsigned h
   rwa [unsigned_frameUint _ _ ha, unsigned_frameUint _ _ hb] at hword
 
-private theorem flatMap_fixedLength {A : Type} (frame : A → Octets)
-    {width : Nat} (wordLength : ∀ x, (frame x).length = width) (list : List A) :
-    (list.flatMap frame).length = list.length * width := by
-  induction list with
-  | nil => simp
-  | cons a tail ih => simp [wordLength, ih, Nat.succ_mul, Nat.add_comm]
-
 private theorem flatMap_eq_of_wordLength {A : Type} (frame : A → Octets)
     {width : Nat} (wordLength : ∀ x, (frame x).length = width)
     {left right : List A} (count : left.length = right.length)

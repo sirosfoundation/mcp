@@ -140,4 +140,120 @@ def readRegisteredBbsEphOutput (base : BbsEphRequest limbs coreCount L) (request
   let output ← readBbsEphOutput r.native envelope presentation
   pure ⟨r, output⟩
 
+/-- The selected-entry facts are sufficient for the actual registration. -/
+theorem AnnexRequestRegistration.read {base : BbsEphRequest limbs coreCount L}
+    {request : AnnexPresentationRequest} (registration : AnnexRequestRegistration base request) :
+    registerAnnexRequest base request = some registration := by
+  unfold registerAnnexRequest
+  split
+  next hWidth =>
+    split
+    next hNone => rw [registration.entryAt] at hNone; cases hNone
+    next entry hSome =>
+      have hEntry := Option.some.inj (hSome.symm.trans registration.entryAt)
+      subst entry
+      split
+      next h => cases registration; rfl
+      next h =>
+        exact (h ⟨registration.deviceId, registration.credential, registration.attributeMatches,
+          registration.params, registration.context, registration.pluginIds, registration.disclosureCounts,
+          registration.issuer⟩).elim
+  next hWidth => exact (hWidth registration.widths).elim
+
+/-- Independently obtained inputs for the selected credential and the
+    EPH-only proof reader. The raw BBS proof and issuer key are supplied as
+    canonical encodings, before either BLS reader has run. -/
+structure CanonicalBbsEphReadback (r : BbsEphRequest limbs coreCount L)
+    (envelope : Octets) (input : ByteArray) where
+  presentation : PresentationReadback
+  credential : PresentationCredential
+  plugin : PresentationPlugin
+  selected : SelectedCredential
+  presentationRead : readAnnexPresentation r.scope.disclosureCounts r.scope.pluginIds input = some presentation
+  credentialAt : presentation.credentials[r.layout.credentialIndex]? = some credential
+  pluginAt : presentation.plugins[r.layout.pluginIndex]? = some plugin
+  devicePlugin : plugin.id = octets "ecdsa-pop/1".toUTF8
+  selectionRead : readSelectedCredential r.layout.credentialIndex envelope = some selected
+  context : selected.context = r.scope.context
+  issuer : selected.credential.issuerPk = r.scope.issuerKey
+  issuerFrame : r.scope.issuerKey = octets (encodeBlsG2Point r.issuer.val)
+  issuerNonidentity : r.issuer.val ≠ 0
+  header : selected.credential.header = frameCredentialHeader L r.scope.issuerSchema
+  committed : selected.credential.core.committed =
+    (List.ofFn r.layout.layout.indexes).flatMap (fun index => frameUint 2 index.val)
+  disclosures : List (Fin L × BLSScalar)
+  disclosureCount : credential.disclosed.length = r.scope.disclosureIndexes.length
+  disclosureMapRead : (r.scope.disclosureIndexes.zip credential.disclosed).mapM
+    (fun (index, word) => (fun scalar => (index, scalar)) <$> r.disclosures index word) = some disclosures
+  disclosed : readDisclosures L selected.credential.disclosed = some disclosures
+  disclosedWidth : credential.disclosed.length ≤ L
+  committedWidth : coreCount ≤ L - credential.disclosed.length
+  words : BbsProofWords (L - credential.disclosed.length) coreCount
+  proofFrame : credential.bbsProof = words.frame
+  proofCanonical : words.Canonical
+  commitments : words.commitmentBytes = selected.credential.core.points
+  outer : EnvelopeReadback
+  envelopeRead : readEnvelope envelope = some outer
+  ephStatement : (concreteBindingCodec (reps := r.transfer.reps) r.layout r.nonce).Stmt
+  ephFirst : (concreteBindingCodec (reps := r.transfer.reps) r.layout r.nonce).First
+  ephResponses : DeviceResponses limbs r.transfer.reps
+  ephRead : retainAnnexEPH r.transfer r.layout r.nonce (readBlsG1 true) readTomCompressed outer
+    (bytes plugin.proof) = some (ephStatement, ephFirst, ephResponses)
+
+/-- The actual registered reader consumes the canonical selected BBS words
+    and the E2 issuer from the original presentation, with the supplied
+    domain query answer and independent EPH-only read. -/
+theorem readRegisteredBbsEphOutput_frame {base : BbsEphRequest limbs coreCount L}
+    {request : AnnexPresentationRequest} {envelope : Octets} {input : ByteArray}
+    (registration : AnnexRequestRegistration base request)
+    (wire : CanonicalBbsEphReadback registration.native envelope input)
+    (domain : BLSScalar)
+    (hGenerators : ((base.generators.Q1 :: List.ofFn base.generators.H).all
+        (fun point => point != 0 && point != base.generators.P1)) = true ∧
+      (base.generators.Q1 :: List.ofFn base.generators.H).Nodup)
+    (hDomain : base.hashToScalar bbsDomainDst
+      (bbsDomainPayload wire.selected.credential.issuerPk wire.selected.credential.header base.generators) = some domain) :
+    ∃ output : BbsEphOutput registration.native,
+      readRegisteredBbsEphOutput base request envelope input = some ⟨registration, output⟩ ∧
+      output.envelope = envelope ∧ output.presentation = input ∧
+      output.bbs.issuer = base.issuer ∧ output.bbs.proof = wire.words.nativeProof ∧
+      output.bbs.statement.Abar = wire.words.firstPoints 0 ∧
+      output.bbs.statement.Bbar = wire.words.firstPoints 1 ∧
+      output.bbs.statement.D = wire.words.firstPoints 2 ∧
+      output.bbs.statement.C = List.ofFn wire.words.commitments ∧
+      output.bbs.statement.cidx = (List.ofFn base.layout.layout.indexes).map Fin.val ∧
+      output.bbs.statement.ctx = framePresentationHeader (octets request.nonce) base.scope.context ∧
+      output.retained.retained.2.statement = wire.ephStatement ∧
+      output.retained.retained.2.wire.proof = bytes wire.plugin.proof ∧
+      List.ofFn (DeviceCanonicalCodecs.Stmt.decoded
+        (concreteBindingCodec (reps := base.transfer.reps) base.layout request.nonce)
+        output.retained.retained.2.statement).coreCommitments = List.ofFn wire.words.commitments := by
+  let r := registration.native
+  have hProof : readBbsProofWords L wire.credential.disclosed.length coreCount wire.credential.bbsProof =
+      some wire.words := by
+    rw [wire.proofFrame]
+    exact readBbsProofWords_frame wire.words wire.disclosedWidth wire.committedWidth r.width wire.proofCanonical
+  have hCommitments : readBbsCommitmentBytes L wire.credential.disclosed.length coreCount wire.credential.bbsProof =
+      some wire.selected.credential.core.points := by
+    unfold readBbsCommitmentBytes
+    rw [hProof, Option.map_some, wire.commitments]
+  obtain ⟨eph, hEph, hStatement, hIssuer⟩ := retainConcreteAnnexEnvelope_of_issuerFrame
+    wire.envelopeRead wire.selectionRead wire.ephRead base.issuer (wire.issuer.trans wire.issuerFrame)
+    wire.issuerNonidentity
+  let retained : RetainedPresentationEPH r.transfer r.layout r.nonce r.scope r.disclosures envelope input :=
+    ⟨wire.presentation, wire.credential, wire.plugin, wire.selected, eph, wire.presentationRead,
+      wire.credentialAt, wire.pluginAt, wire.devicePlugin, wire.selectionRead,
+      ⟨wire.disclosures, wire.context, wire.issuer, wire.header, wire.committed,
+        wire.disclosureCount, wire.disclosureMapRead, wire.disclosed, hCommitments⟩, hEph⟩
+  obtain ⟨bbs, hBbs, hBbsIssuer, hBbsProof, hA, hB, hD, hC, hIndexes, hContext⟩ :=
+    readBbsVerifierInput_frame retained
+    base.generators base.pedersen base.hashToScalar domain wire.words wire.proofFrame wire.proofCanonical
+    wire.disclosedWidth wire.committedWidth base.width hGenerators hDomain
+  have hKey : bbs.issuer = base.issuer := hBbsIssuer.trans hIssuer
+  let output : BbsEphOutput r := ⟨envelope, input, retained, bbs, retained.read, hBbs, hKey⟩
+  refine ⟨output, ?_, rfl, rfl, hKey, hBbsProof, hA, hB, hD, hC, hIndexes, hContext, hStatement,
+    (retainConcreteAnnexEnvelope_original hEph).2.2, (readBbsVerifierInput_commitmentPoints hBbs).trans hC⟩
+  exact Option.bind_eq_some_iff.mpr ⟨registration, registration.read,
+    Option.bind_eq_some_iff.mpr ⟨output, output.read, rfl⟩⟩
+
 end DeviceBinding.AcceptedTranscript

@@ -163,3 +163,4 @@ import DeviceBinding.AuxiliaryReplaySite
 import DeviceBinding.AuxiliaryRegisteredAnchor
 import DeviceBinding.AuxiliaryPhysicalRound
 import DeviceBinding.AuxiliaryScoredDevice
+import DeviceBinding.AuxiliaryObservedPartners

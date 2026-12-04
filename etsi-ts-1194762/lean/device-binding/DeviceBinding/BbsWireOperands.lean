@@ -88,7 +88,7 @@ private theorem canonical_visible_rows {A G : Type} {L : Nat} (H : Fin L → G) 
 
 
 /-- Original-index complement of the disclosed byte rows, as in CD-7. -/
-private def undisclosedPositions {A : Type} {L : Nat} (xs : List (Fin L × A)) : List Nat :=
+def undisclosedPositions {A : Type} {L : Nat} (xs : List (Fin L × A)) : List Nat :=
   (List.range L).filter (fun j => decide (j ∉ xs.map (fun p => p.1.val)))
 
 private theorem undisclosedPositions_eq {A : Type} {L : Nat} (xs : List (Fin L × A)) :

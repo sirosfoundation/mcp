@@ -36,7 +36,9 @@ namespace CD7RecomputeInterpretation
 variable {Source : Type} (src : CD7RecomputeInterpretation Source)
 
 def dot (xs : List (Source × Nat)) : Source :=
-  xs.foldl (fun acc p => src.add acc (src.mul p.1 p.2)) src.identity
+  match xs with
+  | [] => src.identity
+  | first :: rest => rest.foldl (fun acc p => src.add acc (src.mul p.1 p.2)) (src.mul first.1 first.2)
 
 def visibleBase (input : CD7RecomputeInputs Source) : Source :=
   src.add (src.add input.P1 (src.mul input.Q1 input.domain)) (src.dot input.visible)
@@ -64,8 +66,11 @@ private theorem pointFold (xs : List (Source × Nat)) (acc : Source) :
 
 private theorem pointDot (xs : List (Source × Nat)) :
     src.point (src.dot xs) = ((xs.map src.mappedTerm).map (fun p => p.2 • p.1)).sum := by
-  rw [dot, src.pointFold, src.pointIdentity, zero_add]
-  simp only [List.map_map, Function.comp_def, mappedTerm]
+  cases xs with
+  | nil => simp [dot, src.pointIdentity]
+  | cons first rest =>
+    rw [dot, src.pointFold, src.pointMul]
+    simp only [List.map_cons, List.sum_cons, List.map_map, Function.comp_def, mappedTerm]
 
 private theorem sumDisclosedTerms (xs : List (BlsG1 × Option BLSScalar)) :
     ((xs.filterMap (fun p => p.2.map fun scalar => (p.1, scalar))).map (fun p => p.2 • p.1)).sum =

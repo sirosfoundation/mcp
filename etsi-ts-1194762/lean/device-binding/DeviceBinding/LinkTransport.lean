@@ -273,31 +273,7 @@ theorem readRegisteredBbsEphOutput_link_of_source {Source : Type} {limbs coreCou
     readRegisteredBbsEphOutput_of_pointFrames registration wire frame domain hGenerators hDomain
   let statement := output.retained.retained.2.statement
   let first := output.retained.retained.2.wire.first
-  let core : CoreView BlsG1 L coreCount := ⟨r.layout.layout.indexes, wire.words.commitments⟩
-  let fields := annexDeviceMessageFields r.layout r.nonce wire.outer frame.proof.wire
-  have hCoreWords : wire.selected.credential.core.points = frameBlsCorePointWords core.commitments :=
-    wire.commitments.symm.trans wire.proofCanonical.commitmentFrame
-  have hFields : readMessageFields frame.message = some fields := readMessageFields_frame frame.messageFrame
-  have hSelectedEnv : readSelectedCredential r.layout.credentialIndex fields.env = some wire.selected := by
-    change readSelectedCredential r.layout.credentialIndex (frameEnvelope wire.outer) = _
-    rw [readEnvelope_reframe wire.envelopeRead]
-    exact wire.selectionRead
-  have hParseFrame :=
-    readConcreteParsedMessage_frame (request := r.layout) core frame.tom hFields hSelectedEnv frame.schemaWidth
-      (r.width.trans (by decide)) wire.committed rfl hCoreWords frame.tomFrame
-  obtain ⟨parsed, hParsed, hDecoded⟩ := retainedStatement r.layout r.nonce (readBlsG1 true) readTomCompressed
-    (readBindingTail readP256Compressed (readBlsG1 true) readTomCompressed) statement
-  have hParseOriginal :=
-    (congrArg (readParsedMessage r.layout (readBlsG1 true) readTomCompressed) hMessage).trans hParseFrame
-  have hParsedExact := Option.some.inj (hParsed.symm.trans hParseOriginal)
-  have hTom : (DeviceCanonicalCodecs.Stmt.decoded r.codec statement).tom = frame.tom := by
-    change (DeviceCanonicalCodecs.Stmt.decoded
-      (codec r.layout r.nonce (readBlsG1 true) readTomCompressed
-        (readBindingTail readP256Compressed (readBlsG1 true) readTomCompressed)) statement).tom = _
-    rw [hDecoded, hParsedExact]
-    rfl
-  have hNativeFirst : r.codec.nativeFirst statement first = frame.points.announcements.withTom frame.tom := by
-    rw [DeviceCanonicalCodecs.nativeFirst, hFirst, hTom]
+  have hNativeFirst := frame.nativeFirst_of_retained statement first hMessage hFirst
   have hLimbs : (r.codec.nativeStatement statement base.transfer.bx).val.commitments =
       List.ofFn (fun j => wire.words.commitments (base.layout.layout.position j)) := by
     change List.ofFn (fun j => (DeviceCanonicalCodecs.Stmt.decoded r.codec statement).coreCommitments

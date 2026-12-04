@@ -383,4 +383,38 @@ theorem readRegisteredBbsEphOutput_of_pointFrames {base : BbsEphRequest limbs co
     exact hFirstDecoded
   · rwa [hRetained]
 
+/-- Recover the native announcements from a retained statement's exact message
+    and decoded binding tail. The ordered Tom limbs come from that message. -/
+theorem CanonicalSelectedEphFrame.nativeFirst_of_retained {limbs coreCount L : Nat}
+    {r : BbsEphRequest limbs coreCount L} {envelope : Octets} {input : ByteArray}
+    {wire : CanonicalSelectedBbsReadback r envelope input} (frame : CanonicalSelectedEphFrame wire)
+    (statement : r.codec.Stmt) (first : r.codec.First)
+    (hMessage : statement.val = frame.message)
+    (hFirst : DeviceCanonicalCodecs.First.decoded r.codec first = frame.points.announcements) :
+    r.codec.nativeFirst statement first = frame.points.announcements.withTom frame.tom := by
+  let core : CoreView BlsG1 L coreCount := ⟨r.layout.layout.indexes, wire.words.commitments⟩
+  let fields := annexDeviceMessageFields r.layout r.nonce wire.outer frame.proof.wire
+  have hCoreWords : wire.selected.credential.core.points = frameBlsCorePointWords core.commitments :=
+    wire.commitments.symm.trans wire.proofCanonical.commitmentFrame
+  have hFields : readMessageFields frame.message = some fields := readMessageFields_frame frame.messageFrame
+  have hSelectedEnv : readSelectedCredential r.layout.credentialIndex fields.env = some wire.selected := by
+    change readSelectedCredential r.layout.credentialIndex (frameEnvelope wire.outer) = _
+    rw [readEnvelope_reframe wire.envelopeRead]
+    exact wire.selectionRead
+  have hParseFrame :=
+    readConcreteParsedMessage_frame (request := r.layout) core frame.tom hFields hSelectedEnv frame.schemaWidth
+      (r.width.trans (by decide)) wire.committed rfl hCoreWords frame.tomFrame
+  obtain ⟨parsed, hParsed, hDecoded⟩ := retainedStatement r.layout r.nonce (readBlsG1 true) readTomCompressed
+    (readBindingTail readP256Compressed (readBlsG1 true) readTomCompressed) statement
+  have hParseOriginal :=
+    (congrArg (readParsedMessage r.layout (readBlsG1 true) readTomCompressed) hMessage).trans hParseFrame
+  have hParsedExact := Option.some.inj (hParsed.symm.trans hParseOriginal)
+  have hTom : (DeviceCanonicalCodecs.Stmt.decoded r.codec statement).tom = frame.tom := by
+    change (DeviceCanonicalCodecs.Stmt.decoded
+      (codec r.layout r.nonce (readBlsG1 true) readTomCompressed
+        (readBindingTail readP256Compressed (readBlsG1 true) readTomCompressed)) statement).tom = _
+    rw [hDecoded, hParsedExact]
+    rfl
+  rw [DeviceCanonicalCodecs.nativeFirst, hFirst, hTom]
+
 end DeviceBinding.AcceptedTranscript

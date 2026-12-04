@@ -207,3 +207,25 @@ the sampled-table Lean source bound requires a separate interpretation
 of the source verifier in that oracle model and of the source groups and
 pairing. The certified record and replay are available to discharge its
 source-direction facts.
+
+## Interpreted retained source recheck
+
+`RetainedSourceReadAuthentication` separates source equation evaluation
+from field alignment. A read-only preparation returns the retained
+operands using the same public tables. `retainedSourceRead` itself
+checks the source public guards, BBS pairing and scalar equality, and
+the link, transfer, on-curve and scalar multiplication equations.
+`retainedSourceRead_sound` derives the selected Lean score, including
+freshness for its actual retained message, by applying the registered
+byte-reader equality to the source message. The input alignment is
+checked on preparation outputs before the equations run. It includes
+canonical frame and disclosure shape, setup, primitive and reply
+meanings, with no verifier acceptance or returned-message equality
+hypothesis. `random_retained_source_read_authentication` uses that
+inclusion at the same sampled key and original signing log.
+
+The ACL2 source theorem certifies full acceptance into the selected
+recheck in its named finite reply model. To instantiate the Lean
+preparation, a cross-language check must match the ACL2 parse, selected
+request and setup, and the result of its public reads to the compared
+operands. The native source checks are evaluated by the resulting proof.

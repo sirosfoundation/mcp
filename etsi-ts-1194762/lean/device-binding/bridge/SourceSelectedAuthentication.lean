@@ -19,22 +19,48 @@ variable (family : ConfiguredRawFamily base template Nonce K PairingTarget)
 
 local notation "RawTrace" => InnerDigestNative.Observation BbsEphRawPresentation limbs base.transfer.reps × SigningLog
 
-/-- Source-check evidence on the fixed observation of one actual byte input.
-    The configured reader domain and the observed proof challenge carry separate
-    agreements. The EPH equations use the observed digest and device reply. -/
-structure SourceSelectedPairMatch (valid : base.transfer.Valid) (k : K) (width : Nat) (n : Nonce)
-    (table : ByteArray → BindingDigest) (sh : ByteArray → Prefix128) (raw : BbsEphRawPresentation) (log : SigningLog)
-    (Bls Tom SourceG2 SourceGT : Type) where
-  wire : CanonicalSelectedBbsReadback (family.registration.atNonce (family.nonce n)).native raw.envelope raw.presentation
-  frame : CanonicalSelectedEphFrame wire
+/-- Values at the selected source's BBS and EPH equation boundary. They
+    can be obtained by a public-read program before testing its equations. -/
+structure RetainedSourceInputs (Bls Tom SourceG2 SourceGT PairingTarget : Type)
+    [AddCommGroup PairingTarget] [Module BLSScalar PairingTarget] (limbs reps : Nat) where
   bls : CD7RecomputeInterpretation Bls
   tom : TomLinkInterpretation Tom
   link : SocketLinkInputs Tom
   curve : SocketOnCurveInputs Tom
-  transfer : SocketTransferInputs Bls Tom limbs
-    (family.registration.atNonce (family.nonce n)).native.transfer.reps
+  transfer : SocketTransferInputs Bls Tom limbs reps
   sm : SocketSMInputs Tom
   scale : (Nat × Nat) → Nat → Option (Nat × Nat)
+  pairing : BlsPairingInterpretation Bls SourceG2 SourceGT PairingTarget
+  bbs : CD7ChallengeInputs Bls
+  issuer : SourceG2
+  encode : Bls → Octets
+  sourceHash : Octets → Octets → Nat
+
+/-- The selected source computation's guards, four EPH equations, BBS
+    pairing product and BBS challenge equality. -/
+structure RetainedSourceInputs.Checks {Bls Tom SourceG2 SourceGT GT : Type}
+    [AddCommGroup GT] [Module BLSScalar GT] {limbs reps : Nat}
+    (input : RetainedSourceInputs Bls Tom SourceG2 SourceGT GT limbs reps) (width : Nat) : Prop where
+  publicGuards : SocketDevicePublicGuards input.transfer.cfg limbs input.link.representative input.link.nonceX
+  linkCheck : input.tom.sourceChecks (input.tom.linkStatement width input.link.tomCommitments input.link.hPoint input.link.linkedPoint)
+    input.link.announcement input.link.challenge input.link.response
+  curveCheck : input.tom.sourceOnCurveChecks (input.tom.foldCommitments width input.curve.tomCommitments)
+    input.curve.first input.curve.challenge input.curve.response
+  transferChecks : ∀ j i, input.bls.toBlsTransferInterpretation.sourceChecks input.tom input.transfer.cfg input.transfer.y0 input.transfer.y1
+    (input.transfer.statement j i) (input.transfer.response (finProdFinEquiv (j, i)))
+  smChecks : ∀ i, input.tom.sourceSMChecks (input.scale input.sm.noncePoint (input.sm.response i).alpha)
+    input.sm.linkedPoint (input.sm.first i) (input.sm.bit i) (input.sm.challenge i) (input.sm.response i)
+  pairCheck : input.pairing.sourceCheck input.bbs.recompute.Abar input.bbs.recompute.Bbar input.issuer
+  challengeCheck : input.sourceHash (input.bls.challengePreimage input.encode input.bbs) bbsChallengeDst = input.bbs.recompute.c
+
+/-- Byte, setup, primitive and reply agreements on the original raw input.
+    The BBS shape concerns the structure of the parsed inputs. -/
+structure SourceSelectedPairAlignment (valid : base.transfer.Valid) (k : K) (width : Nat) (n : Nonce)
+    (table : ByteArray → BindingDigest) (sh : ByteArray → Prefix128) (raw : BbsEphRawPresentation) (log : SigningLog)
+    (Bls Tom SourceG2 SourceGT : Type)
+    extends RetainedSourceInputs Bls Tom SourceG2 SourceGT PairingTarget limbs base.transfer.reps where
+  wire : CanonicalSelectedBbsReadback (family.registration.atNonce (family.nonce n)).native raw.envelope raw.presentation
+  frame : CanonicalSelectedEphFrame wire
   linkAgreement :
     let obs := fixedObservation (profile := profile) base.pedersen (family.verifier n) table sh (family.parsed n) raw
     RegisteredLinkAgreement frame tom link (fun _ => InnerDigestSigning.p256Representative obs.inner)
@@ -49,28 +75,12 @@ structure SourceSelectedPairMatch (valid : base.transfer.Valid) (k : K) (width :
   smAgreement :
     let obs := fixedObservation (profile := profile) base.pedersen (family.verifier n) table sh (family.parsed n) raw
     RegisteredSMAgreement frame tom sm scale (selectedDeviceReply (profile := profile) valid (obs, log))
-  publicGuards : SocketDevicePublicGuards transfer.cfg limbs link.representative link.nonceX
-  linkCheck : tom.sourceChecks (tom.linkStatement base.transfer.bx link.tomCommitments link.hPoint link.linkedPoint)
-    link.announcement link.challenge link.response
-  curveCheck : tom.sourceOnCurveChecks (tom.foldCommitments base.transfer.bx curve.tomCommitments)
-    curve.first curve.challenge curve.response
-  transferChecks : ∀ j i, bls.toBlsTransferInterpretation.sourceChecks tom transfer.cfg transfer.y0 transfer.y1
-    (transfer.statement j i) (transfer.response (finProdFinEquiv (j, i)))
-  smChecks : ∀ i, tom.sourceSMChecks (scale sm.noncePoint (sm.response i).alpha)
-    sm.linkedPoint (sm.first i) (sm.bit i) (sm.challenge i) (sm.response i)
-  pairing : BlsPairingInterpretation Bls SourceG2 SourceGT PairingTarget
   pairingEq : pairing.pair = family.pairing
-  bbs : CD7ChallengeInputs Bls
-  issuer : SourceG2
   bp2Eq : pairing.g2 pairing.sourceBP2 = family.bp2
-  pairCheck : pairing.sourceCheck bbs.recompute.Abar bbs.recompute.Bbar issuer
-  encode : Bls → Octets
   encodeEq : ∀ point, encode point = serializeG1 (bls.point point)
-  sourceHash : Octets → Octets → Nat
   observedChallenge :
     bbsChallengeReplyAt table (bls.challengePreimage encode bbs) =
       (sourceHash (bls.challengePreimage encode bbs) bbsChallengeDst : BLSScalar)
-  challengeCheck : sourceHash (bls.challengePreimage encode bbs) bbsChallengeDst = bbs.recompute.c
   bbsMatch : ∀ out : BbsEphOutput (family.registration.atNonce (family.nonce n)).native,
     family.readRaw n raw = some out →
     out.bbs.SourceShape ∧
@@ -90,6 +100,14 @@ structure SourceSelectedPairMatch (valid : base.transfer.Valid) (k : K) (width :
     (DeviceCanonicalCodecs.Stmt.decoded v.codec (v.device.statement out)).nonce = family.nonceBytes n ∧
     DeviceRegistrationMatches width limbs v.codec.request.params profile base.transfer ∧
     v.core.pk ((v.scalar 0).statement out) = family.issuerModel.pk k
+
+/-- The same original byte and primitive agreements with the checked local equations. -/
+structure SourceSelectedPairMatch (valid : base.transfer.Valid) (k : K) (width : Nat) (n : Nonce)
+    (table : ByteArray → BindingDigest) (sh : ByteArray → Prefix128) (raw : BbsEphRawPresentation) (log : SigningLog)
+    (Bls Tom SourceG2 SourceGT : Type)
+    extends family.SourceSelectedPairAlignment (profile := profile) valid k width n table sh raw log
+      Bls Tom SourceG2 SourceGT where
+  checked : toSourceSelectedPairAlignment.toRetainedSourceInputs.Checks base.transfer.bx
 
 /-- Freshness enters at the retained device signing message. -/
 theorem SourceSelectedPairMatch.guard_of_fresh
@@ -121,6 +139,24 @@ private theorem readRaw_of_registeredRead {n : Nonce} {raw : BbsEphRawPresentati
     simp only [hRead, Option.map_some, Option.some.injEq, Sigma.mk.inj_iff] at read
     exact congrArg some (eq_of_heq read.2)
 
+/-- The source link message is read from the same registered device
+    statement. This equality uses only the byte and primitive alignment. -/
+theorem linkMessage_of_source_alignment
+    {valid : base.transfer.Valid} {k : K} {width : Nat} {n : Nonce}
+    {table : ByteArray → BindingDigest} {sh : ByteArray → Prefix128} {raw : BbsEphRawPresentation}
+    {log : SigningLog} {Bls Tom SourceG2 SourceGT : Type}
+    (alignment : family.SourceSelectedPairAlignment (profile := profile) valid k width n table sh raw log
+      Bls Tom SourceG2 SourceGT)
+    (out : BbsEphOutput (family.registration.atNonce (family.nonce n)).native)
+    (read : family.readRaw n raw = some out) :
+    alignment.link.message = innerMessage base.pedersen (family.decoded n) out := by
+  obtain ⟨decoded, registered, _, _, _, _, _, _, _, _, _, _, _, _, message, _, _, _, _⟩ :=
+    readRegisteredBbsEphOutput_of_pointFrames (family.registration.atNonce (family.nonce n))
+      alignment.wire alignment.frame alignment.domain alignment.generators alignment.configuredDomain
+  have same := Option.some.inj ((family.readRaw_of_registeredRead registered).symm.trans read)
+  subst out
+  exact alignment.linkAgreement.message.trans message.symm
+
 private theorem observedScalar_of_source
     (valid : base.transfer.Valid) (k : K) (width : Nat) (n : Nonce)
     (table : ByteArray → BindingDigest) (sh : ByteArray → Prefix128) (raw : BbsEphRawPresentation) (log : SigningLog)
@@ -134,7 +170,7 @@ private theorem observedScalar_of_source
   have agreement := (source.bbsMatch out rawRead).2.2.2.2
   have scalar := family.fixedObservation_selected_scalar (profile := profile) n table sh raw out rawRead
   rw [← source.bls.challengePreimage_eq source.encode source.encodeEq source.bbs out.bbs agreement,
-    source.observedChallenge, source.challengeCheck, agreement.arithmetic.c] at scalar
+    source.observedChallenge, source.checked.challengeCheck, agreement.arithmetic.c] at scalar
   exact scalar
 
 /-- The selected byte verifier reuses the supplied source equations and
@@ -158,10 +194,10 @@ theorem selectedPhysicalPremises_of_source
       source.bls source.tom source.link source.curve source.transfer source.sm source.scale
       (fun _ => InnerDigestSigning.p256Representative obs.inner)
       (selectedDeviceReply (profile := profile) valid (obs, log))
-      source.linkAgreement source.curveAgreement source.transferAgreement source.smAgreement source.publicGuards
-      source.linkCheck source.curveCheck source.transferChecks source.smChecks
-      source.pairing source.bbs source.issuer family.bp2 source.bp2Eq source.pairCheck
-      source.encode source.encodeEq source.sourceHash bbsChallengeDst rfl callback source.challengeCheck
+      source.linkAgreement source.curveAgreement source.transferAgreement source.smAgreement source.checked.publicGuards
+      source.checked.linkCheck source.checked.curveCheck source.checked.transferChecks source.checked.smChecks
+      source.pairing source.bbs source.issuer family.bp2 source.bp2Eq source.checked.pairCheck
+      source.encode source.encodeEq source.sourceHash bbsChallengeDst rfl callback source.checked.challengeCheck
       (fun out h => source.bbsMatch out (family.readRaw_of_registeredRead h)) source.domain source.generators source.configuredDomain
   have rawRead := family.readRaw_of_registeredRead read
   have scalar := family.observedScalar_of_source (profile := profile) valid k width n table sh raw log source out rawRead
@@ -186,8 +222,8 @@ theorem selectedPhysicalScore_of_observed_source
       source.bls.toBlsTransferInterpretation source.tom source.link source.curve source.transfer source.sm source.scale
       (fun _ => InnerDigestSigning.p256Representative obs.inner)
       (selectedDeviceReply (profile := profile) valid (obs, log))
-      source.linkAgreement source.curveAgreement source.transferAgreement source.smAgreement source.publicGuards
-      source.linkCheck source.curveCheck source.transferChecks source.smChecks
+      source.linkAgreement source.curveAgreement source.transferAgreement source.smAgreement source.checked.publicGuards
+      source.checked.linkCheck source.checked.curveCheck source.checked.transferChecks source.checked.smChecks
       source.domain source.generators source.configuredDomain
   have rawRead := family.readRaw_of_registeredRead read
   obtain ⟨shape, abar, bbar, issuer, agreement⟩ := source.bbsMatch out rawRead
@@ -197,8 +233,8 @@ theorem selectedPhysicalScore_of_observed_source
       some (source.sourceHash (source.bls.challengePreimage source.encode source.bbs) bbsChallengeDst : BLSScalar) := by
     simpa [observedHash] using congrArg some source.observedChallenge
   have bbs := out.bbs.check_of_source shape source.pairing source.bbs.recompute.Abar source.bbs.recompute.Bbar
-    source.issuer family.bp2 abar bbar issuer source.bp2Eq source.pairCheck source.bls source.bbs source.encode
-    source.encodeEq agreement source.sourceHash observedHash bbsChallengeDst rfl hashAgreement source.challengeCheck
+    source.issuer family.bp2 abar bbar issuer source.bp2Eq source.checked.pairCheck source.bls source.bbs source.encode
+    source.encodeEq agreement source.sourceHash observedHash bbsChallengeDst rfl hashAgreement source.checked.challengeCheck
   have scalar := family.observedScalar_of_source (profile := profile) valid k width n table sh raw log source out rawRead
   exact family.selectedPhysicalScore_of_observed_checks (profile := profile) valid k width n (obs, log) out rawRead
     (source.guard_of_fresh family out rawRead (fresh out rawRead)) observedHash (source.pairingEq ▸ bbs) scalar eph

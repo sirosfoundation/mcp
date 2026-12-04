@@ -204,3 +204,4 @@ import DeviceBinding.ParsedRecoveryRelations
 import DeviceBinding.NativeRecoveryRelations
 import DeviceBinding.ObservedRecoveryRelations
 import DeviceBinding.SelectedRecoveryRelations
+import DeviceBinding.KeptRecoveryAlternatives

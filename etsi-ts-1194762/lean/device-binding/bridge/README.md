@@ -48,3 +48,34 @@ ACL2 full acceptance also needs its full event to imply the full Lean event
 on the same run, with the original nonce, issuer, physical signing log, and
 the exterior and other-plugin checks accounted for. The selected socket
 projection supplies the selected checks.
+
+
+## Selected checks on the identical physical pass
+
+`SelectedPhysicalAcceptance` is a separate, one-way lower-layer interface.
+`source_acceptance_le_selected_physical` lifts an implication on supported
+source-accepted traces to the selected score on the same law. It consumes
+the actual registered read, registration and issuer guard, freshness for
+the exact original target, both selected verifier checks, and equality of
+the BBS scalar in that read with the observed slot-zero reply.
+`fixedObservation_selected_scalar` identifies that reply as XMD at the
+actual BBS challenge preimage. `selectedPhysical_of_original_pass` uses the
+original physical signer log.
+
+The existing ACL2 projection supplies a source-selected output from
+ACL2 full acceptance. The human match is a one-way implication from each
+such source-accepted trace to `SelectedPhysicalPremises`. The match uses the
+canonical selected proof and envelope bytes, the configured issuer and
+sampled nonce, the original inner digest and device binding and derivation
+replies, and the original physical signer log. It uses the two native
+verifier checks supplied through the explicit source primitive and
+equation interpretations.
+
+`fullScore_requires_other_checks` identifies the extra outside gate and
+both scalar checks in the unchanged six-game score. In particular every
+remaining compact proof must carry the actual challenge observed at its
+own address. `readerOnlyFull_of_selected_and_scalar` supplies the outside
+gate from the actual read in a separate verifier instance, with the two
+scalar checks as its remaining premise. An upper bound for selected
+acceptance would require a security proof for that event or a one-way
+transport into all the score gates of an applicable bound.

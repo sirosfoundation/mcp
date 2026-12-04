@@ -63,6 +63,8 @@ export LEAN_PATH="$module_union:$auth_path:$circuit_path"
 cd -- "$bridge_dir"
 lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
   -o "$module_union/ConfiguredRawAuthentication.olean" ConfiguredRawAuthentication.lean
+lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
+  -o "$module_union/SelectedPhysicalAcceptance.olean" SelectedPhysicalAcceptance.lean
 printf '%s\n' "$LEAN_PATH" > "$out/lean-path"
 trap - EXIT
 printf 'Checked overlay: %s\n' "$module_union/ConfiguredRawAuthentication.olean"

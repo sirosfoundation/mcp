@@ -146,3 +146,4 @@ import DeviceBinding.AuxiliaryPublicRouter
 import DeviceBinding.AuxiliaryOriginalMarginal
 import DeviceBinding.AuxiliaryPhysicalReport
 import DeviceBinding.AuxiliaryPhysicalSigningBudget
+import DeviceBinding.AuxiliaryPhysicalShaBudget

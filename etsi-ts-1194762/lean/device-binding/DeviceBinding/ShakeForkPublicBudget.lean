@@ -54,7 +54,8 @@ private theorem relayCharge {K J A State : Type}
   · rw [Signing.ReplayAuxiliary.relay_aux]
     exact mapCharge (queryCharge _ _) _
 
-private theorem tapeCharge {A : Type} (P : OracleComp Client A) (memo : ReplayMemo) (q : Nat)
+/-- Memoizing a replay pass preserves its weighted public SHA query budget. -/
+theorem tapePass_shaCharge {A : Type} (P : OracleComp Client A) (memo : ReplayMemo) (q : Nat)
     (budget : PFunctor.FreeM.IsChargeBound P clientShaCharge q) :
     PFunctor.FreeM.IsChargeBound (tapePass P memo) clientShaCharge q := by
   have eq : clientShaCharge = signedCharge := by
@@ -102,7 +103,7 @@ theorem registeredOneReplay_rawShaBudget (GT HT : Tom) (valid : cfg.Valid) (k : 
   let pass := observePublicPass (profile := profile) pg v parsed (prover (secret • p256Generator))
   let cost := q + registeredVerifierShaCharge profile limbs cfg.reps
   have withinBudget (memo : ReplayMemo) : PFunctor.FreeM.IsChargeBound (tapePass pass memo) clientShaCharge cost :=
-    tapeCharge _ _ _ (budget.bind fun out => registeredObserve_sha_charge (profile := profile) pg v parsed out)
+    tapePass_shaCharge _ _ _ (budget.bind fun out => registeredObserve_sha_charge (profile := profile) pg v parsed out)
   apply lateProgram_sha_budget secret shake _ fallback cost cost
   · simp only [registeredOneReplay, Signing.initSigningTape, Signing.ReplayAuxiliary.embed, simulateQ_pure, pure_bind]
     apply PFunctor.FreeM.IsChargeBound.bind (B₂ := 0) (withinBudget _)

@@ -245,3 +245,4 @@ import DeviceBinding.DisclosureOctets
 import DeviceBinding.DisclosureOctetsReplay
 import DeviceBinding.MixedProvisionedRead
 import DeviceBinding.MixedPublicShakeExecution
+import DeviceBinding.MixedProvisionedAuthentication

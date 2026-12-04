@@ -128,3 +128,4 @@ import DeviceBinding.ShakeForkRegisteredCounting
 import DeviceBinding.ShakeForkConditionedClient
 import DeviceBinding.ShakeForkSettledTape
 import DeviceBinding.ShakeForkPairLaw
+import DeviceBinding.ShakeForkProbability

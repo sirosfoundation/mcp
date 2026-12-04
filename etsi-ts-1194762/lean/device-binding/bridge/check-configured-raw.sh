@@ -70,6 +70,8 @@ for module in BbsWireCanonical BbsWireShape BbsWireOperands BbsWireCheck FullEnv
 done
 cd -- "$bridge_dir"
 lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
+  -o "$module_union/NativeObservedChallengeRows.olean" NativeObservedChallengeRows.lean
+lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
   -o "$module_union/ConfiguredRawAuthentication.olean" ConfiguredRawAuthentication.lean
 lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
   -o "$module_union/SelectedPhysicalAcceptance.olean" SelectedPhysicalAcceptance.lean

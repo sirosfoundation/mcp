@@ -1,6 +1,6 @@
 # Configured raw authentication bridge
 
-The overlay pins auth package `35050df6` and uses the configured circuit
+The overlay pins auth package `6fa0a9b5` and uses the configured circuit
 adapter from `41c4e53`. It includes the registered read-only verifier,
 the selected source bridge, and the numeric bound for actual public issuer
 provisioning with sampled-device enrollment. Earlier endpoints remain
@@ -268,3 +268,29 @@ domain, generator set and extraction meanings apply. The verified port
 lemmas identify the selected commitments and signed limb positions and
 the framed message from this actual read. Failed reads reject and use
 the original seed only for total fallback projections.
+
+## Raw presentation and verifier-side disclosure publication
+
+`DecoratedSelectedRead` uses the full envelope built from the original
+presentation, the ordered credential configuration and the public mapped
+OCTETS rows. The checked selected read returns its exact retained signing
+message. The sampling game checks freshness against the original physical
+signing log. Two explicit padded reads preserve the concrete selected
+score on each public SHA and SHAKE table.
+
+`provisioned_decorated_wire_authentication` in
+`DecoratedProvisionedAuthentication` bounds this read in the actual mixed
+lazy SHA and SHAKE game. The wallet emits only original presentation bytes.
+The verifier publishes disclosure scalars, builds the full envelope, and
+runs the selected registered BBS and EPH checks. The enrolled device is
+sampled and the issuer is provisioned at the actual public domain address.
+The SHA cost is the wallet budget plus three per registered disclosed
+OCTETS field, six for the two padding reads, and the registered verifier
+charge. The wallet's SHAKE and physical signing budgets stay the same.
+
+The ACL2 full-acceptance projection and this Lean numeric theorem have
+separate roles. Applying the latter to an ACL2 verifier requires the
+actual accepted source operands and signing target to match the Lean
+reader on the same public tables. The reduced event uses the selected
+credential and device checks and accepts arbitrary additional source
+vetoes.

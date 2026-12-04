@@ -221,6 +221,7 @@ import DeviceBinding.SelectedEnrolledAuthentication
 import DeviceBinding.EnrolledSourceEvent
 import DeviceBinding.EnrolledReadVerifier
 import DeviceBinding.RegisteredVerifierReads
+import DeviceBinding.VerifierReadTrace
 import DeviceBinding.IssuerDomainReplay
 import DeviceBinding.RandomEnrollmentAverage
 import DeviceBinding.ProvisionedIssuerExecution

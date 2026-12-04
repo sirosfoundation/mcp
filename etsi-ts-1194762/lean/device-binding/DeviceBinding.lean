@@ -232,3 +232,4 @@ import DeviceBinding.DomainSetupBudgetQuadratic
 import DeviceBinding.ProvisionedEnrollmentQuadratic
 import DeviceBinding.DomainSetupBudgetTape
 import DeviceBinding.ProvisionedEnrollmentRecovery
+import DeviceBinding.ProvisionedRandomStrong

@@ -100,7 +100,8 @@ theorem selectedEnrollmentStrongAdversary_budget
       isQueryBoundP_bind (replay original.2) fun _ _ => isQueryBoundP_pure _ _ _
   · simp
 
-private theorem selectedEnrollmentStrongTrial_eq
+/-- Physical signing at a fixed sampled world agrees with the public-key-only adversary. -/
+theorem selectedEnrollmentStrongTrial_eq
     (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce → ByteArray)
     (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
     (width : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
@@ -120,7 +121,8 @@ private theorem selectedEnrollmentStrongTrial_eq
   simp only [Signing.strongForgeTrial, selectedEnrollmentStrongAdversary, dite_eq_left hn,
     simulateQ_bind, StateT.run_bind, runStrongCoins, bind_map_left, map_bind, strongAtDraw, signingKeyEnrollment]
 
-private noncomputable def sampleStrongWorld (limbs reps : Nat) : ProbComp (SeedTable × Sample × World limbs reps) := do
+/-- Independent replay-world draws for one original and one alternative. -/
+noncomputable def sampleStrongWorld (limbs reps : Nat) : ProbComp (SeedTable × Sample × World limbs reps) := do
   let seed ← $ᵗ SeedTable
   let x ← $ᵗ Sample
   let w ← $ᵗ World limbs reps

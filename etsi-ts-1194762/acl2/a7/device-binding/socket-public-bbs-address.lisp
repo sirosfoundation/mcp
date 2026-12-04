@@ -144,12 +144,13 @@
 ;; Presence is tested on this table's own replies, including the third
 ;; address computed from b0 and b1. No reply is compared with SHA-256.
 (defun ep-public-xmd-three-replies (sha msg dst)
-  (let* ((b0 (ep-read-only-sha256 sha (ep-xmd-b0-input msg dst)))
-         (b1 (ep-read-only-sha256 sha (ep-xmd-block-input b0 1 dst)))
-         (b2 (ep-read-only-sha256 sha (ep-xmd-block-input (mm-strxor b0 b1) 2 dst))))
+  (let ((b0 (ep-read-only-sha256 sha (ep-xmd-b0-input msg dst))))
     (and (mm-octetsp b0) (equal (len b0) 32)
-         (mm-octetsp b1) (equal (len b1) 32)
-         (mm-octetsp b2) (equal (len b2) 32))))
+         (let ((b1 (ep-read-only-sha256 sha (ep-xmd-block-input b0 1 dst))))
+           (and (mm-octetsp b1) (equal (len b1) 32)
+                (let ((b2 (ep-read-only-sha256 sha
+                            (ep-xmd-block-input (mm-strxor b0 b1) 2 dst))))
+                  (and (mm-octetsp b2) (equal (len b2) 32))))))))
 
 (defthm ep-read-only-xmd-has-word
   (implies (and (ep-public-xmd-three-replies sha msg dst) (<= (len dst) 255))

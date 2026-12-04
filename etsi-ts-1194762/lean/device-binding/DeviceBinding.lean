@@ -125,3 +125,4 @@ import DeviceBinding.FullEnvelopeSourceRows
 import DeviceBinding.BbsWireShape
 import DeviceBinding.BbsWireOperands
 import DeviceBinding.BbsWireCheck
+import DeviceBinding.PublicXmdWireEncoding

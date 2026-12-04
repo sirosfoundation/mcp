@@ -136,3 +136,4 @@ import DeviceBinding.AuxiliaryTransferRaw
 import DeviceBinding.AuxiliaryTransferSigned
 import DeviceBinding.AuxiliaryTransferAnchor
 import DeviceBinding.AuxiliaryXmdFirstBlock
+import DeviceBinding.AuxiliaryXmdAnchor

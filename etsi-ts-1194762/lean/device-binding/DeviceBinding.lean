@@ -234,3 +234,6 @@ import DeviceBinding.DomainSetupBudgetTape
 import DeviceBinding.ProvisionedEnrollmentRecovery
 import DeviceBinding.ProvisionedRandomStrong
 import DeviceBinding.ProvisionedRandomRead
+import DeviceBinding.DomainSetupBudgetEnrollment
+import DeviceBinding.ProvisionedEnrollmentAuthenticationRead
+import DeviceBinding.ProvisionedEnrollmentAuthentication

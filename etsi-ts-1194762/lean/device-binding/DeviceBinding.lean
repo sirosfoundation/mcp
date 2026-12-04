@@ -173,3 +173,4 @@ import DeviceBinding.AuxiliarySelectedAnchors
 import DeviceBinding.AuxiliaryEnrolledSchedule
 import DeviceBinding.AuxiliaryEnrolledBound
 import DeviceBinding.AuxiliaryPhysicalCandidate
+import DeviceBinding.AuxiliaryOriginalSigningLog

@@ -38,16 +38,28 @@ noncomputable def registeredSearch (valid : cfg.Valid) (Q : P256Point) (a b : Ob
     (fun j => ((v.device.response a.output).sm j).alpha)
     (fun j => ((v.device.response b.output).sm j).alpha)
 
+/-- The prover may query every public primitive directly before verification.
+The existing typed registered pass is recovered by lowering its source program. -/
+noncomputable def observePublicPass (parsed : ParsedBindingTail pg v) (prover : OracleComp Client Out) :
+    OracleComp Client Observation :=
+  prover >>= observe (profile := profile) pg v parsed
+
+omit [AddCommGroup Tom] [Module TomScalar Tom] in
+theorem observePublicPass_source (parsed : ParsedBindingTail pg v)
+    (prover : OracleComp (InnerDigestNative.Source limbs cfg.reps) Out) :
+    observePublicPass (profile := profile) pg v parsed (source prover) =
+      registeredPass (profile := profile) pg v parsed prover := rfl
+
 /-- The physical algorithm has one original pass and at most one replay.
 The decision to replay uses the original registered score and original log.
 It needs no signing secret, transfer openings or auxiliary responses. -/
 noncomputable def registeredOneReplay (GT HT : Tom) (valid : cfg.Valid) (k : I.K)
     (schemaWidth : Nat) (nonce : ByteArray) (parsed : ParsedBindingTail pg v)
-    (prover : P256Point → OracleComp (InnerDigestNative.Source limbs cfg.reps) Out) : ReplayClient where
+    (prover : P256Point → OracleComp Client Out) : ReplayClient where
   State := Option (Observation × ReplayMemo)
   original Q := do
     let memo ← Signing.ReplayAuxiliary.embed (Signing.initSigningTape Q)
-    let ((obs, log), memo') ← tapePass (registeredPass (profile := profile) pg v parsed (prover Q)) memo
+    let ((obs, log), memo') ← tapePass (observePublicPass (profile := profile) pg v parsed (prover Q)) memo
     if registeredScore (profile := profile) pg v GT HT valid k schemaWidth nonce (obs, log) then
       pure (some (signingTarget v.device obs.output), some (obs, memo'))
     else pure (none, none)
@@ -56,15 +68,15 @@ noncomputable def registeredOneReplay (GT HT : Tom) (valid : cfg.Valid) (k : I.K
     | some (obs, memo) => do
       let word ← freshWord
       let ((child, _), _) ← replace (ShakeProjection.address obs.binding) word
-        (tapePass (registeredPass (profile := profile) pg v parsed (prover Q)) memo)
+        (tapePass (observePublicPass (profile := profile) pg v parsed (prover Q)) memo)
       pure (registeredSearch (profile := profile) pg v valid Q obs child).1
 
 /-- All replay signing calls come from the single replayed pass. The random
 replacement and the at-most-128 local candidate tests make no signing calls. -/
 theorem registeredOneReplay_signBudget (GT HT : Tom) (valid : cfg.Valid) (k : I.K)
     (schemaWidth : Nat) (nonce : ByteArray) (parsed : ParsedBindingTail pg v)
-    (prover : P256Point → OracleComp (InnerDigestNative.Source limbs cfg.reps) Out) (Q : P256Point) (s : Nat)
-    (perPass : ∀ memo, IsQueryBoundP (tapePass (registeredPass (profile := profile) pg v parsed (prover Q)) memo)
+    (prover : P256Point → OracleComp Client Out) (Q : P256Point) (s : Nat)
+    (perPass : ∀ memo, IsQueryBoundP (tapePass (observePublicPass (profile := profile) pg v parsed (prover Q)) memo)
       (fun t => physicalSignCost t = true) s) :
     ∀ st, IsQueryBoundP ((registeredOneReplay (profile := profile) pg v GT HT valid k schemaWidth nonce parsed prover).replays Q st)
       (fun t => physicalSignCost t = true) s := by
@@ -88,10 +100,10 @@ target yields a full-log byte-signature win, up to the late-point term for
 one replay's signing budget. This is the recovery endpoint of the argument. -/
 theorem registeredOneReplay_recovered_le_byteTrial (GT HT : Tom) (valid : cfg.Valid) (k : I.K)
     (schemaWidth : Nat) (nonce : ByteArray) (parsed : ParsedBindingTail pg v)
-    (prover : P256Point → OracleComp (InnerDigestNative.Source limbs cfg.reps) Out)
+    (prover : P256Point → OracleComp Client Out)
     (secret : P256Scalar) (nonzero : secret ≠ 0) (shake : ByteArray → Prefix128)
     (fallback : ByteArray) (initial : Cache) (s : Nat)
-    (perPass : ∀ memo, IsQueryBoundP (tapePass (registeredPass (profile := profile) pg v parsed
+    (perPass : ∀ memo, IsQueryBoundP (tapePass (observePublicPass (profile := profile) pg v parsed
       (prover (secret • p256Generator))) memo) (fun t => physicalSignCost t = true) s) :
     let client := registeredOneReplay (profile := profile) pg v GT HT valid k schemaWidth nonce parsed prover
     Pr{let z ← Signing.Table.run (fun _ => $ᵗ BindingDigest) (lateProgram secret shake client fallback) initial}[observedOriginalWin secret z] ≤

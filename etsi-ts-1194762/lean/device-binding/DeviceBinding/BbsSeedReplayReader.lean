@@ -59,7 +59,7 @@ theorem bbsTrialPayloads_budget {A : Type} (P : OracleComp RawSHA A) (payload : 
 def publicBbsReader {A : Type} (P : OracleComp RawSHA A) : OracleComp Raw A :=
   simulateQ (fun k => raw k) P
 
-private theorem public_budget {A : Type} (P : OracleComp RawSHA A) (q : Nat)
+theorem publicBbsReader_budget {A : Type} (P : OracleComp RawSHA A) (q : Nat)
     (h : IsQueryBoundP P (fun _ => True) q) :
     IsQueryBoundP (publicBbsReader P) rawShaQuery q := by
   induction P using OracleComp.inductionOn generalizing q with
@@ -76,7 +76,7 @@ theorem bbsTrial_collision_le {A : Type} (P : OracleComp RawSHA A) (payload : A 
     Pr{let z ← runPublic (compareBbsSeeds (publicBbsReader (bbsTrialPayloads P payload word))) (fun _ => none)}[
       z.1.1.1 ≠ z.1.1.2 ∧ z.1.2.1 = z.1.2.2] ≤
       (((2*q+3) * ((2*q+3)-1) / 2 : Nat) : ℝ≥0∞) * (2 * (2^256 : ℝ≥0∞)⁻¹) :=
-  comparedBbsSeeds_collision_le _ _ (public_budget _ _ (bbsTrialPayloads_budget P payload word q budget))
+  comparedBbsSeeds_collision_le _ _ (publicBbsReader_budget _ _ (bbsTrialPayloads_budget P payload word q budget))
 
 private theorem seed_original (table : ByteArray → BindingDigest) (s : SeedTable) (p : ByteArray) :
     joinFirst table bbsTag s (b0Key p bbsTag) = table (b0Key p bbsTag) := by

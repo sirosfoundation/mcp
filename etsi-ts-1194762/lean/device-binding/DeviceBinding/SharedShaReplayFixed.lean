@@ -71,7 +71,7 @@ def physicalSignCost : Client.Domain → Bool
   | .inl (.inr _) => true
   | _ => false
 
-private theorem derivation_signFree (call : DerivationCall) :
+theorem derivation_signFree (call : DerivationCall) :
     IsQueryBoundP (derivation call) (fun t => physicalSignCost t = true) 0 := by
   cases call with
   | sha256 key =>

@@ -50,6 +50,62 @@ theorem observePublicPass_source (parsed : ParsedBindingTail pg v)
     observePublicPass (profile := profile) pg v parsed (source prover) =
       registeredPass (profile := profile) pg v parsed prover := rfl
 
+private theorem seqFin_signFree {A : Type} : ∀ {n : Nat} (f : Fin n → OracleComp Client A),
+    (∀ i, IsQueryBoundP (f i) (fun t => physicalSignCost t = true) 0) →
+      IsQueryBoundP (Star.seqFin f) (fun t => physicalSignCost t = true) 0
+  | 0, _, _ => isQueryBoundP_pure _ _ _
+  | _ + 1, f, h => isQueryBoundP_bind (n := 0) (m := 0) (h 0) (fun _ _ =>
+      isQueryBoundP_bind (n := 0) (m := 0) (seqFin_signFree (fun i => f i.succ) (fun i => h i.succ))
+        (fun _ _ => isQueryBoundP_pure _ _ _))
+
+private theorem words_signFree (profile : Profile) (limbs reps : Nat) (digest : BindingDigest) :
+    IsQueryBoundP (verifierWords profile limbs reps digest) (fun t => physicalSignCost t = true) 0 := by
+  cases profile <;> unfold verifierWords <;> dsimp only
+  all_goals
+    apply isQueryBoundP_bind (n := 0) (m := 0) (seqFin_signFree _ (fun _ => seqFin_signFree _ (fun _ => derivation_signFree _)))
+    intro _ _
+    apply isQueryBoundP_bind (n := 0) (m := 0) (derivation_signFree _)
+    intro _ _
+  case separatePA =>
+    apply isQueryBoundP_bind (n := 0) (m := 0) (seqFin_signFree _ (fun _ => derivation_signFree _))
+    intro _ _
+    exact isQueryBoundP_bind (n := 0) (m := 0) (derivation_signFree _) (fun _ _ =>
+      isQueryBoundP_bind (n := 0) (m := 0) (derivation_signFree _) (fun _ _ => isQueryBoundP_pure _ _ _))
+  case sharedBit =>
+    simp only [pure_bind]
+    exact isQueryBoundP_bind (n := 0) (m := 0) (derivation_signFree _) (fun _ _ =>
+      isQueryBoundP_bind (n := 0) (m := 0) (derivation_signFree _) (fun _ _ => isQueryBoundP_pure _ _ _))
+
+omit [AddCommGroup Tom] [Module TomScalar Tom] in
+private theorem observe_signFree (parsed : ParsedBindingTail pg v) (out : Out) :
+    IsQueryBoundP (observe (profile := profile) pg v parsed out) (fun t => physicalSignCost t = true) 0 := by
+  unfold observe
+  have scalarFree (i : Fin 3) : IsQueryBoundP (scalar (registeredScalarAddress pg v i out))
+      (fun t => physicalSignCost t = true) 0 :=
+    (isQueryBoundP_query_iff _ _ 0).2 (fun hc => by cases hc)
+  apply isQueryBoundP_bind (n := 0) (m := 0) (seqFin_signFree _ scalarFree)
+  intro _ _
+  have direct (key : ByteArray) : IsQueryBoundP (sha key) (fun t => physicalSignCost t = true) 0 :=
+    (isQueryBoundP_query_iff _ _ 0).2 (fun hc => by cases hc)
+  apply isQueryBoundP_bind (n := 0) (m := 0) (direct _)
+  intro _ _
+  apply isQueryBoundP_bind (n := 0) (m := 0) (direct _)
+  intro digest _
+  exact isQueryBoundP_bind (n := 0) (m := 0) (words_signFree profile limbs cfg.reps digest) (fun _ _ => isQueryBoundP_pure _ _ _)
+
+omit [AddCommGroup Tom] [Module TomScalar Tom] in
+theorem observedTapePass_signBudget (parsed : ParsedBindingTail pg v) (prover : OracleComp Client Out)
+    (s : Nat) (budget : IsQueryBoundP prover (fun t => physicalSignCost t = true) s) (memo : ReplayMemo) :
+    IsQueryBoundP (tapePass (observePublicPass (profile := profile) pg v parsed prover) memo)
+      (fun t => physicalSignCost t = true) s := by
+  have eq : physicalSignCost = Signing.ReplayAuxiliary.baseCost Sum.isRight := by
+    funext t
+    rcases t with (n | m) | aux <;> rfl
+  rw [eq]
+  apply tapePass_signBudget
+  rw [← eq]
+  exact isQueryBoundP_bind (m := 0) budget (fun out _ => observe_signFree pg v parsed out)
+
 /-- The physical algorithm has one original pass and at most one replay.
 The decision to replay uses the original registered score and original log.
 It needs no signing secret, transfer openings or auxiliary responses. -/
@@ -95,6 +151,25 @@ theorem registeredOneReplay_signBudget (GT HT : Tom) (valid : cfg.Valid) (k : I.
     exact isQueryBoundP_bind (m := 0) (signBudget _ _ _ s (perPass memo))
       (fun _ _ => isQueryBoundP_pure _ _ _)
 
+/-- The byte-signature adversary spends at most twice the prover's signing
+budget across all calls in its original pass and replay. -/
+theorem registeredOneReplay_externalSignBudget (GT HT : Tom) (valid : cfg.Valid) (k : I.K)
+    (schemaWidth : Nat) (nonce : ByteArray) (parsed : ParsedBindingTail pg v)
+    (prover : P256Point → OracleComp Client Out) (Q : P256Point) (s : Nat)
+    (budget : IsQueryBoundP (prover Q) (fun t => physicalSignCost t = true) s)
+    (shake : ByteArray → Prefix128) (fallback : ByteArray) :
+    let client := registeredOneReplay (profile := profile) pg v GT HT valid k schemaWidth nonce parsed prover
+    IsQueryBoundP (externalLateAdversary shake client fallback Q) (fun t => publicPhysicalSignCost t = true) (s + s) := by
+  apply externalLateAdversary_signBudget shake _ fallback Q s s
+  · simp only [registeredOneReplay, Signing.initSigningTape, Signing.ReplayAuxiliary.embed,
+      simulateQ_pure, pure_bind]
+    apply isQueryBoundP_bind (m := 0) (observedTapePass_signBudget pg v parsed _ s budget _)
+    rintro ⟨⟨obs, log⟩, memo⟩ _
+    dsimp only
+    split <;> exact isQueryBoundP_pure _ _ _
+  · exact registeredOneReplay_signBudget pg v GT HT valid k schemaWidth nonce parsed prover Q s
+      (observedTapePass_signBudget pg v parsed _ s budget)
+
 /-- For this specific physical search, success on an originally unsigned
 target yields a full-log byte-signature win, up to the late-point term for
 one replay's signing budget. This is the recovery endpoint of the argument. -/
@@ -103,13 +178,13 @@ theorem registeredOneReplay_recovered_le_byteTrial (GT HT : Tom) (valid : cfg.Va
     (prover : P256Point → OracleComp Client Out)
     (secret : P256Scalar) (nonzero : secret ≠ 0) (shake : ByteArray → Prefix128)
     (fallback : ByteArray) (initial : Cache) (s : Nat)
-    (perPass : ∀ memo, IsQueryBoundP (tapePass (observePublicPass (profile := profile) pg v parsed
-      (prover (secret • p256Generator))) memo) (fun t => physicalSignCost t = true) s) :
+    (proverBudget : IsQueryBoundP (prover (secret • p256Generator)) (fun t => physicalSignCost t = true) s) :
     let client := registeredOneReplay (profile := profile) pg v GT HT valid k schemaWidth nonce parsed prover
     Pr{let z ← Signing.Table.run (fun _ => $ᵗ BindingDigest) (lateProgram secret shake client fallback) initial}[observedOriginalWin secret z] ≤
       Pr{let b ← PublicSigning.trial (externalLateAdversary shake client fallback) secret initial}[b = true] +
         s * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞)) := by
   exact PublicSigning.recovered_le_byteTrial secret nonzero shake _ fallback initial s
-    (registeredOneReplay_signBudget pg v GT HT valid k schemaWidth nonce parsed prover _ s perPass)
+    (registeredOneReplay_signBudget pg v GT HT valid k schemaWidth nonce parsed prover _ s
+      (observedTapePass_signBudget pg v parsed _ s proverBudget))
 
 end DeviceBinding.SharedShaReplay.ShakeFork

@@ -150,6 +150,49 @@ theorem signedStarPass_fixed [DecidableEq Msg] (S : StarSetting m Stmt Proof Com
 
 end Concrete
 
+
+/-- Count a selected base port while giving every auxiliary query zero cost. -/
+def baseCost (cost : U → Bool) : U ⊕ E → Bool
+  | .inl t => cost t
+  | .inr _ => false
+
+private theorem embed_baseBudget (cost : U → Bool) (P : OracleComp Base Out) (q : Nat)
+    (h : IsQueryBoundP P (fun t => cost t = true) q) :
+    IsQueryBoundP (embed (Aux := Aux) P) (fun t => baseCost cost t = true) q := by
+  refine h.simulateQ_of_step ?_ ?_
+  · intro t ht
+    exact (isQueryBoundP_query_iff _ _ 1).2 (fun _ => Nat.one_pos)
+  · intro t ht
+    exact (isQueryBoundP_query_iff _ _ 0).2 (fun hc => (ht hc).elim)
+
+/-- Relaying an auxiliary oracle preserves the signing-call accounting of
+the underlying stateful handler, even for adaptively chosen auxiliary inputs. -/
+theorem relay_baseBudget (handler : QueryImpl Base (StateT σ (OracleComp Next)))
+    (cost : U → Bool) (nextCost : V → Bool)
+    (stepBound : ∀ t st, IsQueryBoundP ((handler t).run st) (fun u => nextCost u = true)
+      (if cost t = true then 1 else 0))
+    (P : OracleComp (Base + Aux) Out) (st : σ) (q : Nat)
+    (h : IsQueryBoundP P (fun u => baseCost cost u = true) q) :
+    IsQueryBoundP ((simulateQ (relay handler) P).run st) (fun u => baseCost nextCost u = true) q := by
+  refine IsQueryBoundP.simulateQ_run_StateT_of_step h (fun t start => ?_) st
+  cases t with
+  | inl t => exact embed_baseBudget nextCost _ _ (stepBound t start)
+  | inr e =>
+    rw [relay_aux, isQueryBoundP_map_iff]
+    exact (isQueryBoundP_query_iff _ _ 0).2 (fun hc => by cases hc)
+
+/-- The coin tape and signing cache can only decrease the number of
+external signer queries in one run, with any independent auxiliary interface. -/
+theorem forwardTapePass_baseBudget {F Msg : Type} [DecidableEq Msg]
+    (P : OracleComp (Table.ReplySpec F Msg + Aux) Out) (memo : SigningTapeMemo F Msg)
+    (q : Nat) (h : IsQueryBoundP P (fun t => baseCost Sum.isRight t = true) q) :
+    IsQueryBoundP (forwardTapePass P memo) (fun t => baseCost Sum.isRight t = true) q := by
+  unfold forwardTapePass
+  rw [isQueryBoundP_map_iff]
+  apply relay_baseBudget _ Sum.isRight Sum.isRight forwardSigningStep_budget
+  rw [isQueryBoundP_map_iff]
+  exact relay_baseBudget _ Sum.isRight Sum.isRight fixedTapeStep_budget _ _ q h
+
 /-- A query budget that counts only requested auxiliary addresses. -/
 def auxCost (cost : E → Bool) : U ⊕ E → Bool
   | .inl _ => false

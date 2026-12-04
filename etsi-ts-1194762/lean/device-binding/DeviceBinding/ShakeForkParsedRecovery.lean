@@ -23,6 +23,30 @@ variable {G1 Tom : Type} [AddCommGroup G1] [Module BLSScalar G1]
   {c replay aux : ChallengeWords profile stmt.commitments.length cfg.reps cfg.bc}
   {a b cert : DeviceResponses stmt.commitments.length cfg.reps}
 
+/-- Link and scalar-multiplication commitment openings read from the selected responses. -/
+def parsedTomOpeningLists (messageHash : ByteArray → P256Scalar)
+    (first : DeviceAnnouncements G1 Tom stmt.commitments.length cfg.reps)
+    (c replay aux : ChallengeWords profile stmt.commitments.length cfg.reps cfg.bc)
+    (a b cert : DeviceResponses stmt.commitments.length cfg.reps)
+    (forks : TransferForks c aux) (i : SMRound) (Q : P256Point) :
+    List ((TomScalar × TomScalar) × (TomScalar × TomScalar)) × List (BindingCollision TomScalar) :=
+  let K := first.noncePoint
+  let h := messageHash stmt.message
+  let H := deviceH p256_order_annihilates h K
+  let rho := transferFoldedBlindings cfg.bx (first.limbCommitments.length / 2)
+    ((transferFamily forks a cert).map TransferOpenings.tomLimb)
+  let w := paExtract (fieldChallenge c.link : TomScalar) (fieldChallenge aux.link : TomScalar) a.link cert.link
+  let o := paCoordinateOpenings w ((p256Coordinates Q).2, rho.2)
+  let expected := linkAnchoredOpenings (p256Coordinates Q) (p256Coordinates H) rho o
+  let byPhysical := paChallenge c i ≠ paChallenge replay i
+  let other := if byPhysical then b.sm i else cert.sm i
+  let otherE : TomScalar := if byPhysical then paChallenge replay i else paChallenge aux i
+  let r0 := if c.smBit i then b.sm i else a.sm i
+  let r1 := if c.smBit i then a.sm i else b.sm i
+  let sm := smRoundExtractionData p256_order_annihilates K (Q + H) (o.sX.2, o.sY.2)
+    (paChallenge c i) otherE {r0 with pa := (a.sm i).pa} {r1 with pa := other.pa}
+  ((w.u1Left, w.u1Right) :: o.comparisons expected, sm.collisions)
+
 /-- The two physical responses determine the signature. The auxiliary
 response contributes only to the two finite lists of possible Tom collisions. -/
 def ParsedRecoveryOutcome (messageHash : ByteArray → P256Scalar) (GT HT : Tom)
@@ -30,26 +54,14 @@ def ParsedRecoveryOutcome (messageHash : ByteArray → P256Scalar) (GT HT : Tom)
     (c replay aux : ChallengeWords profile stmt.commitments.length cfg.reps cfg.bc)
     (a b cert : DeviceResponses stmt.commitments.length cfg.reps)
     (forks : TransferForks c aux) (i : SMRound) (Q : P256Point) : Prop :=
+    let openings := parsedTomOpeningLists (stmt := stmt) (cfg := cfg) messageHash first c replay aux a b cert forks i Q
     let K := first.noncePoint
     let h := messageHash stmt.message
-    let H := deviceH p256_order_annihilates h K
-    let rho := transferFoldedBlindings cfg.bx (first.limbCommitments.length / 2)
-      ((transferFamily forks a cert).map TransferOpenings.tomLimb)
-    let w := paExtract (fieldChallenge c.link : TomScalar) (fieldChallenge aux.link : TomScalar) a.link cert.link
-    let o := paCoordinateOpenings w ((p256Coordinates Q).2, rho.2)
-    let expected := linkAnchoredOpenings (p256Coordinates Q) (p256Coordinates H) rho o
-    let byPhysical := paChallenge c i ≠ paChallenge replay i
-    let other := if byPhysical then b.sm i else cert.sm i
-    let otherE : TomScalar := if byPhysical then paChallenge replay i else paChallenge aux i
-    let r0 := if c.smBit i then b.sm i else a.sm i
-    let r1 := if c.smBit i then a.sm i else b.sm i
-    let sm := smRoundExtractionData p256_order_annihilates K (Q + H) (o.sX.2, o.sY.2)
-      (paChallenge c i) otherE {r0 with pa := (a.sm i).pa} {r1 with pa := other.pa}
     let search := smBitForkSearch p256_order_annihilates Q K h c.smBit replay.smBit
       (fun j => (a.sm j).alpha) (fun j => (b.sm j).alpha)
     (∃ sig, search.1 = some sig ∧ SMBitForkCandidateValid p256_order_annihilates Q K h sig) ∨
-      (∃ pair ∈ (w.u1Left, w.u1Right) :: o.comparisons expected, TomBindingCollision GT HT pair.1 pair.2) ∨
-        ∃ col ∈ sm.collisions, ValidTomCollision GT HT col
+      (∃ pair ∈ openings.1, TomBindingCollision GT HT pair.1 pair.2) ∨
+        ∃ col ∈ openings.2, ValidTomCollision GT HT col
 
 /-- From actual accepted responses, the public search recovers a signature at
 the original point or one of the enumerated pairs breaks commitment binding.
@@ -67,7 +79,7 @@ theorem smBitForkSearch_of_parsed
     (enrolled : p256CanonicalCoordinates Q = some (keyXY stmt.limbBits
       (((transferFamily forks a cert).map TransferOpenings.blsPair).map fun op => op.1.val))) :
     ParsedRecoveryOutcome (stmt := stmt) (cfg := cfg) messageHash GT HT first c replay aux a b cert forks i Q := by
-  dsimp only [ParsedRecoveryOutcome]
+  dsimp only [ParsedRecoveryOutcome, parsedTomOpeningLists]
   rcases linkedPoint_of_transfer_link_fork original auxiliary forks linkDiff Q issued enrolled with
     ⟨finite, opening⟩ | collision
   swap

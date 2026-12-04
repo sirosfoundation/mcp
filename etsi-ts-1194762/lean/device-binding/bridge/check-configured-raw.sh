@@ -94,6 +94,8 @@ lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true 
   -o "$module_union/DecoratedSelectedRead.olean" DecoratedSelectedRead.lean
 lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
   -o "$module_union/DecoratedProvisionedAuthentication.olean" DecoratedProvisionedAuthentication.lean
+lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
+  -o "$module_union/DecoratedSourceAuthentication.olean" DecoratedSourceAuthentication.lean
 printf '%s\n' "$LEAN_PATH" > "$out/lean-path"
 trap - EXIT
 printf 'Checked overlay: %s\n' "$module_union/ConfiguredRawAuthentication.olean"

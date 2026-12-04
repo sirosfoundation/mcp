@@ -32,12 +32,43 @@ def checkDecoratedDisclosures (positions : DisclosurePositions) (raw : Decorated
   | none => false
   | some envelope => checkDecoratedDisclosureFields envelope.credentials positions raw.2
 
-private def disclosureMapFromOutput {L : Nat} (indices : List (Fin L)) (words : List Octets)
+/-- The selected per-output callback indexes only the supplied signed
+    position and its exact original OCTETS word. -/
+def disclosureMapFromOutput {L : Nat} (indices : List (Fin L)) (words : List Octets)
     (values : List Nat) : DisclosureScalarMap L :=
   fun i word => ((indices.zip words).zip values).findSome? (fun row =>
     if row.1 = (i, word) then some (row.2 : BLSScalar) else none)
 
-private def BbsEphRequest.withOutputDisclosures {limbs coreCount L : Nat} (r : BbsEphRequest limbs coreCount L)
+/-- A row at a registered position with a unique signed index is
+    read with its original OCTETS and the corresponding scalar reply. -/
+theorem disclosureMapFromOutput_of_row {L : Nat} {indices : List (Fin L)} {words : List Octets}
+    {values : List Nat} {i : Fin L} {word : Octets} {value : Nat}
+    (ordered : indices.Nodup) (row : ((i, word), value) ∈ (indices.zip words).zip values) :
+    disclosureMapFromOutput indices words values i word = some (value : BLSScalar) := by
+  induction indices generalizing words values with
+  | nil => simp at row
+  | cons a indices ih =>
+    cases words with
+    | nil => simp at row
+    | cons b words =>
+      cases values with
+      | nil => simp at row
+      | cons c values =>
+        simp only [List.zip_cons_cons, List.mem_cons] at row
+        rcases row with first | tail
+        · simp only [Prod.mk.injEq] at first
+          rcases first with ⟨⟨rfl, rfl⟩, rfl⟩
+          simp [disclosureMapFromOutput]
+        · obtain ⟨distinct, rest⟩ := List.nodup_cons.mp ordered
+          have inTail : i ∈ indices := (List.of_mem_zip (List.of_mem_zip tail).1).1
+          have other : (a, b) ≠ (i, word) := by
+            intro equal
+            have atHead : a = i := congrArg Prod.fst equal
+            exact distinct (atHead.symm ▸ inTail)
+          simpa [disclosureMapFromOutput, other] using ih rest tail
+
+/-- Install the selected callback in a request for the current output. -/
+def BbsEphRequest.withOutputDisclosures {limbs coreCount L : Nat} (r : BbsEphRequest limbs coreCount L)
     (disclosures : DisclosureScalarMap L) : BbsEphRequest limbs coreCount L :=
   { r with disclosures }
 
@@ -150,4 +181,5 @@ theorem DecoratedBbsEphRead.original_bytes_and_disclosures {r : BbsEphRequest li
 
 end DeviceBinding.AcceptedTranscript
 
+#print axioms DeviceBinding.AcceptedTranscript.disclosureMapFromOutput_of_row
 #print axioms DeviceBinding.AcceptedTranscript.DecoratedBbsEphRead.original_bytes_and_disclosures

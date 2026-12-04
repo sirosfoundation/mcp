@@ -294,3 +294,18 @@ actual accepted source operands and signing target to match the Lean
 reader on the same public tables. The reduced event uses the selected
 credential and device checks and accepts arbitrary additional source
 vetoes.
+
+`provisioned_decorated_source_authentication` takes the interpreted
+full read on the same raw presentation and published OCTETS rows. It
+allows further read-only SHA and SHAKE calls and vetoes. On each accepted
+trace at the provisioned domain, the accepted full message must be the
+message returned by the selected read evaluated on those same tables,
+issuer key, nonce and raw output. Only that message enters the physical
+freshness test. The mixed-game theorem bounds the full-read rate
+directly with the same six recovery games and reduction budgets.
+
+`disclosureMapFromOutput_of_row` proves that the installed selected
+callback returns the scalar from its exact original signed index and
+OCTETS word when the registered indices are distinct. The callback
+and request update are public so a caller can reuse them when matching
+the source read's retained operands.

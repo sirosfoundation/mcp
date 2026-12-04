@@ -223,4 +223,19 @@ theorem signedPair_acceptance (secret : P256Scalar) (shaFn : ByteArray → Bindi
   rw [show Fintype.card Prefix128 = 2^128 from Fintype.card_fin _] at mix
   exact mix
 
+/-- Average the two observations of the same experiment over an independently
+sampled environment, preserving the quadratic replay inequality. -/
+theorem mix_pair_success {S C : Type} (draw : ProbComp S) (client : S → ProbComp C)
+    (first second : C → Bool) (Q N : ℝ)
+    (bound : ∀ s ∈ support draw,
+      (Pr{let c ← client s}[first c = true]).toReal ^ 2 ≤
+        Q * ((Pr{let c ← client s}[second c = true]).toReal +
+             (Pr{let c ← client s}[first c = true]).toReal / N)) :
+    (Pr{let c ← draw >>= client}[first c = true]).toReal ^ 2 ≤
+      Q * ((Pr{let c ← draw >>= client}[second c = true]).toReal +
+           (Pr{let c ← draw >>= client}[first c = true]).toReal / N) := by
+  have law := mixRate draw (fun s => first <$> client s) (fun s => second <$> client s) Q N
+    (fun s hs => by simpa only [rate, prEvent_map] using bound s hs)
+  simpa only [rate, ← map_bind, prEvent_map] using law
+
 end DeviceBinding.SharedShaReplay.ShakeFork

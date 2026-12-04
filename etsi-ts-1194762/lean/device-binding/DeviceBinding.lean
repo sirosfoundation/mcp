@@ -240,3 +240,4 @@ import DeviceBinding.ProvisionedEnrollmentAuthentication
 import DeviceBinding.ProvisionedEnrollmentAuthenticationNumeric
 import DeviceBinding.RandomProvisionedAuthentication
 import DeviceBinding.ExteriorShakeAuthentication
+import DeviceBinding.ExteriorShakeTable

@@ -1,0 +1,103 @@
+-- Copyright (c) 2026 The SIROS Foundation
+-- SPDX-License-Identifier: Apache-2.0
+import DeviceBinding.ShakeForkReplay
+import DeviceBinding.ShakeForkCandidate
+import DeviceBinding.SharedShaDeviceSocket
+
+/-! # A one-replay search on the registered verifier
+
+After a successful original pass, draw a fresh 128-bit word and replay the
+same prover and verifier on its original coin and signing cache, replacing
+only the SHAKE answer at the original bit address. The search reads the
+two actual responses, the enrolled public key, and the original observation.
+-/
+namespace DeviceBinding.SharedShaReplay.ShakeFork
+
+open OracleComp OracleSpec SharedShaXmd Socket CanonicalFourSlot ENNReal
+
+variable {G1 Tom Out : Type} {limbs coreCount L : Nat} {profile : Profile} {cfg : TransferConfig}
+variable [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom]
+variable {I : Issuer BLSScalar G1 L} (pg : PedGens G1)
+variable (v : PreNonceVerifier G1 Tom Out limbs coreCount L cfg I pg)
+
+private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
+
+local notation "Observation" => InnerDigestNative.Observation Out limbs cfg.reps
+
+private def freshWord : OracleComp Client Prefix128 :=
+  (Fin.cast (by decide : (2 ^ 128 - 1) + 1 = 2 ^ 128)) <$>
+    (Client.query (.inl (.inl (2 ^ 128 - 1))) : OracleComp Client _)
+
+noncomputable def registeredSearch (valid : cfg.Valid) (Q : P256Point) (a b : Observation) :
+    Option (Signing.Signature P256Scalar) × Nat :=
+  let target := signingTarget v.device a.output
+  let left := observedDeviceProof (profile := profile) pg v valid a
+  let right := observedDeviceProof (profile := profile) pg v valid b
+  smBitForkSearch p256_order_annihilates Q target.presentedK
+    (InnerDigestSigning.p256Representative a.inner) left.2.2.smBit right.2.2.smBit
+    (fun j => ((v.device.response a.output).sm j).alpha)
+    (fun j => ((v.device.response b.output).sm j).alpha)
+
+/-- The physical algorithm has one original pass and at most one replay.
+The decision to replay uses the original registered score and original log.
+It needs no signing secret, transfer openings or auxiliary responses. -/
+noncomputable def registeredOneReplay (GT HT : Tom) (valid : cfg.Valid) (k : I.K)
+    (schemaWidth : Nat) (nonce : ByteArray) (parsed : ParsedBindingTail pg v)
+    (prover : P256Point → OracleComp (InnerDigestNative.Source limbs cfg.reps) Out) : ReplayClient where
+  State := Option (Observation × ReplayMemo)
+  original Q := do
+    let memo ← Signing.ReplayAuxiliary.embed (Signing.initSigningTape Q)
+    let ((obs, log), memo') ← tapePass (registeredPass (profile := profile) pg v parsed (prover Q)) memo
+    if registeredScore (profile := profile) pg v GT HT valid k schemaWidth nonce (obs, log) then
+      pure (some (signingTarget v.device obs.output), some (obs, memo'))
+    else pure (none, none)
+  replays Q state := match state with
+    | none => pure none
+    | some (obs, memo) => do
+      let word ← freshWord
+      let ((child, _), _) ← replace (ShakeProjection.address obs.binding) word
+        (tapePass (registeredPass (profile := profile) pg v parsed (prover Q)) memo)
+      pure (registeredSearch (profile := profile) pg v valid Q obs child).1
+
+/-- All replay signing calls come from the single replayed pass. The random
+replacement and the at-most-128 local candidate tests make no signing calls. -/
+theorem registeredOneReplay_signBudget (GT HT : Tom) (valid : cfg.Valid) (k : I.K)
+    (schemaWidth : Nat) (nonce : ByteArray) (parsed : ParsedBindingTail pg v)
+    (prover : P256Point → OracleComp (InnerDigestNative.Source limbs cfg.reps) Out) (Q : P256Point) (s : Nat)
+    (perPass : ∀ memo, IsQueryBoundP (tapePass (registeredPass (profile := profile) pg v parsed (prover Q)) memo)
+      (fun t => physicalSignCost t = true) s) :
+    ∀ st, IsQueryBoundP ((registeredOneReplay (profile := profile) pg v GT HT valid k schemaWidth nonce parsed prover).replays Q st)
+      (fun t => physicalSignCost t = true) s := by
+  intro st
+  cases st with
+  | none => exact (isQueryBoundP_pure _ _ _).mono (Nat.zero_le _)
+  | some pair =>
+    rcases pair with ⟨obs, memo⟩
+    change IsQueryBoundP (freshWord >>= _) _ s
+    have noSign : IsQueryBoundP freshWord (fun t => physicalSignCost t = true) 0 := by
+      rw [freshWord, isQueryBoundP_map_iff]
+      exact (isQueryBoundP_query_iff _ _ 0).2 (by simp [physicalSignCost])
+    rw [← Nat.zero_add s]
+    apply isQueryBoundP_bind (n := 0) (m := s) noSign
+    intro word _
+    exact isQueryBoundP_bind (m := 0) (signBudget _ _ _ s (perPass memo))
+      (fun _ _ => isQueryBoundP_pure _ _ _)
+
+/-- For this specific physical search, success on an originally unsigned
+target yields a full-log byte-signature win, up to the late-point term for
+one replay's signing budget. This is the recovery endpoint of the argument. -/
+theorem registeredOneReplay_recovered_le_byteTrial (GT HT : Tom) (valid : cfg.Valid) (k : I.K)
+    (schemaWidth : Nat) (nonce : ByteArray) (parsed : ParsedBindingTail pg v)
+    (prover : P256Point → OracleComp (InnerDigestNative.Source limbs cfg.reps) Out)
+    (secret : P256Scalar) (nonzero : secret ≠ 0) (shake : ByteArray → Prefix128)
+    (fallback : ByteArray) (initial : Cache) (s : Nat)
+    (perPass : ∀ memo, IsQueryBoundP (tapePass (registeredPass (profile := profile) pg v parsed
+      (prover (secret • p256Generator))) memo) (fun t => physicalSignCost t = true) s) :
+    let client := registeredOneReplay (profile := profile) pg v GT HT valid k schemaWidth nonce parsed prover
+    Pr{let z ← Signing.Table.run (fun _ => $ᵗ BindingDigest) (lateProgram secret shake client fallback) initial}[observedOriginalWin secret z] ≤
+      Pr{let b ← PublicSigning.trial (externalLateAdversary shake client fallback) secret initial}[b = true] +
+        s * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞)) := by
+  exact PublicSigning.recovered_le_byteTrial secret nonzero shake _ fallback initial s
+    (registeredOneReplay_signBudget pg v GT HT valid k schemaWidth nonce parsed prover _ s perPass)
+
+end DeviceBinding.SharedShaReplay.ShakeFork

@@ -129,8 +129,8 @@ for module in AcceptedFullSourceRows AcceptedSourceObserver AcceptedSourceInput 
     -o "$module_union/$module.olean" "$module.lean"
 done
 for module in OriginalSourceSelection OriginalSourceProjection OriginalAcceptedSource OriginalRawSourceAuthentication RegisteredSchemaRouter RegisteredSchemaApplication \
-  RegisteredSchemaFixedKey SchemaSeedRegistration SchemaSeededSourceAuthentication SchemaPublicSourceAuthentication \
-  SchemaPublicFixedDeployment OriginalAcceptedSourceRead SameRunRawReadInclusion OriginalSourceReadInclusion; do
+  RegisteredSchemaFixedKey SchemaSeedRegistration OriginalAcceptedSourceRead SchemaSeededSourceAuthentication SchemaPublicSourceAuthentication \
+  SchemaPublicFixedDeployment SameRunRawReadInclusion OriginalSourceReadInclusion; do
   lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
     -o "$module_union/$module.olean" "$module.lean"
 done

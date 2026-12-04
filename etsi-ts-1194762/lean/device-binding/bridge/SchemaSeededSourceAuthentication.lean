@@ -1,6 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 import SchemaSeedRegistration
+import OriginalAcceptedSourceRead
 import DeviceBinding.RegisteredSchemaAuthentication
 
 namespace DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily
@@ -28,38 +29,19 @@ variable [SampleableType Nonce]
 variable (sourceFamily : ∀ a, ConfiguredRawFamily
   (requestWithProvisionedDomain schema.requestBase a) schema.request Nonce K PairingTarget)
 
-/-- Bound the original verifier for the exact request named by its saved
-    schema SHA reply. The original source projections are needed only
-    on tables retaining that reply and at the actually published rows. -/
-theorem provisioned_schema_named_original_source_authentication
+/-- The six-game bound for the raw reader on the registered schema reply. -/
+abbrev schemaNamedRawAuthenticationBound
     (pad : Fin 2 → ByteArray) (valid : (schema.requestBase).transfer.Valid)
     (bitsMatch : (schema.requestBase).layout.deviceAttribute.bits = (schema.requestBase).transfer.bx)
     (paramsMatch : (schema.requestBase).layout.params = deviceParamsBytes profile (schema.requestBase).transfer)
-    (sameNonce : ∀ a n, (sourceFamily a).nonceBytes n = (sourceFamily 0).nonceBytes n)
     (credentials : List FullEnvelopeCredentialConfig)
-    (registeredCounts : credentials.map (·.disclosedIndexes.length) = (schema.requestBase).scope.disclosureCounts)
     (readFull : ∀ a, (sourceFamily a).issuerModel.PK → Nonce → ByteArray →
       OracleComp VerifierReads (Option ByteArray))
-    {Bls Tom E2 SourceGT : Type}
-    (fixed : OriginalSourceInterpretation Bls Tom E2 SourceGT PairingTarget L)
-    (binding : ∀ a, (sourceFamily a).OriginalSourceBinding (profile := profile) credentials fixed)
-    (sourceProjections : ∀ a (k : K) n table shake raw message,
-      table schema.address = schema.digest →
-      a = bbsScalarView (toFieldWord (fixedExpand table (bytes (configuredDomainPayload (schema.requestBase))) issuerDomainTag)) →
-      raw.2 = publishedRowsAt
-        (fun bytes => (fullEnvelopePlan credentials (schema.requestBase).scope.pluginIds bytes).getD []) table shake raw.1 →
-      evalVerifierReads table shake (readFull a ((sourceFamily a).issuerModel.pk k) n raw.1) = some message →
-      Nonempty (OriginalAcceptedSource (binding a) ((sourceFamily a).issuerModel.pk k) n raw table shake message))
     (pre : ∀ a, (sourceFamily a).issuerModel.PK → P256Point →
       OracleComp (unifSpec + SignSpec BLSScalar BlsG1 L) State)
     (wallet : State → Nonce → P256Point → OracleComp Client ByteArray) (fallback : ByteArray)
     (qH qG s : Nat)
-    (signBudget : ∀ (k : EnrollmentSecret) st n, IsQueryBoundP (wallet st n (k.val • p256Generator))
-      (fun t => physicalSignCost t = true) s)
-    (shaBudget : ∀ (k : EnrollmentSecret) st n, PFunctor.FreeM.IsChargeBound (wallet st n (k.val • p256Generator))
-      clientShaCharge qH)
-    (shakeBudget : ∀ (k : EnrollmentSecret) st n, IsQueryBoundP (wallet st n (k.val • p256Generator)) asksShake qG)
-    (ht hx T U hb V : Nat) :
+    (ht hx T U hb V : Nat) : Prop :=
     let payload := bytes (configuredDomainPayload (schema.requestBase))
     let signedIndex := (schema.requestBase).layout.layout.limbsSignedIndex
     let schemaWidth := (schema.requestBase).layout.deviceAttribute.bits
@@ -90,7 +72,39 @@ theorem provisioned_schema_named_original_source_authentication
             tomGT tomHT valid schemaWidth k.val (exteriorShakeTable shakeKeys e) (signingKeyEnrollment (schema.requestBase).transfer.bx width k)
             signedIndex pre padded fallback T U V (schema.requestBase).generators
             (fun x => Function.update (bbsOutsideBytes x) schema.address schema.digest)).named))
-      p^2 ≤ ((qG+1 : Nat) : ℝ) * ((min 1 (g.recovery err)).toReal + g.issuer + publicErr + p / (2^128 : Nat)) := by
+      p^2 ≤ ((qG+1 : Nat) : ℝ) * ((min 1 (g.recovery err)).toReal + g.issuer + publicErr + p / (2^128 : Nat))
+
+/-- On the registered schema reply, any accepted raw read may be used
+    when the concrete selected reader returns that same target on the
+    genuine public table and provisioned issuer domain. -/
+theorem provisioned_schema_named_raw_read_authentication
+    (pad : Fin 2 → ByteArray) (valid : (schema.requestBase).transfer.Valid)
+    (bitsMatch : (schema.requestBase).layout.deviceAttribute.bits = (schema.requestBase).transfer.bx)
+    (paramsMatch : (schema.requestBase).layout.params = deviceParamsBytes profile (schema.requestBase).transfer)
+    (sameNonce : ∀ a n, (sourceFamily a).nonceBytes n = (sourceFamily 0).nonceBytes n)
+    (credentials : List FullEnvelopeCredentialConfig)
+    (registeredCounts : credentials.map (·.disclosedIndexes.length) = (schema.requestBase).scope.disclosureCounts)
+    (readFull : ∀ a, (sourceFamily a).issuerModel.PK → Nonce → ByteArray →
+      OracleComp VerifierReads (Option ByteArray))
+    (sameTarget : ∀ a (k : K) n table shake raw message,
+      table schema.address = schema.digest →
+      a = bbsScalarView (toFieldWord (fixedExpand table (bytes (configuredDomainPayload schema.requestBase)) issuerDomainTag)) →
+      evalVerifierReads table shake (readFull a ((sourceFamily a).issuerModel.pk k) n raw) = some message →
+      evalVerifierReads table shake ((sourceFamily a).originalWireSelectedRead (profile := profile)
+        credentials valid ((sourceFamily a).issuerModel.pk k) n raw) = some message)
+    (pre : ∀ a, (sourceFamily a).issuerModel.PK → P256Point →
+      OracleComp (unifSpec + SignSpec BLSScalar BlsG1 L) State)
+    (wallet : State → Nonce → P256Point → OracleComp Client ByteArray) (fallback : ByteArray)
+    (qH qG s : Nat)
+    (signBudget : ∀ (k : EnrollmentSecret) st n, IsQueryBoundP (wallet st n (k.val • p256Generator))
+      (fun t => physicalSignCost t = true) s)
+    (shaBudget : ∀ (k : EnrollmentSecret) st n, PFunctor.FreeM.IsChargeBound (wallet st n (k.val • p256Generator))
+      clientShaCharge qH)
+    (shakeBudget : ∀ (k : EnrollmentSecret) st n, IsQueryBoundP (wallet st n (k.val • p256Generator)) asksShake qG)
+    (ht hx T U hb V : Nat) :
+    schemaNamedRawAuthenticationBound (profile := profile) schema sourceFamily pad valid bitsMatch paramsMatch credentials readFull
+      pre wallet fallback qH qG s ht hx T U hb V := by
+  unfold schemaNamedRawAuthenticationBound
   intro payload signedIndex schemaWidth width issuers positions envelope original verifier parsed encodeNonce
     plan pack charged padded roles cost publicErr err actual p
   let guarded := fun a pk n => guardPublishedRows plan (readFull a pk n)
@@ -127,13 +141,14 @@ theorem provisioned_schema_named_original_source_authentication
     (by
       intro a k n table sh raw log message seedHit provisioned accepts fresh
       have result := guardPublishedRows_accepted plan (readFull a ((issuers a).pk k) n) table sh raw message accepts
-      obtain ⟨source⟩ := sourceProjections a k n table sh raw message
-        seedHit provisioned result.1 result.2
-      have installed := requestWithProvisionedDomain_hash schema.requestBase a
-      obtain ⟨prepared⟩ := source.prepared valid a installed provisioned
+      have target := sameTarget a k n table sh raw.1 message seedHit provisioned result.2
+      change evalVerifierReads table sh (readAfterDisclosurePublication plan Prod.mk
+        ((sourceFamily a).concreteDecoratedWireRead (profile := profile) envelope positions
+          valid schemaWidth ((issuers a).pk k) n) raw.1) = some message at target
+      rw [evalReadAfterDisclosurePublication] at target
       exact (sourceFamily a).concreteDecoratedWireRead_sound (profile := profile) envelope positions
         valid schemaWidth k n table sh raw log message
-        (PreparedSelectedSource.reads_target (sourceFamily a) prepared) fresh)
+        (by simpa only [← result.1, Prod.eta] using target) fresh)
     outsideBbs outsideDevice
   let reduction := mixedRandomProvisionedRead payload issuers guarded width signedIndex pre charged
   have rawLaw := mixedRandomProvisionedRead_guarded_publication payload issuers plan readFull width signedIndex
@@ -146,8 +161,55 @@ theorem provisioned_schema_named_original_source_authentication
   rw [rate]
   exact ⟨foot, bound⟩
 
+/-- Bound the original verifier for the exact request named by its saved
+    schema SHA reply. The original source projections are needed only
+    on tables retaining that reply and at the actually published rows. -/
+theorem provisioned_schema_named_original_source_authentication
+    (pad : Fin 2 → ByteArray) (valid : (schema.requestBase).transfer.Valid)
+    (bitsMatch : (schema.requestBase).layout.deviceAttribute.bits = (schema.requestBase).transfer.bx)
+    (paramsMatch : (schema.requestBase).layout.params = deviceParamsBytes profile (schema.requestBase).transfer)
+    (sameNonce : ∀ a n, (sourceFamily a).nonceBytes n = (sourceFamily 0).nonceBytes n)
+    (credentials : List FullEnvelopeCredentialConfig)
+    (registeredCounts : credentials.map (·.disclosedIndexes.length) = (schema.requestBase).scope.disclosureCounts)
+    (readFull : ∀ a, (sourceFamily a).issuerModel.PK → Nonce → ByteArray →
+      OracleComp VerifierReads (Option ByteArray))
+    {Bls Tom E2 SourceGT : Type}
+    (fixed : OriginalSourceInterpretation Bls Tom E2 SourceGT PairingTarget L)
+    (binding : ∀ a, (sourceFamily a).OriginalSourceBinding (profile := profile) credentials fixed)
+    (sourceProjections : ∀ a (k : K) n table shake raw message,
+      table schema.address = schema.digest →
+      a = bbsScalarView (toFieldWord (fixedExpand table (bytes (configuredDomainPayload (schema.requestBase))) issuerDomainTag)) →
+      raw.2 = publishedRowsAt
+        (fun bytes => (fullEnvelopePlan credentials (schema.requestBase).scope.pluginIds bytes).getD []) table shake raw.1 →
+      evalVerifierReads table shake (readFull a ((sourceFamily a).issuerModel.pk k) n raw.1) = some message →
+      Nonempty (OriginalAcceptedSource (binding a) ((sourceFamily a).issuerModel.pk k) n raw table shake message))
+    (pre : ∀ a, (sourceFamily a).issuerModel.PK → P256Point →
+      OracleComp (unifSpec + SignSpec BLSScalar BlsG1 L) State)
+    (wallet : State → Nonce → P256Point → OracleComp Client ByteArray) (fallback : ByteArray)
+    (qH qG s : Nat)
+    (signBudget : ∀ (k : EnrollmentSecret) st n, IsQueryBoundP (wallet st n (k.val • p256Generator))
+      (fun t => physicalSignCost t = true) s)
+    (shaBudget : ∀ (k : EnrollmentSecret) st n, PFunctor.FreeM.IsChargeBound (wallet st n (k.val • p256Generator))
+      clientShaCharge qH)
+    (shakeBudget : ∀ (k : EnrollmentSecret) st n, IsQueryBoundP (wallet st n (k.val • p256Generator)) asksShake qG)
+    (ht hx T U hb V : Nat) :
+    schemaNamedRawAuthenticationBound (profile := profile) schema sourceFamily pad valid bitsMatch paramsMatch credentials readFull
+      pre wallet fallback qH qG s ht hx T U hb V :=
+  provisioned_schema_named_raw_read_authentication (profile := profile) schema sourceFamily
+    pad valid bitsMatch paramsMatch sameNonce credentials registeredCounts readFull
+    (by
+      intro a k n table shake raw message hit provisioned accepted
+      obtain ⟨source⟩ := sourceProjections a k n table shake
+        (raw, publishedRowsAt
+          (fun bytes => (fullEnvelopePlan credentials schema.requestBase.scope.pluginIds bytes).getD [])
+          table shake raw) message hit provisioned rfl accepted
+      exact source.reads_original_wire valid a (requestWithProvisionedDomain_hash schema.requestBase a) provisioned)
+    pre wallet fallback qH qG s signBudget shaBudget shakeBudget ht hx T U hb V
+
 end
 
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily
 
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.provisioned_schema_named_original_source_authentication
+
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.provisioned_schema_named_raw_read_authentication

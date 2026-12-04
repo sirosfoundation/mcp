@@ -477,3 +477,13 @@ It needs source projections only at the retained schema reply, actual
 public issuer domain and genuine disclosure publication rows. Extra
 verifier vetoes need no comparison. The numerical estimates and wallet
 and signer budgets in the separate six-game bound are unchanged.
+
+`provisioned_public_schema_original_wire_selected_authentication`
+applies the same six-game bound directly to
+`originalWireSelectedRead`. Its inputs are the native registered
+family, setup, original wallet and its query bounds. The exact target
+implication is reflexive for this reader. The source and native bounds
+share the same numerical statement and proof, including the first
+schema draw, issuer setup, physical log and query costs. The source
+bridge remains available to compare full acceptance to this selected
+reader using the original accepted operands.

@@ -116,3 +116,4 @@ import DeviceBinding.ShakeForkReplay
 import DeviceBinding.ShakeForkCandidate
 import DeviceBinding.ShakeForkAnchor
 import DeviceBinding.ShakeForkAnchorBound
+import DeviceBinding.ShakeForkLink

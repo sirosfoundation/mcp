@@ -133,3 +133,4 @@ import DeviceBinding.ShakeForkObservedPass
 import DeviceBinding.ShakeForkAuxiliaryChecks
 import DeviceBinding.AuxiliaryReplayAvailability
 import DeviceBinding.AuxiliaryTransferRaw
+import DeviceBinding.AuxiliaryTransferSigned

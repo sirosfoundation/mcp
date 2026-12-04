@@ -209,3 +209,4 @@ import DeviceBinding.RegisteredRecoveryGames
 import DeviceBinding.EnrolledPublicGames
 import DeviceBinding.EnrolledPublicKeptBound
 import DeviceBinding.PublicEnrollmentQuadratic
+import DeviceBinding.EnrolledPublicAuthentication

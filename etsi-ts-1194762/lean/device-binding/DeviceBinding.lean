@@ -239,3 +239,4 @@ import DeviceBinding.ProvisionedEnrollmentAuthenticationRead
 import DeviceBinding.ProvisionedEnrollmentAuthentication
 import DeviceBinding.ProvisionedEnrollmentAuthenticationNumeric
 import DeviceBinding.RandomProvisionedAuthentication
+import DeviceBinding.ExteriorShakeAuthentication

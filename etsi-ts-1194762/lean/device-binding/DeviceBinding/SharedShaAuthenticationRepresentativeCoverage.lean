@@ -18,7 +18,7 @@ set_option maxHeartbeats 1500000
 def MessageLogCovered (log : SigningLog) (table : Cache) : Prop :=
   ∀ entry ∈ log, ∃ digest, table entry.1 = some digest
 
-private theorem runPublic_read_cell (key : ByteArray) (table : Cache)
+theorem runPublic_read_cell (key : ByteArray) (table : Cache)
     (z : BindingDigest × Cache) (hz : z ∈ support (runPublic (raw key) table)) :
     z.2 key = some z.1 := by
   simp only [runPublic, raw, simulateQ_spec_query, Signing.Table.impl, StateT.run] at hz

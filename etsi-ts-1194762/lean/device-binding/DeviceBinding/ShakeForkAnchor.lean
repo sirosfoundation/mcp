@@ -26,15 +26,12 @@ def collideAt (shaFn : ByteArray → BindingDigest) (x y : ByteArray) : Prop :=
   x ≠ y ∧ shaFn x = shaFn y
 
 omit [AddCommGroup Tom] [Module TomScalar Tom] in
-theorem sameBitAddress_anchor_or_collision (shaFn : ByteArray → BindingDigest)
-    (leftShake rightShake : ByteArray → Prefix128) (parsed : ParsedBindingTail pg v) (a b : Out)
-    (same : ShakeProjection.address (fixedObservation (profile := profile) pg v shaFn leftShake parsed a).binding =
-      ShakeProjection.address (fixedObservation (profile := profile) pg v shaFn rightShake parsed b).binding) :
+theorem sameRoot_anchor_or_collision (shaFn : ByteArray → BindingDigest)
+    (parsed : ParsedBindingTail pg v) (a b : Out)
+    (roots : shaFn (outerInput pg v shaFn parsed a) = shaFn (outerInput pg v shaFn parsed b)) :
     (v.device.statement a = v.device.statement b ∧ v.device.first a = v.device.first b) ∨
       collideAt shaFn (innerMessage pg v a) (innerMessage pg v b) ∨
       collideAt shaFn (outerInput pg v shaFn parsed a) (outerInput pg v shaFn parsed b) := by
-  have roots : shaFn (outerInput pg v shaFn parsed a) = shaFn (outerInput pg v shaFn parsed b) :=
-    ShakeProjection.address_injective same
   by_cases outerEq : outerInput pg v shaFn parsed a = outerInput pg v shaFn parsed b
   · have decoded := congrArg (readBinding limbs cfg.reps) outerEq
     have readOne (o : Out) : readBinding limbs cfg.reps (outerInput pg v shaFn parsed o) =
@@ -50,5 +47,15 @@ theorem sameBitAddress_anchor_or_collision (shaFn : ByteArray → BindingDigest)
       exact congrArg (fun t => (innerMessage pg v b, BindingTail.toBytes limbs cfg.reps t)) tailEq
     · exact Or.inr (Or.inl ⟨msgEq, innerEq⟩)
   · exact Or.inr (Or.inr ⟨outerEq, roots⟩)
+
+omit [AddCommGroup Tom] [Module TomScalar Tom] in
+theorem sameBitAddress_anchor_or_collision (shaFn : ByteArray → BindingDigest)
+    (leftShake rightShake : ByteArray → Prefix128) (parsed : ParsedBindingTail pg v) (a b : Out)
+    (same : ShakeProjection.address (fixedObservation (profile := profile) pg v shaFn leftShake parsed a).binding =
+      ShakeProjection.address (fixedObservation (profile := profile) pg v shaFn rightShake parsed b).binding) :
+    (v.device.statement a = v.device.statement b ∧ v.device.first a = v.device.first b) ∨
+      collideAt shaFn (innerMessage pg v a) (innerMessage pg v b) ∨
+      collideAt shaFn (outerInput pg v shaFn parsed a) (outerInput pg v shaFn parsed b) := by
+  exact sameRoot_anchor_or_collision pg v shaFn parsed a b (ShakeProjection.address_injective same)
 
 end DeviceBinding.SharedShaReplay.ShakeFork

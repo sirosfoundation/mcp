@@ -237,3 +237,4 @@ import DeviceBinding.ProvisionedRandomRead
 import DeviceBinding.DomainSetupBudgetEnrollment
 import DeviceBinding.ProvisionedEnrollmentAuthenticationRead
 import DeviceBinding.ProvisionedEnrollmentAuthentication
+import DeviceBinding.ProvisionedEnrollmentAuthenticationNumeric

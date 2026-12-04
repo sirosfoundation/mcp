@@ -125,3 +125,4 @@ import DeviceBinding.ShakeForkSigningTable
 import DeviceBinding.ShakeForkPublicBudget
 import DeviceBinding.ShakeForkCounting
 import DeviceBinding.ShakeForkRegisteredCounting
+import DeviceBinding.ShakeForkConditionedClient

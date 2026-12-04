@@ -199,3 +199,4 @@ import DeviceBinding.SelectedDeviceCollisionTrials
 import DeviceBinding.SelectedDevicePublicCollision
 import DeviceBinding.DeviceSearchPublicCollision
 import DeviceBinding.EnrolledIssuancePublicCollision
+import DeviceBinding.EnrolledIssuanceRecovery

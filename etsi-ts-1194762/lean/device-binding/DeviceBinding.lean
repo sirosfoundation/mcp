@@ -228,3 +228,4 @@ import DeviceBinding.DomainSetupBudget
 import DeviceBinding.RandomEnrollmentRead
 import DeviceBinding.ProvisionedEnrollmentGames
 import DeviceBinding.RandomEnrollmentStrong
+import DeviceBinding.DomainSetupBudgetQuadratic

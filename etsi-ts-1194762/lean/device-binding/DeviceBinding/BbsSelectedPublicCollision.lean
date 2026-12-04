@@ -10,7 +10,7 @@ open CanonicalFourSlot Socket ENNReal
 set_option maxRecDepth 10000
 set_option maxHeartbeats 1500000
 
-private theorem finite_private_support {A : Type} (draw : ProbComp A) : (support draw).Finite := by
+theorem finite_private_support {A : Type} (draw : ProbComp A) : (support draw).Finite := by
   induction draw using OracleComp.inductionOn with
   | pure a => simp
   | query_bind n next ih =>

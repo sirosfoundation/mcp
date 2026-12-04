@@ -1,8 +1,9 @@
 # Configured raw authentication bridge
 
 The overlay pins the configured circuit adapter at `41c4e53` and the auth
-package at `ff3a4ab3`, which includes the post-wallet read-only verifier,
-the source-event probability transfer at `74598223`,
+package at `99f7cca8`, which includes the registered read-only observer,
+the post-wallet verifier at `ff3a4ab3`, the source-event probability
+transfer at `74598223`,
 the selected bound at `b6abeb1f`, the ordinary lazy full bound at
 `b934d431`, the public-table bound at `5683659`, and the registered
 recovery games at `7376ec5`. It connects the checked Lean modules from the
@@ -21,7 +22,8 @@ dependency path to `lean-path`. Set `LEAN_PATH` from that file when invoking
 Lean on source that imports `ConfiguredRawAuthentication`,
 `SelectedPhysicalAcceptance`, `LazyConfiguredAuthentication`,
 `PaddedSelectedVerifier`, `MatchedSelectedAuthentication`, or
-`SourceSelectedAuthentication`, or `ReadOnlySourceAuthentication`. For isolated builds, `AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the
+`SourceSelectedAuthentication`, `ReadOnlySourceAuthentication`, or
+`ConcreteSelectedReadVerifier`. For isolated builds, `AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the
 version-matched compiled package paths. The checker verifies
 the auth checkout pin and the circuit adapter ancestry before importing
 the artifacts. The caller can run the check under its usual build cap.
@@ -155,3 +157,22 @@ the sampled SHA table; the fixed registered reader uses the provisioned
 domain. The accepted full source event is bounded using just the
 selected score, with the original named games and the selected reduction
 cost of six additional SHA operations.
+
+## Concrete selected verifier
+
+`concreteSelectedReadVerifier` reads the registered raw envelope and
+presentation and rejects parse failures. It observes the actual selected
+BBS challenge and EPH replies through the registered SHA and SHAKE observer,
+checks the configured issuer, nonce, registration and both proof slots, and
+returns the retained device signing message. `concreteSelectedReadVerifier_spec`
+gives the exact returned message on every fixed public world.
+`concreteSelectedReadVerifier_sound` connects it to the selected score
+after the game checks freshness on the original physical signing log.
+`concrete_selected_read_lazy_bound` specializes the six-game inequality to
+the resulting actual Lean verifier execution. The reduction budget still
+accounts for six extra SHA operations.
+
+ACL2's full-to-selected projection supplies the source direction for
+accepted ACL2 records. Connecting those records, verifier primitives and
+targets to the concrete Lean world is an external instantiation. The
+concrete Lean theorem determines the target and checks for that comparison.

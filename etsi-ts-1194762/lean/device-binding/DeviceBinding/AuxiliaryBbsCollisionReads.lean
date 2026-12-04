@@ -49,6 +49,25 @@ theorem comparedShaCells_collision_le (address : ByteArray → ByteArray) (injec
   exact ⟨_,_,_,_,fun eq => bad.1 (injective eq),hl,hr,
     congrArg InnerDigestSigning.p256Representative bad.2⟩
 
+/-- The selected comparison includes queries to the registered address.
+Charge the registered cell as already present before selection and confirmation. -/
+theorem comparedShaCells_collision_le_from_one (address : ByteArray → ByteArray) (injective : Function.Injective address)
+    (select : OracleComp Raw (ByteArray × ByteArray)) (q : Nat)
+    (budget : IsQueryBoundP select rawShaQuery q) (seed : ByteArray) (digest : BindingDigest) :
+    Pr{let z ← runPublic (compareShaCells address select) (Function.update (fun _ => none) seed (some digest))}[
+      z.1.1.1 ≠ z.1.1.2 ∧ z.1.2.1 = z.1.2.2] ≤
+      (((q+2) * (q+3) / 2 : Nat) : ℝ≥0∞) * (2 * (2^256 : ℝ≥0∞)⁻¹) := by
+  have one (k : ByteArray) : IsQueryBoundP (raw k) rawShaQuery 1 :=
+    (isQueryBoundP_query_iff _ _ 1).2 (fun _ => Nat.one_pos)
+  have total : IsQueryBoundP (compareShaCells address select) rawShaQuery (q+2) :=
+    isQueryBoundP_bind budget (fun _ _ => isQueryBoundP_bind (one _) (fun _ _ =>
+      isQueryBoundP_bind (m := 0) (one _) (fun _ _ => isQueryBoundP_pure _ _ _)))
+  refine (prEvent_mono_of_support _ _ _ (fun z hz bad => ?_)).trans
+    (ordinarySha_representative_birthday_from_one _ _ seed digest (distinctShaBudget_of_rawCount _ _ total {seed}))
+  obtain ⟨hl,hr⟩ := compareShaCells_resident address select _ z hz
+  exact ⟨_,_,_,_,fun eq => bad.1 (injective eq),hl,hr,
+    congrArg InnerDigestSigning.p256Representative bad.2⟩
+
 /-- After selecting two BBS payloads adaptively, read their actual XMD seed
 inputs on the original raw SHA oracle. Repeated inputs reuse the cache. -/
 def compareBbsSeeds (select : OracleComp Raw (ByteArray × ByteArray)) :

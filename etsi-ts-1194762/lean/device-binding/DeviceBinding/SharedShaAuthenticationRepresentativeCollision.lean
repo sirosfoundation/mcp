@@ -241,4 +241,32 @@ theorem ordinarySha_representative_birthday {A : Type} (P : OracleComp Raw A) (q
   rw [← Finset.sum_mul, ← Nat.cast_sum, Finset.sum_range_id] at h
   exact h
 
+/-- A single pre-registered SHA cell is collision-free. Each fresh public
+query can collide with that cell as well as with the other fresh replies. -/
+theorem ordinarySha_representative_birthday_from_one {A : Type} (P : OracleComp Raw A)
+    (q : Nat) (address : ByteArray) (digest : BindingDigest)
+    (hq : DistinctShaBudget P q {address}) :
+    Pr{let z ← runPublic P (Function.update (fun _ => none) address (some digest))}[
+      RepresentativeCacheCollision z.2] ≤
+      ((q * (q + 1) / 2 : Nat) : ℝ≥0∞) * (2 * (2 ^ 256 : ℝ≥0∞)⁻¹) := by
+  let initial : Cache := Function.update (fun _ => none) address (some digest)
+  have known (k : ByteArray) : initial k ≠ none ↔ k ∈ ({address} : Finset ByteArray) := by
+    by_cases h : k = address
+    · subst k
+      simp [initial]
+    · simp [initial, h]
+  have clean : ¬ RepresentativeCacheCollision initial := by
+    rintro ⟨left, right, u, v, distinct, hl, hr, _⟩
+    have leftEq : left = address := Finset.mem_singleton.mp ((known _).mp (by simp [hl]))
+    have rightEq : right = address := Finset.mem_singleton.mp ((known _).mp (by simp [hr]))
+    exact distinct (leftEq.trans rightEq.symm)
+  have h := representative_collision_from P q initial {address} hq known clean
+  simp only [Finset.card_singleton, representativeBirthdayLoss] at h
+  rw [← Finset.sum_mul, ← Nat.cast_sum] at h
+  have triangular : (∑ j ∈ Finset.range q, (1 + j)) = q * (q + 1) / 2 := by
+    have split := (Finset.sum_range_succ' (fun j : Nat => j) q).symm
+    simpa [Nat.add_comm, Finset.sum_range_id, Nat.mul_comm] using split
+  rw [triangular] at h
+  exact h
+
 end DeviceBinding.SharedShaReplay

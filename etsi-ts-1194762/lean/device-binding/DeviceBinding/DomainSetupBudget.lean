@@ -70,6 +70,44 @@ theorem sampledShaCells_after_setup {S : Type} {limbs reps : Nat} (fits : limbs*
   exact law.trans_le (comparedShaCells_collision_le id Function.injective_id _ _
     (publicBbsReader_budget program _ count))
 
+/-- Conditional collision law for an adaptive setup and selected confirmation
+on the same SHA oracle, with one pre-registered cell already present. The
+setup and comparison may ask for that cell as ordinary raw SHA queries. -/
+theorem sampledShaCells_after_setup_one {S : Type} {limbs reps : Nat} (fits : limbs*reps ≤ 65536)
+    (setup : OracleComp RawSHA S) (select : S → OracleComp RawSHA (ByteArray × ByteArray))
+    (p q : Nat) (setupBudget : IsQueryBoundP setup (fun _ => True) p)
+    (budget : ∀ s ∈ support setup, IsQueryBoundP (select s) (fun _ => True) q)
+    (keys : Finset ByteArray) (covers : AllQueriesSatisfy (checkedAddresses (setup >>= select)) (· ∈ keys))
+    (seed : ByteArray) (digest : BindingDigest) :
+    Pr{let z ← $ᵗ (BbsWorldDraw limbs reps keys)}[
+      let table := Function.update (bbsPublicFunction z) seed digest
+      let pair := run (select (run setup table)) table
+      collideAt table pair.1 pair.2] ≤
+      (((p+q+2) * (p+q+3) / 2 : Nat) : ℝ≥0∞) * (2 * (2^256 : ℝ≥0∞)⁻¹) := by
+  let program := setup >>= select
+  have count : IsQueryBoundP program (fun _ => True) (p+q) := isQueryBoundP_bind setupBudget budget
+  have publicEq : publicBbsReader (checkedAddresses program) =
+      compareShaCells id (publicBbsReader program) := by
+    simp only [publicBbsReader,checkedAddresses,compareShaCells,simulateQ_bind,simulateQ_spec_query,simulateQ_pure,id]
+  have fixed (table : ByteArray → BindingDigest) : run (checkedAddresses program) table =
+      let pair := run (select (run setup table)) table
+      (pair,table pair.1,table pair.2) := by
+    simp only [program,checkedAddresses,run,simulateQ_bind,simulateQ_spec_query,simulateQ_pure]
+    rfl
+  let initial : Cache := Function.update (fun _ => none) seed (some digest)
+  have overlay (table : ByteArray → BindingDigest) :
+      (fun k => (initial k).getD (table k)) = Function.update table seed digest := by
+    funext k
+    by_cases same : k = seed
+    · subst k
+      simp [initial]
+    · simp [initial, same]
+  have law := (bbsPublicExecution_from fits (checkedAddresses program) keys covers initial).prEvent_eq
+    (fun z => z.1.1 ≠ z.1.2 ∧ z.2.1 = z.2.2)
+  simp only [prEvent_map, overlay, publicEq, fixed] at law
+  exact law.trans_le (comparedShaCells_collision_le_from_one id Function.injective_id _ _
+    (publicBbsReader_budget program _ count) seed digest)
+
 /-- A BBS replay starts only after the actual domain setup has selected its
 client. Both passes use that client, and both seed confirmations use the
 original cache. The three setup reads are charged once for this trial. -/

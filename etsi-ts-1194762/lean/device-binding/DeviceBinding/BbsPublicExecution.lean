@@ -26,30 +26,34 @@ private theorem forward_public {A : Type} (P : OracleComp RawSHA A) :
     simp only [publicBbsReader, simulateQ_bind, simulateQ_spec_query, raw] at *
     exact bind_congr fun d => ih d
 
-/-- Output law for the complete adaptive byte reader, including cache hits. The footprint
-can contain any additional verifier or replay addresses without changing this law. -/
-theorem bbsPublicExecution {A : Type} {limbs reps : Nat} (fits : limbs*reps ≤ 65536)
-    (P : OracleComp RawSHA A) (keys : Finset ByteArray) (covers : AllQueriesSatisfy P (· ∈ keys)) :
-    (fun z : BbsWorldDraw limbs reps keys => run P (bbsPublicFunction z)) <$>
-        ($ᵗ (BbsWorldDraw limbs reps keys)) =ᵈ
-      Prod.fst <$> runPublic (publicBbsReader P) (fun _ => none) := by
-  classical
+/-- The same finite product of replay coordinates and outside bytes gives the
+law of an initially populated public SHA cache when the registered replies
+are retained at their original raw addresses. -/
+theorem bbsPublicExecution_from {A : Type} {limbs reps : Nat} (fits : limbs*reps ≤ 65536)
+    (P : OracleComp RawSHA A) (keys : Finset ByteArray) (covers : AllQueriesSatisfy P (· ∈ keys))
+    (initial : Cache) :
+    (fun z : BbsWorldDraw limbs reps keys => run P (fun k => (initial k).getD (bbsPublicFunction z k)))
+      <$> ($ᵗ (BbsWorldDraw limbs reps keys)) =ᵈ
+      Prod.fst <$> runPublic (publicBbsReader P) initial := by
   let small := restrictQueries keys P covers
-  let observe := fun g : ↥keys → BindingDigest => evalWithAnswerFn (QueryImpl.ofFn g) small
+  let cache : RawSHA.QueryCache := ⟨initial⟩
+  let observe := fun g : ↥keys → BindingDigest =>
+    evalWithAnswerFn (QueryImpl.ofFn (tableExtending (restrictCache keys cache) g)) small
   have matched (z : BbsWorldDraw limbs reps keys) :
-      observe (fun k : ↥keys => bbsPublicFunction z k.val) = run P (bbsPublicFunction z) :=
-    evalWithAnswerFn_restrictQueries keys P covers (bbsPublicFunction z)
+      observe (fun k : ↥keys => bbsPublicFunction z k.val) =
+        run P (fun k => (initial k).getD (bbsPublicFunction z k)) :=
+    evalWithAnswerFn_restrictQueries keys P covers (fun k => (initial k).getD (bbsPublicFunction z k))
   have joined := (bbsPublicTable_uniform fits keys).map observe
   rw [Functor.map_map] at joined
-  have lhs : (fun z : BbsWorldDraw limbs reps keys => run P (bbsPublicFunction z)) =
+  have lhs : (fun z : BbsWorldDraw limbs reps keys => run P (fun k => (initial k).getD (bbsPublicFunction z k))) =
       (fun z => observe (fun k : ↥keys => bbsPublicFunction z k.val)) := funext fun z => (matched z).symm
   rw [lhs]
   refine joined.trans ?_
-  have restricted : (simulateQ randomOracle small).run' ∅ =
-      (simulateQ randomOracle P).run' ∅ := randomOracle_restrictQueries keys P covers ∅
-  have packed := congrArg (Functor.map Prod.fst) (publicDigest_cache (publicBbsReader P) (fun _ => none))
+  have restricted : (simulateQ randomOracle small).run' (restrictCache keys cache) =
+      (simulateQ randomOracle P).run' cache := randomOracle_restrictQueries keys P covers cache
+  have packed := congrArg (Functor.map Prod.fst) (publicDigest_cache (publicBbsReader P) initial)
   simp only [Functor.map_map] at packed
-  have publicEq : (simulateQ randomOracle P).run' ∅ = Prod.fst <$> runPublic (publicBbsReader P) (fun _ => none) := by
+  have publicEq : (simulateQ randomOracle P).run' cache = Prod.fst <$> runPublic (publicBbsReader P) initial := by
     rw [← forward_public, StateT.run'_eq]
     exact packed.symm
   rw [← publicEq, ← restricted]
@@ -57,7 +61,38 @@ theorem bbsPublicExecution {A : Type} {limbs reps : Nat} (fits : limbs*reps ≤ 
   apply EvalDistEq.symm
   apply EvalDistEq.of_evalDist_eq
   simpa only [observe,map_eq_bind_pure_comp,Function.comp_def] using
-    evalDist_simulateQ_randomOracle_run'_empty_eq_uniformTable small
+    evalDist_simulateQ_randomOracle_run'_eq_tableExtending small (restrictCache keys cache)
+
+/-- Output law for the complete adaptive byte reader, including cache hits. The footprint
+can contain any additional verifier or replay addresses without changing this law. -/
+theorem bbsPublicExecution {A : Type} {limbs reps : Nat} (fits : limbs*reps ≤ 65536)
+    (P : OracleComp RawSHA A) (keys : Finset ByteArray) (covers : AllQueriesSatisfy P (· ∈ keys)) :
+    (fun z : BbsWorldDraw limbs reps keys => run P (bbsPublicFunction z)) <$>
+        ($ᵗ (BbsWorldDraw limbs reps keys)) =ᵈ
+      Prod.fst <$> runPublic (publicBbsReader P) (fun _ => none) :=
+  bbsPublicExecution_from fits P keys covers (fun _ => none)
+
+/-- At a byte address outside all three device replay families and the BBS
+first-block family, retaining the registered reply commutes with the four
+replay table substitutions. Wallet raw queries still use that byte address. -/
+theorem schemaCell_replayOutside {limbs reps : Nat} (fits : limbs*reps ≤ 65536)
+    (outside : ByteArray → BindingDigest) (s : SeedTable) (w : World limbs reps)
+    (address : ByteArray) (digest : BindingDigest)
+    (bbs : readFirst bbsTag address = none) (device : readRole limbs reps address = none) :
+    sha (bbsOutside (Function.update outside address digest) s) w =
+      Function.update (sha (bbsOutside outside s) w) address digest := by
+  funext k
+  rw [sha_bbsOutside fits, sha_bbsOutside fits]
+  by_cases same : k = address
+  · subst k
+    simp only [Function.update_self, joinFirst, bbs]
+    rw [dispatch fits]
+    simp [device]
+  · simp only [Function.update_of_ne same, joinFirst]
+    cases found : readFirst bbsTag k with
+    | some d => rfl
+    | none =>
+      rw [dispatch fits, dispatch fits, Function.update_of_ne same]
 
 /-- Read both candidate seed digests in the original table after the virtual replay. -/
 def checkTrial {A : Type} (P : OracleComp RawSHA A) (payload : A → ByteArray) (word : BindingDigest) :

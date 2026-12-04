@@ -223,3 +223,5 @@ import DeviceBinding.EnrolledReadVerifier
 import DeviceBinding.RegisteredVerifierReads
 import DeviceBinding.IssuerDomainReplay
 import DeviceBinding.RandomEnrollmentAverage
+import DeviceBinding.ProvisionedIssuerExecution
+import DeviceBinding.DomainSetupBudget

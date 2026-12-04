@@ -261,3 +261,10 @@ actual selected row to supply the selected reader's disclosure map.
 The successful selected BBS statement uses exactly that row, in its
 original signed positions. The ordinary device and BBS parser receives
 the original envelope, presentation, request nonce and issuer setup.
+
+`DecoratedDisclosurePort` projects these per-output reads into the
+existing native selected BBS and EPH ports. The same configured issuer,
+domain, generator set and extraction meanings apply. The verified port
+lemmas identify the selected commitments and signed limb positions and
+the framed message from this actual read. Failed reads reject and use
+the original seed only for total fallback projections.

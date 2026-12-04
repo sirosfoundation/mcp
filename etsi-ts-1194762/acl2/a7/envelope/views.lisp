@@ -884,16 +884,14 @@
  (defthm ev-entry-idx-in-c-idx
    (let* ((schema (a7-ip-schema (nth k issuers)))
           (found (a7-find-attribute schema name)))
-     (implies (and (equal (a7-validate-request request issuers) :valid)
-                   (a7-valid-schemas issuers)
+     (implies (and (a7-plugins-ok (a7-req-plugins request) nil issuers)
+                   (a7-valid-schema schema)
                    (ev-entry-names-p (a7-req-plugins request) k name)
                    (member-equal j (a7-found-idx found)))
               (member-equal j (nth 0 (a7-message-indexes request k schema)))))
    :hints (("Goal"
-            :use (ev-validate-facts
-                  (:instance ev-plugins-ok-names (pes (a7-req-plugins request)) (prev nil))
+            :use ((:instance ev-plugins-ok-names (pes (a7-req-plugins request)) (prev nil))
                   (:instance ev-find-facts (schema (a7-ip-schema (nth k issuers))))
-                  (:instance ev-valid-schemas-nth-any)
                   (:instance ev-message-indexes-offset-form
                              (schema (a7-ip-schema (nth k issuers))))
                   (:instance ev-member-committed-attributes
@@ -922,14 +920,15 @@
             (and (member-equal (ev-bad-elt x y) x)
                  (not (member-equal (ev-bad-elt x y) y))))))
 
-(defthm ev-entry-idx-subset
+(defthm ev-entry-idx-subset-of-plugins-ok
   (let* ((schema (a7-ip-schema (nth k issuers)))
          (found (a7-find-attribute schema name)))
-    (implies (and (equal (a7-validate-request request issuers) :valid)
-                  (a7-valid-schemas issuers)
+    (implies (and (a7-plugins-ok (a7-req-plugins request) nil issuers)
+                  (a7-valid-schema schema)
                   (ev-entry-names-p (a7-req-plugins request) k name))
              (subsetp-equal (a7-found-idx found)
                             (nth 0 (a7-message-indexes request k schema)))))
+  :rule-classes nil
   :hints (("Goal" :use ((:instance ev-bad-elt-witness
                                    (x (a7-found-idx (a7-find-attribute
                                                      (a7-ip-schema (nth k issuers)) name)))
@@ -944,6 +943,19 @@
            :in-theory (disable ev-bad-elt-witness ev-entry-idx-in-c-idx a7-find-attribute
                                a7-message-indexes ev-message-indexes-offset-form
                                a7-validate-request))))
+
+(defthm ev-entry-idx-subset
+  (let* ((schema (a7-ip-schema (nth k issuers)))
+         (found (a7-find-attribute schema name)))
+    (implies (and (equal (a7-validate-request request issuers) :valid)
+                  (a7-valid-schemas issuers)
+                  (ev-entry-names-p (a7-req-plugins request) k name))
+             (subsetp-equal (a7-found-idx found)
+                            (nth 0 (a7-message-indexes request k schema)))))
+  :hints (("Goal" :use (ev-validate-facts ev-valid-schemas-nth-any
+                         (:instance ev-plugins-ok-names (pes (a7-req-plugins request)) (prev nil))
+                         ev-entry-idx-subset-of-plugins-ok)
+           :in-theory (theory 'minimal-theory))))
 
 (defthm ev-entry-names-of-member
   (implies (member-equal pe pes)

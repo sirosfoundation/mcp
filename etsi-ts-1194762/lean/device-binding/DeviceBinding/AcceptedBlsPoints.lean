@@ -254,6 +254,28 @@ private theorem flagNumber_lt (greatest : Bool) {octet : UInt8} (h : octet.toNat
     128 + (if greatest then 32 else 0) + octet.toNat < 192 := by
   cases greatest <;> simp <;> omega
 
+private theorem readBlsCompressed_putBlsFlags (greatest : Bool) (first : UInt8) (tail : Octets)
+    (hFirst : first.toNat < 32) :
+    readBlsCompressed (tail.length + 1) (putBlsFlags greatest (first :: tail)) =
+      some (.finite greatest (first :: tail)) := by
+  let flagged := 128 + (if greatest then 32 else 0) + first.toNat
+  have hNat : (UInt8.ofNat flagged).toNat = flagged :=
+    UInt8.toNat_ofNat_of_lt' ((flagNumber_lt greatest hFirst).trans (by decide : 192 < UInt8.size))
+  have hFlags : flagged / 32 = if greatest then 5 else 4 := by
+    cases greatest <;> simp [flagged] <;> omega
+  have hCoordinate : UInt8.ofNat (flagged % 32) = first := by
+    apply UInt8.toNat_inj.mp
+    have hFit : flagged % 32 < UInt8.size := (Nat.mod_lt _ (by decide : 0 < 32)).trans (by decide)
+    rw [UInt8.toNat_ofNat_of_lt' hFit]
+    cases greatest <;> simp [flagged] <;> omega
+  have hSize : (putBlsFlags greatest (first :: tail)).size = tail.length + 1 := by
+    simp [putBlsFlags, bytes, ByteArray.size]
+  have hOctets : octets (putBlsFlags greatest (first :: tail)) = UInt8.ofNat flagged :: tail := by
+    simp [putBlsFlags, bytes, octets, flagged]
+  simp only [readBlsCompressed, hSize, ne_eq, not_true_eq_false, ite_false, hOctets, hNat, hFlags,
+    hCoordinate]
+  cases greatest <;> simp
+
 private theorem putBlsFlags_eq {left right : Bool} {a b : UInt8} {leftTail rightTail : Octets}
     (ha : a.toNat < 32) (hb : b.toNat < 32)
     (h : putBlsFlags left (a :: leftTail) = putBlsFlags right (b :: rightTail)) :
@@ -304,6 +326,70 @@ private theorem blsGreatestExtension_neg {x : BlsExtension} (h : x ≠ 0) :
       exact QuadraticAlgebra.ext hr hx
     simpa only [blsGreatestExtension, him, hre, hx, neg_zero, ite_true] using blsGreatestBase_neg hn
   · simpa only [blsGreatestExtension, him, neg_eq_zero, ite_eq_right hx] using blsGreatestBase_neg hx
+
+private theorem blsBaseRoot_sq (y : BlsBase) :
+    ∃ root, blsBaseRoot (y ^ 2) = some root ∧ root ^ 2 = y ^ 2 := by
+  let exponent := (blsBasePrime + 1) / 4
+  have hExponent : 2 * exponent * 2 = (blsBasePrime - 1) + 2 := by decide
+  have hPow (base : BlsBase) : (Nat.powMod base.val exponent blsBasePrime : BlsBase) = base ^ exponent := by
+    rw [Nat.powMod_def, ZMod.natCast_mod, Nat.cast_pow, ZMod.natCast_zmod_val]
+  have hSquare : ((y ^ 2) ^ exponent) ^ 2 = y ^ 2 := by
+    simp only [← pow_mul, hExponent, pow_add]
+    by_cases h : y = 0
+    · simp [h]
+    · rw [ZMod.pow_card_sub_one_eq_one h, one_mul]
+  refine ⟨(y ^ 2) ^ exponent, ?_, hSquare⟩
+  unfold blsBaseRoot
+  dsimp only
+  have hRoot := hPow (y ^ 2)
+  change (Nat.powMod (y ^ 2).val ((blsBasePrime + 1) / 4) blsBasePrime : BlsBase) =
+    (y ^ 2) ^ exponent at hRoot
+  rw [hRoot, ite_eq_left hSquare]
+
+private theorem readBlsG1CurvePoint_encode (point : blsG1Curve.Point) :
+    readBlsG1CurvePoint (encodeBlsG1Point point) = some point := by
+  cases point with
+  | zero => rfl
+  | some x y hPoint =>
+    obtain ⟨first, tail, hFrame, hFirst⟩ := blsCoordinate_frame x
+    have hWidth : tail.length + 1 = 48 := by
+      simpa only [hFrame, List.length_cons] using frameUint_length 48 x.val
+    have hRead : readBlsCompressed 48 (putBlsFlags (blsGreatestBase y) (frameUint 48 x.val)) =
+        some (.finite (blsGreatestBase y) (frameUint 48 x.val)) := by
+      rw [hFrame, ← hWidth]
+      exact readBlsCompressed_putBlsFlags (blsGreatestBase y) first tail hFirst
+    have hEquation : y ^ 2 = x ^ 3 + 4 := by
+      simpa [blsG1Curve, shortCurve] using (blsG1Curve.equation_iff x y).mp hPoint.1
+    obtain ⟨root, hRoot, hSquare⟩ := blsBaseRoot_sq y
+    have hSign : (if blsGreatestBase root = blsGreatestBase y then root else -root) = y := by
+      rcases sq_eq_sq_iff_eq_or_eq_neg.mp hSquare with hr | hr
+      · simp [hr]
+      · by_cases hy : y = 0
+        · simp [hr, hy]
+        · simp [hr, blsGreatestBase_neg hy]
+    have hCast : (x.val : BlsBase) = x := ZMod.natCast_zmod_val x
+    simp [readBlsG1CurvePoint, encodeBlsG1Point, hRead, unsigned_frameUint _ _ (blsCoordinate_fits x),
+      x.val_lt.not_ge, hCast, ← hEquation, hRoot, hSign, hSquare, shortPointOfEquation]
+    rfl
+
+private theorem finishBlsPoint_encode {Point : Type} [AddCommGroup Point] [DecidableEq Point]
+    (encode : Point → ByteArray) (allowIdentity : Bool) (point : blsTorsion Point)
+    (hIdentity : allowIdentity = false → point.val ≠ 0) :
+    finishBlsPoint encode allowIdentity (encode point.val) point.val = some point := by
+  have hPolicy : ¬ (allowIdentity = false ∧ point.val = 0) := fun h => hIdentity h.1 h.2
+  have hGuard : ¬ ((allowIdentity = false ∧ point.val = 0) ∨
+      encode point.val ≠ encode point.val) := by simpa using hPolicy
+  have hOrder : blsOrder • point.val = 0 := point.property
+  simp only [finishBlsPoint, dite_eq_left hOrder, ite_eq_right hGuard]
+
+/-- Every canonically encoded E1 subgroup point is read back as the same
+    element when the caller's identity policy admits it. -/
+theorem readBlsG1_encode {allowIdentity : Bool} (point : BlsG1)
+    (hIdentity : allowIdentity = false → point.val ≠ 0) :
+    readBlsG1 allowIdentity (encodeBlsG1Point point.val) = some point := by
+  unfold readBlsG1
+  exact Option.bind_eq_some_iff.mpr ⟨point.val, readBlsG1CurvePoint_encode point.val,
+    finishBlsPoint_encode encodeBlsG1Point allowIdentity point hIdentity⟩
 
 private theorem blsG2Payload_eq {x y : BlsExtension}
     (h : frameUint 48 x.im.val ++ frameUint 48 x.re.val =

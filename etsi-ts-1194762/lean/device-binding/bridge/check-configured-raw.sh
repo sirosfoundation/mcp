@@ -5,7 +5,7 @@ set -euo pipefail
 
 bridge_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 circuit_pkg=$(cd -- "$bridge_dir/.." && pwd)
-auth_commit=99f7cca8c6c0fa14f14e3e0f29f0d3f88e944864
+auth_commit=2e1f1069eaf31a0b9c15b4f922ab5d51b2c20ff2
 recovery_commit=7376ec527204fbba847f06d3af89fc4eb1f9362f
 circuit_commit=41c4e53b4ea1eca4538f15029259dd4fffe251cc
 
@@ -54,7 +54,7 @@ for path in (*sys.argv[2].split(os.pathsep), *sys.argv[3].split(os.pathsep)):
             if not target.is_file():
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.symlink_to(artifact.resolve())
-for module in ("ConfiguredBbsIssuer", "RawOutputReaderDomain", "LazyEnrolledAuthentication", "EnrolledPublicAuthentication", "RegisteredRecoveryGames", "SelectedEnrolledAuthentication", "EnrolledSourceEvent", "EnrolledReadVerifier", "RegisteredVerifierReads"):
+for module in ("ConfiguredBbsIssuer", "RawOutputReaderDomain", "LazyEnrolledAuthentication", "EnrolledPublicAuthentication", "RegisteredRecoveryGames", "SelectedEnrolledAuthentication", "EnrolledSourceEvent", "EnrolledReadVerifier", "RegisteredVerifierReads", "DomainSetupBudget", "RandomEnrollmentRead"):
     if not (out / f"{module}.olean").is_file():
         raise SystemExit(f"Build both input packages before checking the bridge. Missing {module}.olean.")
 PYTHON
@@ -77,6 +77,8 @@ lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true 
   -o "$module_union/ReadOnlySourceAuthentication.olean" ReadOnlySourceAuthentication.lean
 lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
   -o "$module_union/ConcreteSelectedReadVerifier.olean" ConcreteSelectedReadVerifier.lean
+lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
+  -o "$module_union/RandomConfiguredReadAuthentication.olean" RandomConfiguredReadAuthentication.lean
 printf '%s\n' "$LEAN_PATH" > "$out/lean-path"
 trap - EXIT
 printf 'Checked overlay: %s\n' "$module_union/ConfiguredRawAuthentication.olean"

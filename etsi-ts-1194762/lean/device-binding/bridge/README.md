@@ -1,7 +1,8 @@
 # Configured raw authentication bridge
 
 The overlay pins the configured circuit adapter at `41c4e53` and the auth
-package at `99f7cca8`, which includes the registered read-only observer,
+package at `2e1f1069`, which includes sampled-key enrollment and
+issuer-domain replay, the registered read-only observer at `99f7cca8`,
 the post-wallet verifier at `ff3a4ab3`, the source-event probability
 transfer at `74598223`,
 the selected bound at `b6abeb1f`, the ordinary lazy full bound at
@@ -23,7 +24,8 @@ Lean on source that imports `ConfiguredRawAuthentication`,
 `SelectedPhysicalAcceptance`, `LazyConfiguredAuthentication`,
 `PaddedSelectedVerifier`, `MatchedSelectedAuthentication`, or
 `SourceSelectedAuthentication`, `ReadOnlySourceAuthentication`, or
-`ConcreteSelectedReadVerifier`. For isolated builds, `AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the
+`ConcreteSelectedReadVerifier`, or
+`RandomConfiguredReadAuthentication`. For isolated builds, `AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the
 version-matched compiled package paths. The checker verifies
 the auth checkout pin and the circuit adapter ancestry before importing
 the artifacts. The caller can run the check under its usual build cap.
@@ -176,3 +178,32 @@ ACL2's full-to-selected projection supplies the source direction for
 accepted ACL2 records. Connecting those records, verifier primitives and
 targets to the concrete Lean world is an external instantiation. The
 concrete Lean theorem determines the target and checks for that comparison.
+
+## Sampled enrollment and source certificates
+
+`random_concrete_selected_read_authentication` runs the concrete selected
+verifier after an actual uniform nonzero P-256 enrollment draw. Its six
+games are averaged over that same draw. The theorem applies to each of
+the registered profiles with the profile's actual configured parameters.
+`random_matched_source_read_authentication` transfers this bound to a
+same-world read-only source when its accepted trace supplies the matched
+selected component record and exact retained target.
+
+`configuredDomain_of_public_setup_replay` connects the provisioned
+registered issuer address and the actual three raw SHA reads to the
+domain used by a successful reader through all registered forks. The
+original setup must provision its domain from the public table and exact
+issuer payload in this theorem.
+
+The ACL2 books `socket-read-only` and `socket-device-read-only` certify
+the original full-accepted verifier's selected record and signing target.
+Their replay theorems use a finite SHA/SHAKE interpretation: agreement at
+the original selected addresses gives the carried BBS challenge, inner
+representative, binding root, and complete device challenge tuple. This
+is the concrete address-specific premise for comparing certificate
+fields across provers. The existing ACL2 verifier calls concrete hashes,
+and extension plugin semantics occupy abstract registry ports. Applying
+the sampled-table Lean source bound requires a separate interpretation
+of the source verifier in that oracle model and of the source groups and
+pairing. The certified record and replay are available to discharge its
+source-direction facts.

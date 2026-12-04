@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 import DeviceBinding.AcceptedConcreteDeviceCheck
-import DeviceBinding.AnnexRequestRegistration
+import DeviceBinding.ConfiguredBbsIssuer
 
 open DeviceBinding DeviceBinding.AcceptedTranscript Socket
 
@@ -83,6 +83,18 @@ private def checkBbsPayloads {request : RegisteredRequest 8 8 11} {nonce input :
   let some registered := readRegisteredBbsEphOutput { assembly with nonce := ByteArray.empty }
       annexRequest envelope input |
     throw (IO.userError "the actual Annex request failed registered BBS/EPH readback")
+  let setup := registered.1.native.issuerSetup bp2
+  let configuredKey := registered.2.configuredPublicKey bp2
+  require (configuredKey.point == issuer && configuredKey.wire == scope.issuerKey &&
+    configuredKey.domain == domain && setup.domainAt configuredKey.point == some domain)
+    "configured issuer model changed the original wire key or its independently calculated domain"
+  let changedSchema := { setup with schema := setup.schema ++ [0] }
+  let changedGenerators := { setup with generators := { setup.generators with Q1 := g 2 } }
+  require ((setup.domainAt (-configuredKey.point)).isNone &&
+    (changedSchema.domainAt configuredKey.point).isNone &&
+    (changedGenerators.domainAt configuredKey.point).isNone)
+    "the fixture domain hook accepted an altered issuer point, schema, or generator"
+  IO.println "fixture issuer setup: real wire read supplies the canonical issuer and exact domain. Altered key, schema, and generator miss."
   require (registered.1.native.nonce == nonce && registered.2.envelope == assembled.envelope &&
     registered.2.presentation == input && registered.2.retained.retained.2.statement.val ==
       original.retained.2.statement.val && registered.2.bbs.proof.c == assembled.bbs.proof.c)

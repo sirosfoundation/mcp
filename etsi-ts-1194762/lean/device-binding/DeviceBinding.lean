@@ -101,6 +101,7 @@ import DeviceBinding.NonceFamilyOriginalScore
 import DeviceBinding.RawOutputRejection
 import DeviceBinding.RawOutputBoundPremises
 import DeviceBinding.RawOutputReaderDomain
+import DeviceBinding.ConfiguredBbsIssuer
 import DeviceBinding.LiveIssuerAuthentication
 import DeviceBinding.LiveIssuerKeyAverage
 import DeviceBinding.LiveSeparateAuthentication

@@ -225,3 +225,4 @@ import DeviceBinding.IssuerDomainReplay
 import DeviceBinding.RandomEnrollmentAverage
 import DeviceBinding.ProvisionedIssuerExecution
 import DeviceBinding.DomainSetupBudget
+import DeviceBinding.RandomEnrollmentRead

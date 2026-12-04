@@ -153,3 +153,4 @@ import DeviceBinding.AuxiliaryBoundedSearch
 import DeviceBinding.AuxiliaryJointSearch
 import DeviceBinding.AuxiliaryScoredPair
 import DeviceBinding.AuxiliaryRegisteredReplay
+import DeviceBinding.AuxiliaryRegisteredLoss

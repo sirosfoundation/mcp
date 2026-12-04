@@ -394,3 +394,24 @@ fixed across runs. For each accepted source trace the constructor
 uses the actual byte origins, comparison outcomes, public words and
 returned target. This identifies the executable selected event for
 the original full accepted run.
+
+## Original accepted source execution
+
+`provisioned_original_source_authentication` is the composed raw
+authentication bound for the fixed source interpretation. The caller
+supplies `OriginalAcceptedSource` projections of each original
+accepted verifier read at the reachable public disclosures. These
+projections contain the original parse and source comparison results.
+
+The proof reconstructs the native selected wire and credential width,
+identifies the issuer by its exact registered bytes, and derives the
+BBS domain and generators from the fixed registered suite. The device
+limb commitments follow from the original CD5 words at the original
+signed positions. The prepared EPH and BBS checks yield the selected
+reader's result for the full source read's exact returned message.
+
+The remaining cross-language correspondence identifies the actual
+ACL2 reader and fixed source operations with these original source
+projections. The registered request and schema digests are fixed and
+the source schema check retains its ordinary rejection behavior in
+the empty-cache public game.

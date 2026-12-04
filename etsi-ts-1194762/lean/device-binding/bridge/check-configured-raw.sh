@@ -66,7 +66,7 @@ lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true 
 for module in SocketBbsChallenge BbsWireCanonical BbsWireShape BbsWireOperands BbsWireCheck \
   FullEnvelopeSelected FullEnvelopeSourceRows BbsSourceWords PublicXmdWireEncoding BbsSourceChecks \
   EphPreparedTransport P256SourceScaleTransport P256SourceAffineTransport SourceEphAttachment \
-  SourceEphEquationCalls FixedEphSource; do
+  SourceEphEquationCalls FixedEphSource FixedBbsSource OriginalLimbCommitments; do
   for artifact in "$module_union/DeviceBinding/$module".*; do
     if [[ -L "$artifact" ]]; then
       unlink "$artifact"
@@ -123,6 +123,10 @@ for module in RawSourcePublication RawPreparedAuthentication; do
     -o "$module_union/$module.olean" "$module.lean"
 done
 for module in AcceptedFullSourceRows AcceptedSourceObserver AcceptedSourceInput AcceptedBbsProjection AcceptedFullOperands; do
+  lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
+    -o "$module_union/$module.olean" "$module.lean"
+done
+for module in OriginalSourceSelection OriginalSourceProjection OriginalAcceptedSource OriginalRawSourceAuthentication; do
   lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
     -o "$module_union/$module.olean" "$module.lean"
 done

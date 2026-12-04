@@ -175,3 +175,5 @@ import DeviceBinding.AuxiliaryEnrolledBound
 import DeviceBinding.AuxiliaryPhysicalCandidate
 import DeviceBinding.AuxiliaryOriginalSigningLog
 import DeviceBinding.AuxiliaryFixedSigningClient
+import DeviceBinding.AuxiliarySignedDigestWin
+import DeviceBinding.AuxiliarySampledSigningBound

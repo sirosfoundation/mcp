@@ -205,3 +205,4 @@ import DeviceBinding.NativeRecoveryRelations
 import DeviceBinding.ObservedRecoveryRelations
 import DeviceBinding.SelectedRecoveryRelations
 import DeviceBinding.KeptRecoveryAlternatives
+import DeviceBinding.RegisteredRecoveryGames

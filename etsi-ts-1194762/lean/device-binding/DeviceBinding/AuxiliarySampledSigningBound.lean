@@ -7,7 +7,7 @@ open OracleComp OracleSpec SharedShaXmd ShakeFork Rewinding Socket CanonicalFour
 
 private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
 
-private theorem averageTwo {S A B : Type} (draw : ProbComp S) (left : S → ProbComp A) (right : S → ProbComp B)
+theorem average_event_bound {S A B : Type} (draw : ProbComp S) (left : S → ProbComp A) (right : S → ProbComp B)
     (win : A → Prop) (win' : B → Prop) (loss : ℝ≥0∞)
     (h : ∀ s, Pr{let z ← left s}[win z] ≤ Pr{let z ← right s}[win' z] + loss) :
     Pr{let z ← draw >>= left}[win z] ≤ Pr{let z ← draw >>= right}[win' z] + loss := by
@@ -62,10 +62,10 @@ theorem sampled_physical_candidate_le_strong (GT HT : Tom) (valid : cfg.Valid) (
     outsideShake (wallet Q) parsed [] T U).prEvent_eq (observedOriginalWin secret)
   rw [prEvent_map] at law
   refine law.le.trans ?_
-  apply averageTwo
+  apply average_event_bound
   intro x
   simp only [publicPairReport,bind_assoc,pure_bind]
-  apply averageTwo
+  apply average_event_bound
   intro w
   simpa only [strongAtDraw,prEvent_norm,decide_eq_true_eq] using
     fixed_observed_candidate_le_strong (profile := profile) pg v GT HT valid k schemaWidth nonce (sha outside w)

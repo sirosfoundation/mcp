@@ -67,4 +67,35 @@ theorem BbsEphRequest.forRequestContext_domainPayload
     bbsDomainPayload next.scope.issuerKey (frameCredentialHeader L next.scope.issuerSchema) next.generators =
       bbsDomainPayload r.scope.issuerKey (frameCredentialHeader L r.scope.issuerSchema) r.generators := rfl
 
+/-- Reading a published proof for the parser's fallback needs one domain
+    scalar. Any supplied domain at the registered payload preserves that
+    preparatory read on the exact same presentation and envelope. -/
+theorem BbsEphOutput.withRegisteredDomain {r : BbsEphRequest limbs n L} (out : BbsEphOutput r)
+    (hash : BbsHashToScalar) (d : BLSScalar)
+    (word : hash bbsDomainDst
+      (bbsDomainPayload r.scope.issuerKey (frameCredentialHeader L r.scope.issuerSchema) r.generators) = some d) :
+    ∃ next : BbsEphOutput { r with hashToScalar := hash },
+      next.envelope = out.envelope ∧ next.presentation = out.presentation ∧ next.bbs.statement.domain = d := by
+  obtain ⟨words, rawWords, oldIssuer, _⟩ := readBbsVerifierInput_original out.bbsRead
+  have read := out.bbsRead
+  have key := out.retained.credentialMatch.issuer
+  have header := out.retained.credentialMatch.header
+  have w : hash bbsDomainDst
+      (bbsDomainPayload out.retained.selected.credential.issuerPk out.retained.selected.credential.header r.generators) = some d := by
+    rwa [key, header]
+  unfold readBbsVerifierInput at read
+  dsimp only at read
+  split at read
+  · cases read
+  next good =>
+    have newRead : ∃ b, readBbsVerifierInput out.retained r.generators r.pedersen hash = some b ∧
+        b.issuer = out.retained.retained.2.issuer ∧ b.statement.domain = d := by
+      unfold readBbsVerifierInput
+      dsimp only
+      simp only [ite_eq_right good, rawWords, w, Option.pure_def]
+      exact ⟨_, rfl, rfl, rfl⟩
+    obtain ⟨b, hb, hi, hd⟩ := newRead
+    exact ⟨⟨out.envelope, out.presentation, out.retained, b, out.wireRead, hb,
+      hi.trans (oldIssuer.symm.trans out.issuer)⟩, rfl, rfl, hd⟩
+
 end DeviceBinding.AcceptedTranscript

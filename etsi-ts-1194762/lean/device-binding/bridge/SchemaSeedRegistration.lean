@@ -73,6 +73,18 @@ theorem router_misses (fits : limbs * base.transfer.reps ≤ 65536) :
       AuxiliaryXmd.readFirst AuxiliaryCommon.bbsTag s.address = none :=
   registeredSchema_router_misses fits base.scope.issuerSchema s.schemaTail
 
+/-- Provisioning the BBS domain reuses the preparatory wire read for this
+    schema reply. The original signed proof may fail its challenge under
+    the new domain; only the parser's fallback is needed here. -/
+theorem parser_at_provisioned_domain (a : Nat) (nonce : AnnexVerifierNonce)
+    (registered : AnnexRequestRegistration
+      (AuxiliaryCommon.ConfiguredRawFamily.requestWithProvisionedDomain s.requestBase a) s.request)
+    (out : BbsEphOutput (s.registration.atNonce nonce).native) :
+    ∃ next : BbsEphOutput (registered.atNonce nonce).native, next.envelope = out.envelope ∧
+      next.presentation = out.presentation ∧ next.bbs.statement.domain = (a : BLSScalar) :=
+  out.withRegisteredDomain (registered.atNonce nonce).native.hashToScalar _
+    (AuxiliaryCommon.ConfiguredRawFamily.requestWithProvisionedDomain_hash s.requestBase a)
+
 end SchemaSeedRegistration
 
 end DeviceBinding.SharedShaReplay

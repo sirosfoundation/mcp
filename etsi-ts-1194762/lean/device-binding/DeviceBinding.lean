@@ -122,3 +122,4 @@ import DeviceBinding.ShakeForkRegisteredPass
 import DeviceBinding.ShakeForkOriginalLaw
 import DeviceBinding.ShakeForkProfile
 import DeviceBinding.ShakeForkSigningTable
+import DeviceBinding.ShakeForkPublicBudget

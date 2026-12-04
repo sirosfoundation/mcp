@@ -24,7 +24,7 @@ private local instance : Module P256Scalar P256Point := p256ScalarModule p256_or
 
 local notation "Observation" => InnerDigestNative.Observation Out limbs cfg.reps
 
-private def freshWord : OracleComp Client Prefix128 :=
+def freshWord : OracleComp Client Prefix128 :=
   (Fin.cast (by decide : (2 ^ 128 - 1) + 1 = 2 ^ 128)) <$>
     (Client.query (.inl (.inl (2 ^ 128 - 1))) : OracleComp Client _)
 

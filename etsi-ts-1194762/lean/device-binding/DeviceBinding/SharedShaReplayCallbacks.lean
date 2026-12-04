@@ -26,16 +26,9 @@ def tapePass {Out : Type} (P : OracleComp Client Out) (memo : ReplayMemo) :
     ((fun (z : Out × Signing.PassLog P256Scalar ByteArray) => (z.1, z.2.2)) <$>
       (simulateQ (Signing.ReplayAuxiliary.relay addressPhysical) P).run (0, [])) memo
 
-/-- Resetting the cursors for a replay and caching signing replies spends
-at most the source program's signing budget. -/
-theorem tapePass_signBudget {Out : Type} (P : OracleComp Client Out) (memo : ReplayMemo) (s : Nat)
-    (bound : IsQueryBoundP P (fun t => Signing.ReplayAuxiliary.baseCost Sum.isRight t = true) s) :
-    IsQueryBoundP (tapePass P memo) (fun t => Signing.ReplayAuxiliary.baseCost Sum.isRight t = true) s := by
-  unfold tapePass
-  apply Signing.ReplayAuxiliary.forwardTapePass_baseBudget
-  rw [isQueryBoundP_map_iff]
-  apply Signing.ReplayAuxiliary.relay_baseBudget _ Sum.isRight Sum.isRight _ _ _ s bound
-  intro t st
+theorem addressPhysical_signStep (t : Physical.Domain) (st : Signing.PassLog P256Scalar ByteArray) :
+    IsQueryBoundP ((addressPhysical t).run st) (fun u => u.isRight = true)
+      (if t.isRight = true then 1 else 0) := by
   cases t with
   | inl n =>
     change IsQueryBoundP ((StateT.lift (Addressed.query (.inl n)) :
@@ -47,6 +40,16 @@ theorem tapePass_signBudget {Out : Type} (P : OracleComp Client Out) (memo : Rep
     change IsQueryBoundP (_ <$> (Addressed.query (.inr (st.1, msg)) : OracleComp Addressed _)) _ 1
     rw [isQueryBoundP_map_iff]
     exact (isQueryBoundP_query_iff _ _ 1).2 (fun _ => Nat.one_pos)
+
+/-- Resetting the cursors for a replay and caching signing replies spends
+at most the source program's signing budget. -/
+theorem tapePass_signBudget {Out : Type} (P : OracleComp Client Out) (memo : ReplayMemo) (s : Nat)
+    (bound : IsQueryBoundP P (fun t => Signing.ReplayAuxiliary.baseCost Sum.isRight t = true) s) :
+    IsQueryBoundP (tapePass P memo) (fun t => Signing.ReplayAuxiliary.baseCost Sum.isRight t = true) s := by
+  unfold tapePass
+  apply Signing.ReplayAuxiliary.forwardTapePass_baseBudget
+  rw [isQueryBoundP_map_iff]
+  apply Signing.ReplayAuxiliary.relay_baseBudget _ Sum.isRight Sum.isRight addressPhysical_signStep _ _ s bound
 
 theorem addressed_public (query : ReplayAux.Domain) (log : Signing.PassLog P256Scalar ByteArray) :
     ((Signing.ReplayAuxiliary.relay addressPhysical) (.inr query)).run log =

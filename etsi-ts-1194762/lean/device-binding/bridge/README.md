@@ -1,9 +1,9 @@
 # Configured raw authentication bridge
 
-The overlay pins auth package `6fa0a9b5` and uses the configured circuit
+The overlay pins auth package `27f53931` and uses the configured circuit
 adapter from `41c4e53`. It includes the registered read-only verifier,
-the selected source bridge, and the numeric bound for actual public issuer
-provisioning with sampled-device enrollment. Earlier endpoints remain
+the selected source bridge, and the numeric bounds for public schema naming
+and issuer provisioning with sampled-device enrollment. Earlier endpoints remain
 usable on the same pair of package histories.
 
 Build the DeviceBinding package in each exact input checkout with its own
@@ -43,11 +43,11 @@ cross-prover step. This includes the BLS and Tom point interpretations,
 pairing, and the same challenge and device hash replies at their original
 byte preimages.
 
-The six-game theorem bounds the full Lean original score. An upper bound for
-ACL2 full acceptance also needs its full event to imply the full Lean event
-on the same run, with the original nonce, issuer, physical signing log, and
-the exterior and other-plugin checks accounted for. The selected socket
-projection supplies the selected checks.
+The later source bounds use the selected socket projection. Each full
+source verifier may run its original exterior and other-plugin checks
+using its same public tables. Its accepted run must provide the selected
+checks for the original nonce, issuer, and exact target. Freshness uses the
+original physical signing log.
 
 
 ## Ordinary lazy public SHA
@@ -371,9 +371,8 @@ are fixed for this game. The issuer domain uses the actual public
 setup XMD reply and the request uses the actual sampled nonce. A full
 source schema digest comparison remains an ordinary public verifier
 check in that game. The bound includes the source rejections it
-causes. A setup that first queries the public table and then chooses
-the registered request's schema digest requires its own setup
-construction and bound.
+causes. The public schema theorem below covers the setup that first queries the
+public table and uses the reply as the registered request's schema digest.
 
 ## Building the source witness from accepted operands
 
@@ -415,3 +414,45 @@ ACL2 reader and fixed source operations with these original source
 projections. The registered request and schema digests are fixed and
 the source schema check retains its ordinary rejection behavior in
 the empty-cache public game.
+
+
+## Public schema naming before issuance
+
+`provisioned_public_schema_original_source_authentication` starts from
+an empty public SHA cache and executes the original tagged schema hash
+query before issuer provisioning and issuance. `SchemaSeedRegistration.read`
+applies the registered request parser to the resulting one-credential
+request. `SchemaSeedRegistration.request_of_table` identifies the digest in
+that request with the saved reply at the same registered schema address.
+The inherited width, positions, nonce encoding and issuer payload are
+preserved. The actual original verifier then consumes raw presentation
+bytes, and freshness tests its exact returned message on the original
+physical signing log.
+
+The theorem specializes the fixed-reply
+`provisioned_schema_named_original_source_authentication` for each
+reachable schema word. The six games use the resulting common finite
+footprints and average over that initial SHA draw, the ordinary public
+SHAKE table and the sampled nonzero P-256 enrollment key. The SHA bound
+uses the wallet budget, genuine disclosure reads, six selected padding
+reads, and the registered observer charge. The named collision term
+retains the single prefetched schema cell.
+
+`PublicSchemaSourceDeployment` fixes the issuer key law and secrets
+across replies, requires the registered wire for every configured key
+index, and uses one supplied issuer signing routine parameterized by
+the actual BBS domain. `RegisteredBbsPrivateKey.issuer` constructs
+the fixed-key application with a singleton key index. The cryptographic
+issuer reduction uses that supplied signing routine.
+
+The remaining author correspondence identifies `readFull` with the
+original callable ACL2 full verifier under its public-oracle
+interpretation, including its selected exact returned message. At each
+accepted execution the certified source projections at that original
+request, key, nonce, wire, and public trace instantiate
+`OriginalAcceptedSource`. They are used at the configured issuer's
+key projection, the real provisioned domain, and the reachable
+original OCTETS disclosure replies. The fixed primitive interpretations
+explain the source codecs, groups and arithmetic comparisons. The
+Lean construction derives the native selected read and verdict from
+these fields.

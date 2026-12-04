@@ -5,7 +5,7 @@ set -euo pipefail
 
 bridge_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 circuit_pkg=$(cd -- "$bridge_dir/.." && pwd)
-auth_commit=6fa0a9b5e42245da295cd86b9338bcc7c8f3408d
+auth_commit=27f5393168bb688d191d48a55c8b6d04fa062861
 recovery_commit=7376ec527204fbba847f06d3af89fc4eb1f9362f
 circuit_commit=41c4e53b4ea1eca4538f15029259dd4fffe251cc
 
@@ -54,7 +54,7 @@ for path in (*sys.argv[2].split(os.pathsep), *sys.argv[3].split(os.pathsep)):
             if not target.is_file():
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.symlink_to(artifact.resolve())
-for module in ("ConfiguredBbsIssuer", "RawOutputReaderDomain", "LazyEnrolledAuthentication", "EnrolledPublicAuthentication", "RegisteredRecoveryGames", "SelectedEnrolledAuthentication", "EnrolledSourceEvent", "EnrolledReadVerifier", "RegisteredVerifierReads", "DomainSetupBudget", "RandomEnrollmentRead", "RandomProvisionedAuthentication", "DisclosurePublicationAuthentication"):
+for module in ("ConfiguredBbsIssuer", "RawOutputReaderDomain", "LazyEnrolledAuthentication", "EnrolledPublicAuthentication", "RegisteredRecoveryGames", "SelectedEnrolledAuthentication", "EnrolledSourceEvent", "EnrolledReadVerifier", "RegisteredVerifierReads", "DomainSetupBudget", "RandomEnrollmentRead", "RandomProvisionedAuthentication", "DisclosurePublicationAuthentication", "RegisteredSchemaAuthentication", "RegisteredSchemaAverage"):
     if not (out / f"{module}.olean").is_file():
         raise SystemExit(f"Build both input packages before checking the bridge. Missing {module}.olean.")
 PYTHON
@@ -66,7 +66,7 @@ lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true 
 for module in SocketBbsChallenge BbsWireCanonical BbsWireShape BbsWireOperands BbsWireCheck \
   FullEnvelopeSelected FullEnvelopeSourceRows BbsSourceWords PublicXmdWireEncoding RegisteredSchemaXmd BbsSourceChecks \
   EphPreparedTransport P256SourceScaleTransport P256SourceAffineTransport SourceEphAttachment \
-  SourceEphEquationCalls FixedEphSource FixedBbsSource OriginalLimbCommitments; do
+  SourceEphEquationCalls FixedEphSource FixedBbsSource OriginalLimbCommitments RegisteredSchemaRequest; do
   for artifact in "$module_union/DeviceBinding/$module".*; do
     if [[ -L "$artifact" ]]; then
       unlink "$artifact"
@@ -128,7 +128,8 @@ for module in AcceptedFullSourceRows AcceptedSourceObserver AcceptedSourceInput 
   lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
     -o "$module_union/$module.olean" "$module.lean"
 done
-for module in OriginalSourceSelection OriginalSourceProjection OriginalAcceptedSource OriginalRawSourceAuthentication RegisteredSchemaRouter RegisteredSchemaApplication; do
+for module in OriginalSourceSelection OriginalSourceProjection OriginalAcceptedSource OriginalRawSourceAuthentication RegisteredSchemaRouter RegisteredSchemaApplication \
+  SchemaSeedRegistration SchemaSeededSourceAuthentication SchemaPublicSourceAuthentication; do
   lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
     -o "$module_union/$module.olean" "$module.lean"
 done

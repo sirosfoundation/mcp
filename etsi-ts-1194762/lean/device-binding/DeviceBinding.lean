@@ -139,3 +139,4 @@ import DeviceBinding.AuxiliaryXmdFirstBlock
 import DeviceBinding.AuxiliaryXmdAnchor
 import DeviceBinding.AuxiliaryXmdRouting
 import DeviceBinding.AuxiliaryXmdSigned
+import DeviceBinding.AuxiliaryReplayTrials

@@ -207,3 +207,4 @@ import DeviceBinding.SelectedRecoveryRelations
 import DeviceBinding.KeptRecoveryAlternatives
 import DeviceBinding.RegisteredRecoveryGames
 import DeviceBinding.EnrolledPublicGames
+import DeviceBinding.EnrolledPublicKeptBound

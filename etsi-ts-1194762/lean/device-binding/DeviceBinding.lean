@@ -243,3 +243,5 @@ import DeviceBinding.ExteriorShakeAuthentication
 import DeviceBinding.ExteriorShakeTable
 import DeviceBinding.DisclosureOctets
 import DeviceBinding.DisclosureOctetsReplay
+import DeviceBinding.MixedProvisionedRead
+import DeviceBinding.MixedPublicShakeExecution

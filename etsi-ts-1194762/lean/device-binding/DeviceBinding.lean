@@ -122,6 +122,7 @@ import DeviceBinding.BbsWireCanonical
 import DeviceBinding.FullEnvelopeFraming
 import DeviceBinding.FullEnvelopeSelected
 import DeviceBinding.FullEnvelopeSourceRows
+import DeviceBinding.BbsSourceWords
 import DeviceBinding.BbsWireShape
 import DeviceBinding.BbsWireOperands
 import DeviceBinding.BbsWireCheck

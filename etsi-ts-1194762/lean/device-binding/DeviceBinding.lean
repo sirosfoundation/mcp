@@ -164,3 +164,4 @@ import DeviceBinding.AuxiliaryRegisteredAnchor
 import DeviceBinding.AuxiliaryPhysicalRound
 import DeviceBinding.AuxiliaryScoredDevice
 import DeviceBinding.AuxiliaryObservedPartners
+import DeviceBinding.AuxiliaryScheduledChecks

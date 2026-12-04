@@ -430,6 +430,26 @@ theorem frameDeviceMessage_rebindNonce {fields : MessageFields} {message : ByteA
     exact ⟨pluginIndex, plugin, attributeWidth, params, env, tom, statement, width, holder⟩
   next => cases read
 
+/-- Replacing an envelope by equal-width bytes preserves the framing bounds
+    of the device signing input, including its nested statement. -/
+theorem frameDeviceMessage_rebindEnvelope {fields : MessageFields} {message : ByteArray}
+    (read : frameDeviceMessage fields = some message) (env : Octets)
+    (width : env.length = fields.env.length) :
+    ∃ rebound, frameDeviceMessage { fields with env := env } = some rebound := by
+  unfold frameDeviceMessage at read ⊢
+  split at read
+  next fits =>
+    refine ⟨_, ite_eq_left ?_⟩
+    simpa only [frameDeviceStatement, framedField, List.length_append, frameUint_length, width] using fits
+  next => cases read
+
+theorem frameDeviceMessage_env_bound {fields : MessageFields} {message : ByteArray}
+    (read : frameDeviceMessage fields = some message) : fields.env.length < 256 ^ 4 := by
+  unfold frameDeviceMessage at read
+  split at read
+  next fits => exact fits.2.2.2.2.1
+  next => cases read
+
 theorem readMessageFields_frame {m : MessageFields} {message : ByteArray}
     (h : frameDeviceMessage m = some message) : readMessageFields message = some m := by
   unfold frameDeviceMessage at h
@@ -610,6 +630,38 @@ theorem readEnvelope_reframe {env : Octets} {outer : EnvelopeReadback}
     simp [frameEnvelope, List.append_assoc, hlen, fixedWord_origin hfixed, hbytes,
       field_origin hcount, field_origin hcontext, ← not_ne_iff.mp hmatch, field_origin hprotocol,
       readLabel_origin hlabel]
+
+theorem frameEnvelope_context_width (outer : EnvelopeReadback) (ctx : Octets)
+    (width : ctx.length = outer.context.length) :
+    (frameEnvelope {outer with context := ctx}).length = (frameEnvelope outer).length := by
+  simp only [frameEnvelope, framedField, List.length_append, frameUint_length, width]
+
+theorem frameEnvelope_context_le (outer : EnvelopeReadback) :
+    outer.context.length ≤ (frameEnvelope outer).length := by
+  simp only [frameEnvelope, framedField, List.length_append, frameUint_length]
+  omega
+
+/-- Replace only the context prefix of a successfully parsed envelope.
+    The original credential count and serialized credential suffix reparse. -/
+theorem readEnvelope_rebindContext {env : Octets} {outer : EnvelopeReadback}
+    (read : readEnvelope env = some outer) (ctx : Octets) (width : ctx.length < 256 ^ 4) :
+    readEnvelope (frameEnvelope {outer with context := ctx}) = some {outer with context := ctx} := by
+  obtain ⟨_, _, h⟩ := Option.bind_eq_some_iff.mp read
+  obtain ⟨⟨_, _⟩, _, h⟩ := Option.bind_eq_some_iff.mp h
+  dsimp only at h
+  split at h
+  · cases h
+  next =>
+    obtain ⟨⟨_, tail⟩, _, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨⟨count, _⟩, hcount, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨_, hfixed, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨_, hentries, h⟩ := Option.bind_eq_some_iff.mp h
+    cases Option.some.inj h
+    obtain ⟨hlen, hbytes⟩ := fields_origin hentries
+    simp [readEnvelope, frameEnvelope, List.append_assoc, hlen, fixedWord_origin hfixed, hbytes,
+      field_origin hcount, readLabel_framed (frameworkPrefix ++ "envelope-statement") _ (by decide),
+      field_framed "protocol" _ _ (by decide) (by decide : (ascii frameworkId).length < 256 ^ 4),
+      field_framed "ctx" _ _ (by decide) width, hcount, hfixed, hentries]
 
 /-- For any registered credential selector, the framed outer context and the
     issuer key, header, and disclosures of that entry are recovered together. -/
@@ -993,6 +1045,13 @@ private def readCheckedCore {G1 : Type} {limbs coreCount schemaWidth : Nat}
   if h : List.ofFn core.indexes = List.ofFn request.layout.indexes then
     some ⟨core, List.ofFn_injective h⟩
   else none
+
+theorem readCheckedCore_congr {G1 : Type} {limbs coreCount width : Nat}
+    {request : RegisteredRequest limbs coreCount width} {g1 : ByteArray → Option G1}
+    {env other : Octets}
+    (same : readCredential request.credentialIndex env = readCredential request.credentialIndex other) :
+    readCheckedCore request g1 env = readCheckedCore request g1 other := by
+  simp only [readCheckedCore, same]
 
 /-- The typed projection carries the parsed credential, its checked request index vector,
     and the Tom points taken from the signed message's `T` field. -/

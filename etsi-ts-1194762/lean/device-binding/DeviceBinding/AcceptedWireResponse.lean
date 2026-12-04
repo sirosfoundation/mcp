@@ -561,13 +561,13 @@ theorem retainAnnexEPH_envelope {G1 Tom : Type} {limbs coreCount L : Nat} {cfg :
   rw [hd]
   simpa [ParsedMessage.deviceMessage, bytes, octets, annexDeviceMessageFields] using heq.symm
 
-private theorem readParsedMessage_sameEnvTom {G1 Tom : Type} {limbs coreCount L : Nat}
+private theorem readParsedMessage_sameCredentialTom {G1 Tom : Type} {limbs coreCount L : Nat}
     {request : RegisteredRequest limbs coreCount L}
     {g1 : ByteArray → Option G1} {tom : ByteArray → Option Tom}
     {oldMessage nextMessage : ByteArray} {oldFields nextFields : MessageFields}
     {parsed : ParsedMessage G1 Tom request}
     (hOld : readMessageFields oldMessage = some oldFields) (hNext : readMessageFields nextMessage = some nextFields)
-    (env : oldFields.env = nextFields.env) (hTom : oldFields.tom = nextFields.tom)
+    (coreRead : readCredential request.credentialIndex oldFields.env = readCredential request.credentialIndex nextFields.env) (hTom : oldFields.tom = nextFields.tom)
     (read : readParsedMessage request g1 tom oldMessage = some parsed) :
     readParsedMessage request g1 tom nextMessage =
       some { parsed with fields := nextFields } := by
@@ -581,24 +581,27 @@ private theorem readParsedMessage_sameEnvTom {G1 Tom : Type} {limbs coreCount L 
   subst parsed
   unfold readParsedMessage
   exact Option.bind_eq_some_iff.mpr ⟨nextFields, hNext, Option.bind_eq_some_iff.mpr
-    ⟨core, env ▸ hCore, Option.bind_eq_some_iff.mpr ⟨points, hTom ▸ hPoints, rfl⟩⟩⟩
+    ⟨core, (readCheckedCore_congr coreRead).symm.trans hCore, Option.bind_eq_some_iff.mpr ⟨points, hTom ▸ hPoints, rfl⟩⟩⟩
 
 /-- Every successful EPH-only read can be reframed at an admitted replacement
     nonce, with the same proof, responses and selected environment bytes. -/
-theorem retainAnnexEPH_rebindRead {G1 Tom : Type} {limbs coreCount L : Nat} {cfg : TransferConfig}
+theorem retainAnnexEPH_rebindEnvelopeAndNonce {G1 Tom : Type} {limbs coreCount L : Nat} {cfg : TransferConfig}
     {request : RegisteredRequest limbs coreCount L}
     {g1 : ByteArray → Option G1} {tom : ByteArray → Option Tom} {oldNonce proof : ByteArray} {outer : EnvelopeReadback}
     {s : (bindingCodec (reps := cfg.reps) request oldNonce g1 tom).Stmt}
     {first : (bindingCodec (reps := cfg.reps) request oldNonce g1 tom).First}
     {resp : DeviceResponses limbs cfg.reps}
     (read : retainAnnexEPH cfg request oldNonce g1 tom outer proof =
-      some (s, first, resp)) (nonce : ByteArray) (w : (octets nonce).length < 256 ^ 4) :
+      some (s, first, resp)) (nonce : ByteArray) (w : (octets nonce).length < 256 ^ 4)
+    (nextOuter : EnvelopeReadback) (width : (frameEnvelope nextOuter).length = (frameEnvelope outer).length)
+    (cred : readCredential request.credentialIndex (frameEnvelope outer) =
+      readCredential request.credentialIndex (frameEnvelope nextOuter)) :
     ∃ (next : (bindingCodec (reps := cfg.reps) request nonce g1 tom).Stmt)
       (nextFirst : (bindingCodec (reps := cfg.reps) request nonce g1 tom).First),
-      retainAnnexEPH cfg request nonce g1 tom outer proof =
+      retainAnnexEPH cfg request nonce g1 tom nextOuter proof =
         some (next, nextFirst, resp) ∧
       ∃ oldFields nextFields, readMessageFields s.val = some oldFields ∧
-        readMessageFields next.val = some nextFields ∧ oldFields.env = nextFields.env := by
+        readMessageFields next.val = some nextFields ∧ oldFields.env = frameEnvelope outer ∧ nextFields.env = frameEnvelope nextOuter := by
   obtain ⟨eph, hEph, rem⟩ := Option.bind_eq_some_iff.mp read
   obtain ⟨message, hFrame, kept⟩ := Option.bind_eq_some_iff.mp rem
   have hOriginal : retainEPH cfg request oldNonce g1 tom message proof =
@@ -609,8 +612,9 @@ theorem retainAnnexEPH_rebindRead {G1 Tom : Type} {limbs coreCount L : Nat} {cfg
   subst wire
   have messageExact : s.val = message := congrArg Prod.fst address
   have firstExact : first.val = eph.tail := congrArg Prod.snd address
-  obtain ⟨nextMessage, hFrameNext⟩ := frameDeviceMessage_rebindNonce hFrame (octets nonce) w
-  let nextFields := annexDeviceMessageFields request nonce outer eph
+  obtain ⟨intermediate, hNonce⟩ := frameDeviceMessage_rebindNonce hFrame (octets nonce) w
+  obtain ⟨nextMessage, hFrameNext⟩ := frameDeviceMessage_rebindEnvelope hNonce (frameEnvelope nextOuter) width
+  let nextFields := annexDeviceMessageFields request nonce nextOuter eph
   have hNextFields : readMessageFields nextMessage = some nextFields := readMessageFields_frame hFrameNext
   have hOldFields : readMessageFields s.val = some (annexDeviceMessageFields request oldNonce outer eph) := by
     rw [messageExact]
@@ -619,7 +623,7 @@ theorem retainAnnexEPH_rebindRead {G1 Tom : Type} {limbs coreCount L : Nat} {cfg
     (readBindingTail readP256Compressed g1 tom) s
   let newParsed := { parsed with fields := nextFields }
   have hNewParsed : readParsedMessage request g1 tom nextMessage = some newParsed :=
-    readParsedMessage_sameEnvTom hOldFields hNextFields rfl rfl hp
+    readParsedMessage_sameCredentialTom hOldFields hNextFields cred rfl hp
   let c := bindingCodec (reps := cfg.reps) request nonce g1 tom
   have newStmt : c.decodeMessage nextMessage = some newParsed.deviceMessage := by
     unfold DeviceCanonicalCodecs.decodeMessage
@@ -651,6 +655,25 @@ theorem retainAnnexEPH_rebindRead {G1 Tom : Type} {limbs coreCount L : Nat} {cfg
     rw [← responses]
     simp [hNextFields, nextFields, annexDeviceMessageFields]
     exact Option.bind_eq_some_iff.mpr ⟨(next, nextFirst), newKey, rfl⟩
-  · exact ⟨_, _, hOldFields, hNextFields, rfl⟩
+  · exact ⟨_, _, hOldFields, hNextFields, rfl, rfl⟩
+
+
+theorem retainAnnexEPH_rebindRead {G1 Tom : Type} {limbs coreCount L : Nat} {cfg : TransferConfig}
+    {request : RegisteredRequest limbs coreCount L}
+    {g1 : ByteArray → Option G1} {tom : ByteArray → Option Tom} {oldNonce proof : ByteArray} {outer : EnvelopeReadback}
+    {s : (bindingCodec (reps := cfg.reps) request oldNonce g1 tom).Stmt}
+    {first : (bindingCodec (reps := cfg.reps) request oldNonce g1 tom).First}
+    {resp : DeviceResponses limbs cfg.reps}
+    (read : retainAnnexEPH cfg request oldNonce g1 tom outer proof =
+      some (s, first, resp)) (nonce : ByteArray) (w : (octets nonce).length < 256 ^ 4) :
+    ∃ (next : (bindingCodec (reps := cfg.reps) request nonce g1 tom).Stmt)
+      (nextFirst : (bindingCodec (reps := cfg.reps) request nonce g1 tom).First),
+      retainAnnexEPH cfg request nonce g1 tom outer proof =
+        some (next, nextFirst, resp) ∧
+      ∃ oldFields nextFields, readMessageFields s.val = some oldFields ∧
+        readMessageFields next.val = some nextFields ∧ oldFields.env = nextFields.env := by
+  obtain ⟨next, nextFirst, h, oldFields, nextFields, hOld, hNext, oldEnv, nextEnv⟩ :=
+    retainAnnexEPH_rebindEnvelopeAndNonce read nonce w outer rfl rfl
+  exact ⟨next, nextFirst, h, oldFields, nextFields, hOld, hNext, oldEnv.trans nextEnv.symm⟩
 
 end DeviceBinding.AcceptedTranscript

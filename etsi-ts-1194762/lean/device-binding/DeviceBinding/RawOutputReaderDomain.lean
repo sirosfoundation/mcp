@@ -6,12 +6,19 @@ namespace DeviceBinding.AcceptedTranscript
 
 set_option maxHeartbeats 1500000
 
-private theorem retainConcreteAnnexEPH_rebind {limbs coreCount L : Nat} {cfg : TransferConfig}
+theorem retainConcreteAnnexEPH_rebindOuter {limbs coreCount L : Nat} {cfg : TransferConfig}
     {request : RegisteredRequest limbs coreCount L} {oldNonce proof : ByteArray} {outer : EnvelopeReadback}
     {original : ConcreteRetainedEPH cfg request oldNonce outer}
     (read : retainConcreteAnnexEPH cfg request oldNonce outer proof = some original)
-    (nonce : AnnexVerifierNonce) :
-    ∃ next, retainConcreteAnnexEPH cfg request nonce.val outer proof = some next ∧
+    (nonce : AnnexVerifierNonce) (nextOuter : EnvelopeReadback)
+    (envWidth : (frameEnvelope nextOuter).length = (frameEnvelope outer).length)
+    (sameCore : readCredential request.credentialIndex (frameEnvelope outer) =
+      readCredential request.credentialIndex (frameEnvelope nextOuter))
+    (sameIssuer : (readSelectedCredential request.credentialIndex (frameEnvelope nextOuter) >>=
+      fun entry => readBlsIssuerKey (bytes entry.credential.issuerPk)) =
+      (readSelectedCredential request.credentialIndex (frameEnvelope outer) >>=
+      fun entry => readBlsIssuerKey (bytes entry.credential.issuerPk))) :
+    ∃ next, retainConcreteAnnexEPH cfg request nonce.val nextOuter proof = some next ∧
       next.issuer = original.issuer := by
   have width : (octets nonce.val).length < 256 ^ 4 := by
     simpa [octets, ByteArray.size_data] using lt_of_le_of_lt nonce.property.2 (by decide : 64 < 256 ^ 4)
@@ -23,8 +30,8 @@ private theorem retainConcreteAnnexEPH_rebind {limbs coreCount L : Nat} {cfg : T
     · cases read
     next issuer hIssuer =>
       cases Option.some.inj read
-      obtain ⟨newStmt, newFirst, hNew, oldFields, newFields, hOldFields, hNewFields, hEnv⟩ :=
-        retainAnnexEPH_rebindRead hEph nonce.val width
+      obtain ⟨newStmt, newFirst, hNew, oldFields, newFields, hOldFields, hNewFields, hOldEnv, hNewEnv⟩ :=
+        retainAnnexEPH_rebindEnvelopeAndNonce hEph nonce.val width nextOuter envWidth sameCore
       have hNewIssuer : readCredentialIssuerKey request.credentialIndex newStmt.val = some issuer := by
         refine Eq.trans ?_ hIssuer
         unfold readCredentialIssuerKey
@@ -33,9 +40,9 @@ private theorem retainConcreteAnnexEPH_rebind {limbs coreCount L : Nat} {cfg : T
           readBlsIssuerKey (bytes selected.credential.issuerPk)) =
           (readSelectedCredential request.credentialIndex oldFields.env >>= fun selected =>
             readBlsIssuerKey (bytes selected.credential.issuerPk))
-        rw [hEnv]
+        simpa only [hOldEnv, hNewEnv] using sameIssuer
       let origin := retainAnnexEPH_envelope hNew
-      let next : ConcreteRetainedEPH cfg request nonce.val outer :=
+      let next : ConcreteRetainedEPH cfg request nonce.val nextOuter :=
         ⟨newStmt, ⟨proof, newFirst, resp, origin.1⟩, issuer, hNewIssuer, origin.2⟩
       refine ⟨next, ?_, rfl⟩
       unfold retainConcreteAnnexEPH
@@ -48,6 +55,15 @@ private theorem retainConcreteAnnexEPH_rebind {limbs coreCount L : Nat} {cfg : T
         next issuer' hReadIssuer =>
           cases Option.some.inj (hReadIssuer.symm.trans hNewIssuer)
           rfl
+
+private theorem retainConcreteAnnexEPH_rebind {limbs coreCount L : Nat} {cfg : TransferConfig}
+    {request : RegisteredRequest limbs coreCount L} {oldNonce proof : ByteArray} {outer : EnvelopeReadback}
+    {original : ConcreteRetainedEPH cfg request oldNonce outer}
+    (read : retainConcreteAnnexEPH cfg request oldNonce outer proof = some original)
+    (nonce : AnnexVerifierNonce) :
+    ∃ next, retainConcreteAnnexEPH cfg request nonce.val outer proof = some next ∧
+      next.issuer = original.issuer :=
+  retainConcreteAnnexEPH_rebindOuter read nonce outer rfl rfl rfl
 
 private theorem retainConcreteAnnexEnvelope_rebind {limbs coreCount L : Nat} {cfg : TransferConfig}
     {request : RegisteredRequest limbs coreCount L} {oldNonce proof : ByteArray} {envelope : Octets}

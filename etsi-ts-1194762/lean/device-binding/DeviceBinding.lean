@@ -187,3 +187,4 @@ import DeviceBinding.AuxiliaryCollisionFootprint
 import DeviceBinding.AuxiliaryPreNonceReductions
 import DeviceBinding.AuxiliaryPreNonceComposition
 import DeviceBinding.AuxiliaryBbsCollisionReads
+import DeviceBinding.BbsSeedReplayReader

@@ -11,6 +11,18 @@ private local instance : Module P256Scalar P256Point := p256ScalarModule p256_or
 set_option maxRecDepth 10000
 set_option maxHeartbeats 1500000
 
+/-- Transfer the quadratic authentication bound along a one-way event inclusion. The
+fresh source probability may replace the selected probability on both sides. -/
+theorem authentication_bound_of_event_le {p e C B N : ℝ} (p0 : 0 ≤ p) (included : p ≤ e)
+    (c0 : 0 ≤ C) (b0 : 0 ≤ B) (bound : e^2 ≤ C * (B + e / N)) :
+    p^2 ≤ C * (B + p / N) := by
+  simp only [div_eq_mul_inv] at bound ⊢
+  by_cases small : p ≤ C * N⁻¹
+  · nlinarith [mul_nonneg p0 (sub_nonneg.mpr small), mul_nonneg c0 b0]
+  · have gain : 0 ≤ (e - p) * (e + p - C * N⁻¹) :=
+      mul_nonneg (sub_nonneg.mpr included) (by linarith)
+    nlinarith
+
 variable {G1 Tom Out State Nonce : Type} {limbs coreCount L : Nat} {profile : Profile} {cfg : TransferConfig}
 variable [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom]
 variable [SampleableType Nonce]

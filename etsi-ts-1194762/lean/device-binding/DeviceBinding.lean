@@ -156,3 +156,5 @@ import DeviceBinding.AuxiliaryRegisteredReplay
 import DeviceBinding.AuxiliaryRegisteredLoss
 import DeviceBinding.AuxiliaryRegisteredCoverage
 import DeviceBinding.AuxiliaryRegisteredReadback
+
+import DeviceBinding.AuxiliaryTransferWitness

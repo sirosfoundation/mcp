@@ -158,3 +158,4 @@ import DeviceBinding.AuxiliaryRegisteredCoverage
 import DeviceBinding.AuxiliaryRegisteredReadback
 
 import DeviceBinding.AuxiliaryTransferWitness
+import DeviceBinding.AuxiliaryXmdWitness

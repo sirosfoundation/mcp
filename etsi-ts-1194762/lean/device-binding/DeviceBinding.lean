@@ -172,3 +172,4 @@ import DeviceBinding.AuxiliarySelectedViews
 import DeviceBinding.AuxiliarySelectedAnchors
 import DeviceBinding.AuxiliaryEnrolledSchedule
 import DeviceBinding.AuxiliaryEnrolledBound
+import DeviceBinding.AuxiliaryPhysicalCandidate

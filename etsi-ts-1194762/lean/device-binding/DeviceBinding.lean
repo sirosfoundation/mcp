@@ -230,3 +230,5 @@ import DeviceBinding.ProvisionedEnrollmentGames
 import DeviceBinding.RandomEnrollmentStrong
 import DeviceBinding.DomainSetupBudgetQuadratic
 import DeviceBinding.ProvisionedEnrollmentQuadratic
+import DeviceBinding.DomainSetupBudgetTape
+import DeviceBinding.ProvisionedEnrollmentRecovery

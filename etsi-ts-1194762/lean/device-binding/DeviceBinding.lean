@@ -127,6 +127,7 @@ import DeviceBinding.FullEnvelopeSourceRows
 import DeviceBinding.BbsSourceWords
 import DeviceBinding.OriginalLimbCommitments
 import DeviceBinding.BbsSourceChecks
+import DeviceBinding.FixedBbsSource
 import DeviceBinding.BbsWireShape
 import DeviceBinding.BbsWireOperands
 import DeviceBinding.BbsWireCheck

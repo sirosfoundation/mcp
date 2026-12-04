@@ -45,6 +45,35 @@ theorem OriginalAcceptedSource.reads_original_wire
   obtain ⟨prepared⟩ := source.prepared valid domain installed setupWord
   exact PreparedSelectedSource.reads_target family prepared
 
+/-- Pointwise inclusion for the same wallet output, public tables and
+    physical signing log. The full source result may include any extra
+    verifier vetoes. Only its accepted exact targets supply source
+    projections; rejection needs no source witness. -/
+theorem sourceUnsigned_originalWireSelected_of_projection
+    {binding : family.OriginalSourceBinding (profile := profile) configs fixed}
+    (pk : family.issuerModel.PK) (n : Nonce) (raw : ByteArray)
+    (table : ByteArray → BindingDigest) (shake : ByteArray → Prefix128) (log : SigningLog)
+    (fullResult : Option ByteArray)
+    (projects : ∀ message, fullResult = some message →
+      Nonempty (OriginalAcceptedSource binding pk n
+        (raw, publishedRowsAt (fun input => (fullEnvelopePlan configs base.scope.pluginIds input).getD [])
+          table shake raw) table shake message))
+    (valid : base.transfer.Valid) (domain : Nat)
+    (installed : base.hashToScalar bbsDomainDst (configuredDomainPayload base) = some (domain : BLSScalar))
+    (setupWord : domain = bbsScalarView
+      (toFieldWord (fixedExpand table (bytes (configuredDomainPayload base)) issuerDomainTag))) :
+    sourceUnsigned log fullResult = true →
+      sourceUnsigned log (evalVerifierReads table shake
+        (family.originalWireSelectedRead (profile := profile) configs valid pk n raw)) = true := by
+  cases fullResult with
+  | none => simp [sourceUnsigned]
+  | some message =>
+    obtain ⟨source⟩ := projects message rfl
+    rw [source.reads_original_wire valid domain installed setupWord]
+    exact id
+
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily
 
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.OriginalAcceptedSource.reads_original_wire
+
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.sourceUnsigned_originalWireSelected_of_projection

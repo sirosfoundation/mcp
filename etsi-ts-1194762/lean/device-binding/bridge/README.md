@@ -465,3 +465,15 @@ source operands imply that it returns the exact retained message. The
 full source reader can impose any additional vetoes before supplying
 those operands. ACL2 `ep-public-full-reader` returns the selected target
 only after the full public-table verifier accepts.
+
+`provisioned_public_schema_source_le_original_wire_selected` compares
+the two actual lazy SHA/SHAKE acceptance probabilities. Each starts
+with the same registered schema query, issuer-domain provisioning,
+issuance, and original wallet. It uses the complete reader on one side
+and the concrete selected reader on the other. The proof couples each
+fixed SHA and SHAKE world, preserving the original nonce, output, exact
+returned message on full success, and original physical signing log.
+It needs source projections only at the retained schema reply, actual
+public issuer domain and genuine disclosure publication rows. Extra
+verifier vetoes need no comparison. The numerical estimates and wallet
+and signer budgets in the separate six-game bound are unchanged.

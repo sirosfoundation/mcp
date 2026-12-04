@@ -130,3 +130,4 @@ import DeviceBinding.ShakeForkSettledTape
 import DeviceBinding.ShakeForkPairLaw
 import DeviceBinding.ShakeForkProbability
 import DeviceBinding.ShakeForkObservedPass
+import DeviceBinding.ShakeForkAuxiliaryChecks

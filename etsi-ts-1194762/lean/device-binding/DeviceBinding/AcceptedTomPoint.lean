@@ -86,8 +86,11 @@ instance : Fact tomBasePrime.Prime := ⟨tomBasePrime_prime⟩
 
 abbrev TomCoordinate := ZMod tomBasePrime
 
-private def tomB : TomCoordinate :=
+/-- The A.7.2.2 integer coefficient for Tom-256. -/
+def tomBInteger : Nat :=
   81531206846337786915455327229510804132577517753388365729879493166393691077718
+
+private def tomB : TomCoordinate := (tomBInteger : TomCoordinate)
 
 def tomCurve : WeierstrassCurve.Affine TomCoordinate := ⟨0, 0, 0, -3, tomB⟩
 
@@ -256,5 +259,57 @@ theorem readTomCompressed_canonical {input : ByteArray} {point : TomPoint}
     change bytes (UInt8.ofNat (2 + y % 2) :: frameUint 32 (unsigned word)) = input
     rw [htag', hword]
     exact (congrArg bytes hinput).symm.trans hbytes
+
+/-- The Tom-256 reader returns the original point on its canonical word.
+    The all-zero word is admitted for the identity. -/
+theorem readTomCompressed_encode (point : TomPoint) :
+    readTomCompressed (encodeTomCompressed point) = some point := by
+  cases point with
+  | zero => rfl
+  | some x y hPoint =>
+    let tag := UInt8.ofNat (2 + y.val % 2)
+    have hWord : octets (encodeTomCompressed (.some x y hPoint)) = tag :: frameUint 32 x.val := by
+      simp [encodeTomCompressed, tomCanonicalCoordinates, tag, bytes, octets]
+    have hNotIdentity : tag :: frameUint 32 x.val ≠ List.replicate 33 0 := by
+      intro h
+      change tag :: frameUint 32 x.val = 0 :: List.replicate 32 0 at h
+      exact sec1Tag_ne_zero y.val (List.cons.inj h).1
+    have hTag : ¬ (tag ≠ 2 ∧ tag ≠ 3) := by
+      rcases sec1Tag_valid y.val with hTwo | hThree
+      · exact fun hz => hz.1 hTwo
+      · exact fun hz => hz.2 hThree
+    have hParity : tag.toNat - 2 = y.val % 2 := by
+      rw [sec1Tag_toNat]
+      omega
+    have hFit : x.val < 256 ^ 32 := x.val_lt.trans (by decide : tomBasePrime < 256 ^ 32)
+    have hEquation : y ^ 2 = x ^ 3 - 3 * x + tomB := by
+      have he := (tomCurve.equation_iff x y).mp hPoint.1
+      change y ^ 2 + 0 * x * y + 0 * y = x ^ 3 + 0 * x ^ 2 + (-3) * x + tomB at he
+      simpa only [zero_mul, add_zero, neg_mul, sub_eq_add_neg] using he
+    obtain ⟨hSquare, hRoot⟩ := sec1RootOfSquare (by decide : tomBasePrime % 4 = 3) y
+    unfold readTomCompressed
+    rw [hWord]
+    simp only [hNotIdentity, ite_false, frameUint_length, ne_self_iff_false, false_or, hTag,
+      unsigned_frameUint _ _ hFit, x.val_lt.not_ge, ZMod.natCast_zmod_val, ← hEquation,
+      hSquare, tomParityRoot, hParity, hRoot, y.val_lt.not_ge, dite_true]
+    rfl
+
+/-- The Tom-256 reader accepts the original canonical word of admitted
+    finite integer coordinates satisfying the Tom-256 residue equation. -/
+theorem readTomCompressed_of_residue {x y : Nat} (hx : x < tomBasePrime) (hy : y < tomBasePrime)
+    (h : ((y : Int) ^ 2) % (tomBasePrime : Int) =
+      ((x : Int) ^ 3 - 3 * x + (tomBInteger : Int)) %
+        (tomBasePrime : Int)) :
+    ∃ point, readTomCompressed (frameSec1Finite x y) = some point ∧
+      tomCanonicalCoordinates point = some (x, y) := by
+  have he : (y : TomCoordinate) ^ 2 = (x : TomCoordinate) ^ 3 - 3 * x + tomB :=
+    sec1Equation_of_residue h
+  let point := tomPointOfEquation (x : TomCoordinate) (y : TomCoordinate) he
+  have hc : tomCanonicalCoordinates point = some (x, y) := by
+    simp only [point, tomPointOfEquation, tomCanonicalCoordinates,
+      ZMod.val_natCast_of_lt hx, ZMod.val_natCast_of_lt hy]
+  have hEnc : encodeTomCompressed point = frameSec1Finite x y := by
+    simp only [encodeTomCompressed, hc, frameSec1Finite]
+  exact ⟨point, hEnc ▸ readTomCompressed_encode point, hc⟩
 
 end DeviceBinding.AcceptedTranscript

@@ -1,7 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 
-import DeviceBinding.AcceptedTranscript
+import DeviceBinding.AcceptedSec1
 
 namespace DeviceBinding.AcceptedTranscript
 
@@ -63,6 +63,45 @@ theorem readP256Compressed_sound {input : ByteArray} {point : P256Point}
             simp only [p256PointOfEquation, p256CanonicalCoordinates,
               ZMod.val_natCast_of_lt (Nat.lt_of_not_ge hx), ZMod.val_natCast_of_lt (Nat.lt_of_not_ge hy)]
           next => cases h
+
+/-- The nonce reader recovers a finite P-256 point from its canonical
+    A.7.2.3 word with tag 02 or 03. -/
+theorem readP256Compressed_frame (x y : TomScalar) (h : y ^ 2 = x ^ 3 - 3 * x + p256B) :
+    readP256Compressed (frameSec1Finite x.val y.val) = some (p256PointOfEquation x y h) := by
+  let tag := UInt8.ofNat (2 + y.val % 2)
+  have hWord : octets (frameSec1Finite x.val y.val) = tag :: frameUint 32 x.val := by
+    simp [frameSec1Finite, tag, bytes, octets]
+  have hTag : ¬ (tag ≠ 2 ∧ tag ≠ 3) := by
+    rcases sec1Tag_valid y.val with hTwo | hThree
+    · exact fun hz => hz.1 hTwo
+    · exact fun hz => hz.2 hThree
+  have hParity : tag.toNat - 2 = y.val % 2 := by
+    rw [sec1Tag_toNat]
+    omega
+  have hFit : x.val < 256 ^ 32 := x.val_lt.trans (by decide : tomOrder < 256 ^ 32)
+  have hRecovery : p256RecoveryCandidate tag x = y.val := by
+    simpa only [p256RecoveryCandidate, ← h, hParity] using
+      (sec1RootOfSquare (by decide : tomOrder % 4 = 3) y).2
+  unfold readP256Compressed
+  rw [hWord]
+  simp only [frameUint_length, ne_self_iff_false, false_or, hTag, ite_false,
+    unsigned_frameUint _ _ hFit, x.val_lt.not_ge, ZMod.natCast_zmod_val, hRecovery,
+    y.val_lt.not_ge, hParity, h, dite_true]
+
+/-- The P-256 nonce reader accepts the original canonical word of admitted
+    finite integer coordinates satisfying the P-256 residue equation. -/
+theorem readP256Compressed_of_residue {x y : Nat} (hx : x < tomOrder) (hy : y < tomOrder)
+    (h : ((y : Int) ^ 2) % (tomOrder : Int) =
+      ((x : Int) ^ 3 - 3 * x + (p256BInteger : Int)) % (tomOrder : Int)) :
+    ∃ point, readP256Compressed (frameSec1Finite x y) = some point ∧
+      p256CanonicalCoordinates point = some (x, y) := by
+  have he : (y : TomScalar) ^ 2 = (x : TomScalar) ^ 3 - 3 * x + p256B :=
+    sec1Equation_of_residue h
+  have hr := readP256Compressed_frame (x : TomScalar) (y : TomScalar) he
+  rw [ZMod.val_natCast_of_lt hx, ZMod.val_natCast_of_lt hy] at hr
+  exact ⟨_, hr, by
+    simp only [p256PointOfEquation, p256CanonicalCoordinates, ZMod.val_natCast_of_lt hx,
+      ZMod.val_natCast_of_lt hy]⟩
 
 structure BindingTailPoints (G1 Tom : Type) (limbs reps : Nat) where
   noncePoint : P256Point

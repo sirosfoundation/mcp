@@ -35,6 +35,16 @@
 
 (local (in-theory (disable a7-mm-os2ip-cd5 a7-mm-i2osp-cd5)))
 
+;; Re-encode a canonical big-endian word of exactly its original width.
+(defthm a7-frame-integer-word
+  (implies (and (mm-octetsp input) (equal (len input) width))
+           (equal (mm-i2osp (mm-os2ip input) width) input))
+  :rule-classes nil
+  :hints (("Goal"
+           :use (:instance i2osp-of-os2ip (octets input) (n (len input)))
+           :in-theory (e/d (mm-octetsp a7-mm-os2ip-cd5 a7-mm-i2osp-cd5)
+                           (i2osp-of-os2ip)))))
+
 ;; Recover the canonical big-endian word and the bound of its integer.
 (defthm a7-read-uint-framing
   (let ((value (mv-nth 0 (a7-read-uint width input)))

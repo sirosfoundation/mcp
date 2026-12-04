@@ -198,3 +198,4 @@ import DeviceBinding.DeviceTrialCollision
 import DeviceBinding.SelectedDeviceCollisionTrials
 import DeviceBinding.SelectedDevicePublicCollision
 import DeviceBinding.DeviceSearchPublicCollision
+import DeviceBinding.EnrolledIssuancePublicCollision

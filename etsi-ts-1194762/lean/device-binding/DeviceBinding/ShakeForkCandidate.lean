@@ -1,5 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
+import DeviceBinding.P256Order
+import DeviceBinding.ShakeForkChord
 import DeviceBinding.LocalExtraction
 import DeviceBinding.ExecutableVerification
 
@@ -191,5 +193,52 @@ theorem smBitForkCandidate_eq_parsed_or_collision
   rcases SMRoundVerify.alpha_eq_or_collision order atRound (reference.smChecks i) with eq | collision
   · exact Or.inl (smBitForkCandidate_eq_parsed accept compat issued _ eq)
   · exact Or.inr collision
+
+section CertifiedRound
+
+private local instance : Module P256Scalar P256Point := p256ScalarModule p256_order_annihilates
+
+/-- At one changed bit, check the physical responses against the same announced
+round and certify its point-addition equation at two distinct challenges.
+The existing bounded search then returns a valid signature at the original
+nonce point, or its supporting data contain a specific pair of conflicting
+Tom openings in the existing finite list. The auxiliary PA responses are
+used only for that list and the proof, never as inputs to the public search. -/
+theorem smBitForkSearch_certified_round {GT HT : Tom} {Q K W : P256Point} {h : P256Scalar}
+    {C_W : Tom × Tom} {ann : SMFirst Tom} {rho : TomScalar × TomScalar}
+    (left right : SMRound → Bool) (orig child : SMRound → SMResponse TomScalar)
+    (i : SMRound) (changed : left i ≠ right i)
+    {e0 e1 cert0 cert1 : TomScalar} (pa0 pa1 : PAResponse TomScalar)
+    (h0 : SMRoundVerify (N := P256Scalar) GT HT p256Coordinates K C_W ann 0 e0
+      (if left i then child i else orig i))
+    (h1 : SMRoundVerify (N := P256Scalar) GT HT p256Coordinates K C_W ann 1 e1
+      (if left i then orig i else child i))
+    (hpa0 : PAVerify GT HT (ann.paCommitments C_W) ann.pa cert0 pa0)
+    (hpa1 : PAVerify GT HT (ann.paCommitments C_W) ann.pa cert1 pa1)
+    (distinct : cert0 ≠ cert1) (hW : W ≠ 0) (hr : p256XModOrder K ≠ 0)
+    (link : Q + (h / p256XModOrder K) • p256Generator = W)
+    (opening : tomCommitPoint GT HT (p256Coordinates W) rho = C_W) :
+    let r0 := if left i then child i else orig i
+    let r1 := if left i then orig i else child i
+    let search := smBitForkSearch p256_order_annihilates Q K h left right
+      (fun j => (orig j).alpha) (fun j => (child j).alpha)
+    (∃ sig, search.1 = some sig ∧ SMBitForkCandidateValid p256_order_annihilates Q K h sig) ∨
+      ∃ col ∈ (smRoundExtractionData p256_order_annihilates K W rho cert0 cert1
+        { r0 with pa := pa0 } { r1 with pa := pa1 }).collisions, ValidTomCollision GT HT col := by
+  dsimp only
+  rcases smExtract_chord_of_pa_pair p256AffineChordModel h0 h1 hpa0 hpa1 distinct
+    (by decide : (3 : TomScalar) ≠ 0) hW opening with chord | ⟨pair, member, collision⟩
+  · have sig := recoveredSignatureValid p256XModOrder h0.base_nonidentity hW hr link chord
+    have point := recoveredSignaturePoint p256XModOrder hW hr link chord
+    left
+    apply (smBitForkSearch_spec p256_order_annihilates Q K h left right _ _).2.2
+    refine ⟨i, changed, ?_⟩
+    cases bit : left i <;>
+      simpa only [smBitForkCandidate, SMBitForkCandidateValid, bit, Bool.false_eq_true,
+        ite_false, ite_true] using And.intro sig point
+  · exact Or.inr ⟨⟨pair.1, pair.2⟩, List.mem_map.mpr ⟨pair, member, rfl⟩,
+      (fun eq => collision.1 (congrArg Prod.fst eq)), collision.2⟩
+
+end CertifiedRound
 
 end DeviceBinding

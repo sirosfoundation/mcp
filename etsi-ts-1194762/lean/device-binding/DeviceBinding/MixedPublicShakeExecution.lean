@@ -27,6 +27,57 @@ requests and wallet coins still follow the adaptive order of the client. -/
 noncomputable def runMixedPublic {A : Type} (P : OracleComp MixedPublicReads A) (cache : Cache) : ProbComp A :=
   Signing.Table.run (fun _ => $ᵗ Prefix128) (remainingShake P cache) (fun _ => none)
 
+private theorem lazyShake_liftCoins {B : Type} (draw : ProbComp B) (cache : ShakeCache) :
+    (simulateQ (Signing.Table.impl (K := ByteArray) (fun _ => $ᵗ Prefix128))
+      (liftComp draw ShakeProjection.RawShake)).run cache = (·, cache) <$> draw := by
+  rw [liftComp_eq_liftM]
+  apply QueryImpl.Stateful.simulateQ_liftComp_run_of_query
+  intro t s
+  rw [liftComp_query]
+  change (simulateQ (Signing.Table.impl (K := ByteArray) (fun _ => $ᵗ Prefix128))
+    (ShakeProjection.RawShake.query (.inl t) : OracleComp ShakeProjection.RawShake (unifSpec.Range t))).run s = _
+  rw [simulateQ_spec_query]
+  rfl
+
+/-- A schema registration read uses the very same lazy SHA-256 cell as all
+later SHA requests. A hit makes no additional draw, and the SHAKE cache and
+all state carried by the continuation are untouched by this SHA-only step. -/
+theorem runMixedPublic_registerSchema {A : Type} (address : ByteArray)
+    (next : BindingDigest → OracleComp MixedPublicReads A) (cache : Cache) :
+    runMixedPublic (MixedPublicReads.query (.inl (.inr address)) >>= next) cache =
+      match cache address with
+      | some digest => runMixedPublic (next digest) cache
+      | none => ($ᵗ BindingDigest) >>= fun digest =>
+          runMixedPublic (next digest) (Function.update cache address (some digest)) := by
+  simp only [runMixedPublic, remainingShake, simulateQ_bind, simulateQ_spec_query,
+    StateT.run_bind, stageMixedSHA, map_bind]
+  change Signing.Table.run (fun _ => $ᵗ Prefix128)
+    (liftComp ((Signing.Table.impl (K := ByteArray) (fun _ => $ᵗ BindingDigest) (.inr address)).run cache)
+      ShakeProjection.RawShake >>= fun z => Prod.fst <$> (simulateQ stageMixedSHA (next z.1)).run z.2)
+    (fun _ => none) = _
+  have step : (Signing.Table.impl (K := ByteArray) (fun _ => $ᵗ BindingDigest) (.inr address)).run cache =
+      match cache address with
+      | some digest => pure (digest, cache)
+      | none => (fun digest => (digest, Function.update cache address (some digest))) <$> ($ᵗ BindingDigest) := by
+    cases lookup : cache address <;>
+      simp only [Signing.Table.impl, StateT.run, lookup]; rfl
+  rw [step]
+  cases cell : cache address with
+  | some digest => simp only [liftComp_pure, pure_bind]
+  | none =>
+    simp only [Signing.Table.run, simulateQ_bind, StateT.run_bind, lazyShake_liftCoins,
+      bind_map_left, map_bind]
+    rfl
+
+/-- Starting with the empty cache, obtain the registered digest from the
+first real SHA request and let setup and the original game depend on it. -/
+theorem runMixedPublic_registerSchema_first {A : Type} (address : ByteArray)
+    (next : BindingDigest → OracleComp MixedPublicReads A) :
+    runMixedPublic (MixedPublicReads.query (.inl (.inr address)) >>= next) (fun _ => none) =
+      ($ᵗ BindingDigest) >>= fun digest =>
+        runMixedPublic (next digest) (Function.update (fun _ => none) address (some digest)) :=
+  runMixedPublic_registerSchema address next (fun _ => none)
+
 private theorem mixed_fixed_state {A : Type} (P : OracleComp MixedPublicReads A)
     (shake : ByteArray → Prefix128) (cache : Cache) :
     simulateQ (Signing.Table.fixed shake) ((simulateQ stageMixedSHA P).run cache) =
@@ -197,5 +248,38 @@ theorem randomProvisionedRead_lazyPublic_law
   apply _root_.EvalDistEq.bind_right
   intro table
   exact randomProvisionedRead_mixed_law payload issuers read width signedIndex pre wallet (exteriorShakeTable keys table) cache
+
+/-- For schema-dependent provisioning and verification the original accepted
+bit still uses the registered SHA reply. Exterior SHAKE can be presampled
+independently after this SHA read on one common finite footprint. -/
+theorem randomProvisionedRead_registeredSchema_law
+    (address : ByteArray) (payload : BindingDigest → ByteArray) (issuers : Nat → Issuer BLSScalar G1 L)
+    (read : BindingDigest → ∀ a, (issuers a).PK → Nonce → Out → OracleComp VerifierReads (Option ByteArray))
+    (width : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128) (signedIndex : Fin limbs → Fin L)
+    (pre : BindingDigest → ∀ a, (issuers a).PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (wallet : BindingDigest → State → Nonce → P256Point → OracleComp Client Out) :
+    let mixed := fun d => mixedRandomProvisionedRead (payload d) issuers (read d) width signedIndex (pre d) (wallet d)
+    ∃ footprint : Finset ByteArray, ∀ keys : Finset ByteArray, footprint ⊆ keys →
+      (($ᵗ BindingDigest) >>= fun d =>
+        let exterior := ($ᵗ (↥keys → Prefix128))
+        let actual := liftComp exterior Raw >>= fun table =>
+          randomProvisionedRead (payload d) issuers (read d) width (exteriorShakeTable keys table)
+            signedIndex (pre d) (wallet d)
+        Prod.fst <$> runPublic actual (Function.update (fun _ => none) address (some d)))
+      =ᵈ runMixedPublic (MixedPublicReads.query (.inl (.inr address)) >>= mixed) (fun _ => none) := by
+  intro mixed
+  let initial (d : BindingDigest) : Cache := Function.update (fun _ => none) address (some d)
+  let single := fun (d : BindingDigest) (keys : Finset ByteArray) =>
+    (Prod.fst <$> runPublic (liftComp ($ᵗ (↥keys → Prefix128)) Raw >>= fun table =>
+      randomProvisionedRead (payload d) issuers (read d) width (exteriorShakeTable keys table)
+        signedIndex (pre d) (wallet d)) (initial d)) =ᵈ runMixedPublic (mixed d) (initial d)
+  have law (d : BindingDigest) : ∃ footprint : Finset ByteArray, ∀ keys, footprint ⊆ keys → single d keys :=
+    randomProvisionedRead_lazyPublic_law (payload d) issuers (read d) width signedIndex (pre d) (wallet d) (initial d)
+  obtain ⟨ft, covers⟩ := commonEnrollmentFootprint single law
+  refine ⟨ft, fun keys incl => ?_⟩
+  rw [runMixedPublic_registerSchema_first]
+  apply _root_.EvalDistEq.bind_right
+  intro d
+  exact covers keys incl d
 
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon

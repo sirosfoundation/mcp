@@ -95,6 +95,7 @@ import DeviceBinding.SMTransport
 import DeviceBinding.EphPreparedTransport
 import DeviceBinding.P256SourceScaleTransport
 import DeviceBinding.P256SourceAffineTransport
+import DeviceBinding.TomSourceArithmetic
 import DeviceBinding.SourceEphAttachment
 import DeviceBinding.SourceEphEquationCalls
 import DeviceBinding.FixedEphSource

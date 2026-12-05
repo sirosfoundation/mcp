@@ -64,8 +64,8 @@ cd -- "$circuit_pkg"
 for module in AcceptedTranscript AcceptedWireResponse RawOutputReaderDomain FullEnvelopeFraming \
   SocketBbsChallenge BbsWireCanonical BbsWireShape BbsWireOperands BbsWireCheck \
   FullEnvelopeSelected FullEnvelopeSourceRows BbsSourceWords PublicXmdWireEncoding RegisteredSchemaXmd BbsSourceChecks \
-  EphPreparedTransport P256SourceScaleTransport P256SourceAffineTransport SourceEphAttachment \
-  SourceEphEquationCalls FixedEphSource FixedBbsSource OriginalLimbCommitments RegisteredSchemaRequest \
+  EphPreparedTransport P256SourceScaleTransport KestrelShortAffine P256SourceAffineTransport SourceEphAttachment \
+  SourceEphEquationCalls FixedEphSource TomSourceArithmetic FixedBbsSource OriginalLimbCommitments RegisteredSchemaRequest \
   RegisteredSchemaRequestLengths RegisteredParserContext; do
   for artifact in "$module_union/DeviceBinding/$module".*; do
     if [[ -L "$artifact" ]]; then

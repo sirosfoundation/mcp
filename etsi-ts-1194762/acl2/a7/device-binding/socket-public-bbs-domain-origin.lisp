@@ -35,28 +35,27 @@
                   :expand ((:free (a b) (mm-serialize (cons a b)))
                            (:free (a b) (mm-g1-fields (cons a b)))))))
 
-(local
- (defthm ep-registered-guards-domain-source-payload
-   (ep-bbs-wire-terms
-     (implies (ep-provisioned-cd7-guards sha pk proof header ph disclosed-messages commitments
-                                       message-types message-disclosures)
-              (equal (ep-domain-preimage pk q1 hs header)
-                     (list (ep-domain-source-payload pk q1 hs header)))))
-   :rule-classes nil
-   :hints (("Goal"
-            :use ((:instance cd7-create-generators-valid
-                             (l (len message-disclosures)) (api-id *mm-api-id*))
-                  (:instance ep-domain-preimage-source-payload
-                             (q1 (ep-bbs-wire-terms q1)) (hs (ep-bbs-wire-terms hs)))
-                  (:instance mm-valid-generators-car (generators (ep-bbs-wire-terms gs))
-                               (l (len message-disclosures)))
-                  (:instance mm-valid-generators-msg-generators (generators (ep-bbs-wire-terms gs))
-                               (l (len message-disclosures)))
-                  (:instance cd7-valid-generators-bound (generators (ep-bbs-wire-terms gs))
-                               (l (len message-disclosures))))
-            :in-theory (union-theories (theory 'ground-zero)
-                        '(ep-provisioned-cd7-guards mm-slice-1 acl2::len-of-take natp
-                          (:type-prescription len) nfix nth))))))
+(defthm ep-registered-guards-domain-source-payload
+  (ep-bbs-wire-terms
+    (implies (ep-provisioned-cd7-guards sha pk proof header ph disclosed-messages commitments
+                                      message-types message-disclosures)
+             (equal (ep-domain-preimage pk q1 hs header)
+                    (list (ep-domain-source-payload pk q1 hs header)))))
+  :rule-classes nil
+  :hints (("Goal"
+           :use ((:instance cd7-create-generators-valid
+                            (l (len message-disclosures)) (api-id *mm-api-id*))
+                 (:instance ep-domain-preimage-source-payload
+                            (q1 (ep-bbs-wire-terms q1)) (hs (ep-bbs-wire-terms hs)))
+                 (:instance mm-valid-generators-car (generators (ep-bbs-wire-terms gs))
+                              (l (len message-disclosures)))
+                 (:instance mm-valid-generators-msg-generators (generators (ep-bbs-wire-terms gs))
+                              (l (len message-disclosures)))
+                 (:instance cd7-valid-generators-bound (generators (ep-bbs-wire-terms gs))
+                              (l (len message-disclosures))))
+           :in-theory (union-theories (theory 'ground-zero)
+                       '(ep-provisioned-cd7-guards mm-slice-1 acl2::len-of-take natp
+                         (:type-prescription len) nfix nth)))))
 
 (local
  (defthm ep-registered-domain-dst-width

@@ -30,10 +30,10 @@ variable (verifier : Nonce → PreNonceVerifier G1 Tom Out limbs coreCount L cfg
 /-- The issuer key and actual restricted issuance precede the nonce and the
 registered replay. This draw uses one fixed exterior table, which may have
 already determined the issuer model. -/
-noncomputable def enrolledRecoveryGamesAtExterior [DecidableEq G1] [DecidableEq Tom]
+noncomputable def routedRecoveryGamesAtExterior [DecidableEq G1] [DecidableEq Tom]
     (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce → ByteArray)
     (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat) (outside : ByteArray → BindingDigest)
-    (secret : P256Scalar) (outsideShake : ByteArray → Prefix128) (signedIndex : Fin limbs → Fin L)
+    (secret : P256Scalar) (outsideShake : ByteArray → Prefix128) {issuanceWidth : Nat} (signedIndex : Fin issuanceWidth → Fin L)
     (issuedLimbs : List Nat)
     (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
     (wallet : State → Nonce → P256Point → OracleComp Client Out) (fallback : ByteArray) (T U V : Nat) :
@@ -53,6 +53,18 @@ noncomputable def enrolledRecoveryGamesAtExterior [DecidableEq G1] [DecidableEq 
     relExp [pg.Y0,pg.Y1] ((fun z => (relation z).2) <$> records),
     (fun z => decide (bbsHashBadAt (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth
       outside z.1 z.2.1.2 z.2.2)) <$> records⟩
+
+/-- The legacy recovery games use the registered single-enrollment issuance filter. -/
+noncomputable abbrev enrolledRecoveryGamesAtExterior [DecidableEq G1] [DecidableEq Tom]
+    (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce → ByteArray)
+    (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat) (outside : ByteArray → BindingDigest)
+    (secret : P256Scalar) (outsideShake : ByteArray → Prefix128) (signedIndex : Fin limbs → Fin L)
+    (issuedLimbs : List Nat)
+    (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (wallet : State → Nonce → P256Point → OracleComp Client Out) (fallback : ByteArray) (T U V : Nat) :
+    EnrollmentRecoveryGames :=
+  routedRecoveryGamesAtExterior (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth
+    outside secret outsideShake signedIndex issuedLimbs pre wallet fallback T U V
 
 private theorem averageRecoveryBound {A : Type} (draw : ProbComp A)
     (first : A → ProbComp Bool) (games : A → EnrollmentRecoveryGames) (loss : ℝ≥0∞)
@@ -78,12 +90,12 @@ private theorem averageRecoveryBound {A : Type} (draw : ProbComp A)
 /-- At each fixed table the actual kept event splits into recovery on the shared
 replay record or a public-hash collision. The local games use the same issuer
 and post-issuance wallet state as that record. -/
-theorem enrolled_kept_le_recovery_fixed_exterior [DecidableEq G1] [DecidableEq Tom]
+theorem routed_kept_le_recovery_fixed_exterior [DecidableEq G1] [DecidableEq Tom]
     (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce → ByteArray)
     (indexFits : limbs*cfg.reps ≤ 65536) (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
     (outside : ByteArray → BindingDigest) (secret : P256Scalar) (nonzero : secret ≠ 0)
-    (outsideShake : ByteArray → Prefix128) (enrollment : DeviceEnrollment cfg.bx (secret • p256Generator))
-    (signedIndex : Fin limbs → Fin L)
+    (outsideShake : ByteArray → Prefix128) {issuanceWidth : Nat}
+    (signedIndex : Fin issuanceWidth → Fin L) (issuedLimbs : List Nat)
     (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
     (wallet : State → Nonce → P256Point → OracleComp Client Out) (fallback : ByteArray) (s T U V : Nat)
     (budget : ∀ st n, IsQueryBoundP (wallet st n (secret • p256Generator)) (fun t => physicalSignCost t = true) s)
@@ -91,10 +103,10 @@ theorem enrolled_kept_le_recovery_fixed_exterior [DecidableEq G1] [DecidableEq T
       registeredScore (profile := profile) pg (verifier n) GT HT valid k schemaWidth (encodeNonce n) o = true →
       ∃ salt m hn, innerMessage pg (verifier n) o.1.output = deviceMessageAddress salt m hn ∧ 16 ≤ m.size ∧ 32 ≤ hn.size)
     (sg : SigGens G1 L) :
-    let g := enrolledRecoveryGamesAtExterior (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth
-      outside secret outsideShake signedIndex enrollment.issuedLimbs pre wallet fallback T U V
-    let games := registeredEnrollmentGames (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth
-      outside secret outsideShake enrollment signedIndex pre wallet [] T U V sg
+    let g := routedRecoveryGamesAtExterior (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth
+      outside secret outsideShake signedIndex issuedLimbs pre wallet fallback T U V
+    let games := routedEnrollmentGames (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth
+      outside secret outsideShake signedIndex issuedLimbs pre wallet [] T U V sg
     adv games.kept ≤ (adv g.strong + s * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞))) +
       (adv g.tomRelation + adv g.deviceRelation) + adv g.hashBad := by
   classical
@@ -104,11 +116,11 @@ theorem enrolled_kept_le_recovery_fixed_exterior [DecidableEq G1] [DecidableEq T
   let Q := secret • p256Generator
   let setup : ProbComp (I.K × S) := do
     let k ← I.keyGen
-    let z ← preNonceDraw I k Q signedIndex enrollment.issuedLimbs pre
+    let z ← preNonceDraw I k Q signedIndex issuedLimbs pre
     pure (k,z)
   let run := fun (z : I.K × S) => bbsCont (profile := profile) (T := T) (U := U) (V := V) pg verifier parsed
     outside secret outsideShake wallet [] z.2.1.1 z.2.2
-  let full := issuanceRun (I := I) Q signedIndex enrollment.issuedLimbs pre
+  let full := issuanceRun (I := I) Q signedIndex issuedLimbs pre
     (bbsCont (profile := profile) (T := T) (U := U) (V := V) pg verifier parsed outside secret outsideShake wallet [])
   let kept := fun (z : I.K × S × R) => bbsKeptAt (profile := profile) pg verifier encodeNonce GT HT valid schemaWidth
     outside z.1 z.2.1.2 z.2.2
@@ -138,7 +150,7 @@ theorem enrolled_kept_le_recovery_fixed_exterior [DecidableEq G1] [DecidableEq T
   have mainEvent : adv games.kept = Pr{let z ← full}[kept z ∧ main z] := by
     simp only [games, routedEnrollmentGames, adv, prEvent_map, decide_eq_true_eq, full, kept, main, Q]
   have badEvent : adv g.hashBad = Pr{let z ← full}[hashBad z] := by
-    simp only [g, enrolledRecoveryGamesAtExterior, adv, prEvent_map, decide_eq_true_eq, full, hashBad, Q]
+    simp only [g, routedRecoveryGamesAtExterior, adv, prEvent_map, decide_eq_true_eq, full, hashBad, Q]
     rfl
   have hitEvent : adv (setup >>= hit) = Pr{let z ← full}[kept z ∧ recover z] := by
     let check := fun z : I.K × S × R => decide (kept z ∧ recover z)
@@ -161,13 +173,72 @@ theorem enrolled_kept_le_recovery_fixed_exterior [DecidableEq G1] [DecidableEq T
     change adv (setup >>= hit) ≤ (adv (setup >>= strong) + _) +
       (adv (setup >>= tom) + adv (setup >>= bls)) + adv (setup >>= fun _ => pure false) at counted
     rw [zeroBad, add_zero] at counted
-    simpa only [g, enrolledRecoveryGamesAtExterior, strong, setup, Q,
+    simpa only [g, routedRecoveryGamesAtExterior, strong, setup, Q,
       issuanceRun, relExp, run, tom, bls, relations, bind_assoc, pure_bind, map_bind, map_pure, bind_map_left]
       using counted
+
+/-- Specialize recovery to the registered single-enrollment policy. -/
+theorem enrolled_kept_le_recovery_fixed_exterior [DecidableEq G1] [DecidableEq Tom]
+    (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce → ByteArray)
+    (indexFits : limbs*cfg.reps ≤ 65536) (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
+    (outside : ByteArray → BindingDigest) (secret : P256Scalar) (nonzero : secret ≠ 0)
+    (outsideShake : ByteArray → Prefix128) (enrollment : DeviceEnrollment cfg.bx (secret • p256Generator))
+    (signedIndex : Fin limbs → Fin L)
+    (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (wallet : State → Nonce → P256Point → OracleComp Client Out) (fallback : ByteArray) (s T U V : Nat)
+    (budget : ∀ st n, IsQueryBoundP (wallet st n (secret • p256Generator)) (fun t => physicalSignCost t = true) s)
+    (framed : ∀ k n (o : InnerDigestNative.Observation Out limbs cfg.reps × SigningLog),
+      registeredScore (profile := profile) pg (verifier n) GT HT valid k schemaWidth (encodeNonce n) o = true →
+      ∃ salt m hn, innerMessage pg (verifier n) o.1.output = deviceMessageAddress salt m hn ∧ 16 ≤ m.size ∧ 32 ≤ hn.size)
+    (sg : SigGens G1 L) :
+    let g := enrolledRecoveryGamesAtExterior (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth
+      outside secret outsideShake signedIndex enrollment.issuedLimbs pre wallet fallback T U V
+    let games := registeredEnrollmentGames (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth
+      outside secret outsideShake enrollment signedIndex pre wallet [] T U V sg
+    adv games.kept ≤ (adv g.strong + s * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞))) +
+      (adv g.tomRelation + adv g.deviceRelation) + adv g.hashBad :=
+  routed_kept_le_recovery_fixed_exterior (profile := profile) pg verifier parsed encodeNonce indexFits GT HT valid schemaWidth
+    outside secret nonzero outsideShake signedIndex enrollment.issuedLimbs pre wallet fallback s T U V budget framed sg
 
 /-- The selected recovery inequality with actual pre-nonce issuance under the
 issuer provisioned from the same exterior SHA table used by the retained run.
 The two public-hash alternatives remain the single explicit `hashBad` trial. -/
+theorem provisioned_routed_kept_le_recovery [DecidableEq G1] [DecidableEq Tom]
+    (payload : ByteArray) (keys : Finset ByteArray)
+    (issuers : Nat → Issuer BLSScalar G1 L)
+    (verify : ∀ d, Nonce → PreNonceVerifier G1 Tom Out limbs coreCount L cfg (issuers d) pg)
+    (parsed : ∀ d n, ParsedBindingTail pg (verify d n)) (encodeNonce : Nonce → ByteArray)
+    (indexFits : limbs*cfg.reps ≤ 65536) (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
+    (secret : P256Scalar) (nonzero : secret ≠ 0) (outsideShake : ByteArray → Prefix128)
+    {issuanceWidth : Nat} (signedIndex : Fin issuanceWidth → Fin L) (issuedLimbs : List Nat)
+    (pre : ∀ d, (issuers d).PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (wallet : State → Nonce → P256Point → OracleComp Client Out) (fallback : ByteArray) (s T U V : Nat)
+    (budget : ∀ st n, IsQueryBoundP (wallet st n (secret • p256Generator)) (fun t => physicalSignCost t = true) s)
+    (framed : ∀ d k n (o : InnerDigestNative.Observation Out limbs cfg.reps × SigningLog),
+      registeredScore (profile := profile) pg (verify d n) GT HT valid k schemaWidth (encodeNonce n) o = true →
+      ∃ salt m hn, innerMessage pg (verify d n) o.1.output = deviceMessageAddress salt m hn ∧ 16 ≤ m.size ∧ 32 ≤ hn.size)
+    (sg : SigGens G1 L)
+    (outside : (↥keys → BindingDigest) → ByteArray → BindingDigest := bbsOutsideBytes) :
+    let draw := $ᵗ (↥keys → BindingDigest)
+    let domain := fun x : ↥keys → BindingDigest =>
+      bbsScalarView (toFieldWord (fixedExpand (outside x) payload issuerDomainTag))
+    let g := fun x => routedRecoveryGamesAtExterior (profile := profile) pg (verify (domain x)) (parsed (domain x))
+      encodeNonce GT HT valid schemaWidth (outside x) secret outsideShake signedIndex issuedLimbs
+      (pre (domain x)) wallet fallback T U V
+    let games := fun x => routedEnrollmentGames (profile := profile) pg (verify (domain x)) (parsed (domain x))
+      encodeNonce GT HT valid schemaWidth (outside x) secret outsideShake signedIndex issuedLimbs (pre (domain x))
+      wallet [] T U V sg
+    adv (draw >>= fun x => (games x).kept) ≤
+      (adv (draw >>= fun x => (g x).strong) + s * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞))) +
+      (adv (draw >>= fun x => (g x).tomRelation) + adv (draw >>= fun x => (g x).deviceRelation)) +
+      adv (draw >>= fun x => (g x).hashBad) := by
+  intro draw domain g games
+  refine averageRecoveryBound draw (fun x => (games x).kept) g _ fun x => ?_
+  exact routed_kept_le_recovery_fixed_exterior (profile := profile) pg (verify (domain x)) (parsed (domain x))
+    encodeNonce indexFits GT HT valid schemaWidth (outside x) secret nonzero outsideShake signedIndex issuedLimbs
+    (pre (domain x)) wallet fallback s T U V budget (framed (domain x)) sg
+
+/-- Specialize provisioned recovery to the registered single-enrollment policy. -/
 theorem provisioned_enrolled_kept_le_recovery [DecidableEq G1] [DecidableEq Tom]
     (payload : ByteArray) (keys : Finset ByteArray)
     (issuers : Nat → Issuer BLSScalar G1 L)
@@ -196,11 +267,9 @@ theorem provisioned_enrolled_kept_le_recovery [DecidableEq G1] [DecidableEq Tom]
     adv (draw >>= fun x => (games x).kept) ≤
       (adv (draw >>= fun x => (g x).strong) + s * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞))) +
       (adv (draw >>= fun x => (g x).tomRelation) + adv (draw >>= fun x => (g x).deviceRelation)) +
-      adv (draw >>= fun x => (g x).hashBad) := by
-  intro draw domain g games
-  refine averageRecoveryBound draw (fun x => (games x).kept) g _ fun x => ?_
-  exact enrolled_kept_le_recovery_fixed_exterior (profile := profile) pg (verify (domain x)) (parsed (domain x))
-    encodeNonce indexFits GT HT valid schemaWidth (outside x) secret nonzero outsideShake enrollment signedIndex
-    (pre (domain x)) wallet fallback s T U V budget (framed (domain x)) sg
+      adv (draw >>= fun x => (g x).hashBad) :=
+  provisioned_routed_kept_le_recovery (profile := profile) pg payload keys issuers verify parsed encodeNonce indexFits
+    GT HT valid schemaWidth secret nonzero outsideShake signedIndex enrollment.issuedLimbs pre wallet fallback
+    s T U V budget framed sg outside
 
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon

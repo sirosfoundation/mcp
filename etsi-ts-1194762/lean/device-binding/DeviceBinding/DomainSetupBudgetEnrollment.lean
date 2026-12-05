@@ -63,13 +63,13 @@ local notation "Obs" => InnerDigestNative.Observation Out limbs cfg.reps
 /-- Bound the exact public-hash alternatives of the retained pre-nonce
 enrollment when the issuer is provisioned from the same public table. Three
 XMD setup reads are charged once in each chronological collision trial. -/
-theorem provisioned_enrolled_hashBad_le [DecidableEq G1] [DecidableEq Tom]
+theorem provisioned_routed_hashBad_le [DecidableEq G1] [DecidableEq Tom]
     (payload : ByteArray) (indexFits : limbs*cfg.reps ≤ 65536)
     (issuers : Nat → Issuer BLSScalar G1 L)
     (verify : ∀ d, Nonce → PreNonceVerifier G1 Tom Out limbs coreCount L cfg (issuers d) pg)
     (parsed : ∀ d n, ParsedBindingTail pg (verify d n)) (encodeNonce : Nonce → ByteArray)
     (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
-    (secret : P256Scalar) (outsideShake : ByteArray → Prefix128) (signedIndex : Fin limbs → Fin L)
+    (secret : P256Scalar) (outsideShake : ByteArray → Prefix128) {issuanceWidth : Nat} (signedIndex : Fin issuanceWidth → Fin L)
     (issuedLimbs : List Nat)
     (pre : ∀ d, (issuers d).PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
     (wallet : State → Nonce → P256Point → OracleComp Client Out) (fallback : ByteArray) (qH T U V : Nat)
@@ -79,7 +79,7 @@ theorem provisioned_enrolled_hashBad_le [DecidableEq G1] [DecidableEq Tom]
       adv (($ᵗ (↥keys → BindingDigest)) >>= fun t =>
         let outside := bbsOutsideBytes t
         let d := bbsScalarView (toFieldWord (fixedExpand outside payload issuerDomainTag))
-        (enrolledRecoveryGamesAtExterior (profile := profile) pg (verify d) (parsed d) encodeNonce GT HT valid
+        (routedRecoveryGamesAtExterior (profile := profile) pg (verify d) (parsed d) encodeNonce GT HT valid
           schemaWidth outside secret outsideShake signedIndex issuedLimbs (pre d) wallet fallback T U V).hashBad) ≤
       ((2 + limbs*(T+1)*2 + (Fintype.card (PARoles profile)+1)*(U+1)*3 : Nat) : ℝ≥0∞) *
         ((((4*cost+8) * ((4*cost+8)-1) / 2 : Nat) : ℝ≥0∞) * (2 * (2^256 : ℝ≥0∞)⁻¹)) +
@@ -180,7 +180,7 @@ theorem provisioned_enrolled_hashBad_le [DecidableEq G1] [DecidableEq Tom]
   let combined (c : Coins) (t : E) (sw : Public) :=
     afterSetup c.1 (domain t) >>= fun a => pure (test (bbsOutsideBytes t) (domain t) c sw a)
   have law : (ext >>= fun t =>
-      (enrolledRecoveryGamesAtExterior (profile := profile) pg (verify (domain t)) (parsed (domain t)) encodeNonce GT HT valid
+      (routedRecoveryGamesAtExterior (profile := profile) pg (verify (domain t)) (parsed (domain t)) encodeNonce GT HT valid
         schemaWidth (bbsOutsideBytes t) secret outsideShake signedIndex issuedLimbs (pre (domain t)) wallet fallback T U V).hashBad) =ᵈ
       (do let c ← $ᵗ Coins
           let t ← ext
@@ -191,7 +191,7 @@ theorem provisioned_enrolled_hashBad_le [DecidableEq G1] [DecidableEq Tom]
     intro t
     let d := domain t
     have chosen := _root_.EvalDistEq.bind_right (keyed d) (fun z => slice (bbsOutsideBytes t) d z)
-    have start : (enrolledRecoveryGamesAtExterior (profile := profile) pg (verify d) (parsed d) encodeNonce GT HT valid
+    have start : (routedRecoveryGamesAtExterior (profile := profile) pg (verify d) (parsed d) encodeNonce GT HT valid
         schemaWidth (bbsOutsideBytes t) secret outsideShake signedIndex issuedLimbs (pre d) wallet fallback T U V).hashBad =
         (keyed d >>= fun z => (fun r => decide (bbsHashBadAt (profile := profile) pg (verify d) (parsed d)
           encodeNonce GT HT valid schemaWidth (bbsOutsideBytes t) z.1 z.2.2 r)) <$>
@@ -235,15 +235,40 @@ theorem provisioned_enrolled_hashBad_le [DecidableEq G1] [DecidableEq Tom]
   rw [show 3 + 2*(cost+cost) + 5 = 4*cost+8 by omega, show 3 + 2*(cost+cost) + 3 = 4*cost+6 by omega] at bound
   simpa only [adaptive,test] using bound
 
-/-- Bound the exact retained replay collision trials with one registered SHA
-reply and the three genuine issuer-domain setup queries in each trial. -/
-theorem provisioned_enrolled_hashBad_le_from_one [DecidableEq G1] [DecidableEq Tom]
+/-- Specialize the collision bound to the legacy registered issuance policy. -/
+theorem provisioned_enrolled_hashBad_le [DecidableEq G1] [DecidableEq Tom]
     (payload : ByteArray) (indexFits : limbs*cfg.reps ≤ 65536)
     (issuers : Nat → Issuer BLSScalar G1 L)
     (verify : ∀ d, Nonce → PreNonceVerifier G1 Tom Out limbs coreCount L cfg (issuers d) pg)
     (parsed : ∀ d n, ParsedBindingTail pg (verify d n)) (encodeNonce : Nonce → ByteArray)
     (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
     (secret : P256Scalar) (outsideShake : ByteArray → Prefix128) (signedIndex : Fin limbs → Fin L)
+    (issuedLimbs : List Nat)
+    (pre : ∀ d, (issuers d).PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (wallet : State → Nonce → P256Point → OracleComp Client Out) (fallback : ByteArray) (qH T U V : Nat)
+    (budget : ∀ st n, PFunctor.FreeM.IsChargeBound (wallet st n (secret • p256Generator)) clientShaCharge qH) :
+    let cost := qH + registeredVerifierShaCharge profile limbs cfg.reps
+    ∃ footprint : Finset ByteArray, ∀ keys : Finset ByteArray, footprint ⊆ keys →
+      adv (($ᵗ (↥keys → BindingDigest)) >>= fun t =>
+        let outside := bbsOutsideBytes t
+        let d := bbsScalarView (toFieldWord (fixedExpand outside payload issuerDomainTag))
+        (enrolledRecoveryGamesAtExterior (profile := profile) pg (verify d) (parsed d) encodeNonce GT HT valid
+          schemaWidth outside secret outsideShake signedIndex issuedLimbs (pre d) wallet fallback T U V).hashBad) ≤
+      ((2 + limbs*(T+1)*2 + (Fintype.card (PARoles profile)+1)*(U+1)*3 : Nat) : ℝ≥0∞) *
+        ((((4*cost+8) * ((4*cost+8)-1) / 2 : Nat) : ℝ≥0∞) * (2 * (2^256 : ℝ≥0∞)⁻¹)) +
+      V * ((((4*cost+6) * ((4*cost+6)-1) / 2 : Nat) : ℝ≥0∞) * (2 * (2^256 : ℝ≥0∞)⁻¹)) :=
+  provisioned_routed_hashBad_le (profile := profile) pg payload indexFits issuers verify parsed encodeNonce GT HT valid
+    schemaWidth secret outsideShake signedIndex issuedLimbs pre wallet fallback qH T U V budget
+
+/-- Bound the exact retained replay collision trials with one registered SHA
+reply and the three genuine issuer-domain setup queries in each trial. -/
+theorem provisioned_routed_hashBad_le_from_one [DecidableEq G1] [DecidableEq Tom]
+    (payload : ByteArray) (indexFits : limbs*cfg.reps ≤ 65536)
+    (issuers : Nat → Issuer BLSScalar G1 L)
+    (verify : ∀ d, Nonce → PreNonceVerifier G1 Tom Out limbs coreCount L cfg (issuers d) pg)
+    (parsed : ∀ d n, ParsedBindingTail pg (verify d n)) (encodeNonce : Nonce → ByteArray)
+    (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
+    (secret : P256Scalar) (outsideShake : ByteArray → Prefix128) {issuanceWidth : Nat} (signedIndex : Fin issuanceWidth → Fin L)
     (issuedLimbs : List Nat)
     (pre : ∀ d, (issuers d).PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
     (wallet : State → Nonce → P256Point → OracleComp Client Out) (fallback : ByteArray) (qH T U V : Nat)
@@ -255,7 +280,7 @@ theorem provisioned_enrolled_hashBad_le_from_one [DecidableEq G1] [DecidableEq T
       adv (($ᵗ (↥keys → BindingDigest)) >>= fun t =>
         let outside := Function.update (bbsOutsideBytes t) seed digest
         let d := bbsScalarView (toFieldWord (fixedExpand outside payload issuerDomainTag))
-        (enrolledRecoveryGamesAtExterior (profile := profile) pg (verify d) (parsed d) encodeNonce GT HT valid
+        (routedRecoveryGamesAtExterior (profile := profile) pg (verify d) (parsed d) encodeNonce GT HT valid
           schemaWidth outside secret outsideShake signedIndex issuedLimbs (pre d) wallet fallback T U V).hashBad) ≤
       ((2 + limbs*(T+1)*2 + (Fintype.card (PARoles profile)+1)*(U+1)*3 : Nat) : ℝ≥0∞) *
         ((((4*cost+8) * (4*cost+9) / 2 : Nat) : ℝ≥0∞) * (2 * (2^256 : ℝ≥0∞)⁻¹)) +
@@ -356,7 +381,7 @@ theorem provisioned_enrolled_hashBad_le_from_one [DecidableEq G1] [DecidableEq T
   let combined (c : Coins) (t : E) (sw : Public) :=
     afterSetup c.1 (domain t) >>= fun a => pure (test (Function.update (bbsOutsideBytes t) seed digest) (domain t) c sw a)
   have law : (ext >>= fun t =>
-      (enrolledRecoveryGamesAtExterior (profile := profile) pg (verify (domain t)) (parsed (domain t)) encodeNonce GT HT valid
+      (routedRecoveryGamesAtExterior (profile := profile) pg (verify (domain t)) (parsed (domain t)) encodeNonce GT HT valid
         schemaWidth (Function.update (bbsOutsideBytes t) seed digest) secret outsideShake signedIndex issuedLimbs (pre (domain t)) wallet fallback T U V).hashBad) =ᵈ
       (do let c ← $ᵗ Coins
           let t ← ext
@@ -367,7 +392,7 @@ theorem provisioned_enrolled_hashBad_le_from_one [DecidableEq G1] [DecidableEq T
     intro t
     let d := domain t
     have chosen := _root_.EvalDistEq.bind_right (keyed d) (fun z => slice (Function.update (bbsOutsideBytes t) seed digest) d z)
-    have start : (enrolledRecoveryGamesAtExterior (profile := profile) pg (verify d) (parsed d) encodeNonce GT HT valid
+    have start : (routedRecoveryGamesAtExterior (profile := profile) pg (verify d) (parsed d) encodeNonce GT HT valid
         schemaWidth (Function.update (bbsOutsideBytes t) seed digest) secret outsideShake signedIndex issuedLimbs (pre d) wallet fallback T U V).hashBad =
         (keyed d >>= fun z => (fun r => decide (bbsHashBadAt (profile := profile) pg (verify d) (parsed d)
           encodeNonce GT HT valid schemaWidth (Function.update (bbsOutsideBytes t) seed digest) z.1 z.2.2 r)) <$>
@@ -417,5 +442,32 @@ theorem provisioned_enrolled_hashBad_le_from_one [DecidableEq G1] [DecidableEq T
   rw [show 3 + 2*(cost+cost) + 5 = 4*cost+8 by omega, show 3 + 2*(cost+cost) + 3 = 4*cost+6 by omega,
     show 3 + 2*(cost+cost) + 6 = 4*cost+9 by omega, show 3 + 2*(cost+cost) + 4 = 4*cost+7 by omega] at bound
   simpa only [adaptive,test] using bound
+
+/-- Specialize the collision bound to the legacy registered issuance policy. -/
+theorem provisioned_enrolled_hashBad_le_from_one [DecidableEq G1] [DecidableEq Tom]
+    (payload : ByteArray) (indexFits : limbs*cfg.reps ≤ 65536)
+    (issuers : Nat → Issuer BLSScalar G1 L)
+    (verify : ∀ d, Nonce → PreNonceVerifier G1 Tom Out limbs coreCount L cfg (issuers d) pg)
+    (parsed : ∀ d n, ParsedBindingTail pg (verify d n)) (encodeNonce : Nonce → ByteArray)
+    (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
+    (secret : P256Scalar) (outsideShake : ByteArray → Prefix128) (signedIndex : Fin limbs → Fin L)
+    (issuedLimbs : List Nat)
+    (pre : ∀ d, (issuers d).PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (wallet : State → Nonce → P256Point → OracleComp Client Out) (fallback : ByteArray) (qH T U V : Nat)
+    (budget : ∀ st n, PFunctor.FreeM.IsChargeBound (wallet st n (secret • p256Generator)) clientShaCharge qH)
+    (seed : ByteArray) (digest : BindingDigest)
+    (outsideBbs : readFirst bbsTag seed = none) (outsideDevice : readRole limbs cfg.reps seed = none) :
+    let cost := qH + registeredVerifierShaCharge profile limbs cfg.reps
+    ∃ footprint : Finset ByteArray, ∀ keys : Finset ByteArray, footprint ⊆ keys →
+      adv (($ᵗ (↥keys → BindingDigest)) >>= fun t =>
+        let outside := Function.update (bbsOutsideBytes t) seed digest
+        let d := bbsScalarView (toFieldWord (fixedExpand outside payload issuerDomainTag))
+        (enrolledRecoveryGamesAtExterior (profile := profile) pg (verify d) (parsed d) encodeNonce GT HT valid
+          schemaWidth outside secret outsideShake signedIndex issuedLimbs (pre d) wallet fallback T U V).hashBad) ≤
+      ((2 + limbs*(T+1)*2 + (Fintype.card (PARoles profile)+1)*(U+1)*3 : Nat) : ℝ≥0∞) *
+        ((((4*cost+8) * (4*cost+9) / 2 : Nat) : ℝ≥0∞) * (2 * (2^256 : ℝ≥0∞)⁻¹)) +
+      V * ((((4*cost+6) * (4*cost+7) / 2 : Nat) : ℝ≥0∞) * (2 * (2^256 : ℝ≥0∞)⁻¹)) :=
+  provisioned_routed_hashBad_le_from_one (profile := profile) pg payload indexFits issuers verify parsed encodeNonce GT HT valid
+    schemaWidth secret outsideShake signedIndex issuedLimbs pre wallet fallback qH T U V budget seed digest outsideBbs outsideDevice
 
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon

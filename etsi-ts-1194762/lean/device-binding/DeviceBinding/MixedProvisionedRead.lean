@@ -83,13 +83,14 @@ private theorem mixedVerifierReads_fixed {A : Type} (shake : ByteArray → Prefi
     | inl k => simp only [resolve, raw, simulateQ_spec_query, ih]
     | inr k => simp only [resolve, simulateQ_spec_query, pure_bind, ih]
 
-private noncomputable def mixedOriginalRead {Out : Type} (secret : P256Scalar) (wallet : OracleComp Client Out)
+/-- The original wallet, device signer and verifier on distinct public SHA and SHAKE ports. -/
+noncomputable def mixedOriginalRead {Out : Type} (secret : P256Scalar) (wallet : OracleComp Client Out)
     (log : SigningLog) (read : Out → OracleComp VerifierReads (Option ByteArray)) : OracleComp MixedPublicReads Bool := do
   let result ← mixedWallet secret (originalClient wallet) log
   let answer ← mixedVerifierReads (read result.1.1)
   pure (sourceUnsigned result.1.2 answer)
 
-private theorem mixedOriginalRead_fixed {Out : Type} (secret : P256Scalar) (shake : ByteArray → Prefix128)
+theorem mixedOriginalRead_fixed {Out : Type} (secret : P256Scalar) (shake : ByteArray → Prefix128)
     (wallet : OracleComp Client Out) (log : SigningLog) (read : Out → OracleComp VerifierReads (Option ByteArray)) :
     fixedMixedShake shake (mixedOriginalRead secret wallet log read) = (do
       let result ← lowerRaw (compileMarked secret shake (originalClient wallet) log)

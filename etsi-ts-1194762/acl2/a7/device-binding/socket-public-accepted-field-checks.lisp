@@ -6,6 +6,7 @@
 (include-book "socket-public-bbs-numeric")
 (include-book "socket-public-bbs-domain-origin")
 (include-book "socket-eph-parsed-fields")
+(include-book "socket-public-proof-words")
 
 ;; Isolate the source acceptance facts before opening any exported field.
 (local
@@ -291,3 +292,178 @@
                     (target (ep-accepted-field :target
                               (ep-public-accepted-fields sha shake registry issuers request presentation p)))))
            :in-theory (theory 'minimal-theory))))
+
+(local
+ (defthm ep-source-observation-root-and-sm-block
+   (let* ((key (ep-logical-device-address target proof))
+          (obs (ep-read-only-device-observation sha shake key))
+          (binding (ep-root-input-with-digest (nth 0 obs) (ep-pr-k-oct proof)
+                    (ep-pr-tr-ann proof) (ep-pr-oc-first-oct proof)
+                    (ep-pr-link-oct proof) (ep-pr-sm-first-oct proof))))
+     (implies (not (mm-failp obs))
+              (and (equal (nth 2 obs) (ep-read-only-sha256 sha binding))
+                   (equal (nth 3 obs) (ep-read-only-raw-digest sha shake
+                                      (ep-derivation-address :sm-bits (nth 2 obs) 0))))))
+   :rule-classes nil
+   :hints (("Goal"
+            :in-theory (union-theories (theory 'ground-zero)
+                         '(ep-read-only-device-observation ep-logical-device-address mm-failp))))))
+
+(defthm ep-public-accepted-field-eph-binding-reads
+  (let* ((record (ep-public-accepted-fields sha shake registry issuers request presentation p))
+         (eph (ep-accepted-field :eph record))
+         (pr (ep-accepted-field :proof eph))
+         (inner (ep-accepted-field :inner-sha eph))
+         (root (ep-accepted-field :root eph))
+         (address (ep-root-input-with-digest inner (ep-pr-k-oct pr) (ep-pr-tr-ann pr)
+                    (ep-pr-oc-first-oct pr) (ep-pr-link-oct pr) (ep-pr-sm-first-oct pr))))
+    (implies (consp record)
+             (and (equal root (ep-read-only-sha256 sha address))
+                  (equal (ep-accepted-field :sm-raw eph)
+                         (ep-read-only-raw-digest sha shake (ep-derivation-address :sm-bits root 0))))))
+  :rule-classes nil
+  :hints (("Goal"
+           :use (ep-public-accepted-fields-source-accepts ep-public-accepted-eph-prepared-rows
+                 ep-accepted-field-device-observation-available
+                 (:instance ep-source-observation-root-and-sm-block
+                   (target (nth 2 (nth 3 (ep-prepare-public-device-operands sha shake issuers request presentation p))))
+                   (proof (nth 0 (nth 3 (ep-prepare-public-device-operands sha shake issuers request presentation p))))))
+           :in-theory (union-theories (theory 'ground-zero)
+                        '(ep-public-device-slot-registered-p ep-public-accepted-fields ep-public-selected-eph-fields
+                          ep-accepted-field (:definition assoc-equal))))))
+
+(defthm ep-public-accepted-field-eph-comparison-counts
+  (let* ((record (ep-public-accepted-fields sha shake registry issuers request presentation p))
+         (eph (ep-accepted-field :eph record))
+         (pr (ep-accepted-field :proof eph)))
+    (implies (consp record)
+             (and (equal (len (ep-accepted-field :transfer eph)) (len (ep-pr-entries pr)))
+                  (equal (len (ep-accepted-field :sm eph)) *ep-sm-rounds*))))
+  :rule-classes nil
+  :hints (("Goal"
+           :use (ep-public-accepted-field-eph-public-words)
+           :in-theory (union-theories (theory 'ground-zero)
+                        '(ep-public-accepted-fields ep-public-selected-eph-fields ep-accepted-field
+                          (:definition assoc-equal) ep-public-eph-transfer-fields-length
+                          ep-public-eph-sm-fields-length)))))
+
+(defthm ep-public-accepted-field-eph-sm-scale
+  (let* ((record (ep-public-accepted-fields sha shake registry issuers request presentation p))
+         (eph (ep-accepted-field :eph record))
+         (proof (ep-accepted-field :proof eph))
+         (rows (ep-accepted-field :sm eph))
+         (alpha (nth 1 (nth i (ep-pr-sm proof)))))
+    (implies (and (consp record) (natp i) (< i (len rows)))
+             (equal (car (nth i rows))
+                    (ep-from-ecurve (ep-p256-source-natural-scale
+                      (mod alpha *ep-p256-n*) (ep-to-ecurve (ep-pr-k proof)))))))
+  :rule-classes nil
+  :hints (("Goal"
+           :use ep-public-accepted-field-eph-sm-at
+           :in-theory (union-theories (theory 'minimal-theory) '(ep-p256-source-normalized-scale)))))
+
+(local
+ (defthm ep-read-only-prepared-h-point-integer
+   (let* ((inputs (ep-read-only-prepare-device sha shake ec view params proof bits))
+          (sig-r (nth 4 inputs))
+          (h-msg (nth 3 inputs)))
+     (implies (not (mm-failp inputs))
+              (equal (nth 5 inputs)
+                     (ep-from-ecurve (ep-p256-source-natural-scale
+                      (mod (* h-msg (mod (expt sig-r (- *ep-p256-n* 2)) *ep-p256-n*)) *ep-p256-n*)
+                      (ep-to-ecurve *ep-p256-generator*))))))
+   :rule-classes nil
+   :hints (("Goal"
+            :use (ep-public-eph-read-only-prepared-rows
+                  (:instance ep-p256-source-prepared-link-scale-integer
+                    (decoded (ep-decode-params params))
+                    (pr (ep-parse-ecdsa-pop-proof proof bits (nth 2 (ep-decode-params params))
+                           (nth 3 (ep-decode-params params)) (nth 4 (ep-decode-params params))))
+                    (msg (ep-device-message-from-proof ec view params
+                            (ep-parse-ecdsa-pop-proof proof bits (nth 2 (ep-decode-params params))
+                              (nth 3 (ep-decode-params params)) (nth 4 (ep-decode-params params)))))))
+            :in-theory (union-theories (theory 'ground-zero)
+                         '(ep-read-only-prepare-device ep-p256-point-p ep-affine-point-p mm-failp))))))
+
+(local
+ (defthm ep-accepted-field-device-h-point-integer
+   (let* ((device (ep-prepare-public-device-operands sha shake issuers request presentation p))
+          (inputs (nth 3 device))
+          (sig-r (nth 4 inputs))
+          (h-msg (nth 3 inputs)))
+     (implies (consp (ep-public-accepted-fields sha shake registry issuers request presentation p))
+              (equal (nth 5 inputs)
+                     (ep-from-ecurve (ep-p256-source-natural-scale
+                      (mod (* h-msg (mod (expt sig-r (- *ep-p256-n* 2)) *ep-p256-n*)) *ep-p256-n*)
+                      (ep-to-ecurve *ep-p256-generator*))))))
+   :rule-classes nil
+   :hints (("Goal" :use (ep-accepted-field-device-inputs-available
+                         (:instance ep-read-only-prepared-h-point-integer
+                           (ec (a7-env-context (a7-req-nonce request)
+                                  (nth 0 (ep-public-verifier-statements sha issuers request
+                                            (a7-parse-presentation presentation issuers request))) p))
+                           (view (nth p (nth 1 (ep-public-verifier-statements sha issuers request
+                                            (a7-parse-presentation presentation issuers request)))))
+                           (params (a7-pe-params (nth p (a7-req-plugins request))))
+                           (proof (nth p (nth 1 (a7-parse-presentation presentation issuers request))))
+                           (bits (ep-ecdsa-pop-check-request
+                                   (a7-cv-attribute (nth p (nth 1 (ep-public-verifier-statements sha issuers request
+                                                         (a7-parse-presentation presentation issuers request)))))
+                                   (a7-pe-params (nth p (a7-req-plugins request)))))))
+                   :in-theory (union-theories (theory 'ground-zero)
+                                '(ep-prepare-public-device-operands mm-failp))))))
+
+;; Use the concrete prepared representative and nonce residue for the
+;; source integer scale. This is the point consumed by the link check.
+(defthm ep-public-accepted-field-eph-h-point-scale
+  (let* ((record (ep-public-accepted-fields sha shake registry issuers request presentation p))
+         (eph (ep-accepted-field :eph record))
+         (h-msg (ep-accepted-field :h-msg eph))
+         (sig-r (ep-accepted-field :sig-r eph)))
+    (implies (consp record)
+             (equal (ep-accepted-field :h-point eph)
+                    (ep-from-ecurve (ep-p256-source-natural-scale
+                      (mod (* h-msg (mod (expt sig-r (- *ep-p256-n* 2)) *ep-p256-n*)) *ep-p256-n*)
+                      (ep-to-ecurve *ep-p256-generator*))))))
+  :rule-classes nil
+  :hints (("Goal" :use ep-accepted-field-device-h-point-integer
+                  :in-theory (union-theories (theory 'ground-zero)
+                               '(ep-public-accepted-fields ep-public-selected-eph-fields
+                                 ep-accepted-field (:definition assoc-equal))))))
+
+(defthm ep-public-accepted-field-bbs-cd5
+  (let* ((record (ep-public-accepted-fields sha shake registry issuers request presentation p))
+         (bbs (ep-accepted-field :bbs record))
+         (proof (ep-accepted-field :proof bbs)))
+    (implies (and (consp record) (mm-octetsp presentation))
+             (and (equal (ep-cd5-source-frame proof) (ep-accepted-field :proof-wire bbs))
+                  (in-g1 (ep-cd5-source-first proof)) (nonidentity (ep-cd5-source-first proof))
+                  (in-g1 (nth 8 proof)) (nonidentity (nth 8 proof))
+                  (ep-cd5-positive-scalars-p (ep-cd5-source-responses proof))
+                  (ep-cd5-positive-scalars-p (ep-cd5-source-openings proof)))))
+  :rule-classes nil
+  :hints (("Goal"
+           :use (ep-public-accepted-fields-source-accepts
+                 (:instance ep-public-accepted-cd5-source-words (k (ep-bbs-wire-at-selected k))))
+           :in-theory (union-theories (theory 'ground-zero)
+                        '(ep-public-device-slot-registered-p ep-public-accepted-fields ep-public-selected-bbs-fields
+                          ep-accepted-field (:definition assoc-equal))))))
+
+(defthm ep-public-accepted-field-bbs-issuer-wire
+  (let* ((record (ep-public-accepted-fields sha shake registry issuers request presentation p))
+         (bbs (ep-accepted-field :bbs record))
+         (point (ep-accepted-field :issuer-point bbs))
+         (wire (ep-accepted-field :issuer-wire bbs)))
+    (implies (consp record)
+             (and (equal (len wire) 96)
+                  (equal point (mm-octets-to-point-e2 wire))
+                  (equal (mm-subgroup-check-g2 point) :valid)
+                  (not (equal point (mm-g2-identity)))
+                  (equal (mm-point-to-octets-e2 point) wire))))
+  :rule-classes nil
+  :hints (("Goal"
+           :use (ep-public-accepted-fields-source-accepts
+                 (:instance ep-public-accepted-bbs-issuer-and-generators (k (ep-bbs-wire-at-selected k))))
+           :in-theory (union-theories (theory 'ground-zero)
+                        '(ep-public-device-slot-registered-p ep-public-accepted-fields ep-public-selected-bbs-fields
+                          ep-prepare-public-bbs-operands ep-accepted-field (:definition assoc-equal))))))

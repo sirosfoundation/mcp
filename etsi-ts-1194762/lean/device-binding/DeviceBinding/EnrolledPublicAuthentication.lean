@@ -94,7 +94,7 @@ theorem enrolled_public_authentication [DecidableEq G1] [DecidableEq Tom]
         bbsMainAt (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth
           (bbsOutsideBytes z.1) secret z.2.1 z.2.2.1.2 z.2.2.2)
   have joined : check <$> completeRun = (ext >>= fun x => (game x).kept) := by
-    simp only [Q,game,registeredEnrollmentGames,check,completeRun,map_eq_bind_pure_comp,Function.comp_def,bind_assoc,pure_bind]
+    simp only [Q,game,registeredEnrollmentGames,routedEnrollmentGames,check,completeRun,map_eq_bind_pure_comp,Function.comp_def,bind_assoc,pure_bind]
   have bounded : adv (ext >>= fun x => (game x).kept) ≤ localLoss := by
     rw [← joined]
     simp only [adv,prEvent_map,check,decide_eq_true_eq]

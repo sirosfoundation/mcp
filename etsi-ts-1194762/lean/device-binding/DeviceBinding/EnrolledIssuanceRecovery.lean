@@ -33,7 +33,7 @@ def bbsRecoveryAt {T U V : Nat}
 theorem enrolledIssuance_kept_recovery_le
     (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce → ByteArray)
     (indexFits : limbs*cfg.reps ≤ 65536) (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
-    (secret : P256Scalar) (outsideShake : ByteArray → Prefix128) (signedIndex : Fin limbs → Fin L)
+    (secret : P256Scalar) (outsideShake : ByteArray → Prefix128) {issuanceWidth : Nat} (signedIndex : Fin issuanceWidth → Fin L)
     (issuedLimbs : List Nat)
     (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
     (wallet : State → Nonce → P256Point → OracleComp Client Out) (log : SigningLog) (qH T U V : Nat)

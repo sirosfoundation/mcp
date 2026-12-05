@@ -24,11 +24,11 @@ structure EnrollmentGames where
   key : ProbComp Bool
   relation : ProbComp Bool
 
-noncomputable def registeredEnrollmentGames
+noncomputable def routedEnrollmentGames
     (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce → ByteArray)
     (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
     (outside : ByteArray → BindingDigest) (secret : P256Scalar) (outsideShake : ByteArray → Prefix128)
-    (enrollment : DeviceEnrollment cfg.bx (secret • p256Generator)) (signedIndex : Fin limbs → Fin L)
+    {issuanceWidth : Nat} (signedIndex : Fin issuanceWidth → Fin L) (issuedLimbs : List Nat)
     (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
     (wallet : State → Nonce → P256Point → OracleComp Client Out) (log : SigningLog) (T U V : Nat) (sg : SigGens G1 L) : EnrollmentGames := by
   classical
@@ -36,7 +36,7 @@ noncomputable def registeredEnrollmentGames
   let Q := secret • p256Generator
   let keyed : ProbComp (I.K × ((State × List (Fin L → BLSScalar)) × Nonce)) := do
     let k ← I.keyGen
-    let z ← preNonceDraw I k Q signedIndex enrollment.issuedLimbs pre (Nonce := Nonce)
+    let z ← preNonceDraw I k Q signedIndex issuedLimbs pre (Nonce := Nonce)
     pure (k, z)
   let draw : ProbComp (World limbs cfg.reps × SeedTable) := do
     let s ← $ᵗ SeedTable
@@ -49,18 +49,29 @@ noncomputable def registeredEnrollmentGames
       (sha (bbsOutside outside ws.2) ws.1) outsideShake (wallet kz.2.1.1 kz.2.2 Q) (parsed kz.2.2) log)
   let cont := bbsCont (profile := profile) (T := T) (U := U) (V := V) pg verifier parsed outside secret
     outsideShake wallet log
-  let run := issuanceRun Q signedIndex enrollment.issuedLimbs pre cont
+  let run := issuanceRun Q signedIndex issuedLimbs pre cont
   let kept := fun t : I.K × ((State × List (Fin L → BLSScalar)) × Nonce) × BbsRecord Out limbs cfg.reps T U V =>
     bbsKeptAt (profile := profile) pg verifier encodeNonce GT HT valid schemaWidth outside t.1 t.2.1.2 t.2.2 ∧
     bbsMainAt (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth outside secret
       t.1 t.2.1.2 t.2.2
-  let forger := preNonceAdversary Q signedIndex enrollment.issuedLimbs pre cont
+  let forger := preNonceAdversary Q signedIndex issuedLimbs pre cont
     (forgeOutput (profile := profile) pg verifier encodeNonce GT HT valid schemaWidth outside)
-  let keyer := preNonceAdversary Q signedIndex enrollment.issuedLimbs pre cont
+  let keyer := preNonceAdversary Q signedIndex issuedLimbs pre cont
     (keyOutput (profile := profile) pg verifier encodeNonce GT HT valid schemaWidth outside)
-  let relater := preNonceRelation Q signedIndex enrollment.issuedLimbs pre cont
+  let relater := preNonceRelation Q signedIndex issuedLimbs pre cont
     (relOutput (profile := profile) pg verifier encodeNonce GT HT valid schemaWidth outside)
   exact ⟨accept, (fun t => decide (kept t)) <$> run, forgeExp I sg forger, keyExp I keyer, relExp (allGens sg pg) relater⟩
+
+/-- The legacy single-enrollment game uses its registered limb values as the issuer filter. -/
+noncomputable abbrev registeredEnrollmentGames
+    (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce → ByteArray)
+    (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
+    (outside : ByteArray → BindingDigest) (secret : P256Scalar) (outsideShake : ByteArray → Prefix128)
+    (enrollment : DeviceEnrollment cfg.bx (secret • p256Generator)) (signedIndex : Fin limbs → Fin L)
+    (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (wallet : State → Nonce → P256Point → OracleComp Client Out) (log : SigningLog) (T U V : Nat) (sg : SigGens G1 L) : EnrollmentGames :=
+  routedEnrollmentGames (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth outside
+    secret outsideShake signedIndex enrollment.issuedLimbs pre wallet log T U V sg
 
 private theorem average_four_rates {S : Type} (draw : ProbComp S) (g : S → EnrollmentGames) (Q N c : ℝ)
     (bound : ∀ s ∈ support draw, (adv (g s).accept).toReal ^ 2 ≤ Q *
@@ -121,6 +132,6 @@ theorem enrolled_public_quadratic
   simp only [ENNReal.toReal_add (ENNReal.add_ne_top.mpr ⟨ENNReal.add_ne_top.mpr ⟨prEvent_ne_top _,prEvent_ne_top _⟩,prEvent_ne_top _⟩) (prEvent_ne_top _),
     ENNReal.toReal_add (ENNReal.add_ne_top.mpr ⟨prEvent_ne_top _,prEvent_ne_top _⟩) (prEvent_ne_top _),
     ENNReal.toReal_add (prEvent_ne_top _) (prEvent_ne_top _)] at fixed
-  simpa only [cost,loss,game,registeredEnrollmentGames,adv,prEvent_map,decide_eq_true_eq,add_assoc] using fixed
+  simpa only [cost,loss,game,registeredEnrollmentGames,routedEnrollmentGames,adv,prEvent_map,decide_eq_true_eq,add_assoc] using fixed
 
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon

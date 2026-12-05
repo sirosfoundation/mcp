@@ -46,7 +46,7 @@ theorem enrolled_recovery_games [DecidableEq G1] [DecidableEq Tom] [SampleableTy
     (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce → ByteArray)
     (indexFits : limbs*cfg.reps ≤ 65536) (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
     (keys : Finset ByteArray) (secret : P256Scalar) (nonzero : secret ≠ 0) (outsideShake : ByteArray → Prefix128)
-    (signedIndex : Fin limbs → Fin L) (issuedLimbs : List Nat)
+    {issuanceWidth : Nat} (signedIndex : Fin issuanceWidth → Fin L) (issuedLimbs : List Nat)
     (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
     (wallet : State → Nonce → P256Point → OracleComp Client Out) (fallback : ByteArray) (s T U V : Nat)
     (budget : ∀ st n, IsQueryBoundP (wallet st n (secret • p256Generator)) (fun t => physicalSignCost t = true) s)

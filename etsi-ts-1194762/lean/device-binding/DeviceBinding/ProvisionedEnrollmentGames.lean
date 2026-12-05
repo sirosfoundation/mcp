@@ -62,7 +62,7 @@ theorem enrolled_acceptance_fixed_exterior
       (parsed a.2) (wallet a.1.1 a.2 Q) log _
   have swap := OracleComp.EvalDistEq.bind_bind_swap keyed draw (fun z ws => evaluate ws z)
   refine EvalDistEq.trans ?_ (_root_.EvalDistEq.bind_right draw raw).symm
-  simpa only [registeredEnrollmentGames,keyed,Q,draw,evaluate,bind_assoc,pure_bind,bind_map_left,map_bind] using swap
+  simpa only [registeredEnrollmentGames,routedEnrollmentGames,keyed,Q,draw,evaluate,bind_assoc,pure_bind,bind_map_left,map_bind] using swap
 
 /-- A scoped issuer is provisioned before issuance with the public hash of
 the configured payload. Genuine issuance precedes the nonce and the verifier

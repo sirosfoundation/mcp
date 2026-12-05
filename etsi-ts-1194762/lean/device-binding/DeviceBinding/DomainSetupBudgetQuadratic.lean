@@ -71,7 +71,7 @@ theorem enrolled_quadratic_dependent_issuer
         ⟨prEvent_ne_top _,prEvent_ne_top _⟩,prEvent_ne_top _⟩) (prEvent_ne_top _),
         ENNReal.toReal_add (ENNReal.add_ne_top.mpr ⟨prEvent_ne_top _,prEvent_ne_top _⟩) (prEvent_ne_top _),
         ENNReal.toReal_add (prEvent_ne_top _) (prEvent_ne_top _)] at fixed
-      simpa only [cases,game,cost,loss,registeredEnrollmentGames,adv,Fin.sum_univ_succ,Matrix.cons_val_zero,
+      simpa only [cases,game,cost,loss,registeredEnrollmentGames,routedEnrollmentGames,adv,Fin.sum_univ_succ,Matrix.cons_val_zero,
         Matrix.cons_val_succ,Finset.univ_eq_empty,Finset.sum_empty,add_zero,prEvent_map,decide_eq_true_eq,add_assoc]
         using fixed)
   simpa only [e,cases,adv,Fin.sum_univ_succ,Matrix.cons_val_zero,Matrix.cons_val_succ,Finset.univ_eq_empty,

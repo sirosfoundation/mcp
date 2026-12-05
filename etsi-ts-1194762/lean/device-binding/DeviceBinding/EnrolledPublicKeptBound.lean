@@ -20,7 +20,7 @@ theorem enrolled_public_kept_bound [DecidableEq G1] [DecidableEq Tom] [Sampleabl
     (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce → ByteArray)
     (indexFits : limbs*cfg.reps ≤ 65536) (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
     (secret : P256Scalar) (nonzero : secret ≠ 0) (outsideShake : ByteArray → Prefix128)
-    (signedIndex : Fin limbs → Fin L) (issuedLimbs : List Nat)
+    {issuanceWidth : Nat} (signedIndex : Fin issuanceWidth → Fin L) (issuedLimbs : List Nat)
     (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
     (wallet : State → Nonce → P256Point → OracleComp Client Out) (fallback : ByteArray) (qH s T U V : Nat)
     (shaBudget : ∀ st n, PFunctor.FreeM.IsChargeBound (wallet st n (secret • p256Generator)) clientShaCharge qH)

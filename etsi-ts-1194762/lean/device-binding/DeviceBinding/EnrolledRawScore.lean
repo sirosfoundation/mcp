@@ -53,7 +53,7 @@ by the original verifier. Direct SHA calls, XMD and the device signer's message 
 noncomputable def enrolledRawScore
     (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce → ByteArray)
     (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat) (secret : P256Scalar)
-    (outsideShake : ByteArray → Prefix128) (signedIndex : Fin limbs → Fin L) (issuedLimbs : List Nat)
+    (outsideShake : ByteArray → Prefix128) {issuanceWidth : Nat} (signedIndex : Fin issuanceWidth → Fin L) (issuedLimbs : List Nat)
     (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
     (wallet : State → Nonce → P256Point → OracleComp Client Out) (log : SigningLog) : OracleComp Raw Bool := do
   let Q := secret • p256Generator

@@ -18,19 +18,19 @@ variable (verifier : Nonce → PreNonceVerifier G1 Tom Out limbs coreCount L cfg
 
 /-- The factorisation of the ideal SHA table used by the fork proof and the one-pass verifier
 with a lazy SHA oracle have exactly the same acceptance distribution. -/
-theorem enrolled_lazy_acceptance
+theorem routed_lazy_acceptance
     (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce → ByteArray)
     (indexFits : limbs*cfg.reps ≤ 65536) (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
     (secret : P256Scalar) (outsideShake : ByteArray → Prefix128)
-    (enrollment : DeviceEnrollment cfg.bx (secret • p256Generator)) (signedIndex : Fin limbs → Fin L)
+    {issuanceWidth : Nat} (signedIndex : Fin issuanceWidth → Fin L) (issuedLimbs : List Nat)
     (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
     (wallet : State → Nonce → P256Point → OracleComp Client Out) (log : SigningLog) (T U V : Nat) (sg : SigGens G1 L) :
     let program := enrolledRawScore (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth
-      secret outsideShake signedIndex enrollment.issuedLimbs pre wallet log
+      secret outsideShake signedIndex issuedLimbs pre wallet log
     ∃ footprint : Finset ByteArray, ∀ keys : Finset ByteArray, footprint ⊆ keys →
       (($ᵗ (↥keys → BindingDigest)) >>= fun x =>
-        (registeredEnrollmentGames (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth
-          (bbsOutsideBytes x) secret outsideShake enrollment signedIndex pre wallet log T U V sg).accept)
+        (routedEnrollmentGames (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth
+          (bbsOutsideBytes x) secret outsideShake signedIndex issuedLimbs pre wallet log T U V sg).accept)
       =ᵈ Prod.fst <$> runPublic program (fun _ => none) := by
   intro program
   obtain ⟨footprint,bound⟩ := signedRaw_public_execution (limbs := limbs) (reps := cfg.reps) indexFits program
@@ -41,7 +41,7 @@ theorem enrolled_lazy_acceptance
   let Q := secret • p256Generator
   let keyed : ProbComp Z := do
     let k ← I.keyGen
-    let z ← preNonceDraw I k Q signedIndex enrollment.issuedLimbs pre
+    let z ← preNonceDraw I k Q signedIndex issuedLimbs pre
     pure (k,z)
   let evaluate := fun (ext : E) (w : W × SeedTable) (z : Z) =>
     let table := sha (bbsOutside (bbsOutsideBytes ext) w.2) w.1
@@ -73,7 +73,25 @@ theorem enrolled_lazy_acceptance
     let w ← $ᵗ W
     pure (w,seed)
   have swap := OracleComp.EvalDistEq.bind_bind_swap keyed draw (fun z ws => evaluate ext ws z)
-  simpa only [registeredEnrollmentGames,keyed,Q,draw,evaluate,perm,SampleableType.uniformSample_prod_eq_bind SeedTable W,
+  simpa only [routedEnrollmentGames,keyed,Q,draw,evaluate,perm,SampleableType.uniformSample_prod_eq_bind SeedTable W,
     Equiv.coe_fn_mk,bind_assoc,pure_bind,bind_map_left,map_bind] using swap
+
+/-- Specialize the lazy SHA transport to the registered device issuance filter. -/
+theorem enrolled_lazy_acceptance
+    (parsed : ∀ n, ParsedBindingTail pg (verifier n)) (encodeNonce : Nonce → ByteArray)
+    (indexFits : limbs*cfg.reps ≤ 65536) (GT HT : Tom) (valid : cfg.Valid) (schemaWidth : Nat)
+    (secret : P256Scalar) (outsideShake : ByteArray → Prefix128)
+    (enrollment : DeviceEnrollment cfg.bx (secret • p256Generator)) (signedIndex : Fin limbs → Fin L)
+    (pre : I.PK → P256Point → OracleComp (unifSpec + SignSpec BLSScalar G1 L) State)
+    (wallet : State → Nonce → P256Point → OracleComp Client Out) (log : SigningLog) (T U V : Nat) (sg : SigGens G1 L) :
+    let program := enrolledRawScore (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth
+      secret outsideShake signedIndex enrollment.issuedLimbs pre wallet log
+    ∃ footprint : Finset ByteArray, ∀ keys : Finset ByteArray, footprint ⊆ keys →
+      (($ᵗ (↥keys → BindingDigest)) >>= fun x =>
+        (registeredEnrollmentGames (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth
+          (bbsOutsideBytes x) secret outsideShake enrollment signedIndex pre wallet log T U V sg).accept)
+      =ᵈ Prod.fst <$> runPublic program (fun _ => none) :=
+  routed_lazy_acceptance (profile := profile) pg verifier parsed encodeNonce indexFits GT HT valid schemaWidth
+    secret outsideShake signedIndex enrollment.issuedLimbs pre wallet log T U V sg
 
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon

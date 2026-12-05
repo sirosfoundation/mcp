@@ -541,3 +541,9 @@ operands at those same byte tables. The concrete selected read and its
 exact message follow from those fields. This interface identifies
 where to connect the certified ACL2 staged implementation and its
 exported data with the corresponding typed Lean operations.
+
+`OriginalAcl2Target` decodes the emitted ACL2 keyword alist directly. Its
+first `:target` row supplies the exact message bytes, and `:invalid`
+returns no message. The staged reader consumes the pure field exporter on
+the acquired byte tables. Reusing the typed arithmetic facts still
+requires interpreting the accepted operands in that same exported record.

@@ -131,7 +131,7 @@ done
 for module in OriginalSourceSelection OriginalSourceProjection OriginalEphExport OriginalEphPhysical OriginalAcceptedSource OriginalRegisteredCurves RegisteredBbsSourceColumns RegisteredFullCredentialRows OriginalRawSourceAuthentication RegisteredSchemaRouter RegisteredSchemaApplication \
   RegisteredSchemaFixedKey SchemaSeedRegistration OriginalAcceptedSourceRead SchemaSeededSourceAuthentication SchemaPublicSourceAuthentication \
   SchemaPublicFixedDeployment SchemaFixedRawFamily SameRunRawReadInclusion OriginalSourceReadInclusion OriginalWireVetoReader \
-  OriginalAcceptedSourceTrace OperationalPublicReader OperationalSourceXmd OperationalCredentialReads OperationalFullSourceReader StagedSourceAuthentication; do
+  OriginalAcceptedSourceTrace OperationalPublicReader OperationalSourceXmd OperationalCredentialReads OperationalFullSourceReader OriginalAcl2Target StagedSourceAuthentication; do
   lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
     -o "$module_union/$module.olean" "$module.lean"
 done

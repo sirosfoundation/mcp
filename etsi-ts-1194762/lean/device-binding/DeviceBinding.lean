@@ -75,6 +75,7 @@ import DeviceBinding.CanonicalKeyAverage
 import DeviceBinding.CanonicalEnrollment
 import DeviceBinding.PreNonceAuthentication
 import DeviceBinding.PreNonceKeyAverage
+import DeviceBinding.MultiEnrollmentNativeKeyAverage
 import DeviceBinding.DerivedAuthentication
 import DeviceBinding.ConcreteChallengeProjection
 import DeviceBinding.AcceptedTranscriptSocket

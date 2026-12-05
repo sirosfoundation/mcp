@@ -187,3 +187,54 @@
                    (table sha)))
            :in-theory (union-theories (theory 'minimal-theory)
                         '(ep-public-full-reader-step car-cons cdr-cons (:executable-counterpart equal))))))
+
+;; The registered payload is fixed before sampling either public oracle.
+;; Identify the literal source word first, including its failure value on
+;; partial test tables. Membership of its XMD trace allows a later read
+;; with a finite lookup cache to use the original sampled SHA replies.
+(defun ep-registered-domain-input (issuers request p)
+  (let* ((entry (nth p (a7-req-plugins request)))
+         (k (a7-pe-credential entry))
+         (ip (nth k issuers))
+         (l (len (a7-disclosure-states request k (a7-ip-schema ip))))
+         (gs (mm-create-generators (+ 1 l) *mm-api-id*)))
+     (ep-domain-source-payload (a7-ip-pk ip) (nth 0 gs) (mm-slice gs 1 l) (a7-credential-header ip))))
+
+(local (defthm ep-source-domain-selected-components
+  (let* ((bs (ep-public-selected-bbs-fields sha issuers request presentation p)))
+    (ep-bbs-wire-at-selected (ep-bbs-wire-terms
+      (and (equal (ep-accepted-field :domain bs) domain)
+           (equal (ep-accepted-field :domain-address bs) (car (ep-domain-preimage pk q1 hs header)))))))
+  :rule-classes nil
+  :hints (("Goal" :in-theory (union-theories (theory 'minimal-theory)
+                     '(ep-public-selected-bbs-fields ep-accepted-field (:definition assoc-equal)
+                       (:executable-counterpart equal) car-cons cdr-cons consp))))))
+
+(local (defthm ep-source-domain-selected-export
+  (let ((record (ep-public-accepted-fields sha shake registry issuers request presentation p)))
+    (implies (consp record)
+             (and (equal (ep-accepted-field :bbs record) (ep-public-selected-bbs-fields sha issuers request presentation p))
+                  (ep-public-device-slot-registered-p issuers request p)
+                  (ep-public-presentation-accepts sha shake registry issuers request presentation))))
+  :rule-classes nil
+  :hints (("Goal" :use ep-public-full-reader-result
+                  :in-theory (union-theories (theory 'minimal-theory)
+                     '(ep-public-accepted-fields ep-accepted-field (:definition assoc-equal) consp car-cons cdr-cons
+                       (:executable-counterpart equal)))))))
+
+(defthm ep-accepted-field-domain-original-word
+  (let* ((record (ep-public-accepted-fields sha shake registry issuers request presentation p))
+         (bbs (ep-accepted-field :bbs record))
+         (msg (ep-registered-domain-input issuers request p))
+         (dst (mm-h2s-dst *mm-api-id*)))
+    (implies (consp record)
+             (and (equal (ep-accepted-field :domain-address bbs) msg)
+                  (equal (ep-accepted-field :domain bbs) (ep-read-only-xmd-word sha msg dst *mm-r*))
+                  (subsetp-equal (ep-read-only-xmd-trace sha msg dst)
+                                 (car (ep-public-full-reader-support sha shake issuers request presentation p))))))
+  :rule-classes nil
+  :hints (("Goal" :use (ep-source-domain-selected-components ep-source-domain-selected-export
+                        ep-recorded-selected-domain-address ep-accepted-field-domain-trace-in-full-support)
+                  :in-theory (union-theories (theory 'minimal-theory)
+                              '(ep-registered-domain-input ep-provision-domain mm-failp
+                                car-cons (:executable-counterpart equal) consp)))))

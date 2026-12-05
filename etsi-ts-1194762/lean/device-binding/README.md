@@ -176,7 +176,16 @@ work costs remain separate obligations.
 
 ## Multiple enrollments under one issuer
 
-The relying party selects Alice's registered account before the presentation.
+The [logged-device theorem](DeviceBinding/PresentationLoggedDevice.lean)
+also applies when the verifier requests no account disclosure. Given a
+compatible replay and a BBS vector found in the successful issuance log,
+it recovers a signature on the original message and nonce point under the
+P-256 key in that record, or yields a named extraction break. Two matching
+logged vectors identify the same device point. Identifying that point with
+a particular relying-party account requires an account policy.
+
+In the account authentication experiment, the relying party selects Alice's
+registered account before the presentation.
 Its policy checks a disclosure at a designated signed position in the same
 credential as the device-key limbs. One BBS issuer can issue many credentials
 to Alice and to holders of different P-256 keys. The issuer writes the
@@ -191,8 +200,12 @@ is admitted under Bob's own signed value.
 
 The win event is acceptance for Alice on an exact message that her device
 did not sign during the original pass. An ordinary presentation by Bob for
-his own account is allowed. The issuer makes its decisions before the
-presentation nonce. The experiment samples one honest randomized P-256
+his own account is allowed. The caller can even request a credential containing Alice's public
+limbs. Possessing that credential alone does not provide her device
+signature. The credential oracle accepts pre-nonce requests. The caller at
+that stage has randomness and BBS issuance access. During presentation the
+adversary has the public hash interfaces and Alice's signing oracle, and
+can make local signatures with its own keys. The experiment samples one honest randomized P-256
 signing key for the target. Replays retain the issuance and signing history
 required by each reduction. The bound is for one previously selected target.
 The number of other registrations contributes no target-selection factor.

@@ -338,3 +338,4 @@ import DeviceBinding.RegisteredAccountIssuanceExample
 import DeviceBinding.RegisteredAccountAuthentication
 import DeviceBinding.RegisteredOctetsPublicAuthentication
 import DeviceBinding.RegisteredOctetsPublicStrong
+import DeviceBinding.PresentationLoggedDevice

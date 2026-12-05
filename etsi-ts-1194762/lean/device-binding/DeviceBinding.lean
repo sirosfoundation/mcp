@@ -87,6 +87,7 @@ import DeviceBinding.AcceptedBbsPort
 import DeviceBinding.AcceptedBbsEphPort
 import DeviceBinding.ConcreteCommonOutputBounds
 import DeviceBinding.AnnexRequestRegistration
+import DeviceBinding.PhysicalEphRead
 import DeviceBinding.RegisteredSchemaRequest
 import DeviceBinding.LinkTransport
 import DeviceBinding.OnCurveTransport

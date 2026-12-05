@@ -401,6 +401,220 @@ theorem readEPH_origin {limbs : Nat} {cfg : TransferConfig} {input : ByteArray} 
       exact ⟨k,tr,oc,ocZ,lk,lkZ,rounds,tv,curve,pa,sm,hparts,ht,hcurve,hpa,hsm,rfl,rfl,rfl,rfl,rfl⟩
   next => cases h
 
+/-- If each decoded element re-encodes to its own bytes, re-encoding the
+    indexed vector recovers the complete original input. -/
+theorem readVector_reencode {α : Type} (decode : Octets → Option α) (encode : α → Octets)
+    (canonical : ∀ b x, decode b = some x → encode x = b) {n width : Nat}
+    {raw : Octets} {rows : Fin n → α} (read : readVector decode width n raw = some rows) :
+    (List.ofFn rows).flatMap encode = raw := by
+  obtain ⟨parts, _, original, _, read⟩ := readVector_provenance read
+  suffices ∀ xs : List Octets, ∀ ys : List α,
+      xs.mapM decode = some ys → ys.flatMap encode = xs.flatten by
+    exact (this parts (List.ofFn rows) read).trans original
+  intro xs
+  induction xs with
+  | nil =>
+    intro ys h
+    cases h
+    rfl
+  | cons b rest ih =>
+    intro ys h
+    rw [List.mapM_cons] at h
+    obtain ⟨x, hx, tail⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨ys', hys', eq⟩ := Option.bind_eq_some_iff.mp tail
+    cases eq
+    simp only [List.flatMap_cons, List.flatten_cons, canonical _ _ hx, ih _ hys']
+
+private theorem frameTomWords_of_read {n : Nat} {raw : Octets} {rows : Fin n → TomScalar}
+    (read : readVector checkedTom 32 n raw = some rows) : frameTomWords rows = raw :=
+  readVector_reencode checkedTom (fun s => frameUint 32 s.val) (fun _ _ h => by
+    obtain ⟨width, _, value⟩ := checkedTom_exact h
+    rw [value, ← width, frameUint_unsigned]) read
+
+private theorem unsigned_width (word : Octets) : unsigned word < 256 ^ word.length := by
+  induction word using List.reverseRecOn with
+  | nil => decide
+  | append_singleton init b ih =>
+    have byte := UInt8.toNat_lt b
+    simp only [List.length_append, List.length_singleton, pow_succ, unsigned,
+      List.foldl_append, List.foldl_cons, List.foldl_nil]
+    change 256 * unsigned init + b.toNat < 256 ^ init.length * 256
+    omega
+
+private theorem wireTransfer_reframed {zWidth : Nat} {raw first : Octets} {row : TransferPayload}
+    (read : wireTransfer zWidth raw = some (first, row)) :
+    first.length = 81 ∧ row.z < 256 ^ zWidth ∧ frameTransfer zWidth (first, row) = raw := by
+  obtain ⟨z, s1, s2, blocks, hz, hs1, hs2⟩ := wireTransfer_exact read
+  obtain ⟨widths, original⟩ := wireBlocks_exact blocks
+  simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at widths
+  obtain ⟨firstWidth, zWidthEq, s1Width, s2Width⟩ := widths
+  refine ⟨firstWidth, by rw [hz, ← zWidthEq]; exact unsigned_width z, ?_⟩
+  have encodeZ : frameUint zWidth row.z = z := by rw [hz, ← zWidthEq, frameUint_unsigned]
+  have encodeBls : frameUint 32 row.s1.val = s1 := by rw [hs1, ← s1Width, frameUint_unsigned]
+  have encodeTom : frameUint 32 row.s2.val = s2 := by rw [hs2, ← s2Width, frameUint_unsigned]
+  simpa only [frameTransfer, encodeZ, encodeBls, encodeTom] using original
+
+private theorem wireRound_reframed {raw first : Octets} {row : SMResponse TomScalar}
+    (read : wireRound raw = some (first, row)) :
+    first.length = 462 ∧ row.alpha < p256Order ∧ frameRound (first, row) = raw := by
+  obtain ⟨a, r, pa, blind, words, blocks, alpha, bound, hBlind, hPA, rBlind, rPA⟩ := wireRound_exact read
+  obtain ⟨widths, original⟩ := wireBlocks_exact blocks
+  simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at widths
+  obtain ⟨firstWidth, alphaWidth, _, _⟩ := widths
+  have blindRows : blindFields row = blind := by
+    unfold blindFields
+    rw [rBlind]
+    funext j
+    fin_cases j <;> rfl
+  have paRows : paFields row.pa = words := by
+    rw [rPA]
+    funext j
+    fin_cases j <;> rfl
+  refine ⟨firstWidth, bound, ?_⟩
+  unfold frameRound
+  rw [alpha, ← alphaWidth, frameUint_unsigned, blindRows, paRows, frameTomWords_of_read hBlind,
+    frameTomWords_of_read hPA]
+  exact original
+
+private theorem decodedMem {α : Type} {decode : Octets → Option α} {parts : List Octets} {rows : List α}
+    (read : parts.mapM decode = some rows) {row : α} (member : row ∈ rows) :
+    ∃ word, decode word = some row := by
+  induction parts generalizing rows with
+  | nil =>
+    cases read
+    cases member
+  | cons word rest ih =>
+    rw [List.mapM_cons] at read
+    obtain ⟨first, hFirst, restRead⟩ := Option.bind_eq_some_iff.mp read
+    obtain ⟨tail, hTail, original⟩ := Option.bind_eq_some_iff.mp restRead
+    cases original
+    rcases List.mem_cons.mp member with same | inTail
+    · subst first
+      exact ⟨word, hFirst⟩
+    · exact ih hTail inTail
+
+private theorem readVector_has_row {α : Type} {decode : Octets → Option α} {width n : Nat}
+    {raw : Octets} {rows : Fin n → α} (read : readVector decode width n raw = some rows) (i : Fin n) :
+    ∃ word, decode word = some (rows i) := by
+  obtain ⟨_, _, _, _, hParts⟩ := readVector_provenance read
+  exact decodedMem hParts (List.mem_ofFn.mpr ⟨i, rfl⟩)
+
+/-- A successful physical EPH read determines a bounded proof frame that
+    serializes to the exact input and retains the actual verifier fields. -/
+theorem readEPH_reframed {limbs : Nat} {cfg : TransferConfig} {raw : ByteArray} {actual : WireEPH limbs cfg.reps}
+    (read : readEPH limbs cfg raw = some actual) :
+    ∃ proof : EPHProofFrame limbs cfg.reps, proof.Fits cfg ∧ proof.encode cfg = raw ∧ proof.wire = actual := by
+  let zWidth := (cfg.bx + cfg.bc + cfg.bf + 7) / 8
+  obtain ⟨k, tr, oc, ocZ, lk, lkZ, rounds, tv, curve, pa, sm, blocks, hTr, hCurve, hPA, hSM,
+    hTail, aTr, aCurve, aPA, aSM⟩ := readEPH_origin read
+  let proof : EPHProofFrame limbs cfg.reps :=
+    ⟨actual.holderNonce, k, actual.tomCommitments, fun i => (tv i).1, oc, lk, fun i => (sm i).1, actual.responses⟩
+  have trRows : proof.transferRows = tv := by
+    funext i
+    change ((tv i).1, actual.responses.transfer (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm i).2) = tv i
+    rw [aTr, ← finProdFinEquiv.apply_symm_apply i]
+    simp
+  have smRows : proof.roundRows = sm := by
+    funext i
+    change ((sm i).1, actual.responses.sm i) = sm i
+    rw [aSM]
+  obtain ⟨widths, original⟩ := wireBlocks_exact blocks
+  simp only [wireWidths, List.map_cons, List.map_nil, List.cons.injEq, and_true] at widths
+  obtain ⟨_, holder, nonce, tom, _, onCurve, _, link, _, _, _⟩ := widths
+  have transferBounds (i : Fin (limbs * cfg.reps)) : (tv i).1.length = 81 ∧ (tv i).2.z < 256 ^ zWidth := by
+    obtain ⟨word, row⟩ := readVector_has_row hTr i
+    rcases rowEq : tv i with ⟨first, values⟩
+    rw [rowEq] at row
+    exact ⟨(wireTransfer_reframed row).1, (wireTransfer_reframed row).2.1⟩
+  have roundBounds (i : SMRound) : (sm i).1.length = 462 ∧ (sm i).2.alpha < p256Order := by
+    obtain ⟨word, row⟩ := readVector_has_row hSM i
+    rcases rowEq : sm i with ⟨first, values⟩
+    rw [rowEq] at row
+    exact ⟨(wireRound_reframed row).1, (wireRound_reframed row).2.1⟩
+  refine ⟨proof, ⟨holder, nonce, tom, fun i => (transferBounds i).1, ?_, onCurve, link,
+    fun i => (roundBounds i).1, ?_⟩, ?_, ?_⟩
+  · intro j i
+    rw [show proof.responses.transfer j i = (tv (finProdFinEquiv (j,i))).2 from congrFun (congrFun aTr j) i]
+    exact (transferBounds _).2
+  · intro i
+    rw [show proof.responses.sm i = (sm i).2 from congrFun aSM i]
+    exact (roundBounds i).2
+  · unfold EPHProofFrame.encode EPHProofFrame.sections
+    change bytes [[69,80,72,1],actual.holderNonce,k,actual.tomCommitments,
+      (List.ofFn proof.transferRows).flatMap (frameTransfer zWidth),
+      oc,frameTomWords actual.responses.onCurve,lk,frameTomWords (paFields actual.responses.link),
+      [0,128],(List.ofFn proof.roundRows).flatMap frameRound].flatten = raw
+    have tr := readVector_reencode (wireTransfer zWidth) (frameTransfer zWidth)
+      (fun _ x h => by obtain ⟨b, q⟩ := x; exact (wireTransfer_reframed h).2.2) hTr
+    have round := readVector_reencode wireRound frameRound
+      (fun _ x h => by obtain ⟨b, q⟩ := x; exact (wireRound_reframed h).2.2) hSM
+    have paResponse : paFields actual.responses.link = pa := by
+      rw [aPA]
+      funext i
+      fin_cases i <;> rfl
+    rw [trRows, smRows, tr, round, aCurve, paResponse, frameTomWords_of_read hCurve,
+      frameTomWords_of_read hPA, original, bytes_octets]
+  · have actualTail : proof.wire.tail = actual.tail := by
+      unfold EPHProofFrame.wire
+      rw [trRows, smRows, hTail]
+    change ({ actual with tail := proof.wire.tail } : WireEPH limbs cfg.reps) = actual
+    rw [actualTail]
+
+private theorem readFirstBytes {n w : Nat} {α : Type} (rows : Fin n → Octets × α)
+    (width : ∀ i, (rows i).1.length = w) :
+    readVector some w n (octets (firstBytes rows)) = some (fun i => (rows i).1) := by
+  have flattened (xs : List Octets) : xs.flatMap id = xs.flatten := by
+    induction xs with
+    | nil => rfl
+    | cons h t ih => simp only [List.flatMap_cons, id_eq, ih, List.flatten_cons]
+  have read := readVector_frame id (fun i => (rows i).1) width (fun _ => rfl)
+  rw [flattened] at read
+  simpa only [firstBytes, bytes, octets, List.toList_toArray] using read
+
+/-- On physical fixed-width frames the returned binding fields and
+    responses determine the entire original proof frame. -/
+theorem EPHProofFrame.eq_of_wire {limbs : Nat} {cfg : TransferConfig}
+    {left right : EPHProofFrame limbs cfg.reps} (lFit : left.Fits cfg) (rFit : right.Fits cfg)
+    (same : left.wire = right.wire) : left = right := by
+  have holder := congrArg WireEPH.holderNonce same
+  have tom := congrArg WireEPH.tomCommitments same
+  have response := congrArg WireEPH.responses same
+  have tail := congrArg WireEPH.tail same
+  have nonce : left.noncePoint = right.noncePoint := by
+    have := congrArg (fun t => octets t.noncePoint) tail
+    simpa only [wire, bytes, octets, List.toList_toArray] using this
+  have curve : left.onCurveFirst = right.onCurveFirst := by
+    have := congrArg (fun t => octets t.onCurve) tail
+    simpa only [wire, bytes, octets, List.toList_toArray] using this
+  have link : left.linkFirst = right.linkFirst := by
+    have := congrArg (fun t => octets t.link) tail
+    simpa only [wire, bytes, octets, List.toList_toArray] using this
+  have transfer : left.transferFirst = right.transferFirst := by
+    have address := congrArg DeviceBindingTailBytes.transfers tail
+    change firstBytes left.transferRows = firstBytes right.transferRows at address
+    have l := readFirstBytes left.transferRows lFit.transferFirst
+    rw [address] at l
+    exact Option.some.inj (l.symm.trans (readFirstBytes right.transferRows rFit.transferFirst))
+  have rounds : left.roundFirst = right.roundFirst := by
+    have address := congrArg DeviceBindingTailBytes.scalarMultiplication tail
+    change firstBytes left.roundRows = firstBytes right.roundRows at address
+    have l := readFirstBytes left.roundRows lFit.roundFirst
+    rw [address] at l
+    exact Option.some.inj (l.symm.trans (readFirstBytes right.roundRows rFit.roundFirst))
+  cases left; cases right
+  simp only [EPHProofFrame.mk.injEq]
+  exact ⟨holder, nonce, tom, transfer, curve, link, rounds, response⟩
+
+/-- Matching the decoded fields of a physical read pins its exact accepted
+    proof bytes. The two sides need only carry the same parsed wire data. -/
+theorem readEPH_eq_encode_of_wire {limbs : Nat} {cfg : TransferConfig}
+    {raw : ByteArray} {actual : WireEPH limbs cfg.reps} (read : readEPH limbs cfg raw = some actual)
+    {expected : EPHProofFrame limbs cfg.reps} (fits : expected.Fits cfg) (same : expected.wire = actual) :
+    raw = expected.encode cfg := by
+  obtain ⟨proof, foundFits, original, found⟩ := readEPH_reframed read
+  have sameProof := EPHProofFrame.eq_of_wire foundFits fits (found.trans same.symm)
+  exact original.symm.trans (congrArg (EPHProofFrame.encode cfg) sameProof)
+
 private def retainParsedEPH {G1 Tom : Type} {limbs coreCount L : Nat} (cfg : TransferConfig)
     (request : RegisteredRequest limbs coreCount L) (nonce : ByteArray)
     (g1 : ByteArray → Option G1) (tom : ByteArray → Option Tom)

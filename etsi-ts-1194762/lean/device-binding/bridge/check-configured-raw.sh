@@ -66,7 +66,7 @@ for module in AcceptedTranscript AcceptedWireResponse RawOutputReaderDomain Full
   FullEnvelopeSelected FullEnvelopeSourceRows BbsSourceWords PublicXmdWireEncoding RegisteredSchemaXmd BbsSourceChecks \
   EphPreparedTransport P256SourceScaleTransport KestrelShortAffine P256SourceAffineTransport SourceEphAttachment \
   SourceEphEquationCalls FixedEphSource TomSourceArithmetic TomSourceReadback FixedBbsSource RegisteredCurveSuite OriginalLimbCommitments RegisteredLimbRead RegisteredSchemaRequest \
-  RegisteredSchemaRequestLengths RegisteredParserContext; do
+  RegisteredSchemaRequestLengths RegisteredParserContext PhysicalEphRead; do
   for artifact in "$module_union/DeviceBinding/$module".*; do
     if [[ -L "$artifact" ]]; then
       unlink "$artifact"

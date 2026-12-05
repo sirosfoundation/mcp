@@ -82,9 +82,11 @@ the enrolled openings for the specific list selected from the extractor
 return, or one of the three named break events. The issuance policy, the
 EV-3 positions, the decoded core vector and the issuer-domain readback
 (`DomOK`, A.6.2.3) are explicit premises. -/
-theorem issuance_case_split (k : I.K) (Q : P256Point) (enrollment : DeviceEnrollment cfg.bx Q)
+theorem issuance_case_split_on_disclosures (k : I.K) (Q : P256Point) (enrollment : DeviceEnrollment cfg.bx Q)
     (issued : List (Fin L → BLSScalar)) (signedIndex : Fin limbs → Fin L)
-    (policy : ∀ m ∈ issued, matchesIssuedDeviceValues signedIndex enrollment.issuedLimbs m = true)
+    (policy : ∀ o, v.ok o = true → ∀ m ∈ issued,
+      (∀ jv ∈ v.core.disclosed ((v.scalar 0).statement o), m jv.1 = jv.2) →
+      matchesIssuedDeviceValues signedIndex enrollment.issuedLimbs m = true)
     (domOK : ∀ o, v.ok o = true →
       v.core.domain ((v.scalar 0).statement o) = I.dom (v.core.pk ((v.scalar 0).statement o)))
     (coreDecoded : ∀ o, v.ok o = true → v.core.commitments ((v.scalar 0).statement o) =
@@ -110,8 +112,9 @@ theorem issuance_case_split (k : I.K) (Q : P256Point) (enrollment : DeviceEnroll
       rw [hres] at sound
       by_cases mem : m ∈ issued
       · left
-        exact enrolledOpenings_of_loggedVector pg v a k Q enrollment ops m A e issued mem signedIndex
-          policy len pos sound (coreDecoded _ hok) dom
+        have matchTarget := policy a.output hok m mem sound.2.2.1
+        exact enrolledOpenings_of_loggedVector pg v a k Q enrollment ops m A e [m] (by simp) signedIndex
+          (by simpa using matchTarget) len pos sound (coreDecoded _ hok) dom
       · refine Or.inr (Or.inl ⟨ops, m, A, e, hres, ?_, mem⟩)
         rw [← dom]
         exact sound.2.2.2
@@ -121,6 +124,27 @@ theorem issuance_case_split (k : I.K) (Q : P256Point) (enrollment : DeviceEnroll
   | genRel m =>
       rw [hres] at sound
       exact Or.inr (Or.inr (Or.inr ⟨m, hres, isGenRel_bm _ _ _ _ sound⟩))
+
+/-- The original single-enrollment case is the specialization to a uniform issuance policy. -/
+theorem issuance_case_split (k : I.K) (Q : P256Point) (enrollment : DeviceEnrollment cfg.bx Q)
+    (issued : List (Fin L → BLSScalar)) (signedIndex : Fin limbs → Fin L)
+    (policy : ∀ m ∈ issued, matchesIssuedDeviceValues signedIndex enrollment.issuedLimbs m = true)
+    (domOK : ∀ o, v.ok o = true →
+      v.core.domain ((v.scalar 0).statement o) = I.dom (v.core.pk ((v.scalar 0).statement o)))
+    (coreDecoded : ∀ o, v.ok o = true → v.core.commitments ((v.scalar 0).statement o) =
+      List.ofFn (DeviceCanonicalCodecs.Stmt.decoded v.codec (v.device.statement o)).coreCommitments)
+    (positions : ∀ o, v.ok o = true → v.core.pk ((v.scalar 0).statement o) = I.pk k →
+      ∃ len : (v.core.committedIndexes ((v.scalar 0).statement o)).length = coreCount,
+        ∀ j, (v.core.committedIndexes ((v.scalar 0).statement o))[(v.codec.request.corePosition j).val]'
+          (by simpa only [len] using (v.codec.request.corePosition j).isLt) = signedIndex j)
+    (a : Obs) (b : (v.scalar 0).Proof)
+    (hok : v.ok a.output = true) (hpk : v.core.pk ((v.scalar 0).statement a.output) = I.pk k)
+    (pair : BbsPairAt pg v a b) :
+    enrolledOpenings pg v a Q (selectedCoreOpenings pg v (bbsExtract pg v a b)) ∨
+      UnissuedBbsSignature pg v k issued a b ∨ IssuerKeyExposure pg v k a b ∨
+      GeneratorRelationAt pg v a b :=
+  issuance_case_split_on_disclosures pg v k Q enrollment issued signedIndex
+    (fun _ _ m hm _ => policy m hm) domOK coreDecoded positions a b hok hpk pair
 
 end Split
 
@@ -182,9 +206,11 @@ def IssuanceBreak (k : I.K) (issued : List (Fin L → BLSScalar)) (a : Obs)
 
 omit [AddCommGroup Tom] [Module TomScalar Tom] in
 /-- Failure of attribution for the selected openings is a missing pair or a named break. -/
-theorem not_enrolled_split (k : I.K) (Q : P256Point) (enrollment : DeviceEnrollment cfg.bx Q)
+theorem not_enrolled_split_on_disclosures (k : I.K) (Q : P256Point) (enrollment : DeviceEnrollment cfg.bx Q)
     (issued : List (Fin L → BLSScalar)) (signedIndex : Fin limbs → Fin L)
-    (policy : ∀ m ∈ issued, matchesIssuedDeviceValues signedIndex enrollment.issuedLimbs m = true)
+    (policy : ∀ o, v.ok o = true → ∀ m ∈ issued,
+      (∀ jv ∈ v.core.disclosed ((v.scalar 0).statement o), m jv.1 = jv.2) →
+      matchesIssuedDeviceValues signedIndex enrollment.issuedLimbs m = true)
     (domOK : ∀ o, v.ok o = true →
       v.core.domain ((v.scalar 0).statement o) = I.dom (v.core.pk ((v.scalar 0).statement o)))
     (coreDecoded : ∀ o, v.ok o = true → v.core.commitments ((v.scalar 0).statement o) =
@@ -201,7 +227,7 @@ theorem not_enrolled_split (k : I.K) (Q : P256Point) (enrollment : DeviceEnrollm
   | none => exact Or.inl (by rintro ⟨b, hb, _⟩; cases hb)
   | some b =>
       by_cases hp : BbsPairAt pg v a b
-      · rcases issuance_case_split pg v k Q enrollment issued signedIndex policy domOK coreDecoded positions
+      · rcases issuance_case_split_on_disclosures pg v k Q enrollment issued signedIndex policy domOK coreDecoded positions
           a b hok hpk hp with henrolled | hunissued | hkey | hrel
         · exact (failed henrolled).elim
         · exact Or.inr ⟨b, rfl, Or.inl hunissued⟩
@@ -211,6 +237,26 @@ theorem not_enrolled_split (k : I.K) (Q : P256Point) (enrollment : DeviceEnrollm
         rintro ⟨b', hb, hp'⟩
         cases hb
         exact hp hp'
+
+omit [AddCommGroup Tom] [Module TomScalar Tom] in
+/-- Specialize the replay split when every successful issuance carries the target key. -/
+theorem not_enrolled_split (k : I.K) (Q : P256Point) (enrollment : DeviceEnrollment cfg.bx Q)
+    (issued : List (Fin L → BLSScalar)) (signedIndex : Fin limbs → Fin L)
+    (policy : ∀ m ∈ issued, matchesIssuedDeviceValues signedIndex enrollment.issuedLimbs m = true)
+    (domOK : ∀ o, v.ok o = true →
+      v.core.domain ((v.scalar 0).statement o) = I.dom (v.core.pk ((v.scalar 0).statement o)))
+    (coreDecoded : ∀ o, v.ok o = true → v.core.commitments ((v.scalar 0).statement o) =
+      List.ofFn (DeviceCanonicalCodecs.Stmt.decoded v.codec (v.device.statement o)).coreCommitments)
+    (positions : ∀ o, v.ok o = true → v.core.pk ((v.scalar 0).statement o) = I.pk k →
+      ∃ len : (v.core.committedIndexes ((v.scalar 0).statement o)).length = coreCount,
+        ∀ j, (v.core.committedIndexes ((v.scalar 0).statement o))[(v.codec.request.corePosition j).val]'
+          (by simpa only [len] using (v.codec.request.corePosition j).isLt) = signedIndex j)
+    (a : Obs) (second : Option (v.scalar 0).Proof)
+    (hok : v.ok a.output = true) (hpk : v.core.pk ((v.scalar 0).statement a.output) = I.pk k)
+    (failed : ¬ enrolledOpenings pg v a Q (selectedFromSecond pg v a second)) :
+    BbsPairMissing pg v a second ∨ IssuanceBreak pg v k issued a second :=
+  not_enrolled_split_on_disclosures pg v k Q enrollment issued signedIndex
+    (fun _ _ m hm _ => policy m hm) domOK coreDecoded positions a second hok hpk failed
 
 /-- An accepted registered score is at the issuer key on an accepted output. -/
 theorem registeredScore_accepts (GT HT : Tom) (valid : cfg.Valid) (k : I.K) (schemaWidth : Nat)

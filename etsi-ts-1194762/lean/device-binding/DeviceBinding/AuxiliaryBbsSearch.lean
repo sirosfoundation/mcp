@@ -220,14 +220,16 @@ def BbsReplayBound (GT HT : Tom) (valid : cfg.Valid) (k : I.K) (schemaWidth : Na
 SHAKE search, by replays of the same private tape that change only the
 original's BBS round-one block. Pair-search failure on retained originals is
 bounded by `bbsAllowance`, apart from the explicit `b0` collision event. -/
-theorem enrolled_registered_bound_of_bbsReplay (indexFits : limbs*cfg.reps ≤ 65536) (GT HT : Tom)
+theorem enrolled_registered_bound_of_bbsReplay_on_disclosures (indexFits : limbs*cfg.reps ≤ 65536) (GT HT : Tom)
     (valid : cfg.Valid) (k : I.K) (schemaWidth : Nat) (nonce : ByteArray)
     (outside : ByteArray → BindingDigest) (secret : P256Scalar) (outsideShake : ByteArray → Prefix128)
     (wallet : OracleComp Client Out) (parsed : ParsedBindingTail pg v) (log : SigningLog)
     (qH qG : Nat) (shaBudget : PFunctor.FreeM.IsChargeBound wallet clientShaCharge qH)
     (shakeBudget : IsQueryBoundP wallet asksShake qG) (ht hx T U hb V : Nat) (Q : P256Point)
     (enrollment : DeviceEnrollment cfg.bx Q) (issued : List (Fin L → BLSScalar)) (signedIndex : Fin limbs → Fin L)
-    (policy : ∀ m ∈ issued, matchesIssuedDeviceValues signedIndex enrollment.issuedLimbs m = true)
+    (policy : ∀ o, v.ok o = true → ∀ m ∈ issued,
+      (∀ jv ∈ v.core.disclosed ((v.scalar 0).statement o), m jv.1 = jv.2) →
+      matchesIssuedDeviceValues signedIndex enrollment.issuedLimbs m = true)
     (domOK : ∀ o, v.ok o = true →
       v.core.domain ((v.scalar 0).statement o) = I.dom (v.core.pk ((v.scalar 0).statement o)))
     (coreDecoded : ∀ o, v.ok o = true → v.core.commitments ((v.scalar 0).statement o) =
@@ -317,7 +319,7 @@ theorem enrolled_registered_bound_of_bbsReplay (indexFits : limbs*cfg.reps ≤ 6
         wallet log GT HT valid k schemaWidth nonce r.2 hz framed changed found Q core enrolled with recovered | collision
       · exact Or.inl ⟨⟨changed, found⟩, Or.inl recovered⟩
       · exact Or.inl ⟨⟨changed, found⟩, Or.inr (Or.inl collision)⟩
-    · rcases not_enrolled_split pg v k Q enrollment issued signedIndex policy domOK coreDecoded positions
+    · rcases not_enrolled_split_on_disclosures pg v k Q enrollment issued signedIndex policy domOK coreDecoded positions
         (views r).original (second r) hok hpk enrolled with missing | broken
       · cases hfp : firstPassing (bbsTest pg v outside score r.1.2.2 r.2.2.1.2 r.1.1) r.1.2.1 with
         | none => exact Or.inr ⟨scored', hfp⟩
@@ -366,6 +368,31 @@ theorem enrolled_registered_bound_of_bbsReplay (indexFits : limbs*cfg.reps ≤ 6
     exact pow_ne_zero _ (by simp)
   exact quadratic.trans (mul_le_mul_of_nonneg_left (add_le_add (ENNReal.toReal_mono finite split) le_rfl)
     (by positivity))
+
+/-- The single-enrollment replay bound specializes the disclosure-local issuance policy. -/
+theorem enrolled_registered_bound_of_bbsReplay (indexFits : limbs*cfg.reps ≤ 65536) (GT HT : Tom)
+    (valid : cfg.Valid) (k : I.K) (schemaWidth : Nat) (nonce : ByteArray)
+    (outside : ByteArray → BindingDigest) (secret : P256Scalar) (outsideShake : ByteArray → Prefix128)
+    (wallet : OracleComp Client Out) (parsed : ParsedBindingTail pg v) (log : SigningLog)
+    (qH qG : Nat) (shaBudget : PFunctor.FreeM.IsChargeBound wallet clientShaCharge qH)
+    (shakeBudget : IsQueryBoundP wallet asksShake qG) (ht hx T U hb V : Nat) (Q : P256Point)
+    (enrollment : DeviceEnrollment cfg.bx Q) (issued : List (Fin L → BLSScalar)) (signedIndex : Fin limbs → Fin L)
+    (policy : ∀ m ∈ issued, matchesIssuedDeviceValues signedIndex enrollment.issuedLimbs m = true)
+    (domOK : ∀ o, v.ok o = true →
+      v.core.domain ((v.scalar 0).statement o) = I.dom (v.core.pk ((v.scalar 0).statement o)))
+    (coreDecoded : ∀ o, v.ok o = true → v.core.commitments ((v.scalar 0).statement o) =
+      List.ofFn (DeviceCanonicalCodecs.Stmt.decoded v.codec (v.device.statement o)).coreCommitments)
+    (positions : ∀ o, v.ok o = true → v.core.pk ((v.scalar 0).statement o) = I.pk k →
+      ∃ len : (v.core.committedIndexes ((v.scalar 0).statement o)).length = coreCount,
+        ∀ j, (v.core.committedIndexes ((v.scalar 0).statement o))[(v.codec.request.corePosition j).val]'
+          (by simpa only [len] using (v.codec.request.corePosition j).isLt) = signedIndex j)
+    (framed : ∀ o : Obs × SigningLog, registeredScore (profile := profile) pg v GT HT valid k schemaWidth nonce o = true →
+      ∃ s n hn, innerMessage pg v o.1.output = deviceMessageAddress s n hn ∧ 16 ≤ n.size ∧ 32 ≤ hn.size) :
+    BbsReplayBound (profile := profile) pg v GT HT valid k schemaWidth nonce outside secret outsideShake wallet
+      parsed log qH qG ht hx T U hb V Q issued :=
+  enrolled_registered_bound_of_bbsReplay_on_disclosures (profile := profile) pg v indexFits GT HT valid k schemaWidth nonce
+    outside secret outsideShake wallet parsed log qH qG shaBudget shakeBudget ht hx T U hb V Q enrollment
+    issued signedIndex (fun _ _ m hm _ => policy m hm) domOK coreDecoded positions framed
 
 /-- Milestone (b) after the pre-nonce draw: for every issuance state, BBS
 issuance log and nonce returned by `preNonceDraw` at `Q = secret • p256Generator`,

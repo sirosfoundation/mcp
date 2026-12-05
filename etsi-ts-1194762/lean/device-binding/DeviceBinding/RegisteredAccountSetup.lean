@@ -66,6 +66,13 @@ private theorem publicBbsReader_fixed {A : Type} (table : ByteArray → BindingD
     simpa [publicBbsReader, run, raw, simulateQ_bind, simulateQ_spec_query, Signing.Table.fixed]
       using ih (table key)
 
+/-- At fixed SHA replies registration passes the actual result read from that table. -/
+theorem provisionRegisteredAccount_fixed {A : Type} (table : ByteArray → BindingDigest) (word payload : ByteArray)
+    (use : BLSScalar × Nat → OracleComp Raw A) :
+    simulateQ (Signing.Table.fixed table) (provisionRegisteredAccount word payload use) =
+      simulateQ (Signing.Table.fixed table) (use (run (registeredAccountRead word payload) table)) := by
+  simp only [provisionRegisteredAccount, simulateQ_bind, publicBbsReader_fixed, pure_bind]
+
 /-- The actual registration queries and the continuation have the law of
 one fixed public table. A registered schema reply, if present, remains on
 that same table in all subsequent replays. -/
@@ -97,8 +104,7 @@ theorem provisionRegisteredAccount_public_execution {A : Type} {limbs reps : Nat
       · simp only [initial, ProvisionedEnrollmentSeed.cache, Function.update_of_ne same, Option.getD_none]
         rfl
   rw [tableEq]
-  simp only [provisionRegisteredAccount, simulateQ_bind, publicBbsReader_fixed, pure_bind,
-    registeredAccountRead_replay fits]
+  simp only [provisionRegisteredAccount_fixed, registeredAccountRead_replay fits]
   exact EvalDistEq.rfl
 
 section Registry

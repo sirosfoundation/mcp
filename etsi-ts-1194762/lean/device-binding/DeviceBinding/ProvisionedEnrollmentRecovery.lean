@@ -66,7 +66,8 @@ noncomputable abbrev enrolledRecoveryGamesAtExterior [DecidableEq G1] [Decidable
   routedRecoveryGamesAtExterior (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth
     outside secret outsideShake signedIndex issuedLimbs pre wallet fallback T U V
 
-private theorem averageRecoveryBound {A : Type} (draw : ProbComp A)
+/-- Average recovery bounds over the shared setup, preserving the constant loss. -/
+theorem averageRecoveryBound {A : Type} (draw : ProbComp A)
     (first : A → ProbComp Bool) (games : A → EnrollmentRecoveryGames) (loss : ℝ≥0∞)
     (point : ∀ a, adv (first a) ≤
       (adv (games a).strong + loss) + (adv (games a).tomRelation + adv (games a).deviceRelation) + adv (games a).hashBad) :

@@ -58,7 +58,7 @@ theorem provisioned_strong_game_eq
         valid schemaWidth (outside x) d.val outsideShake signedIndex
         (signingKeyEnrollment cfg.bx width d).issuedLimbs (pre (dom x)) wallet fallback T U V).strong =
       (I.keyGen >>= fun k => setup d k >>= fun z => coins >>= trial d k z) := by
-    simp only [enrolledRecoveryGamesAtExterior,registeredStrongDraw,coins,sampleStrongWorld,bind_assoc,pure_bind,setup,trial,I]
+    simp only [routedRecoveryGamesAtExterior,registeredStrongDraw,coins,sampleStrongWorld,bind_assoc,pure_bind,setup,trial,I]
   simp_rw [original]
   have rearrange : (draw >>= fun d => I.keyGen >>= fun k => setup d k >>= fun z => coins >>= trial d k z) =ᵈ
       (draw >>= fun d => coins >>= fun w => I.keyGen >>= fun k => setup d k >>= fun z => trial d k z w) := by

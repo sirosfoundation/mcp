@@ -62,7 +62,8 @@ variable {I : Issuer BLSScalar G1 L} (pg : PedGens G1)
 local notation "Obs" => InnerDigestNative.Observation Out limbs cfg.reps
 
 omit [AddCommGroup Tom] [Module TomScalar Tom] in
-private theorem original_read_le (v : PreNonceVerifier G1 Tom Out limbs coreCount L cfg I pg) (pv : ParsedBindingTail pg v)
+/-- A source verifier's successful read passes the selected score under the same fixed SHA table. -/
+theorem originalReadVerifier_le_score_fixed (v : PreNonceVerifier G1 Tom Out limbs coreCount L cfg I pg) (pv : ParsedBindingTail pg v)
     (wallet : OracleComp Client Out) (secret : P256Scalar) (outsideShake : ByteArray → Prefix128) (log : SigningLog)
     (read : Out → OracleComp VerifierReads (Option ByteArray)) (selected : Obs × SigningLog → Bool)
     (table : ByteArray → BindingDigest)
@@ -132,7 +133,7 @@ theorem enrolledReadVerifier_le_selected (v : Nonce → PreNonceVerifier G1 Tom 
   intro k
   apply prEvent_bind_mono_of_forall_le
   intro z
-  exact original_read_le (profile := profile) pg (v z.2) (pv z.2) _ secret outsideShake log _ _ table
+  exact originalReadVerifier_le_score_fixed (profile := profile) pg (v z.2) (pv z.2) _ secret outsideShake log _ _ table
     (hincl k z.2 table)
 
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon

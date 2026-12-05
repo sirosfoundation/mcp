@@ -99,6 +99,7 @@ import DeviceBinding.P256SourceAffineTransport
 import DeviceBinding.TomSourceArithmetic
 import DeviceBinding.TomSourceReadback
 import DeviceBinding.RegisteredCurveSuite
+import DeviceBinding.SourceEphTransferOperands
 import DeviceBinding.SourceEphAttachment
 import DeviceBinding.SourceEphEquationCalls
 import DeviceBinding.FixedEphSource

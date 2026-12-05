@@ -139,12 +139,12 @@ theorem SourceEphPrepared.PublicOrigin.nonzero_residues
   constructor
   · intro h
     have result := observed.hPoint
-    rw [h, zero_mul, Nat.zero_mod, kestrelP256NaturalScale, ite_eq_left rfl] at result
+    rw [h, zero_mul, Nat.zero_mod, kestrelP256NaturalScale_recursion.zero] at result
     cases result
   · intro h
     have result := observed.hPoint
     have power := powMod_zero_base (p256Order - 2) p256Order (by decide)
-    rw [h, power, mul_zero, Nat.zero_mod, kestrelP256NaturalScale, ite_eq_left rfl] at result
+    rw [h, power, mul_zero, Nat.zero_mod, kestrelP256NaturalScale_recursion.zero] at result
     cases result
 
 /-- The verified local EPH input assembled from the original source parse and

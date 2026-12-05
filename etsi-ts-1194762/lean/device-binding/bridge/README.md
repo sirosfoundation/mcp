@@ -547,3 +547,19 @@ first `:target` row supplies the exact message bytes, and `:invalid`
 returns no message. The staged reader consumes the pure field exporter on
 the acquired byte tables. Reusing the typed arithmetic facts still
 requires interpreting the accepted operands in that same exported record.
+
+For the single registered schema and fixed issuer,
+`FixedSchemaRawSetup.registeredStagedProgram` computes the schema,
+disclosure, domain and CD7 jobs from the named request and original proof.
+It rebuilds the full envelope for each request's device slots, preserving
+the original slot index, encoded parameters and sampled nonce. The
+registry supplies the fixed device attribute widths. Its target evaluator
+uses the original ACL2 field layout at the acquired public cells.
+
+`FixedSchemaRawSetup.provisioned_registered_staged_source_authentication`
+specializes the quadratic inequality to that schedule, the registered
+credential positions and the fixed signing routine. Applying it to the
+ACL2 verifier identifies the supplied pure field exporter with
+`ep-public-accepted-fields` on those retained byte tables and interprets
+its accepted columns. `RegisteredJointColumns.originalJointColumns`
+constructs the typed witness from those columns and their original checks.

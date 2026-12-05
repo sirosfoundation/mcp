@@ -17,7 +17,7 @@ open OracleComp OracleSpec Rewinding
 
 variable {K V Q A B : Type}
 
-private theorem simulateQ_fixed_liftCoins (tab : K → V) (oa : ProbComp A) :
+theorem simulateQ_fixed_liftCoins (tab : K → V) (oa : ProbComp A) :
     simulateQ (Table.fixed tab) (liftComp oa (Table.Spec K V)) = oa := by
   induction oa using OracleComp.inductionOn with
   | pure a => rfl
@@ -71,7 +71,7 @@ theorem fixedTapePass_fixed (tab : K → V) (oa : OracleComp (Table.Spec K V) A)
     (simulateQ fixedTapePassImpl oa).run (w, fixedTape.begin)) = _
   rw [simulateQ_map, fixedTapePassImpl_fixed]
 
-private theorem fresh_cacheQuery {w : FixedTape.tapeSpec.QueryCache} {cursor : FixedTape.Cursor}
+theorem fresh_cacheQuery {w : FixedTape.tapeSpec.QueryCache} {cursor : FixedTape.Cursor}
     (fresh : FixedTape.Fresh w cursor) (n : ℕ) (u : Fin (n + 1)) :
     FixedTape.Fresh (w.cacheQuery (n, cursor n) u) (FixedTape.advance cursor n) := by
   intro size index hindex
@@ -127,15 +127,11 @@ private theorem liftCoins_zero (oa : ProbComp A) :
         (fun t => t.isRight = true) 0 := (isQueryBoundP_query_iff _ _ 0).2 (by simp)
     exact isQueryBoundP_bind hCoin (fun a _ => ih a)
 
-/-- Freezing the private tape relays at most the ordinary per-pass budget of addressed replies. -/
-theorem fixedTapePass_budget (oa : OracleComp (Table.Spec K V) A) (w : fixedTape.World) (per : ℕ)
-    (hBound : IsQueryBoundP oa (fun t => t.isRight = true) per) :
-    IsQueryBoundP ((fixedTapePass oa).run w) (fun t => t.isRight = true) per := by
-  change IsQueryBoundP
-    ((fun z => (z.1, z.2.1)) <$> (simulateQ fixedTapePassImpl oa).run (w, fixedTape.begin)) _ per
-  rw [isQueryBoundP_map_iff]
-  apply IsQueryBoundP.simulateQ_run_StateT_of_step hBound
-  intro t st
+/-- A private-coin request does not touch the addressed reply table;
+an addressed request is forwarded exactly once. -/
+theorem fixedTapeStep_budget (t : (Table.Spec K V).Domain) (st : fixedTape.World × fixedTape.Cursor) :
+    IsQueryBoundP ((fixedTapePassImpl (K := K) (V := V) t).run st) (fun u => u.isRight = true)
+      (if t.isRight = true then 1 else 0) := by
   cases t with
   | inl n => exact liftCoins_zero ((fixedTape.answer n).run st)
   | inr key =>
@@ -145,6 +141,16 @@ theorem fixedTapePass_budget (oa : OracleComp (Table.Spec K V) A) (w : fixedTape
     rw [StateT.run_lift, ← Nat.add_zero 1]
     exact isQueryBoundP_bind ((isQueryBoundP_query_iff _ _ 1).2 (fun _ => Nat.one_pos))
       (fun a _ => isQueryBoundP_pure _ _ _)
+
+/-- Freezing the private tape relays at most the ordinary per-pass budget of addressed replies. -/
+theorem fixedTapePass_budget (oa : OracleComp (Table.Spec K V) A) (w : fixedTape.World) (per : ℕ)
+    (hBound : IsQueryBoundP oa (fun t => t.isRight = true) per) :
+    IsQueryBoundP ((fixedTapePass oa).run w) (fun t => t.isRight = true) per := by
+  change IsQueryBoundP
+    ((fun z => (z.1, z.2.1)) <$> (simulateQ fixedTapePassImpl oa).run (w, fixedTape.begin)) _ per
+  rw [isQueryBoundP_map_iff]
+  apply IsQueryBoundP.simulateQ_run_StateT_of_step hBound
+  exact fixedTapeStep_budget
 
 /-- Draw a fresh algorithm coin without reading or updating the private tape. -/
 def fixedTapeSchedulerCoin (n : ℕ) :

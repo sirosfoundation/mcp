@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 name = "deviceBinding"
 version = "0.1.0"
-defaultTargets = ["DeviceBinding"]
+defaultTargets = ["DeviceBinding", "DeviceAuthenticationBridge"]
 
 [leanOptions]
 autoImplicit = false
@@ -20,3 +20,73 @@ path = "../agm"
 [[lean_lib]]
 name = "DeviceBinding"
 roots = ["DeviceBinding", "DeviceBinding.JointDevice", "DeviceBinding.ExecutableCompact", "DeviceBinding.SigningTarget"]
+
+# The bridge sources use flat module names, one root per source file.
+[[lean_lib]]
+name = "DeviceAuthenticationBridge"
+srcDir = "bridge"
+roots = [
+  "AcceptedBbsProjection",
+  "AcceptedFullOperands",
+  "AcceptedFullSourceRows",
+  "AcceptedSourceInput",
+  "AcceptedSourceObserver",
+  "ConcreteSelectedReadVerifier",
+  "ConfiguredRawAuthentication",
+  "ConfiguredStagedSourceReader",
+  "DecoratedAcceptedOperands",
+  "DecoratedDisclosurePort",
+  "DecoratedDisclosureReader",
+  "DecoratedFullEnvelopeSource",
+  "DecoratedObservedBbs",
+  "DecoratedPreparedAuthentication",
+  "DecoratedPreparedSource",
+  "DecoratedProvisionedAuthentication",
+  "DecoratedRegisteredSources",
+  "DecoratedSelectedRead",
+  "DecoratedSourceAuthentication",
+  "LazyConfiguredAuthentication",
+  "MatchedSelectedAuthentication",
+  "NativeObservedChallengeRows",
+  "OperationalCredentialReads",
+  "OperationalFullSourceReader",
+  "OperationalPublicReader",
+  "OperationalSourceXmd",
+  "OriginalAcceptedSource",
+  "OriginalAcceptedSourceRead",
+  "OriginalAcceptedSourceTrace",
+  "OriginalAcl2Bbs",
+  "OriginalAcl2EphRows",
+  "OriginalAcl2Target",
+  "OriginalEphExport",
+  "OriginalEphPhysical",
+  "OriginalRawSourceAuthentication",
+  "OriginalRegisteredCurves",
+  "OriginalSourceProjection",
+  "OriginalSourceReadInclusion",
+  "OriginalSourceSelection",
+  "OriginalWireVetoReader",
+  "PaddedSelectedVerifier",
+  "ProvisionedRetainedSourceRead",
+  "RandomConfiguredReadAuthentication",
+  "RawPreparedAuthentication",
+  "RawSourcePublication",
+  "ReadOnlySourceAuthentication",
+  "RegisteredBbsSourceColumns",
+  "RegisteredFullCredentialRows",
+  "RegisteredJointColumns",
+  "RegisteredSchemaApplication",
+  "RegisteredSchemaFixedKey",
+  "RegisteredSchemaRouter",
+  "RegisteredStagedSourceAuthentication",
+  "RetainedSourceReadAuthentication",
+  "SameRunRawReadInclusion",
+  "SchemaFixedRawFamily",
+  "SchemaPublicFixedDeployment",
+  "SchemaPublicSourceAuthentication",
+  "SchemaSeedRegistration",
+  "SchemaSeededSourceAuthentication",
+  "SelectedPhysicalAcceptance",
+  "SourceSelectedAuthentication",
+  "StagedSourceAuthentication",
+]

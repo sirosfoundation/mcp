@@ -1,25 +1,16 @@
 # Configured raw authentication bridge
 
-The overlay pins auth package `06260f86` and uses the configured circuit
-adapter from `41c4e53`. It includes the registered read-only verifier,
-the selected source bridge, and the numeric bounds for public schema naming
-and issuer provisioning with sampled-device enrollment. Earlier endpoints remain
-usable on the same pair of package histories.
-
-Build the DeviceBinding package in each exact input checkout with its own
-Lean toolchain and Lake dependencies. From the circuit device-binding
-directory, run
+From the device-binding package directory, build the integrated source tree and
+audit its device theorems, including the public-schema authentication endpoints.
 
 ```sh
-bash bridge/check-configured-raw.sh /absolute/path/to/auth-checkout /absolute/path/to/output
+lake build
+lake env lean scripts/AxiomAuditDevice.lean
 ```
 
-The checker builds the modules named in `check-configured-raw.sh` and
-writes their dependency path to `lean-path`. Set `LEAN_PATH` from that
-file when invoking Lean on an importing source. For isolated builds,
-`AUTH_LEAN_PATH` and `CIRCUIT_LEAN_PATH` can name the version-matched
-compiled package paths. The checker verifies the exact auth pin and
-circuit adapter ancestry. Run it under the usual build cap.
+The default build includes the flat modules in this directory through the
+`DeviceAuthenticationBridge` library. The earlier paired-revision check
+is preserved in `check-configured-raw.sh` for reproducing historical results.
 
 The family takes the original registration, an admitted encoding of
 each sampled nonce, one genuine successful raw read, the configured

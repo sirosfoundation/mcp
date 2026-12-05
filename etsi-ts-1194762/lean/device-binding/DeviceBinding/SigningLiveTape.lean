@@ -26,13 +26,10 @@ def forwardTapePass (oa : OracleComp (Table.ReplySpec F Msg) A) (memo : SigningT
   (fun z => (z.1.1, z.1.2, z.2)) <$>
     (simulateQ Table.forward ((fixedTapePass oa).run memo.1)).run memo.2
 
-/-- A tape pass forwards at most the ordinary per-pass budget of signing queries. -/
-theorem forwardTapePass_budget (oa : OracleComp (Table.ReplySpec F Msg) A) (memo : SigningTapeMemo F Msg)
-    (per : ℕ) (hBound : IsQueryBoundP oa (fun t => t.isRight = true) per) :
-    IsQueryBoundP (forwardTapePass oa memo) (fun t => t.isRight = true) per := by
-  rw [forwardTapePass, isQueryBoundP_map_iff]
-  apply IsQueryBoundP.simulateQ_run_StateT_of_step (fixedTapePass_budget oa memo.1 per hBound)
-  intro t cache
+/-- A cache miss costs one live signing call and a hit costs none. -/
+theorem forwardSigningStep_budget (t : (Table.ReplySpec F Msg).Domain) (cache : SigningCache F Msg) :
+    IsQueryBoundP ((Table.forward (F := F) (Msg := Msg) t).run cache) (fun u => u.isRight = true)
+      (if t.isRight = true then 1 else 0) := by
   cases t with
   | inl n =>
     change IsQueryBoundP ((StateT.lift ((SigningSpec F Msg).query (.inl n)) :
@@ -49,6 +46,14 @@ theorem forwardTapePass_budget (oa : OracleComp (Table.ReplySpec F Msg) A) (memo
     · simp
     · rw [isQueryBoundP_map_iff]
       exact (isQueryBoundP_query_iff _ _ 1).2 (fun _ => Nat.one_pos)
+
+/-- A tape pass forwards at most the ordinary per-pass budget of signing queries. -/
+theorem forwardTapePass_budget (oa : OracleComp (Table.ReplySpec F Msg) A) (memo : SigningTapeMemo F Msg)
+    (per : ℕ) (hBound : IsQueryBoundP oa (fun t => t.isRight = true) per) :
+    IsQueryBoundP (forwardTapePass oa memo) (fun t => t.isRight = true) per := by
+  rw [forwardTapePass, isQueryBoundP_map_iff]
+  apply IsQueryBoundP.simulateQ_run_StateT_of_step (fixedTapePass_budget oa memo.1 per hBound)
+  exact forwardSigningStep_budget
 
 section Laws
 

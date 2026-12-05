@@ -130,6 +130,7 @@ import DeviceBinding.FullEnvelopeSelected
 import DeviceBinding.FullEnvelopeSourceRows
 import DeviceBinding.BbsSourceWords
 import DeviceBinding.OriginalLimbCommitments
+import DeviceBinding.RegisteredLimbRead
 import DeviceBinding.BbsSourceChecks
 import DeviceBinding.FixedBbsSource
 import DeviceBinding.BbsWireShape

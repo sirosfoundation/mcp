@@ -22,7 +22,8 @@ def runVerifierReads {A : Type} (shake : ByteArray → Prefix128) (P : OracleCom
     | .inl k => raw k
     | .inr k => pure (shake k)) P
 
-private theorem fixedReads {A : Type} (table : ByteArray → BindingDigest) (shake : ByteArray → Prefix128)
+/-- Evaluating a read-only verifier against fixed public replies returns its deterministic result. -/
+theorem runVerifierReads_fixed {A : Type} (table : ByteArray → BindingDigest) (shake : ByteArray → Prefix128)
     (P : OracleComp VerifierReads A) :
     simulateQ (Signing.Table.fixed table) (runVerifierReads shake P) = pure (evalVerifierReads table shake P) := by
   induction P using OracleComp.inductionOn with
@@ -73,7 +74,7 @@ theorem originalReadVerifier_le_score_fixed (v : PreNonceVerifier G1 Tom Out lim
     adv (simulateQ (Signing.Table.fixed table) (originalRawScore (profile := profile) pg v secret outsideShake
       pv wallet log selected)) := by
   simp only [adv,originalReadVerifier,originalRawScore,simulateQ_bind,Signing.simulateQ_fixed_liftCoins,
-    compileFixed,simulateQ_pure,fixedReads,pure_bind]
+    compileFixed,simulateQ_pure,runVerifierReads_fixed,pure_bind]
   apply prEvent_bind_mono_of_forall_le
   intro x
   let sh := joinedShake outsideShake x.1

@@ -136,7 +136,7 @@ theorem enrolled_kept_le_recovery_fixed_exterior [DecidableEq G1] [DecidableEq T
     (s * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞))) (fun z => by
       simpa only [adv, prEvent_pure, Bool.false_eq_true, ite_false, add_zero] using stage z)
   have mainEvent : adv games.kept = Pr{let z ← full}[kept z ∧ main z] := by
-    simp only [games, registeredEnrollmentGames, adv, prEvent_map, decide_eq_true_eq, full, kept, main, Q]
+    simp only [games, routedEnrollmentGames, adv, prEvent_map, decide_eq_true_eq, full, kept, main, Q]
   have badEvent : adv g.hashBad = Pr{let z ← full}[hashBad z] := by
     simp only [g, enrolledRecoveryGamesAtExterior, adv, prEvent_map, decide_eq_true_eq, full, hashBad, Q]
     rfl

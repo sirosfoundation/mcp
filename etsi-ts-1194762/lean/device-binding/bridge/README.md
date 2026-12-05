@@ -505,3 +505,20 @@ public query types and uses that package's byte trace encoding.
 all transitions, including a request whose supply is exhausted.
 The driver result distinguishes that unfinished request from
 source rejection.
+
+
+`ep-public-full-reader-factor` separates the actual source result into
+its selected BBS/device read and original remaining vetoes. The latter
+keep request validation, registry checks, original envelope build, and
+all other credentials and plugins. The selected source reader retains
+the original unsigned signing message. `ep-source-drive-xmd-trace`
+certifies that the adaptive source stage requests the original XMD
+addresses, using the actual first two SHA replies to form the later keys.
+
+`OriginalWireVetoReader` supplies the native selected read under any
+read-only remaining veto program. The six-game result
+`provisioned_public_schema_original_wire_with_vetoes_authentication`
+uses that verifier, with each accepted target supplied by construction
+from the actual native selected read. Applying it to the full ACL2
+procedure still calls for interpreting that procedure's selected read
+and its original remaining vetoes on the same public tables.

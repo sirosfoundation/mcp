@@ -101,6 +101,28 @@ def route (domain : BLSScalar) (p : OracleComp (unifSpec + IssueSpec Id G1 L) St
     OracleComp (unifSpec + SignSpec BLSScalar G1 L) (State × IssueLog registry) :=
   (simulateQ (routeImpl registry domain) p).run initial
 
+/-- Each typed credential request incurs at most one ordinary BBS signing query. -/
+theorem route_signBudget (domain : BLSScalar) (p : OracleComp (unifSpec + IssueSpec Id G1 L) State)
+    (initial : IssueLog registry) (b : Nat) (budget : IsQueryBoundP p (fun t => t.isRight = true) b) :
+    IsQueryBoundP (route registry domain p initial) (fun t => t.isRight = true) b := by
+  refine IsQueryBoundP.simulateQ_run_StateT_of_step budget (fun t st => ?_) initial
+  cases t with
+  | inl n =>
+    simp only [routeImpl, StateT.run_lift, Sum.isRight_inl, Bool.false_eq_true, ite_false]
+    exact isQueryBoundP_bind (m := 0) ((isQueryBoundP_query_iff _ _ 0).2 (by simp))
+      (fun a _ => isQueryBoundP_pure _ _ 0)
+  | inr request =>
+    obtain ⟨owner, messages⟩ := request
+    cases h : admit registry domain owner messages with
+    | none =>
+      simp only [routeImpl, h, StateT.run_pure, Sum.isRight_inr, ite_true]
+      exact isQueryBoundP_pure _ _ 1
+    | some entry =>
+      simp only [routeImpl, h, StateT.run_bind, StateT.run_lift, bind_assoc, pure_bind, Sum.isRight_inr, ite_true]
+      refine isQueryBoundP_bind (m := 0) ((isQueryBoundP_query_iff _ _ 1).2 (fun _ => Nat.one_pos)) ?_
+      intro reply _
+      cases reply <;> simp [StateT.run_modify]
+
 variable (I : Issuer BLSScalar G1 L) (k : I.K)
 
 /-- The original issuer oracle answers an admitted typed request with its

@@ -476,3 +476,56 @@
                        (ep-logical-device-address (nth 2 inputs) (nth 0 inputs)))))))
    :rule-classes nil
    :hints (("Goal" :use ep-accepted-field-device-observation-available :in-theory (theory 'minimal-theory))))
+
+(local
+ (defthm ep-read-only-prepared-link-nonzero
+   (let ((inputs (ep-read-only-prepare-device sha shake ec view params proof bits)))
+     (implies (not (mm-failp inputs))
+              (and (not (equal (nth 3 inputs) 0)) (not (equal (nth 4 inputs) 0)))))
+   :rule-classes nil
+   :hints (("Goal"
+            :use ((:instance ep-p256-source-prepared-link-scale
+                    (decoded (ep-decode-params params))
+                    (pr (ep-parse-ecdsa-pop-proof proof bits (nth 2 (ep-decode-params params))
+                           (nth 3 (ep-decode-params params)) (nth 4 (ep-decode-params params))))
+                    (msg (ep-device-message-from-proof ec view params
+                            (ep-parse-ecdsa-pop-proof proof bits (nth 2 (ep-decode-params params))
+                              (nth 3 (ep-decode-params params)) (nth 4 (ep-decode-params params)))))))
+            :in-theory (union-theories (theory 'ground-zero)
+                         '(ep-read-only-prepare-device mm-failp))))))
+
+(local
+ (defthm ep-accepted-field-device-link-nonzero
+   (let ((inputs (nth 3 (ep-prepare-public-device-operands sha shake issuers request presentation p))))
+     (implies (consp (ep-public-accepted-fields sha shake registry issuers request presentation p))
+              (and (not (equal (nth 3 inputs) 0)) (not (equal (nth 4 inputs) 0)))))
+   :rule-classes nil
+   :hints (("Goal" :use (ep-accepted-field-device-inputs-available
+                         (:instance ep-read-only-prepared-link-nonzero
+                           (ec (a7-env-context (a7-req-nonce request)
+                                  (nth 0 (ep-public-verifier-statements sha issuers request
+                                            (a7-parse-presentation presentation issuers request))) p))
+                           (view (nth p (nth 1 (ep-public-verifier-statements sha issuers request
+                                            (a7-parse-presentation presentation issuers request)))))
+                           (params (a7-pe-params (nth p (a7-req-plugins request))))
+                           (proof (nth p (nth 1 (a7-parse-presentation presentation issuers request))))
+                           (bits (ep-ecdsa-pop-check-request
+                                   (a7-cv-attribute (nth p (nth 1 (ep-public-verifier-statements sha issuers request
+                                                         (a7-parse-presentation presentation issuers request)))))
+                                   (a7-pe-params (nth p (a7-req-plugins request)))))))
+                   :in-theory (union-theories (theory 'ground-zero)
+                                '(ep-prepare-public-device-operands mm-failp))))))
+
+;; Record the actual scalar guards used in preparing H. In the native
+;; field interpretation these guards force a nonidentity generator scale.
+(defthm ep-public-accepted-field-eph-link-nonzero
+  (let* ((record (ep-public-accepted-fields sha shake registry issuers request presentation p))
+         (eph (ep-accepted-field :eph record)))
+    (implies (consp record)
+             (and (not (equal (ep-accepted-field :h-msg eph) 0))
+                  (not (equal (ep-accepted-field :sig-r eph) 0)))))
+  :rule-classes nil
+  :hints (("Goal" :use ep-accepted-field-device-link-nonzero
+                  :in-theory (union-theories (theory 'ground-zero)
+                               '(ep-public-accepted-fields ep-public-selected-eph-fields
+                                 ep-accepted-field (:definition assoc-equal))))))

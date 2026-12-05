@@ -47,6 +47,8 @@ roots = [
   "DecoratedSourceAuthentication",
   "LazyConfiguredAuthentication",
   "MatchedSelectedAuthentication",
+  "MultiEnrollmentOriginalWireRead",
+  "MultiEnrollmentSelectedRead",
   "NativeObservedChallengeRows",
   "OperationalCredentialReads",
   "OperationalFullSourceReader",

@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding
 import SchemaPublicSourceAuthentication
+import MultiEnrollmentOriginalWireRead
 import DeviceBinding.JointDevice
 import DeviceBinding.ExecutableCompact
 import DeviceBinding.SigningTarget
@@ -465,3 +466,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.multiEnrollmentStrongGame_average_eq
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.multiEnrollmentStrongAdversary_budget
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.provisioned_multiEnrollment_read_authentication
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.public_registered_target_authentication
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.public_schema_provisioned_chosen_device_authentication
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.mixedProvisionedTargetAuthentication_mono_of_response
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.originalAccountWireSelectedRead_sound

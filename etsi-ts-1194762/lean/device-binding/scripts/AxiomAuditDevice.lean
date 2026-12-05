@@ -4,6 +4,15 @@ import DeviceBinding
 import SchemaPublicSourceAuthentication
 import MultiEnrollmentOriginalWireRead
 import MultiEnrollmentSchemaSourceAuthentication
+import LazyConfiguredAuthentication
+import OriginalAcceptedSourceTrace
+import OriginalAcl2Bbs
+import OriginalAcl2EphRows
+import OriginalSourceReadInclusion
+import OriginalWireVetoReader
+import RegisteredFullCredentialRows
+import RegisteredJointColumns
+import RegisteredStagedSourceAuthentication
 import DeviceBinding.JointDevice
 import DeviceBinding.ExecutableCompact
 import DeviceBinding.SigningTarget
@@ -21,13 +30,20 @@ open Lean Elab Command
       let modName := Name.str `DeviceBinding (file.path.fileStem.getD "")
       unless env.header.moduleNames.contains modName do
         throwError m!"missing device module {modName}"
+  let mut bridgeModules : Std.HashSet Name := {}
+  for file in ← (System.FilePath.mk "bridge").readDir do
+    if file.path.extension == some "lean" then
+      let modName := Name.str .anonymous (file.path.fileStem.getD "")
+      unless env.header.moduleNames.contains modName do
+        throwError m!"missing bridge module {modName}"
+      bridgeModules := bridgeModules.insert modName
   let mut checked : Nat := 0
   let mut modules : Std.HashSet Name := {}
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   for (name, _) in env.constants.toList do
     let some idx := env.getModuleIdxFor? name | continue
     let owner := env.header.moduleNames[idx.toNat]!
-    unless (`DeviceBinding).isPrefixOf owner do continue
+    unless (`DeviceBinding).isPrefixOf owner || bridgeModules.contains owner do continue
     modules := modules.insert owner
     checked := checked + 1
     for axiomName in ← collectAxioms name do
@@ -477,3 +493,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.registeredAccountRegistry_separates
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.multiEnrollment_full_wire_authentication
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.multiEnrollment_public_schema_original_source_authentication
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.registeredAccount_acceptance
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.mixedRegisteredOctetsTargetAuthentication_law
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.registeredAccount_two_issuances
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.registeredAccount_distinct_octet_labels_feasible

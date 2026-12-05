@@ -210,11 +210,14 @@ signing key for the target. Replays retain the issuance and signing history
 required by each reduction. The bound is for one previously selected target.
 The number of other registrations contributes no target-selection factor.
 
-The original-wire proof checks the selected credential and its signed
-account position. The
-[full-source theorem](bridge/MultiEnrollmentSchemaSourceAuthentication.lean)
-uses the same accepted-source correspondence premises as the underlying
-single-enrollment bridge. The
+The [original byte reader](bridge/MultiEnrollmentRegisteredOctetsRead.lean)
+checks both the literal registered octets in the selected credential and the
+corresponding signed scalar at the configured position. The
+[selected-reader and full-source bounds](bridge/MultiEnrollmentRegisteredOctetsAuthentication.lean)
+start from the original account-checked message. The full-source variant
+uses the existing interpretation of the source verifier and its accepted
+projections. Independently reviewing the ACL2/Lean correspondence remains
+part of applying the source theorem. The
 [registered account setup](DeviceBinding/RegisteredAccountSetup.lean) computes
 the OCTETS-to-scalar map and the issuer domain using the public SHA-256
 table used in verification and replay. SHAKE is a separate public oracle.

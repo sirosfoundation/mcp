@@ -467,3 +467,12 @@
            :in-theory (union-theories (theory 'ground-zero)
                         '(ep-public-device-slot-registered-p ep-public-accepted-fields ep-public-selected-bbs-fields
                           ep-prepare-public-bbs-operands ep-accepted-field (:definition assoc-equal))))))
+
+(defthm ep-accepted-observation-at-original-device-key
+   (let* ((device (ep-prepare-public-device-operands sha shake issuers request presentation p))
+          (inputs (nth 3 device)))
+     (implies (consp (ep-public-accepted-fields sha shake registry issuers request presentation p))
+              (not (mm-failp (ep-read-only-device-observation sha shake
+                       (ep-logical-device-address (nth 2 inputs) (nth 0 inputs)))))))
+   :rule-classes nil
+   :hints (("Goal" :use ep-accepted-field-device-observation-available :in-theory (theory 'minimal-theory))))

@@ -45,3 +45,5 @@ def bind (issuer : BlsG2) (scope : FullEnvelopeRegisteredScope base configs)
 
 end RegisteredCurves
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily
+
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.bind

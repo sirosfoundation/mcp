@@ -65,7 +65,7 @@ for module in AcceptedTranscript AcceptedWireResponse RawOutputReaderDomain Full
   SocketBbsChallenge BbsWireCanonical BbsWireShape BbsWireOperands BbsWireCheck \
   FullEnvelopeSelected FullEnvelopeSourceRows BbsSourceWords PublicXmdWireEncoding RegisteredSchemaXmd BbsSourceChecks \
   EphPreparedTransport P256SourceScaleTransport KestrelShortAffine P256SourceAffineTransport SourceEphAttachment \
-  SourceEphEquationCalls FixedEphSource TomSourceArithmetic FixedBbsSource OriginalLimbCommitments RegisteredSchemaRequest \
+  SourceEphEquationCalls FixedEphSource TomSourceArithmetic TomSourceReadback FixedBbsSource RegisteredCurveSuite OriginalLimbCommitments RegisteredSchemaRequest \
   RegisteredSchemaRequestLengths RegisteredParserContext; do
   for artifact in "$module_union/DeviceBinding/$module".*; do
     if [[ -L "$artifact" ]]; then
@@ -128,7 +128,7 @@ for module in AcceptedFullSourceRows AcceptedSourceObserver AcceptedSourceInput 
   lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
     -o "$module_union/$module.olean" "$module.lean"
 done
-for module in OriginalSourceSelection OriginalSourceProjection OriginalAcceptedSource OriginalRawSourceAuthentication RegisteredSchemaRouter RegisteredSchemaApplication \
+for module in OriginalSourceSelection OriginalSourceProjection OriginalAcceptedSource OriginalRegisteredCurves OriginalRawSourceAuthentication RegisteredSchemaRouter RegisteredSchemaApplication \
   RegisteredSchemaFixedKey SchemaSeedRegistration OriginalAcceptedSourceRead SchemaSeededSourceAuthentication SchemaPublicSourceAuthentication \
   SchemaPublicFixedDeployment SchemaFixedRawFamily SameRunRawReadInclusion OriginalSourceReadInclusion OriginalWireVetoReader; do
   lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \

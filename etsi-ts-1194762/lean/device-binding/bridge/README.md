@@ -1,6 +1,6 @@
 # Configured raw authentication bridge
 
-The overlay pins auth package `27f53931` and uses the configured circuit
+The overlay pins auth package `06260f86` and uses the configured circuit
 adapter from `41c4e53`. It includes the registered read-only verifier,
 the selected source bridge, and the numeric bounds for public schema naming
 and issuer provisioning with sampled-device enrollment. Earlier endpoints remain
@@ -522,3 +522,22 @@ uses that verifier, with each accepted target supplied by construction
 from the actual native selected read. Applying it to the full ACL2
 procedure still calls for interpreting that procedure's selected read
 and its original remaining vetoes on the same public tables.
+
+The typed staged reader in `OperationalFullSourceReader` follows the
+source credential, envelope-dependent device and final result phases.
+It queries the original SHA and SHAKE ports, without a fuel limit.
+Every source device slot with admitted preparation appears in slot
+order, followed by the designated device slot's preparation. Both
+profiles read the same transfer, SM_BITS, on-curve and link addresses.
+The separate PA profile also reads its round-specific PA addresses.
+The byte encodings and earlier first-match replies are retained.
+
+`StagedFullSourceProgram.readTarget_eval` gives the exact staged
+result from the acquired byte tables. `StagedSourceAuthentication`
+applies the six-game inequality to this staged execution. Its source
+interpretation supplies the pure native source-plan and final export
+operations. On a returned export it matches the typed original source
+operands at those same byte tables. The concrete selected read and its
+exact message follow from those fields. This interface identifies
+where to connect the certified ACL2 staged implementation and its
+exported data with the corresponding typed Lean operations.

@@ -79,6 +79,53 @@ theorem mixedProvisionedTargetAuthentication_law (cache : Cache) :
     multiEnrolledReadVerifier, withMultiEnrollment, bind_assoc, pure_bind]
   rfl
 
+/-- Average a target-key bound under the actual lazy SHAKE law. Finite SHA
+    covers can depend on both the sampled target and the exterior SHAKE table. -/
+theorem averageTargetWithExteriorShake
+    (actual : ProbComp Bool) (fixed : (ByteArray → Prefix128) → EnrollmentSecret → ProbComp Bool)
+    (trials : (ByteArray → Prefix128) → EnrollmentSecret → Finset ByteArray → EnrollmentTrials)
+    (Q N cost : ℝ) (err : ℝ≥0∞) (Qone : 1 ≤ Q) (Nnonneg : 0 ≤ N) (costNonneg : 0 ≤ cost)
+    (law : ∃ sf : Finset ByteArray, ∀ sk : Finset ByteArray, sf ⊆ sk →
+      (($ᵗ (↥sk → Prefix128)) >>= fun e => Signing.sampleSigningKey P256Scalar >>= fun d =>
+        fixed (exteriorShakeTable sk e) d) =ᵈ actual)
+    (bound : ∀ sh (d : EnrollmentSecret), ∃ ft : Finset ByteArray, ∀ keys, ft ⊆ keys →
+      let p := (adv (fixed sh d)).toReal
+      let g := trials sh d keys
+      p^2 ≤ Q * ((min 1 (g.recovery err)).toReal + g.issuer + cost + p / N)) :
+    let p := (adv actual).toReal
+    ∃ sf : Finset ByteArray, ∀ sk : Finset ByteArray, sf ⊆ sk →
+    ∃ hf : Finset ByteArray, ∀ hk : Finset ByteArray, hf ⊆ hk →
+      let g := EnrollmentTrials.average ($ᵗ (↥sk → Prefix128)) (fun e =>
+        EnrollmentTrials.average (Signing.sampleSigningKey P256Scalar)
+          (fun d => trials (exteriorShakeTable sk e) d hk))
+      p^2 ≤ Q * ((min 1 (g.recovery err)).toReal + g.issuer + cost + p / N) := by
+  intro p
+  obtain ⟨sf, law⟩ := law
+  refine ⟨sf, fun sk inc => ?_⟩
+  let shake := exteriorShakeTable sk
+  let run := fun (e : ↥sk → Prefix128) (d : EnrollmentSecret) => fixed (shake e) d
+  let one := fun e (d : EnrollmentSecret) keys =>
+    let g := trials (shake e) d keys
+    let t := (adv (run e d)).toReal
+    t^2 ≤ Q * ((min 1 (g.recovery err)).toReal + g.issuer + cost + t / N)
+  have byTable (e : ↥sk → Prefix128) := commonEnrollmentFootprint (one e) (bound (shake e))
+  obtain ⟨hf, covers⟩ := commonEnrollmentFootprint (fun e keys => ∀ d, one e d keys) byTable
+  refine ⟨hf, fun hk inside => ?_⟩
+  intro games
+  let keyDraw := Signing.sampleSigningKey P256Scalar
+  have byKey (e : ↥sk → Prefix128) := averageEnrollmentQuadratic keyDraw (run e)
+    (fun d => trials (shake e) d hk) Q N cost err Qone Nnonneg costNonneg (fun d _ => covers hk inside e d)
+  have total := averageEnrollmentQuadratic ($ᵗ (↥sk → Prefix128)) (fun e => keyDraw >>= run e)
+    (fun e => EnrollmentTrials.average keyDraw (fun d => trials (shake e) d hk))
+    Q N cost err Qone Nnonneg costNonneg (fun e _ => byKey e)
+  have rate := (law sk inc).prEvent_eq (· = true)
+  change adv (($ᵗ (↥sk → Prefix128)) >>= fun e => keyDraw >>= run e) =
+    adv actual at rate
+  dsimp only at total
+  dsimp only [p, games]
+  rw [← rate]
+  exact total
+
 /-- Average the fixed-key bounds after actual issuer provisioning and across
     the public SHAKE table. The SHA seed stays in the same cache throughout. -/
 theorem mixedProvisionedTargetAuthentication_average
@@ -101,35 +148,14 @@ theorem mixedProvisionedTargetAuthentication_average
         EnrollmentTrials.average (Signing.sampleSigningKey P256Scalar)
           (fun d => trials (exteriorShakeTable sk e) d hk))
       p^2 ≤ Q * ((min 1 (g.recovery err)).toReal + g.issuer + cost + p / N) := by
-  intro p
-  obtain ⟨sf, law⟩ := mixedProvisionedTargetAuthentication_law (cfg := cfg) registry payload issuers reader pre wallet cache
-  refine ⟨sf, fun sk inc => ?_⟩
-  let shake := exteriorShakeTable sk
-  let fixed := fun (e : ↥sk → Prefix128) (d : EnrollmentSecret) =>
+  let actual := runMixedPublic
+    (mixedProvisionedTargetAuthentication (cfg := cfg) registry payload issuers reader pre wallet) cache
+  let fixed := fun sh (d : EnrollmentSecret) =>
     let pub := d.val • p256Generator
     let reg := registry pub (smul_ne_zero d.property p256Generator_ne_zero)
-    Prod.fst <$> runPublic (provisionedMultiEnrolledReadVerifier (cfg := cfg) reg payload issuers reader d.val
-      (shake e) (fun a => pre a pub) wallet []) cache
-  let one := fun e (d : EnrollmentSecret) keys =>
-    let g := trials (shake e) d keys
-    let t := (adv (fixed e d)).toReal
-    t^2 ≤ Q * ((min 1 (g.recovery err)).toReal + g.issuer + cost + t / N)
-  have byTable (e : ↥sk → Prefix128) := commonEnrollmentFootprint (one e) (bound (shake e))
-  obtain ⟨hf, covers⟩ := commonEnrollmentFootprint (fun e keys => ∀ d, one e d keys) byTable
-  refine ⟨hf, fun hk inside => ?_⟩
-  intro games
-  let keyDraw := Signing.sampleSigningKey P256Scalar
-  have byKey (e : ↥sk → Prefix128) := averageEnrollmentQuadratic keyDraw (fixed e)
-    (fun d => trials (shake e) d hk) Q N cost err Qone Nnonneg costNonneg (fun d _ => covers hk inside e d)
-  have total := averageEnrollmentQuadratic ($ᵗ (↥sk → Prefix128)) (fun e => keyDraw >>= fixed e)
-    (fun e => EnrollmentTrials.average keyDraw (fun d => trials (shake e) d hk))
-    Q N cost err Qone Nnonneg costNonneg (fun e _ => byKey e)
-  have rate := (law sk inc).prEvent_eq (· = true)
-  change adv (($ᵗ (↥sk → Prefix128)) >>= fun e => keyDraw >>= fixed e) =
-    adv (runMixedPublic (mixedProvisionedTargetAuthentication (cfg := cfg) registry payload issuers reader pre wallet) cache) at rate
-  dsimp only at total
-  dsimp only [p, games]
-  rw [← rate]
-  exact total
+    Prod.fst <$> runPublic (provisionedMultiEnrolledReadVerifier (cfg := cfg) reg payload issuers reader d.val sh
+      (fun a => pre a pub) wallet []) cache
+  exact averageTargetWithExteriorShake actual fixed trials Q N cost err Qone Nnonneg costNonneg
+    (mixedProvisionedTargetAuthentication_law (cfg := cfg) registry payload issuers reader pre wallet cache) bound
 
 end DeviceBinding.SharedShaReplay.AuxiliaryCommon

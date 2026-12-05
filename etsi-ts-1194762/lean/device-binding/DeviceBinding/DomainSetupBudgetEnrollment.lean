@@ -197,7 +197,7 @@ theorem provisioned_enrolled_hashBad_le [DecidableEq G1] [DecidableEq Tom]
           encodeNonce GT HT valid schemaWidth (bbsOutsideBytes t) z.1 z.2.2 r)) <$>
             bbsCont (profile := profile) (T := T) (U := U) (V := V) pg (verify d) (parsed d) (bbsOutsideBytes t)
               secret outsideShake wallet [] z.2.1.1 z.2.2) := by
-      simp only [enrolledRecoveryGamesAtExterior,issuanceRun,map_eq_bind_pure_comp,Function.comp_def,bind_assoc,pure_bind,keyed,Q]
+      simp only [routedRecoveryGamesAtExterior,issuanceRun,map_eq_bind_pure_comp,Function.comp_def,bind_assoc,pure_bind,keyed,Q]
     rw [show domain t = d from rfl, start]
     refine chosen.trans ?_
     refine (OracleComp.EvalDistEq.bind_bind_swap (keyed d) ($ᵗ Coins) _).trans ?_
@@ -373,7 +373,7 @@ theorem provisioned_enrolled_hashBad_le_from_one [DecidableEq G1] [DecidableEq T
           encodeNonce GT HT valid schemaWidth (Function.update (bbsOutsideBytes t) seed digest) z.1 z.2.2 r)) <$>
             bbsCont (profile := profile) (T := T) (U := U) (V := V) pg (verify d) (parsed d) (Function.update (bbsOutsideBytes t) seed digest)
               secret outsideShake wallet [] z.2.1.1 z.2.2) := by
-      simp only [enrolledRecoveryGamesAtExterior,issuanceRun,map_eq_bind_pure_comp,Function.comp_def,bind_assoc,pure_bind,keyed,Q]
+      simp only [routedRecoveryGamesAtExterior,issuanceRun,map_eq_bind_pure_comp,Function.comp_def,bind_assoc,pure_bind,keyed,Q]
     rw [show domain t = d from rfl, start]
     refine chosen.trans ?_
     refine (OracleComp.EvalDistEq.bind_bind_swap (keyed d) ($ᵗ Coins) _).trans ?_

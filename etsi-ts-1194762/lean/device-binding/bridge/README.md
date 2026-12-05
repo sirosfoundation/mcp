@@ -487,3 +487,21 @@ share the same numerical statement and proof, including the first
 schema draw, issuer setup, physical log and query costs. The source
 bridge remains available to compare full acceptance to this selected
 reader using the original accepted operands.
+
+
+## Adaptive full source public reads
+
+ACL2 `ep-public-full-reader-step` takes the memoized SHA and SHAKE byte
+alists and produces the missing key batches or the full reader's result.
+Its `:done` result is the ordinary source exact target or rejection.
+`ep-public-full-reader-drive-done` proves this for each completed adaptive
+execution whose memo alists have the original replies.
+
+The standalone `OperationalPublicReader` bridge uses
+`DeviceBinding.VerifierReadTrace` at auth
+`06260f86cbd0fcc707764ca5dfb1b5f7805c532e`. It issues the two actual
+public query types and uses that package's byte trace encoding.
+`SourceReaderStep.drive_eval` matches the fixed-table evaluation of
+all transitions, including a request whose supply is exhausted.
+The driver result distinguishes that unfinished request from
+source rejection.

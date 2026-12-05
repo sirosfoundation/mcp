@@ -325,3 +325,6 @@ import DeviceBinding.RegisteredSchemaAverage
 import DeviceBinding.DisclosurePublication
 import DeviceBinding.DisclosurePublicationAuthentication
 import DeviceBinding.MultiEnrollmentTargetRead
+import DeviceBinding.MultiEnrollmentPublicAuthentication
+import DeviceBinding.MultiEnrollmentStrong
+import DeviceBinding.ProvisionedMultiEnrollmentAuthentication

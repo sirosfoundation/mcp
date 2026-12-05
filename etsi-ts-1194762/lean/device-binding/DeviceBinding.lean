@@ -335,3 +335,6 @@ import DeviceBinding.RegisteredAccountSetup
 import DeviceBinding.RegisteredAccountGames
 import DeviceBinding.RegisteredOctetsPublicExperiment
 import DeviceBinding.RegisteredAccountIssuanceExample
+import DeviceBinding.RegisteredAccountAuthentication
+import DeviceBinding.RegisteredOctetsPublicAuthentication
+import DeviceBinding.RegisteredOctetsPublicStrong

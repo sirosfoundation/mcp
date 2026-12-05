@@ -174,6 +174,53 @@ The finite eligibility enumeration occurs only inside the proof. Other device
 enrollments are outside this game. The input correspondence and the concrete
 work costs remain separate obligations.
 
+## Multiple enrollments under one issuer
+
+The relying party selects Alice's registered account before the presentation.
+Its policy checks a disclosure at a designated signed position in the same
+credential as the device-key limbs. One BBS issuer can issue many credentials
+to Alice and to holders of different P-256 keys. The issuer writes the
+account value into the signed vector and checks the requested key limbs at
+issuance. Other holders can choose their key and propose their messages.
+Only Alice's enrollment is assigned Alice's signed account value. The
+[issuance procedure](DeviceBinding/MultiEnrollmentPreNonce.lean) logs every
+successful request to the BBS signer. The
+[two-account example](DeviceBinding/RegisteredAccountIssuanceExample.lean)
+checks that a request with Bob's limbs and Alice's proposed account value
+is admitted under Bob's own signed value.
+
+The win event is acceptance for Alice on an exact message that her device
+did not sign during the original pass. An ordinary presentation by Bob for
+his own account is allowed. The issuer makes its decisions before the
+presentation nonce. The experiment samples one honest randomized P-256
+signing key for the target. Replays retain the issuance and signing history
+required by each reduction. The bound is for one previously selected target.
+The number of other registrations contributes no target-selection factor.
+
+The original-wire proof checks the selected credential and its signed
+account position. The
+[full-source theorem](bridge/MultiEnrollmentSchemaSourceAuthentication.lean)
+uses the same accepted-source correspondence premises as the underlying
+single-enrollment bridge. The
+[registered account setup](DeviceBinding/RegisteredAccountSetup.lean) computes
+the OCTETS-to-scalar map and the issuer domain using the public SHA-256
+table used in verification and replay. SHAKE is a separate public oracle.
+The [public-schema theorem](DeviceBinding/RegisteredOctetsPublicAuthentication.lean)
+bounds the square of the original acceptance probability with six named games,
+explicit extraction and public-hash losses, and the original replay budgets.
+Three games charge a strong device-signature forgery, a Tom generator relation,
+or a BLS device commitment relation. The others charge a BBS forgery, issuer
+key recovery, or a BBS generator relation. The
+[strong ECDSA experiment](DeviceBinding/RegisteredOctetsPublicStrong.lean)
+gives its adversary the target public key and at most `2 * s` signing queries
+when each pass uses at most `s`. This is the bound for this public-hash
+reduction. The native bound above uses a different replay schedule.
+Registration must distinguish other enrollment values from the target.
+Checking an account holder's identity at registration is an application
+responsibility. A revealed account value may link repeat presentations.
+A hidden pseudonym or an application that accepts any valid device requires
+its own way of identifying the account.
+
 ## Reproduce the Lean audit
 
 Run these commands from this package directory with the pinned Lean toolchain.

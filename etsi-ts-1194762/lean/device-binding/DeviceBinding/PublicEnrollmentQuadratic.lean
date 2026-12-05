@@ -73,7 +73,8 @@ noncomputable abbrev registeredEnrollmentGames
   routedEnrollmentGames (profile := profile) pg verifier parsed encodeNonce GT HT valid schemaWidth outside
     secret outsideShake signedIndex enrollment.issuedLimbs pre wallet log T U V sg
 
-private theorem average_four_rates {S : Type} (draw : ProbComp S) (g : S → EnrollmentGames) (Q N c : ℝ)
+/-- Average a quadratic bound with the kept event and all three BBS games. -/
+theorem EnrollmentGames.average_four_rates {S : Type} (draw : ProbComp S) (g : S → EnrollmentGames) (Q N c : ℝ)
     (bound : ∀ s ∈ support draw, (adv (g s).accept).toReal ^ 2 ≤ Q *
       ((adv (g s).kept).toReal + (adv (g s).forge).toReal + (adv (g s).key).toReal +
         (adv (g s).relation).toReal + c + (adv (g s).accept).toReal / N)) :
@@ -123,7 +124,7 @@ theorem enrolled_public_quadratic
        ((min 1 loss).toReal + (bbsAllowance (cost+cost) hb V).toReal) + e / (2^128 : Nat)) := by
   classical
   intro ext game e cost loss
-  apply average_four_rates ext game
+  apply EnrollmentGames.average_four_rates ext game
   intro x _
   have fixed := enrolled_registered_bound_of_preNonceIssuance (profile := profile) pg verifier parsed encodeNonce
     indexFits GT HT valid schemaWidth (bbsOutsideBytes x) secret outsideShake enrollment signedIndex pre wallet log

@@ -122,6 +122,21 @@ noncomputable def real (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Enc
   let p ← SharedBitLocalPrivacy.prepare C w
   render C p <$> RootProgramming.lazy (candidates C hb enc p) cache
 
+private def projectedCandidates {Answer : Type} (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address)
+    (project : Answer → Words C) (input : Input C) : List (RootProgramming.Candidate Address Answer (Chosen C)) :=
+  match input with
+  | (_, none) => []
+  | (T, some p) => p.transfers.map (candidateWith C enc project T p)
+
+/-- The original shared-bit producer with challenge words read directly from a
+shared cache answer. The output retains the entire answer used at each key. -/
+noncomputable def realProjected {Answer : Type} [SampleableType Answer]
+    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C)
+    (w : Witness C) (cache : Socket.Cache Address Answer) :
+    ProbComp (Output G1 Tom Address cfg C.stmt.commitments.length Answer) := do
+  let p ← SharedBitLocalPrivacy.prepare C w
+  render C p <$> RootProgramming.lazy (projectedCandidates C enc project p) cache
+
 /-- The signer cap was exhausted or no transfer set passed its response check. -/
 def aborts {limbs : Nat} (view : SharedBitLocalPrivacy.View G1 Tom limbs) : Prop :=
   match view.2 with
@@ -167,21 +182,29 @@ private theorem lazy_selected_of_total {A R : Type} [SampleableType A]
       rfl
 
 omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] [DecidableEq Address] in
-private theorem candidateAt_total (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
-    (T : Tm C) (p : Body C) (ready : ReadySet C) (h : transferSetTotal ready) (raw : Raw C) :
-    ((candidateAt C hb enc T p ready).respond raw).isSome := by
-  simp only [candidateAt, candidateWith, Option.isSome_map]
+private theorem candidateWith_total {Answer : Type} (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address)
+    (project : Answer → Words C) (T : Tm C) (p : Body C) (ready : ReadySet C)
+    (h : transferSetTotal ready) (raw : Answer) :
+    ((candidateWith C enc project T p ready).respond raw).isSome := by
+  simp only [candidateWith, Option.isSome_map]
   exact transferSetTotal_replies h _
 
-/-- Even on an arbitrary reached cache, a successful signer and a transfer set
-that can answer every vector guarantee a native honest response. -/
-theorem real_abort_le (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
-    (w : Witness C) (cache : Cache C Address) (hm : ∀ j, w.m j < 2 ^ cfg.bx) (signerTail : ℝ≥0∞)
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] [DecidableEq Address] in
+private theorem candidateAt_total (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (T : Tm C) (p : Body C) (ready : ReadySet C) (h : transferSetTotal ready) (raw : Raw C) :
+    ((candidateAt C hb enc T p ready).respond raw).isSome :=
+  candidateWith_total C enc (words C hb) T p ready h raw
+
+/-- The signer and transfer abort bound holds for every reached cache and
+any function projecting the challenge words from its lookup answers. -/
+theorem realProjected_abort_le {Answer : Type} [SampleableType Answer]
+    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C)
+    (w : Witness C) (cache : Socket.Cache Address Answer) (hm : ∀ j, w.m j < 2 ^ cfg.bx) (signerTail : ℝ≥0∞)
     (hRetry : ∀ rho : Fin C.stmt.commitments.length → TomScalar,
       retryFailure C w (tomValues C w rho) ^ C.cap ≤ signerTail) :
-    Pr{let o ← real C hb enc w cache}[aborts o.view] ≤ signerTail +
+    Pr{let o ← realProjected C enc project w cache}[aborts o.view] ≤ signerTail +
       (((C.stmt.commitments.length * cfg.reps : Nat) : ℝ≥0∞) * transferMaskLoss cfg) ^ C.sets := by
-  unfold real
+  unfold realProjected
   refine (prEvent_bind_le_prEvent_of_support _ _ noGuaranteedReply _ ?_).trans
     (prepare_noGuaranteedReply_le C w hm signerTail hRetry)
   rintro ⟨T, _ | p⟩ _ hguaranteed
@@ -194,7 +217,17 @@ theorem real_abort_le (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Enco
     have he := lazy_selected_of_total _ cache (out := out) ?_ hout
     · simpa [aborts, render, readView, Option.isSome_iff_ne_none] using he
     · obtain ⟨ready, hmem, htotal⟩ := hs
-      exact ⟨candidateAt C hb enc T p ready, List.mem_map_of_mem hmem, candidateAt_total C hb enc T p ready htotal⟩
+      exact ⟨candidateWith C enc project T p ready, List.mem_map_of_mem hmem,
+        candidateWith_total C enc project T p ready htotal⟩
+
+/-- The device-only native cache has the same reached-state abort bound. -/
+theorem real_abort_le (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (w : Witness C) (cache : Cache C Address) (hm : ∀ j, w.m j < 2 ^ cfg.bx) (signerTail : ℝ≥0∞)
+    (hRetry : ∀ rho : Fin C.stmt.commitments.length → TomScalar,
+      retryFailure C w (tomValues C w rho) ^ C.cap ≤ signerTail) :
+    Pr{let o ← real C hb enc w cache}[aborts o.view] ≤ signerTail +
+      (((C.stmt.commitments.length * cfg.reps : Nat) : ℝ≥0∞) * transferMaskLoss cfg) ^ C.sets :=
+  realProjected_abort_le C enc (words C hb) w cache hm signerTail hRetry
 
 /-- Pre-sample one raw answer for each prepared candidate, and use cached
 answers if instructed. This separates fresh coins from lookup order. -/
@@ -609,21 +642,6 @@ theorem sim_success_verifies (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc
       ⟨ok.first, ok.response, ok.noncePoint, ok.tom, ok.transferFirst, ok.transferResponse, ok.onCurve,
         ok.linked, ok.link, ok.rounds, ok.responses, ok.verifies⟩
     exact ⟨reply, accepted, hz, install_last cache _ hz⟩
-
-private def projectedCandidates {Answer : Type} (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address)
-    (project : Answer → Words C) (input : Input C) : List (RootProgramming.Candidate Address Answer (Chosen C)) :=
-  match input with
-  | (_, none) => []
-  | (T, some p) => p.transfers.map (candidateWith C enc project T p)
-
-/-- The original shared-bit producer with challenge words read directly from a
-shared cache answer. The output retains the entire answer used at each key. -/
-noncomputable def realProjected {Answer : Type} [SampleableType Answer]
-    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C)
-    (w : Witness C) (cache : Socket.Cache Address Answer) :
-    ProbComp (Output G1 Tom Address cfg C.stmt.commitments.length Answer) := do
-  let p ← SharedBitLocalPrivacy.prepare C w
-  render C p <$> RootProgramming.lazy (projectedCandidates C enc project p) cache
 
 /-- A producer only changes the cache at its own binding addresses. -/
 theorem realProjected_preserves {Answer : Type} [SampleableType Answer]

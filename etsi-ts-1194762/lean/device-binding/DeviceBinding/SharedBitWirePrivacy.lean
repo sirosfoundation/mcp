@@ -277,6 +277,19 @@ noncomputable def realMixed (codec : PointEncoding G1 Tom) (C : Context G1 Tom c
       (MixedChallenge .sharedBit C.stmt.commitments.length cfg.reps cfg.bc)) :=
   realProjected C (mixedEncoder codec) (fun answer => answer.2.2) w cache
 
+/-- The mixed cache admits the same abort estimate at any state reached by the
+preceding presentation slots. -/
+theorem realMixed_abort_le (codec : PointEncoding G1 Tom) (C : Context G1 Tom cfg) (w : Witness C)
+    (cache : Socket.Cache CanonicalFourSlot.Key (MixedChallenge .sharedBit C.stmt.commitments.length cfg.reps cfg.bc))
+    (hm : ∀ j, w.m j < 2 ^ cfg.bx) (signerTail : ℝ≥0∞)
+    (hRetry : ∀ rho : Fin C.stmt.commitments.length → TomScalar,
+      retryFailure C w (tomValues C w rho) ^ C.cap ≤ signerTail) :
+    Pr{let o ← realMixed codec C w cache}[SharedBitFSPrivacy.aborts o.view] ≤ signerTail +
+      (((C.stmt.commitments.length * cfg.reps : Nat) : ℝ≥0∞) * transferMaskLoss cfg) ^ C.sets := by
+  let project (answer : MixedChallenge .sharedBit C.stmt.commitments.length cfg.reps cfg.bc) := answer.2.2
+  unfold realMixed
+  exact realProjected_abort_le C (mixedEncoder codec) project w cache hm signerTail hRetry
+
 /-- The other three slots can reuse every scalar entry in the shared cache. -/
 theorem realMixed_preserves_scalar (codec : PointEncoding G1 Tom) (C : Context G1 Tom cfg) (w : Witness C)
     (cache : Socket.Cache CanonicalFourSlot.Key (MixedChallenge .sharedBit C.stmt.commitments.length cfg.reps cfg.bc))

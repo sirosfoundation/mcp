@@ -34,8 +34,7 @@ In plain words:
 - 53 modules, each built in under 4 s (60 s is the limit).
 
 The definition and statement files were approved at revision 2 (`1c5e33e`) and revised once,
-for R2, at revision 3 (`5f1d875`). They are frozen at revision 3: every `.lean` file outside
-`Agm/Proofs/` is byte-identical to `5f1d875`. Every file of `../star` is byte-identical to
+for R2, at revision 3 (`5f1d875`). The original P0–P6 definitions are frozen at revision 3 (`5f1d875`). Every file of `../star` is byte-identical to
 `a42cb58`.
 
 ## What it proves
@@ -97,6 +96,72 @@ in the statements:
   `Pr[acc] − (q + k + 1 + 1 + q_s²)/N − Adv_DL(R1) − Adv_keyrec(R2) ≤
   Pr[acc ∧ ok ∧ the BBS pair ∧ A3b for every entry]`, given `g ≠ 0`, `BP2 ≠ 0`, well-formed
   issuer parameters, `N ≥ 2^66`, and the hash, issuance and hash-to-curve bounds.
+
+## Full issuance history
+
+`annexIssuanceGame` runs the same prover, verifier and honest environment and records the
+message vector and actual reply to every issuance request throughout the run.
+`signedVectors` retains every successful vector in chronological order, including cached
+successes, and omits failed replies. The list records requests even when their cached reply
+adds no element to the algebraic basis.
+
+`signedVectors_recordIssue` proves the per-request update, and
+`annexIssuanceGame_signedVectors` proves exact membership on the support of the complete game.
+`loggedAnnexRun_erase` proves equality with the original `relRun` after projection.
+This game retains the original issuer's list interface. Its full history is available independently
+of any fixed schema or freshness predicate.
+
+## Presentation unforgeability with issuance throughout
+
+`annexPresentationUnforgeability` covers one issuer/schema with any chosen width `L`, one
+BBS proof and `k` linked range proofs. Here `L` is the number of signed BBS message scalars
+in the schema (A.7.1.4). One attribute can occupy several scalar positions. The original
+algebraic prover can query issuance throughout its run. A winning presentation passes the
+annex verifier, uses the issuer's actual generators and domain, wires each range proof to a
+committed BBS position, and has no successful issuance vector compatible with all the scalar
+disclosures and wired range claims, with openings of the range commitments.
+
+The game's ingress guards the chosen width and records a failed reply for a rejected request.
+The theorem uses the fixed-width interface: `admitsArity` requires each issuance request to
+have the chosen width. `algRunSt_rejectWrongArity_eq` proves that this interface embeds into
+the original logged game with the same prover, issuer replies, and extraction.
+`presentationSignature_bound` couples it to an independent chosen-message challenger with
+the same admitted signer. For each distinct requested vector the signer samples `e` uniformly
+and caches it, modelling the signing random oracle keyed by the issuer. Cached successes stay
+in the full log for every request. Cached failures (`x + e = 0`) contribute no successful vector.
+A reduction can reuse an already received signature; the machine-checked cache correspondence
+preserves the set of successfully signed vectors.
+
+With `N = |F|`, hash budget `q` and issuance-attempt budget `q_s`, the result is
+
+```text
+Pr[win] ≤ Adv_signature + Adv_basis-DL + Adv_key-recovery + Adv_meaning-DL
+          + (q + k + 3 + q_s²) / N
+```
+
+- `presentationSignatureReduction` forwards issuance and emits the BBS witness's signature
+  candidate. The fixed-width challenger checks a nonidentity signature point, the original
+  signature equation, and freshness among its successful signing replies.
+- The original `affReduction (relFinder …)` handles a nonzero translation of an extracted
+  basis relation. `annexKeyRecReduction` handles a zero translation or a key candidate from
+  the BBS witness.
+- `affReduction (presentationMeaningRelFinder …)` handles a zero BBS message commitment
+  or a conflicting range opening. Its coefficient vectors use the issuer commitment's `P1`
+  position or the two distinct Pedersen generator positions.
+- Both DL reductions use the original affine programming of the `n0 + nh` independent
+  challenge elements as `a_i·g + b_i·Z` for uniform independent masks. The base point
+  remains the unprogrammed first basis element. The first `n0` challenge elements supply
+  the fixed-position issuer generators, and the next `nh` supply hash-to-curve answers.
+  Each reduction loses at most `1/N`. The joint extractor contributes `(q + k + 1)/N`
+  and signing-scalar collisions contribute at most `q_s²/N`.
+
+The group-level hypotheses are AGM explanations in G1, including G1 elements in challenge
+inputs, uniform lazy scalar challenges, the original honest issuer, distinct initial Pedersen
+slots, well-formed issuer positions, the stated hash/issuance/hash-to-curve query bounds, and
+`N ≥ 2^66`. The core uses the public key in G2 with a nonzero `BP2` and a bilinear pairing
+nondegenerate at `BP2`. The byte-level context and policy checks enter through the existing
+statement projections and `ok`, and this theorem's message compatibility is at the scalar
+layer.
 
 ## Modelling choices and assumptions
 
@@ -305,3 +370,11 @@ Result of one run at the final commit (the module timings vary slightly from run
 
 In `.build/axioms.log`, every top theorem of `scripts/tops-agm.txt` prints
 `[propext, Classical.choice, Quot.sound]`, or a subset of it for a few intermediate lemmas.
+
+`rawAnnexPresentationUnforgeability` lets an algebraic prover request typed credential vectors throughout the BBS-plus-date presentation. It records every issuer reply. If no single successfully issued raw vector explains all accepted disclosures and ranges, the scalar security bound applies with one additional event: the reduction finds an unequal issued and disclosed attribute at the same schema index with the same encoding. The public disclosure to scalar correspondence is explicit. The signer here is the cached-scalar AGM issuer.
+
+`publicHashSigningTrial_keyRecovery` covers an adaptive client that can request signatures and query the public ideal scalar hash on arbitrary field lists. It bounds the shared-table experiment by the independent signing/public tables plus the success of an explicit reduction in the existing issuer-key recovery game. The reduction tests candidate scalars against the public key and forwards signing requests to its challenger.
+
+`coreSignTypedTrial_keyRecovery` applies the signing-hash comparison to CoreSign at a fixed message count. It rejects a zero signing key, a length mismatch, a zero hash scalar, a zero denominator, and an identity signature numerator. The ideal hash accepts typed scalar lists and returns uniform field elements.
+
+`keyedAnnexPresentationUnforgeability` proves the typed full-log presentation bound with an external signing oracle that reads its ideal scalar at the secret-prefixed signing fields. It charges an actual raw/disclosed encoding collision alongside the four published AGM reductions. The signature acceptance rule in this theorem is the cached AGM rule. The stronger rejection rules of CoreSign and the public signing-hash port have their own comparison in `coreSignTypedTrial_keyRecovery`.

@@ -10,6 +10,11 @@ import Socket.Proofs.S1
 import Socket.Proofs.Toy.Socket
 import Socket.Proofs.Toy.Present
 import Socket.Proofs.Priv.Stat
+import Socket.Proofs.Priv.BbsDateResampling
+import Socket.Proofs.Priv.BbsDateProfileUnlink
+import Socket.Proofs.Priv.BbsDatePackedProfile
+import Socket.Proofs.Priv.BbsDateWordGame
+import Socket.Proofs.Priv.ScalarSampling
 import Socket.Proofs.Derived.Bridge
 import Socket.Proofs.S3.Theorem
 import Socket.Proofs.ZK.Theorem

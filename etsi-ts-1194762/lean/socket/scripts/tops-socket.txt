@@ -22,6 +22,68 @@ Socket.unforge                 # unforgeStatement X … (U): ends at a)–c), na
 Socket.s1                      # s1Statement h δ (S1): ≥ 1 − Σ δ_i, every oracle function
 # S3, S3′ (Socket/Prover.lean, Socket/Statements/S3.lean, S3Prime.lean): M2, WP3, WP3′
 Socket.privOfChallenge         # privOfChallengeStatement ep hashIn: per challenge → per state
+Socket.wiPerChallenge_of_uniformTranscript # a uniform transcript image supplies the local contract
+Socket.commitmentOpening_uniform # NP-2 equations give a uniform shared nonidentity commitment
+Socket.jointAttemptAt_commitment # joint fixed-challenge law with the same commitment in both entries
+Socket.sharedOpening_public    # public-data premise of S3 from one shared opening
+Socket.DateRange.transcriptSetEquiv # RP-5's common transcript set, reconstructed from its free coordinates
+Socket.DateRange.wiPerChallenge_entry # exact fixed-challenge law for the group-level range entry
+Socket.DateRange.privPerfect_entry # exact proof and cache law for the group-level range entry
+Socket.DateRange.jointAttemptAt_entry # shared commitment, with the BBS entry's local WI premise
+Socket.wordResidue_tv           # partial-row coupling for uniform words reduced modulo a scalar
+Socket.wordResidue_48octets_tv  # per-scalar distance at most 2^-128 in the A.6.2.1 sampler
+Socket.BbsDate.attemptAt_eq_public # NP-2 on the challenge-querying path, including response aborts
+Socket.BbsDate.wiPerChallenge_entry # exact fixed-challenge law for the group-level BBS entry
+Socket.BbsDate.jointAttemptAt_bbsDate # concrete ideal BBS and date-range attempts at one commitment
+Socket.DateRange.honestExecution_eq_simulate # exact date-range HVZK law
+Socket.BbsDate.honestExecution_eq_simulate # exact honest-issuer BBS HVZK law after the prehash check
+Socket.BbsDate.honestJoint_eq_simulateJoint # honest-issuer simulator for the shared-commitment experiment
+Socket.BbsDate.rawPrepare_eq_gate # split actual pre-challenge zero rejection from the conditional BBS tape
+Socket.BbsDate.privPerfect_rawProve # exact cache-level BBS privacy through early failures and four retries
+Socket.BbsDate.rawHonestExecution_eq_simulateRaw # exact honest-issuer transcript with early failures
+Socket.DateRange.proverComplete_entry # exact date-range completeness for any fixed challenge oracle
+Socket.BbsDate.proverComplete_requires_one # fixed zero challenge prevents a nontrivial BBS abort bound
+Socket.wordResidue_48octetTape_tv # the bias bound across a bounded tape and common continuation
+Socket.BbsDate.commitPredictable_entry # unpredictability from one BBS signature randomizer
+Socket.DateRange.commitPredictable_entry # unpredictability from the last range digit mask
+Socket.BbsDate.Profile.s3Prime_conditioned # SOCK-4 for the two-entry group profile on its conditioned BBS path
+Socket.s3Prime_noSimPredict     # S3′ with predictability of the honest provers only
+Socket.BbsDate.preFailure_le    # the original nonzero scalar check fails with probability at most 2/|F|
+Socket.BbsDate.rawProve_tv      # charge pre-challenge failure in the proof and cache distance
+Socket.BbsDate.Profile.s3Prime_raw # SOCK-4 for the raw four-attempt holder and the joint simulator
+Socket.BbsDate.Profile.unlinkAdv_raw_eq_zero # SOCK-3 exact adaptive unlinkability for the raw typed profile
+Socket.BbsDate.rawProve_accepts  # every returned raw BBS proof passes compact verification
+Socket.BbsDate.simulate_abort_le # one fresh challenge and the serialized response zero checks
+Socket.BbsDate.rawProve_fresh_abort_le # averaged ROM failure through up to four BBS attempts
+Socket.BbsDate.Profile.presentAt_fresh_abort_le # joint averaged ROM failure given an accepted commitment
+Socket.BbsDate.Profile.freshOpeningRun_abort_le # include the original uniform commitment draw and identity rejection
+Socket.BbsDate.Profile.holderIndex_card # one opening, all four BBS retries and all date masks
+Socket.BbsDate.Profile.coreFromTape_uniform_eq # the reserved core tapes match online retries and cache effects
+Socket.BbsDate.Profile.holderWordRun_uniform_online_eq # the uniform word tape implements the joint online holder
+Socket.BbsDate.Profile.holder48octets_adaptive_tv # bounded adaptive holder calls with the original 48-octet sampler
+Socket.OracleObservation.discard # unobserved lazy oracle calls and any public continuation
+Socket.BbsDate.Profile.early48octets_fresh_abort_le # Annex abort order and 48-octet sampler, averaged completeness
+Socket.OracleObservation.supported_fixed # lazy-oracle positive paths agree with all completions of the final cache
+Socket.BbsDate.Profile.wordHolder_verifies # both compact verifiers accept any returned early-return word-tape proof
+Socket.BbsDate.Profile.wordHolder_verifier_failure_le # actual fresh holder and two subsequent verifier queries
+Socket.BbsDate.Profile.openingRun_private # identity-opening refusal law for a pair of admissible credentials
+Socket.BbsDate.Profile.uniformOpeningUnlinkWorld_private # exact full-field privacy with unfiltered openings
+Socket.BbsDate.Profile.wordHolder_unlinkability_uniformOpening # only the original scalar-sampler distance remains
+Socket.BbsDate.Profile.octetResidue_law # 48 independent bytes, big-endian fold and reduction modulo r
+Socket.BbsDate.Profile.octetScalar_eq # residue agrees with the natural cast to ZMod r
+Socket.BbsDate.Profile.octetHolder_zeroKnowledge # honest-issuer simulator for the real byte-sampled holder
+Socket.BbsDate.Profile.octetZModHolder_verifier_failure_le # both verifiers with canonical residues, fresh RO
+Socket.BbsDate.Profile.intervalDigits_weighted # interval digits reconstruct the packed integer displacement
+Socket.BbsDate.Profile.intervalCredentials_admissible # inclusive signed dates and the public request/window check
+Socket.BbsDate.Profile.octetHolder_unlinkability # adaptive choice of valid credentials with the original 48-octet sampler
+Socket.BbsDate.Profile.packedDate_octet_verifier_failure_le # accepted packed-date request and natural-cast scalar sampler
+Socket.BbsDate.Profile.wordHolder_zeroKnowledge # early-return joint holder with uniform 48-octet draws vs joint simulator
+Socket.BbsDate.Profile.wordHolder_unlinkability # adaptive choice of two valid presentations using original word sampler
+Socket.BbsDate.Profile.wordHolder_conditioned_tv # unfiltered opening and modulo-sampled whole holder
+Socket.BbsDate.Profile.earlyPresent_observational # stop immediately upon a BBS failure
+Socket.BbsDate.Profile.earlyReturn_unlinkability # adaptive chosen credentials, conditional nonidentity opening
+Socket.BbsDate.Profile.earlyReturn_zeroKnowledge # early-return real holder and joint simulator
+Socket.BbsDate.Profile.holder48octets_fresh_abort_le # averaged fresh-ROM joint failure including sampler bias
 Socket.s3                      # s3Statement h Adm priv Qp (S3): oracle form, q_p·Σ b_i
 Socket.s3Prime                 # s3PrimeStatement Z ζ β Qp (S3′): simulation, programming term
 # slot 3 (Socket/Statements/S2Tree.lean): M3, WP2c

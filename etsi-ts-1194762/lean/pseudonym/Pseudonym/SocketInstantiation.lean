@@ -25,18 +25,33 @@ open Socket Star OracleComp OracleSpec ENNReal
 
 variable {F G : Type} [Field F] [AddCommGroup G] [Module F G] {k : ℕ}
 
-/-- The extra statement fields passed to the challenge-input encoding. `view`
-    supplies the decoded bases, commitments, and public nym. `envDigest` records
-    the public digest field. PM-7 gives the alternative for colliding envelopes. -/
-structure ScopedStatement (F G : Type) (k : ℕ) (Nonce : Type) where
-  view : Statement F G k
+/-- Profile parameters shared by every pseudonym statement in a socket. -/
+structure ScopeConfig (F G : Type) where
+  scopePoint : List UInt8 → G
+  scopeScalar : List UInt8 → F
+  basePoint : G
+
+/-- The decoded A.7.4.4 statement. The algebraic view derives its scope
+    point and scalar from the transcript parameters and takes its base point
+    from the profile. PM-7 gives the alternative for colliding envelopes. -/
+structure ScopedStatement (F G : Type) (k : ℕ) (Nonce : Type) (scope : ScopeConfig F G) where
+  commits : Fin k → G
+  nym : G
   nonce : Nonce
   index : ℕ
   attributeName : List UInt8
   params : List UInt8
   envDigest : List UInt8
 
-variable {Nonce : Type}
+variable {Nonce : Type} {scope : ScopeConfig F G}
+
+/-- Recover the algebraic verifier statement from the canonical public fields. -/
+def ScopedStatement.view (s : ScopedStatement F G k Nonce scope) : Statement F G k where
+  op := scope.scopePoint s.params
+  z := scope.scopeScalar s.params
+  bp1 := scope.basePoint
+  commits := s.commits
+  nym := s.nym
 
 /-- The nonconstant fields of the typed A.7.4.4 transcript. The scope bases are
     derived from the parameters. The point encodings and constant tags are
@@ -44,17 +59,28 @@ variable {Nonce : Type}
 abbrev ChallengeFields (G : Type) (k : ℕ) (Nonce : Type) :=
   ℕ × List UInt8 × List UInt8 × List UInt8 × Nonce × (Fin k → G) × G × First G k
 
-def ScopedStatement.challengeFields (s : ScopedStatement F G k Nonce) (a : First G k) :
+def ScopedStatement.challengeFields (s : ScopedStatement F G k Nonce scope) (a : First G k) :
     ChallengeFields G k Nonce :=
-  (s.index, s.attributeName, s.params, s.envDigest, s.nonce, s.view.commits, s.view.nym, a)
+  (s.index, s.attributeName, s.params, s.envDigest, s.nonce, s.commits, s.nym, a)
+
+omit [Field F] [AddCommGroup G] [Module F G] in
+/-- The typed challenge fields determine the statement and first message for a
+    fixed scope configuration. -/
+theorem ScopedStatement.challengeFields_injective :
+    Function.Injective (fun sa : ScopedStatement F G k Nonce scope × First G k =>
+      sa.1.challengeFields sa.2) := by
+  rintro ⟨⟨c₁, n₁, ν₁, i₁, a₁, p₁, d₁⟩, f₁⟩ ⟨⟨c₂, n₂, ν₂, i₂, a₂, p₂, d₂⟩, f₂⟩ h
+  simp only [ScopedStatement.challengeFields, Prod.mk.injEq] at h
+  rcases h with ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  rfl
 
 noncomputable def scopedFS (pg : PedGens G) :
-    CompactFS (ScopedStatement F G k Nonce) (Proof F k) (First G k) F where
+    CompactFS (ScopedStatement F G k Nonce scope) (Proof F k) (First G k) F where
   checks s := (fs pg).checks s.view
   firstMsg s := (fs pg).firstMsg s.view
   chal s := (fs pg).chal s.view
 
-def scopedMeaning : Meaning F G (ScopedStatement F G k Nonce) where
+def scopedMeaning : Meaning F G (ScopedStatement F G k Nonce scope) where
   commits s := (meaning (F := F)).commits s.view
   iss s := (meaning (F := F)).iss s.view
   Wit := Openings F k
@@ -62,12 +88,12 @@ def scopedMeaning : Meaning F G (ScopedStatement F G k Nonce) where
   Brk := Empty
   breaks _ b := b.elim
 
-def scopedExtractor (s : ScopedStatement F G k Nonce) (p q : Proof F k) :
-    (scopedMeaning (F := F) (G := G) (k := k) (Nonce := Nonce)).Result :=
+def scopedExtractor (s : ScopedStatement F G k Nonce scope) (p q : Proof F k) :
+    (scopedMeaning (F := F) (G := G) (k := k) (Nonce := Nonce) (scope := scope)).Result :=
   extractor s.view p q
 
 theorem scopedPairSound [DecidableEq F] (pg : PedGens G) :
-    PairSound (scopedFS (Nonce := Nonce) pg) (slot1 (id : F → F) 1)
+    PairSound (scopedFS (Nonce := Nonce) (scope := scope) pg) (slot1 (id : F → F) 1)
       scopedMeaning pg (scopedExtractor (k := k)) := by
   intro s p q h
   exact pairSound pg s.view p q h
@@ -95,7 +121,7 @@ section pair
 
 variable {L n : ℕ} {StB PfB CmB : Type} {StR PfR CmR : Fin n → Type} {H Out : Type}
   {S : StarSetting (n + 1 + 1)
-    (WithPseudonym StB (ScopedStatement F G k Nonce) StR)
+    (WithPseudonym StB (ScopedStatement F G k Nonce scope) StR)
     (WithPseudonym PfB (Proof F k) PfR)
     (WithPseudonym CmB (First G k) CmR) H F Out}
   {I : Issuer F G L}
@@ -107,7 +133,7 @@ structure PairMatch [DecidableEq F] (X : PairSocket F G L (n + 1) S I) : Prop wh
   verifier : S.fs (pmIndex n) = scopedFS X.pg
   slot : X.slot (pmIndex n) = slot1 (id : F → F) 1
   meaning : X.meaning 0 = scopedMeaning
-  extractor : HEq (X.ext 0) (scopedExtractor (F := F) (G := G) (k := k) (Nonce := Nonce))
+  extractor : HEq (X.ext 0) (scopedExtractor (F := F) (G := G) (k := k) (Nonce := Nonce) (scope := scope))
 
 omit [Field F] [AddCommGroup G] [Module F G] in
 /-- The hash-input multiplicity is one when the encoded PM input has its own
@@ -205,20 +231,14 @@ theorem pmS2Pair (X : PairSocket F G L (n + 1) S I) (h : PairMatch X) (d ell : �
 /-- EV-3 decoding of the designated pseudonym attribute. The `k` positions in
     `coreC` are ordered as in the plugin view. Each position selects the stated
     index in `cidx`, never a default on a failed lookup. The accepted bytes'
-    pseudonym point is `stmt.view.nym`. -/
+    pseudonym point is `stmt.nym`. -/
 structure EncodedWiring (X : PairSocket F G L (n + 1) S I) where
   position : Out → Fin k → ℕ
   messageIndex : Out → Fin k → Fin L
   nymOctets : Out → List UInt8
   pointOctets : G → List UInt8
-  scopePoint : List UInt8 → G
-  scopeScalar : List UInt8 → F
-  basePoint : G
-  scopeMatches : ∀ o, S.ok o = true →
-    let s := S.stmt (pmIndex n) o
-    s.view.op = scopePoint s.params ∧ s.view.z = scopeScalar s.params ∧ s.view.bp1 = basePoint
   nymMatches : ∀ o, S.ok o = true →
-    nymOctets o = pointOctets (S.stmt (pmIndex n) o).view.nym
+    nymOctets o = pointOctets (S.stmt (pmIndex n) o).nym
   positions : ∀ o, X.wire 0 o = List.ofFn (position o)
   indexAt : ∀ o i, (X.cidx (S.stmt 0 o))[position o i]? = some (messageIndex o i)
 
@@ -230,11 +250,11 @@ def SignedNym (X : PairSocket F G L (n + 1) S I) (W : EncodedWiring X) (o : Out)
     (π₂ : (i : Fin (n + 1 + 1)) → WithPseudonym PfB (Proof F k) PfR i) : Prop :=
   ∀ (m : Fin L → F) (A : G) (e : F) (opsC : List (F × F)),
     X.coreRes o (π₂ 0) = .sig opsC m A e →
-    let s := (S.stmt (pmIndex n) o).view
+    let s := S.stmt (pmIndex n) o
     let ops := List.ofFn (extract (S.proof (pmIndex n) o) (π₂ (pmIndex n)))
     (∃ a b, (a, b) ∈ ops.zip ((X.wire 0 o).map fun j => opsC.getD j (0, 0)) ∧ PedRel X.pg a b) ∨
-    let params := (S.stmt (pmIndex n) o).params
-    let nym := polynomialValue (W.scopeScalar params) (fun i => m (W.messageIndex o i)) • W.scopePoint params
+    let nym := polynomialValue (scope.scopeScalar s.params) (fun i => m (W.messageIndex o i)) •
+      scope.scopePoint s.params
     s.nym = nym ∧ W.nymOctets o = W.pointOctets nym
 
 omit [DecidableEq F] [Fintype F] [SampleableType F] [Inhabited F] in
@@ -303,11 +323,8 @@ theorem signedNym_of_pairs (X : PairSocket F G L (n + 1) S I) (h : PairMatch X)
       rw [heq']
       exact congrArg (fun a : F => a • s.view.bases i) (coreMessageAt hfst (W.indexAt o i))
     have hpoly := hsigned.trans (weighted_sum_eq_polynomial s.view _)
-    obtain ⟨hop, hz, _⟩ := W.scopeMatches o hok
-    unfold Statement.output at hpoly
-    change s.view.op = W.scopePoint s.params at hop
-    change s.view.z = W.scopeScalar s.params at hz
-    rw [hop, hz] at hpoly
+    change s.nym = polynomialValue (scope.scopeScalar s.params) (fun i => m (W.messageIndex o i)) •
+      scope.scopePoint s.params at hpoly
     exact ⟨hpoly, (W.nymMatches o hok).trans (congrArg W.pointOctets hpoly)⟩
 
 /-- The S2 extraction loss with the PM-TOP projection in the successful event. -/
@@ -339,7 +356,7 @@ omit [AddCommGroup G] [Field F] [DecidableEq F] [Fintype F] [SampleableType F] [
     component. The pseudonym slot contributes just one candidate nonce. -/
 theorem nonceBound [Fintype Nonce]
     (binds : (i : Fin (n + 1 + 1)) →
-      WithPseudonym StB (ScopedStatement F G k Nonce) StR i → Nonce → Prop)
+      WithPseudonym StB (ScopedStatement F G k Nonce scope) StR i → Nonce → Prop)
     (ν : Fin (n + 1 + 1) → ℕ) (hone : 1 ≤ ν (pmIndex n))
     (hpm : ∀ s nonce, binds (pmIndex n) s nonce ↔ s.nonce = nonce)
     (hrest : ∀ i, i ≠ pmIndex n → ∀ s,
@@ -420,7 +437,7 @@ theorem pmUnforge [Fintype Nonce] [DecidableEq Msg] [Inhabited Msg]
     (X : PairSocket F G L (n + 1) S I) (h : PairMatch X)
     (enc : Msg → F) (issOK : (Fin L → Msg) → Prop)
     (binds : (i : Fin (n + 1 + 1)) →
-      WithPseudonym StB (ScopedStatement F G k Nonce) StR i → Nonce → Prop)
+      WithPseudonym StB (ScopedStatement F G k Nonce scope) StR i → Nonce → Prop)
     (ν : Fin (n + 1 + 1) → ℕ) (disclosed : Out → List (Fin L × Msg)) (d ell : ℕ)
     (hell : 1 ≤ ell)
     (hslot : ∀ i, i ≠ pmIndex n → (X.slot i).Bound ∧ (X.slot i).ell ≤ ell)
@@ -461,11 +478,11 @@ section honest
 variable [SampleableType (Openings F k)] [DecidableEq F] [SampleableType F]
 variable {H : Type} [DecidableEq H]
 
-noncomputable def scopedValidB (pg : PedGens G) (s : ScopedStatement F G k Nonce) (w : Openings F k) : Bool :=
+noncomputable def scopedValidB (pg : PedGens G) (s : ScopedStatement F G k Nonce scope) (w : Openings F k) : Bool :=
   validB pg s.view w
 
 noncomputable def scopedEntry (pg : PedGens G) :
-    EntryProver (ScopedStatement F G k Nonce) (Openings F k) (First G k) (Openings F k)
+    EntryProver (ScopedStatement F G k Nonce scope) (Openings F k) (First G k) (Openings F k)
       F (Openings F k) (Proof F k) (scopedValidB pg) where
   ids := {
     commit := fun s => (entry pg).ids.commit s.view
@@ -475,19 +492,19 @@ noncomputable def scopedEntry (pg : PedGens G) :
   toProof := (entry (F := F) (k := k) pg).toProof
 
 omit [DecidableEq F] [SampleableType F] [DecidableEq H] in
-private theorem scopedProve_eq (pg : PedGens G) (hashIn : ScopedStatement F G k Nonce → First G k → H)
-    (s : ScopedStatement F G k Nonce) (w : Openings F k) :
+private theorem scopedProve_eq (pg : PedGens G) (hashIn : ScopedStatement F G k Nonce scope → First G k → H)
+    (s : ScopedStatement F G k Nonce scope) (w : Openings F k) :
     (scopedEntry (F := F) (k := k) pg).prove hashIn s w = (entry pg).prove (fun _ => hashIn s) s.view w := rfl
 
 omit [SampleableType F] [DecidableEq H] in
-theorem scopedComplete [Fintype F] (pg : PedGens G) (hashIn : ScopedStatement F G k Nonce → First G k → H) :
+theorem scopedComplete [Fintype F] (pg : PedGens G) (hashIn : ScopedStatement F G k Nonce scope → First G k → H) :
     ProverComplete (scopedFS pg) hashIn (fun s (w : Openings F k) => ValidWitness pg s.view w) ((scopedEntry (F := F) (k := k) pg).prove hashIn) (Fintype.card F : ℝ≥0∞)⁻¹ := by
   intro s w hw f
   rw [scopedProve_eq]
   exact entry_complete pg (fun _ => hashIn s) s.view w hw f
 
 omit [DecidableEq F] in
-theorem scopedPrivate (pg : PedGens G) (hashIn : ScopedStatement F G k Nonce → First G k → H) :
+theorem scopedPrivate (pg : PedGens G) (hashIn : ScopedStatement F G k Nonce scope → First G k → H) :
     PrivPerfect (fun s (w : Openings F k) => ValidWitness pg s.view w) ((scopedEntry (F := F) (k := k) pg).prove hashIn) := by
   intro s w w' hw hw' σ
   rw [scopedProve_eq, scopedProve_eq]
@@ -495,14 +512,14 @@ theorem scopedPrivate (pg : PedGens G) (hashIn : ScopedStatement F G k Nonce →
     ((validB_iff pg s.view w).2 hw) ((validB_iff pg s.view w').2 hw') σ
 
 omit [DecidableEq F] in
-theorem scopedHonestSimulated (pg : PedGens G) (s : ScopedStatement F G k Nonce)
+theorem scopedHonestSimulated (pg : PedGens G) (s : ScopedStatement F G k Nonce scope)
     (w : Openings F k) (hw : ValidWitness pg s.view w) :
     (scopedEntry (F := F) (k := k) pg).ids.honestExecution s w =ᵈ simulateTranscript (F := F) pg s.view :=
   honest_simulated pg s.view w hw
 
 variable {n : ℕ} {StB PfB CmB : Type} {StR PfR CmR : Fin n → Type} {Out : Type}
   {S : StarSetting (n + 1 + 1)
-    (WithPseudonym StB (ScopedStatement F G k Nonce) StR)
+    (WithPseudonym StB (ScopedStatement F G k Nonce scope) StR)
     (WithPseudonym PfB (Proof F k) PfR)
     (WithPseudonym CmB (First G k) CmR) H F Out}
 
@@ -510,15 +527,15 @@ variable {n : ℕ} {StB PfB CmB : Type} {StR PfR CmR : Fin n → Type} {Out : Ty
     Other slots remain the caller's honest implementation. -/
 structure HonestMatch (h : Honest S) (pg : PedGens G) : Prop where
   wit : h.Wit (pmIndex n) = Openings F k
-  rel : HEq (h.rel (pmIndex n)) (fun (s : ScopedStatement F G k Nonce) (w : Openings F k) => ValidWitness pg s.view w)
+  rel : HEq (h.rel (pmIndex n)) (fun (s : ScopedStatement F G k Nonce scope) (w : Openings F k) => ValidWitness pg s.view w)
   prover : HEq (h.prover (pmIndex n)) ((scopedEntry (F := F) (k := k) pg).prove (S.hashIn (pmIndex n)))
 
 private theorem transportHonestTraits [Fintype F] (pg : PedGens G)
-    (hashIn : ScopedStatement F G k Nonce → First G k → H) {W : Type}
-    {rel : ScopedStatement F G k Nonce → W → Prop}
-    {pr : Prover H F (ScopedStatement F G k Nonce) W (Proof F k)}
+    (hashIn : ScopedStatement F G k Nonce scope → First G k → H) {W : Type}
+    {rel : ScopedStatement F G k Nonce scope → W → Prop}
+    {pr : Prover H F (ScopedStatement F G k Nonce scope) W (Proof F k)}
     (hw : W = Openings F k)
-    (hr : HEq rel (fun (s : ScopedStatement F G k Nonce) (w : Openings F k) => ValidWitness pg s.view w))
+    (hr : HEq rel (fun (s : ScopedStatement F G k Nonce scope) (w : Openings F k) => ValidWitness pg s.view w))
     (hp : HEq pr ((scopedEntry (F := F) (k := k) pg).prove hashIn)) :
     ProverComplete (scopedFS pg) hashIn rel pr (Fintype.card F : ℝ≥0∞)⁻¹ ∧ PrivPerfect rel pr := by
   cases hw
@@ -580,22 +597,22 @@ open MeasureTheory
 structure ZKMatch {h : Honest S} (Z : ZKSetup h) (pg : PedGens G) : Prop where
   state : Z.St (pmIndex n) = Openings F k
   response : Z.Resp (pmIndex n) = Openings F k
-  rel : HEq (Z.relB (pmIndex n)) (scopedValidB (F := F) (k := k) (Nonce := Nonce) pg)
-  entry : HEq (Z.ep (pmIndex n)) (scopedEntry (F := F) (k := k) (Nonce := Nonce) pg)
+  rel : HEq (Z.relB (pmIndex n)) (scopedValidB (F := F) (k := k) (Nonce := Nonce) (scope := scope) pg)
+  entry : HEq (Z.ep (pmIndex n)) (scopedEntry (F := F) (k := k) (Nonce := Nonce) (scope := scope) pg)
   simulator : ∀ key, HEq (Z.sim (pmIndex n) key)
-    (fun s : ScopedStatement F G k Nonce => simulateTranscript (F := F) pg s.view)
+    (fun s : ScopedStatement F G k Nonce scope => simulateTranscript (F := F) pg s.view)
 
 omit [DecidableEq F] [SampleableType F] [DecidableEq H] in
 private theorem transportZKProver (pg : PedGens G)
-    (hashIn : ScopedStatement F G k Nonce → First G k → H) {W St Resp : Type}
-    {rel : ScopedStatement F G k Nonce → W → Prop}
-    {relB : ScopedStatement F G k Nonce → W → Bool}
-    {pr : Prover H F (ScopedStatement F G k Nonce) W (Proof F k)}
-    {ep : EntryProver (ScopedStatement F G k Nonce) W (First G k) St F Resp (Proof F k) relB}
+    (hashIn : ScopedStatement F G k Nonce scope → First G k → H) {W St Resp : Type}
+    {rel : ScopedStatement F G k Nonce scope → W → Prop}
+    {relB : ScopedStatement F G k Nonce scope → W → Bool}
+    {pr : Prover H F (ScopedStatement F G k Nonce scope) W (Proof F k)}
+    {ep : EntryProver (ScopedStatement F G k Nonce scope) W (First G k) St F Resp (Proof F k) relB}
     (hw : W = Openings F k) (hst : St = Openings F k) (hz : Resp = Openings F k)
-    (hr : HEq rel (fun (s : ScopedStatement F G k Nonce) (w : Openings F k) => ValidWitness pg s.view w))
-    (hrb : HEq relB (scopedValidB (F := F) (k := k) (Nonce := Nonce) pg))
-    (hp : HEq pr ((scopedEntry (F := F) (k := k) pg).prove hashIn)) (he : HEq ep (scopedEntry (F := F) (k := k) (Nonce := Nonce) pg)) :
+    (hr : HEq rel (fun (s : ScopedStatement F G k Nonce scope) (w : Openings F k) => ValidWitness pg s.view w))
+    (hrb : HEq relB (scopedValidB (F := F) (k := k) (Nonce := Nonce) (scope := scope) pg))
+    (hp : HEq pr ((scopedEntry (F := F) (k := k) pg).prove hashIn)) (he : HEq ep (scopedEntry (F := F) (k := k) (Nonce := Nonce) (scope := scope) pg)) :
     pr = ep.prove hashIn ∧ ∀ s w, rel s w ↔ relB s w = true := by
   cases hw
   cases hst
@@ -609,11 +626,11 @@ variable [Fintype F]
 
 omit [DecidableEq F] [SampleableType F] in
 private theorem transportZKCommit (pg : PedGens G) (hk : 0 < k) (hY1 : pg.Y1 ≠ 0)
-    {W St Resp : Type} {relB : ScopedStatement F G k Nonce → W → Bool}
-    {ep : EntryProver (ScopedStatement F G k Nonce) W (First G k) St F Resp (Proof F k) relB}
+    {W St Resp : Type} {relB : ScopedStatement F G k Nonce scope → W → Bool}
+    {ep : EntryProver (ScopedStatement F G k Nonce scope) W (First G k) St F Resp (Proof F k) relB}
     (hw : W = Openings F k) (hst : St = Openings F k) (hz : Resp = Openings F k)
-    (hr : HEq relB (scopedValidB (F := F) (k := k) (Nonce := Nonce) pg))
-    (he : HEq ep (scopedEntry (F := F) (k := k) (Nonce := Nonce) pg)) :
+    (hr : HEq relB (scopedValidB (F := F) (k := k) (Nonce := Nonce) (scope := scope) pg))
+    (he : HEq ep (scopedEntry (F := F) (k := k) (Nonce := Nonce) (scope := scope) pg)) :
     CommitPredictable ep (Fintype.card F : ℝ≥0∞)⁻¹ := by
   cases hw
   cases hst
@@ -626,13 +643,13 @@ private theorem transportZKCommit (pg : PedGens G) (hk : 0 < k) (hY1 : pg.Y1 ≠
 
 omit [DecidableEq F] in
 private theorem transportZKTraits (pg : PedGens G) (hk : 0 < k) (hY1 : pg.Y1 ≠ 0)
-    {W St Resp : Type} {relB : ScopedStatement F G k Nonce → W → Bool}
-    {ep : EntryProver (ScopedStatement F G k Nonce) W (First G k) St F Resp (Proof F k) relB}
-    {sim : ScopedStatement F G k Nonce → ProbComp (Option (First G k × F × Resp))}
+    {W St Resp : Type} {relB : ScopedStatement F G k Nonce scope → W → Bool}
+    {ep : EntryProver (ScopedStatement F G k Nonce scope) W (First G k) St F Resp (Proof F k) relB}
+    {sim : ScopedStatement F G k Nonce scope → ProbComp (Option (First G k × F × Resp))}
     (hw : W = Openings F k) (hst : St = Openings F k) (hz : Resp = Openings F k)
-    (hr : HEq relB (scopedValidB (F := F) (k := k) (Nonce := Nonce) pg))
-    (he : HEq ep (scopedEntry (F := F) (k := k) (Nonce := Nonce) pg))
-    (hs : HEq sim (fun s : ScopedStatement F G k Nonce => simulateTranscript (F := F) pg s.view)) :
+    (hr : HEq relB (scopedValidB (F := F) (k := k) (Nonce := Nonce) (scope := scope) pg))
+    (he : HEq ep (scopedEntry (F := F) (k := k) (Nonce := Nonce) (scope := scope) pg))
+    (hs : HEq sim (fun s : ScopedStatement F G k Nonce scope => simulateTranscript (F := F) pg s.view)) :
     (∀ s w, relB s w = true →
       letI : MeasurableSpace (Option (First G k × F × Resp)) := ⊤
       measureETVDist (ep.ids.honestExecution s w) (sim s) ≤ 0) ∧

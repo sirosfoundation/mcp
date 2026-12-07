@@ -90,6 +90,12 @@ private def candidateWith {Answer : Type} (C : Context G1 Tom cfg) (enc : Encode
 private abbrev candidateAt (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address) :=
   candidateWith C enc (words C hb)
 
+private def projectedCandidates {Answer : Type} (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address)
+    (project : Answer → Words C) (input : Input C) : List (RootProgramming.Candidate Address Answer (Chosen C)) :=
+  match input with
+  | (_, none) => []
+  | (T, some p) => p.transfers.map (candidateWith C enc project T p)
+
 private def candidates (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
     (input : Input C) : List (RootProgramming.Candidate Address (Raw C) (Chosen C)) :=
   match input with
@@ -121,12 +127,6 @@ noncomputable def real (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Enc
     (w : Witness C) (cache : Cache C Address) : ProbComp (Output G1 Tom Address cfg C.stmt.commitments.length) := do
   let p ← SharedBitLocalPrivacy.prepare C w
   render C p <$> RootProgramming.lazy (candidates C hb enc p) cache
-
-private def projectedCandidates {Answer : Type} (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address)
-    (project : Answer → Words C) (input : Input C) : List (RootProgramming.Candidate Address Answer (Chosen C)) :=
-  match input with
-  | (_, none) => []
-  | (T, some p) => p.transfers.map (candidateWith C enc project T p)
 
 /-- The original shared-bit producer with challenge words read directly from a
 shared cache answer. The output retains the entire answer used at each key. -/
@@ -229,24 +229,36 @@ theorem real_abort_le (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Enco
       (((C.stmt.commitments.length * cfg.reps : Nat) : ℝ≥0∞) * transferMaskLoss cfg) ^ C.sets :=
   realProjected_abort_le C enc (words C hb) w cache hm signerTail hRetry
 
+private noncomputable def projectedRootTapeRun {Answer : Type} [SampleableType Answer]
+    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C)
+    (w : Witness C) (cache : Socket.Cache Address Answer) (reuse : Bool) :
+    ProbComp (Output G1 Tom Address cfg C.stmt.commitments.length Answer) := do
+  let p ← SharedBitLocalPrivacy.prepare C w
+  let cs := projectedCandidates C enc project p
+  (fun raw => render C p (RootProgramming.drive reuse cs raw cache)) <$> RootProgramming.tape cs.length
+
+private theorem realProjected_eq_cachedTape {Answer : Type} [SampleableType Answer]
+    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C)
+    (w : Witness C) (cache : Socket.Cache Address Answer) :
+    realProjected C enc project w cache =ᵈ projectedRootTapeRun C enc project w cache true := by
+  unfold realProjected projectedRootTapeRun
+  refine EvalDistEq.rfl.bind fun p => ?_
+  have he := (RootProgramming.drive_true_eq_lazy (projectedCandidates C enc project p) cache).symm.map (render C p)
+  rw [Functor.map_map] at he
+  exact he
+
 /-- Pre-sample one raw answer for each prepared candidate, and use cached
 answers if instructed. This separates fresh coins from lookup order. -/
 noncomputable def rootTapeRun (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
     (w : Witness C) (cache : Cache C Address) (reuse : Bool) :
-    ProbComp (Output G1 Tom Address cfg C.stmt.commitments.length) := do
-  let p ← SharedBitLocalPrivacy.prepare C w
-  let cs := candidates C hb enc p
-  (fun raw => render C p (RootProgramming.drive reuse cs raw cache)) <$> RootProgramming.tape cs.length
+    ProbComp (Output G1 Tom Address cfg C.stmt.commitments.length) :=
+  projectedRootTapeRun C enc (words C hb) w cache reuse
 
 /-- Eager raw draws preserve the honest native lazy evaluation exactly when
 old values still take precedence. -/
 theorem real_eq_cachedTape (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
-    (w : Witness C) (cache : Cache C Address) : real C hb enc w cache =ᵈ rootTapeRun C hb enc w cache true := by
-  unfold real rootTapeRun
-  refine EvalDistEq.rfl.bind fun p => ?_
-  have he := (RootProgramming.drive_true_eq_lazy (candidates C hb enc p) cache).symm.map (render C p)
-  rw [Functor.map_map] at he
-  exact he
+    (w : Witness C) (cache : Cache C Address) : real C hb enc w cache =ᵈ rootTapeRun C hb enc w cache true :=
+  realProjected_eq_cachedTape C enc (words C hb) w cache
 
 private def priorHit {A R : Type} (cache : Socket.Cache Address A)
     (cs : List (RootProgramming.Candidate Address A R)) : Prop := ∃ c ∈ cs, (cache c.key).isSome
@@ -272,24 +284,29 @@ private theorem preparePriorHit_le (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384
     exact ENNReal.div_le_div_right (by exact_mod_cast List.length_filterMap_le enc.point prior) _
 
 omit [DecidableEq Address] in
-private theorem prepareRepeated_le (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+private theorem prepareRepeated_le {Answer : Type} (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address)
+    (project : Answer → Words C)
     (w : Witness C) (hHT : C.HT ≠ 0) (hEntries : 0 < C.stmt.commitments.length * cfg.reps) :
-    Pr{let p ← SharedBitLocalPrivacy.prepare C w}[repeated (candidates C hb enc p)] ≤
+    Pr{let p ← SharedBitLocalPrivacy.prepare C w}[repeated (projectedCandidates C enc project p)] ≤
       ∑ j ∈ Finset.range C.sets, (j : ℝ≥0∞) * (tomOrder : ℝ≥0∞)⁻¹ := by
   refine (prEvent_mono _ _ (fun p => ∃ st, p.2 = some st ∧ ¬ (st.transfers.map preparedTomMarker).Nodup) ?_).trans
     (prepare_marker_collision_le C w hHT hEntries)
   rintro ⟨T, _ | p⟩ h
-  · simp [repeated, candidates] at h
+  · simp [repeated, projectedCandidates] at h
   · refine ⟨p, rfl, fun hn => h ?_⟩
-    have he : (((candidates C hb enc (T, some p)).map RootProgramming.Candidate.key).map enc.marker) =
+    have he : (((projectedCandidates C enc project (T, some p)).map RootProgramming.Candidate.key).map enc.marker) =
         p.transfers.map preparedTomMarker := by
-      simp only [candidates, List.map_map]
+      simp only [projectedCandidates, List.map_map]
       congr 1
       funext ready
       simp only [Function.comp_apply, candidateWith, enc.markerReads, mkFrame, preparedTomMarker,
         List.head?_map, Option.map_map]
       rfl
     exact List.Nodup.of_map enc.marker (he.symm ▸ hn)
+
+/-- At most one birthday term per candidate pair, via its first Tom transfer point. -/
+noncomputable def candidateCollisionLoss (sets : Nat) : ℝ≥0∞ :=
+  ∑ j ∈ Finset.range sets, (j : ℝ≥0∞) * (tomOrder : ℝ≥0∞)⁻¹
 
 /-- The prior-address and same-presentation candidate birthday losses in the
 native cache switch. The prior-address estimate charges the successful K
@@ -298,21 +315,22 @@ noncomputable def rootLoss (C : Context G1 Tom cfg) (q : Nat) : ℝ≥0∞ :=
   q / ((p256Order - 5 : Nat) : ℝ≥0∞) + C.cap * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) +
     ∑ j ∈ Finset.range C.sets, (j : ℝ≥0∞) * (tomOrder : ℝ≥0∞)⁻¹
 
-/-- Replacing the actual root cache lookups by fresh values programmed at the
-prepared addresses changes the joint proof, query trace and raw cache by at
-most the prior-address and candidate birthday losses. -/
-theorem real_programmedTape_tv (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
-    (w : Witness C) (hd : w.d ≠ 0) (hHT : C.HT ≠ 0) (hEntries : 0 < C.stmt.commitments.length * cfg.reps)
-    (cache : Cache C Address) (prior : List Address) (hprior : ∀ a, (cache a).isSome → a ∈ prior) :
-    letI : MeasurableSpace (Output G1 Tom Address cfg C.stmt.commitments.length) := ⊤
-    measureETVDist (real C hb enc w cache) (rootTapeRun C hb enc w cache false) ≤ rootLoss C prior.length := by
-  let : MeasurableSpace (Output G1 Tom Address cfg C.stmt.commitments.length) := ⊤
+private theorem realProjected_programmedTape_tv {Answer : Type} [SampleableType Answer]
+    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C)
+    (w : Witness C) (hHT : C.HT ≠ 0) (hEntries : 0 < C.stmt.commitments.length * cfg.reps)
+    (cache : Socket.Cache Address Answer) (hitLoss : ℝ≥0∞)
+    (hitBound : Pr{let p ← SharedBitLocalPrivacy.prepare C w}[priorHit cache (projectedCandidates C enc project p)]
+      ≤ hitLoss) :
+    letI : MeasurableSpace (Output G1 Tom Address cfg C.stmt.commitments.length Answer) := ⊤
+    measureETVDist (realProjected C enc project w cache) (projectedRootTapeRun C enc project w cache false) ≤
+      hitLoss + candidateCollisionLoss C.sets := by
+  let : MeasurableSpace (Output G1 Tom Address cfg C.stmt.commitments.length Answer) := ⊤
   let prep := SharedBitLocalPrivacy.prepare C w
-  let packet (p : Input C) (raw : List (Raw C)) : RootProgramming.Prepared Address (Raw C) (Chosen C) (Input C) :=
-    ⟨p, candidates C hb enc p, raw⟩
-  let packed := prep >>= fun p => packet p <$> RootProgramming.tape (candidates C hb enc p).length
-  let bad (p : Input C) := priorHit cache (candidates C hb enc p) ∨ repeated (candidates C hb enc p)
-  let fullBad : RootProgramming.Prepared Address (Raw C) (Chosen C) (Input C) → Prop :=
+  let packet (p : Input C) (raw : List Answer) : RootProgramming.Prepared Address Answer (Chosen C) (Input C) :=
+    ⟨p, projectedCandidates C enc project p, raw⟩
+  let packed := prep >>= fun p => packet p <$> RootProgramming.tape (projectedCandidates C enc project p).length
+  let bad (p : Input C) := priorHit cache (projectedCandidates C enc project p) ∨ repeated (projectedCandidates C enc project p)
+  let fullBad : RootProgramming.Prepared Address Answer (Chosen C) (Input C) → Prop :=
     fun p => priorHit cache p.candidates ∨ repeated p.candidates
   have hbad : Pr{let p ← packed}[fullBad p] = Pr{let p ← prep}[bad p] := by
     unfold packed
@@ -321,21 +339,32 @@ theorem real_programmedTape_tv (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (e
     refine tsum_congr fun p => ?_
     congr 1
     rw [prEvent_map]
-    change Pr{let _x ← RootProgramming.tape (candidates C hb enc p).length}[bad p] = Pr{let x ← pure p}[bad x]
+    change Pr{let _x ← RootProgramming.tape (projectedCandidates C enc project p).length}[bad p] = Pr{let x ← pure p}[bad x]
     by_cases h : bad p <;> simp [h]
   have he (reuse : Bool) :
-      (fun p : RootProgramming.Prepared Address (Raw C) (Chosen C) (Input C) =>
+      (fun p : RootProgramming.Prepared Address Answer (Chosen C) (Input C) =>
         render C p.parameter (RootProgramming.drive reuse p.candidates p.fresh cache)) <$> packed =
-        rootTapeRun C hb enc w cache reuse := by
-    unfold packed rootTapeRun
+        projectedRootTapeRun C enc project w cache reuse := by
+    unfold packed projectedRootTapeRun
     simp only [map_bind, Functor.map_map]
     rfl
-  rw [Socket.measureETVDist_congr (real_eq_cachedTape C hb enc w cache) EvalDistEq.rfl, ← he true, ← he false]
+  rw [Socket.measureETVDist_congr (realProjected_eq_cachedTape C enc project w cache) EvalDistEq.rfl, ← he true, ← he false]
   refine (RootProgramming.drive_programmed_tv packed cache (render C)).trans ?_
   change Pr{let p ← packed}[fullBad p] ≤ _
   rw [hbad]
   exact (prEvent_or_le prep _ _).trans
-    (add_le_add (preparePriorHit_le C hb enc w hd cache prior hprior) (prepareRepeated_le C hb enc w hHT hEntries))
+    (add_le_add hitBound (prepareRepeated_le C enc project w hHT hEntries))
+
+/-- Replacing the actual root cache lookups by fresh values programmed at the
+prepared addresses changes the joint proof, query trace and raw cache by at
+most the prior-address and candidate birthday losses. -/
+theorem real_programmedTape_tv (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (w : Witness C) (hd : w.d ≠ 0) (hHT : C.HT ≠ 0) (hEntries : 0 < C.stmt.commitments.length * cfg.reps)
+    (cache : Cache C Address) (prior : List Address) (hprior : ∀ a, (cache a).isSome → a ∈ prior) :
+    letI : MeasurableSpace (Output G1 Tom Address cfg C.stmt.commitments.length) := ⊤
+    measureETVDist (real C hb enc w cache) (rootTapeRun C hb enc w cache false) ≤ rootLoss C prior.length :=
+  realProjected_programmedTape_tv C enc (words C hb) w hHT hEntries cache _
+    (preparePriorHit_le C hb enc w hd cache prior hprior)
 
 private theorem selected_has_entered {A B Chal : Type} (ready : List (List (TransferPrepared A B Chal)))
     (cs : List Chal) (h : (finalizeTransferSets ready cs).selected.isSome) :
@@ -347,11 +376,13 @@ private theorem selected_has_entered {A B Chal : Type} (ready : List (List (Tran
   cases hs : (first.map (finalizeTransferEntry c)).mapM Prod.snd <;> simp [finalizeTransferSets, hs]
 
 omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
-private theorem drive_false_trace (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
-    (T : Tm C) (p : Body C) (ready : List (ReadySet C)) (raw : List (Raw C)) (cache : Cache C Address) :
-    let tape := raw.map (words C hb)
+private theorem drive_false_trace {Answer : Type} (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address)
+    (project : Answer → Words C)
+    (T : Tm C) (p : Body C) (ready : List (ReadySet C)) (raw : List Answer)
+    (cache : Socket.Cache Address Answer) :
+    let tape := raw.map project
     let tr := finalizeTransferSets ready (sharedBitTransferTape tape)
-    let r := RootProgramming.drive false (ready.map (candidateAt C hb enc T p)) raw cache
+    let r := RootProgramming.drive false (ready.map (candidateWith C enc project T p)) raw cache
     tr.entered = (ready.take r.entered.length).map (List.map Prod.fst) ∧
       r.selected = tr.selected.map fun response => (selectedWords C tape tr, response) := by
   induction ready generalizing raw cache with
@@ -360,17 +391,17 @@ private theorem drive_false_trace (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384)
     cases raw with
     | nil => exact ⟨rfl, rfl⟩
     | cons a raw =>
-      let c := words C hb a
+      let c := project a
       let vector (i : Fin (C.stmt.commitments.length * cfg.reps)) : Fin cfg.challengeBound :=
         c.transfer (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm i).2
-      let addr := (candidateAt C hb enc T p ready).key
+      let addr := (candidateWith C enc project T p ready).key
       let s := Function.update cache addr (some a)
       let reply := (ready.map (finalizeTransferEntry vector)).mapM Prod.snd
-      let tape := raw.map (words C hb)
+      let tape := raw.map project
       let tr := finalizeTransferSets rest (sharedBitTransferTape tape)
-      let rt := RootProgramming.drive false (rest.map (candidateAt C hb enc T p)) raw s
-      have hc : (candidateAt C hb enc T p ready).respond a = reply.map (c, ·) := rfl
-      have hvec : sharedBitTransferTape ((a :: raw).map (words C hb)) = vector :: sharedBitTransferTape tape := rfl
+      let rt := RootProgramming.drive false (rest.map (candidateWith C enc project T p)) raw s
+      have hc : (candidateWith C enc project T p ready).respond a = reply.map (c, ·) := rfl
+      have hvec : sharedBitTransferTape ((a :: raw).map project) = vector :: sharedBitTransferTape tape := rfl
       obtain ⟨htr, hr⟩ := ih raw s
       change tr.entered = (rest.take rt.entered.length).map (List.map Prod.fst) at htr
       change rt.selected = tr.selected.map (fun response => (selectedWords C tape tr, response)) at hr
@@ -431,43 +462,57 @@ def enteredAddresses (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address)
   | (T, some (salt, K, tr, body)) => tr.entered.map fun first =>
     enc.address (mkFrame C T salt K first body.onCurve body.linked body.link body.rounds)
 
-/-- Attach the native public cache by installing the existing raw tape values
+/-- Attach the native public cache by installing the existing tape values
 at the addresses determined by the simulator's first messages. -/
-def programView (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (cache : Cache C Address)
-    (raw : List (Raw C)) (v : SharedBitLocalPrivacy.View G1 Tom C.stmt.commitments.length) :
-    Output G1 Tom Address cfg C.stmt.commitments.length :=
+def programProjectedView {Answer : Type} (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address)
+    (cache : Socket.Cache Address Answer) (raw : List Answer)
+    (v : SharedBitLocalPrivacy.View G1 Tom C.stmt.commitments.length) :
+    Output G1 Tom Address cfg C.stmt.commitments.length Answer :=
   let entered := (enteredAddresses C enc v).zip raw
   ⟨v, entered, RootProgramming.install cache entered⟩
 
-private abbrev withTape (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (raw : List (Raw C)) : Context G1 Tom cfg :=
-  { C with tape := fun _ _ _ i => words C hb (raw[i.val]?.getD default) }
+/-- Attach the native raw cache values to their entered public addresses. -/
+def programView (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (cache : Cache C Address)
+    (raw : List (Raw C)) (v : SharedBitLocalPrivacy.View G1 Tom C.stmt.commitments.length) :
+    Output G1 Tom Address cfg C.stmt.commitments.length :=
+  programProjectedView C enc cache raw v
 
-private def witnessWithTape (C : Context G1 Tom cfg) (w : Witness C) (hb : cfg.bc ≤ 384) (raw : List (Raw C)) :
-    Witness (withTape C hb raw) := ⟨w.m, w.s, w.d⟩
+private abbrev withProjectedTape {Answer : Type} (C : Context G1 Tom cfg) (project : Answer → Words C)
+    (fallback : Words C) (raw : List Answer) : Context G1 Tom cfg :=
+  { C with tape := fun _ _ _ i => (raw[i.val]?.map project).getD fallback }
+
+private abbrev withTape (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (raw : List (Raw C)) : Context G1 Tom cfg :=
+  withProjectedTape C (words C hb) (words C hb default) raw
+
+private def witnessWithProjectedTape {Answer : Type} (C : Context G1 Tom cfg) (w : Witness C)
+    (project : Answer → Words C) (fallback : Words C) (raw : List Answer) :
+    Witness (withProjectedTape C project fallback raw) := ⟨w.m, w.s, w.d⟩
 
 omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
-private theorem withTape_words (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (raw : List (Raw C))
+private theorem withProjectedTape_words {Answer : Type} (C : Context G1 Tom cfg) (project : Answer → Words C)
+    (fallback : Words C) (raw : List Answer)
     (hlen : raw.length = C.sets) (T : Tm C) (salt : DeviceSignatureSalt) (K : P256Point) :
-    List.ofFn ((withTape C hb raw).tape T salt K) = raw.map (words C hb) := by
-  apply List.ext_getElem (by simp [withTape, hlen])
+    List.ofFn ((withProjectedTape C project fallback raw).tape T salt K) = raw.map project := by
+  apply List.ext_getElem (by simp [withProjectedTape, hlen])
   intro j hj hj'
   have hjr : j < raw.length := by simpa only [List.length_map] using hj'
   rw [List.getElem_ofFn, List.getElem_map]
-  simp [withTape, List.getElem?_eq_getElem hjr]
+  simp [withProjectedTape, List.getElem?_eq_getElem hjr]
 
 omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
-private theorem programmed_render (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
-    (input : Input C) (raw : List (Raw C)) (cache : Cache C Address) (hlen : raw.length = C.sets)
+private theorem programmed_render {Answer : Type} (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address)
+    (project : Answer → Words C) (fallback : Words C)
+    (input : Input C) (raw : List Answer) (cache : Socket.Cache Address Answer) (hlen : raw.length = C.sets)
     (hn : ∀ p, input.2 = some p → p.link.rounds.length = 128) :
-    render C input (RootProgramming.drive false (candidates C hb enc input) raw cache) =
-      programView C enc cache raw (SharedBitLocalPrivacy.finalize (withTape C hb raw) input) := by
+    render C input (RootProgramming.drive false (projectedCandidates C enc project input) raw cache) =
+      programProjectedView C enc cache raw (SharedBitLocalPrivacy.finalize (withProjectedTape C project fallback raw) input) := by
   rcases input with ⟨T, _ | p⟩
   · rfl
-  let r := RootProgramming.drive false (candidates C hb enc (T, some p)) raw cache
-  let tape := raw.map (words C hb)
+  let r := RootProgramming.drive false (projectedCandidates C enc project (T, some p)) raw cache
+  let tape := raw.map project
   let tr := finalizeTransferSets p.transfers (sharedBitTransferTape tape)
   let chosen := selectedWords C tape tr
-  obtain ⟨htr, hselect⟩ := drive_false_trace C hb enc T p p.transfers raw cache
+  obtain ⟨htr, hselect⟩ := drive_false_trace C enc project T p p.transfers raw cache
   change tr.entered = (p.transfers.take r.entered.length).map (List.map Prod.fst) at htr
   change r.selected = tr.selected.map (fun response => (chosen, response)) at hselect
   have hrSelected : r.selected.map Prod.snd = tr.selected := by rw [hselect]; cases tr.selected <;> rfl
@@ -475,7 +520,7 @@ private theorem programmed_render (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384)
     rw [hselect]
     unfold chosen selectedWords
     cases tr.selected <;> simp
-  have hv : (render C (T, some p) r).view = SharedBitLocalPrivacy.finalize (withTape C hb raw) (T, some p) := by
+  have hv : (render C (T, some p) r).view = SharedBitLocalPrivacy.finalize (withProjectedTape C project fallback raw) (T, some p) := by
     change (T, some (p.salt, p.K,
       (⟨(p.transfers.take r.entered.length).map (List.map Prod.fst), r.selected.map Prod.snd⟩ : TransferSelectionView G1 Tom),
       bodyReadback (r.selected.map Prod.snd).isSome
@@ -483,12 +528,12 @@ private theorem programmed_render (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384)
         (LinkSMPrivacy.finalize ((r.selected.map Prod.fst).getD C.fallback) p.link))) = _
     rw [← htr, hrSelected, hrWords]
     simp only [SharedBitLocalPrivacy.finalize]
-    rw [withTape_words C hb raw hlen T p.salt p.K]
+    rw [withProjectedTape_words C project fallback raw hlen T p.salt p.K]
     rfl
   have hkeys : enteredAddresses C enc (render C (T, some p) r).view =
-      (((candidates C hb enc (T, some p)).map RootProgramming.Candidate.key).take r.entered.length) := by
+      (((projectedCandidates C enc project (T, some p)).map RootProgramming.Candidate.key).take r.entered.length) := by
     unfold render readView enteredAddresses
-    simp only [candidates, List.map_map, List.map_take,
+    simp only [projectedCandidates, List.map_map, List.map_take,
       bodyReadback, OnCurve.finalize, LinkSMPrivacy.finalize]
     have hb : ((List.ofFn ((r.selected.map Prod.fst).getD C.fallback).smBit).zipWith
           SMPrivacy.finalize p.link.rounds).map Prod.fst = p.link.rounds.map Prod.fst :=
@@ -501,34 +546,36 @@ private theorem programmed_render (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384)
   have hs : r.cache = RootProgramming.install cache r.entered := RootProgramming.drive_cache _ _ _ _
   change render C (T, some p) r = _
   rw [← hv]
-  change (⟨(render C (T, some p) r).view, r.entered, r.cache⟩ : Output G1 Tom Address cfg C.stmt.commitments.length) = _
+  change (⟨(render C (T, some p) r).view, r.entered, r.cache⟩ : Output G1 Tom Address cfg C.stmt.commitments.length Answer) = _
   nth_rw 1 [hs]
   rw [hq]
   rfl
 
-private noncomputable def fullTapeRun (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
-    (w : Witness C) (cache : Cache C Address) : ProbComp (Output G1 Tom Address cfg C.stmt.commitments.length) := do
+private noncomputable def fullTapeRun {Answer : Type} [SampleableType Answer]
+    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C)
+    (w : Witness C) (cache : Socket.Cache Address Answer) : ProbComp (Output G1 Tom Address cfg C.stmt.commitments.length Answer) := do
   let p ← SharedBitLocalPrivacy.prepare C w
-  let raw ← RootProgramming.tape (Answer := Raw C) C.sets
-  pure (render C p (RootProgramming.drive false (candidates C hb enc p) raw cache))
+  let raw ← RootProgramming.tape (Answer := Answer) C.sets
+  pure (render C p (RootProgramming.drive false (projectedCandidates C enc project p) raw cache))
 
-private theorem rootTape_eq_full (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
-    (w : Witness C) (cache : Cache C Address) : rootTapeRun C hb enc w cache false =ᵈ fullTapeRun C hb enc w cache := by
-  unfold rootTapeRun fullTapeRun
+private theorem rootTape_eq_full {Answer : Type} [SampleableType Answer]
+    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C)
+    (w : Witness C) (cache : Socket.Cache Address Answer) : projectedRootTapeRun C enc project w cache false =ᵈ fullTapeRun C enc project w cache := by
+  unfold projectedRootTapeRun fullTapeRun
   refine OracleComp.EvalDistEq.bind_congr_of_support _ fun input hi => ?_
   rcases input with ⟨T, _ | p⟩
-  · have hs : ∀ n : Nat, (fun raw : List (Raw C) => render C (T, none)
-        (RootProgramming.drive false (candidates C hb enc (T, none)) raw cache)) <$> RootProgramming.tape n
-          =ᵈ (pure ⟨(T, none), [], cache⟩ : ProbComp (Output G1 Tom Address cfg C.stmt.commitments.length)) := by
+  · have hs : ∀ n : Nat, (fun raw : List Answer => render C (T, none)
+        (RootProgramming.drive false (projectedCandidates C enc project (T, none)) raw cache)) <$> RootProgramming.tape n
+          =ᵈ (pure ⟨(T, none), [], cache⟩ : ProbComp (Output G1 Tom Address cfg C.stmt.commitments.length Answer)) := by
       intro n
-      simp only [candidates, RootProgramming.drive, render, readView]
+      simp only [projectedCandidates, RootProgramming.drive, render, readView]
       exact OracleComp.EvalDistEq.map_const _ _
-    let f raw := render C (T, none) (RootProgramming.drive false (candidates C hb enc (T, none)) raw cache)
+    let f raw := render C (T, none) (RootProgramming.drive false (projectedCandidates C enc project (T, none)) raw cache)
     change (f <$> RootProgramming.tape 0) =ᵈ (RootProgramming.tape C.sets >>= pure ∘ f)
     rw [← map_eq_bind_pure_comp]
     exact (hs 0).trans (hs C.sets).symm
-  · have hlen : (candidates C hb enc (T, some p)).length = C.sets := by
-      simp only [candidates, List.length_map]
+  · have hlen : (projectedCandidates C enc project (T, some p)).length = C.sets := by
+      simp only [projectedCandidates, List.length_map]
       exact (prepare_counts C w hi rfl).1
     dsimp only
     rw [hlen, map_eq_bind_pure_comp]
@@ -547,29 +594,38 @@ private theorem tape_length {A : Type} [SampleableType A] (n : Nat) {raw : List 
     obtain ⟨a, _, rest, hrest, rfl⟩ := ho
     simp only [List.length_cons, ih hrest]
 
-private theorem fullTape_programView (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
-    (w : Witness C) (cache : Cache C Address) : fullTapeRun C hb enc w cache =ᵈ
-      (RootProgramming.tape (Answer := Raw C) C.sets >>= fun raw =>
-        programView C enc cache raw <$> SharedBitLocalPrivacy.real (withTape C hb raw) (witnessWithTape C w hb raw)) := by
+private theorem fullTape_programView {Answer : Type} [SampleableType Answer]
+    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C) (fallback : Words C)
+    (w : Witness C) (cache : Socket.Cache Address Answer) : fullTapeRun C enc project w cache =ᵈ
+      (RootProgramming.tape (Answer := Answer) C.sets >>= fun raw =>
+        programProjectedView C enc cache raw <$>
+          SharedBitLocalPrivacy.real (withProjectedTape C project fallback raw)
+            (witnessWithProjectedTape C w project fallback raw)) := by
   unfold fullTapeRun
   refine (OracleComp.EvalDistEq.bind_bind_swap _ _ _).trans ?_
   refine OracleComp.EvalDistEq.bind_congr_of_support _ fun raw hr => ?_
   simp only [SharedBitLocalPrivacy.real_eq_prepared, map_eq_bind_pure_comp, bind_assoc, Function.comp_apply, pure_bind]
   change ((SharedBitLocalPrivacy.prepare C w) >>= fun p => pure (render C p
-    (RootProgramming.drive false (candidates C hb enc p) raw cache))) =ᵈ
-    (SharedBitLocalPrivacy.prepare C w >>= fun p => pure (programView C enc cache raw
-      (SharedBitLocalPrivacy.finalize (withTape C hb raw) p)))
+    (RootProgramming.drive false (projectedCandidates C enc project p) raw cache))) =ᵈ
+    (SharedBitLocalPrivacy.prepare C w >>= fun p => pure (programProjectedView C enc cache raw
+      (SharedBitLocalPrivacy.finalize (withProjectedTape C project fallback raw) p)))
   refine OracleComp.EvalDistEq.bind_congr_of_support _ fun p hp => ?_
-  rw [programmed_render C hb enc p raw cache (tape_length C.sets hr) (fun ready hready =>
+  rw [programmed_render C enc project fallback p raw cache (tape_length C.sets hr) (fun ready hready =>
     (prepare_counts C w hp hready).2)]
 
-/-- The native FS simulator samples raw tape values, simulates the entire
-local public view against their projection and installs those raw values
-at the addresses of the entered first messages. -/
+/-- Draw a complete tape of shared-oracle answers. The local simulator
+reads their device words and installs each whole answer at its entered address. -/
+noncomputable def simProjected {Answer : Type} [SampleableType Answer]
+    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C)
+    (fallback : Words C) (cache : Socket.Cache Address Answer) :
+    ProbComp (Output G1 Tom Address cfg C.stmt.commitments.length Answer) := do
+  let raw ← RootProgramming.tape (Answer := Answer) C.sets
+  programProjectedView C enc cache raw <$> SharedBitLocalPrivacy.sim (withProjectedTape C project fallback raw)
+
+/-- The native FS simulator with raw tape values. -/
 noncomputable def sim (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
-    (cache : Cache C Address) : ProbComp (Output G1 Tom Address cfg C.stmt.commitments.length) := do
-  let raw ← RootProgramming.tape (Answer := Raw C) C.sets
-  programView C enc cache raw <$> SharedBitLocalPrivacy.sim (withTape C hb raw)
+    (cache : Cache C Address) : ProbComp (Output G1 Tom Address cfg C.stmt.commitments.length) :=
+  simProjected C enc (words C hb) (words C hb default) cache
 
 /-- Rebuild the address of a typed proof, with transfers and rounds in the
 same order as the prover's root call. -/
@@ -616,14 +672,14 @@ theorem sim_success_verifies (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc
     ∃ (reply : Raw C) (ok : AcceptedView C T salt K tr transfers body (words C hb reply)),
       out.entered.getLast? = some (proofAddress C enc salt ok.first, reply) ∧
       out.cache (proofAddress C enc salt ok.first) = some reply := by
-  unfold sim at ho
+  unfold sim simProjected at ho
   simp only [mem_support_bind_iff, support_map, Set.mem_image] at ho
   obtain ⟨raw, hraw, v, hv, rfl⟩ := ho
   change v = (T, some (salt, K, tr, body)) at hview
   subst v
   obtain ⟨c, _, hc, ⟨ok⟩⟩ := SharedBitLocalPrivacy.sim_success_verifies (withTape C hb raw)
     hGT hBits hAllowed hCfg hCount hv hselected
-  have hw := withTape_words C hb raw (tape_length C.sets hraw) T salt K
+  have hw := withProjectedTape_words C (words C hb) (words C hb default) raw (tape_length C.sets hraw) T salt K
   rw [hw, List.getElem?_map] at hc
   cases hcell : raw[tr.entered.length - 1]? with
   | none => simp [hcell] at hc
@@ -755,6 +811,60 @@ theorem real_success_verifies (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (en
       out.cache (proofAddress C enc salt ok.first) = some reply :=
   realProjected_success_verifies C enc (words C hb) w adm cache hGT hBits hAllowed hCfg hCount ho hview hselected
 
+/-- The local simulation cost for signatures and scalar multiplication. -/
+noncomputable def localSimulationLoss (cap : Nat) : ℝ≥0∞ :=
+  cap * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) + 128 * (2 / ((p256Order - 1 : Nat) : ℝ≥0∞))
+
+private theorem projectedTape_simProjected_tv {Answer : Type} [SampleableType Answer]
+    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C)
+    (fallback : Words C) (w : Witness C) (adm : Admitted C w) (cache : Socket.Cache Address Answer) :
+    letI : MeasurableSpace (Output G1 Tom Address cfg C.stmt.commitments.length Answer) := ⊤
+    measureETVDist (projectedRootTapeRun C enc project w cache false) (simProjected C enc project fallback cache) ≤
+      localSimulationLoss C.cap := by
+  let : MeasurableSpace (Output G1 Tom Address cfg C.stmt.commitments.length Answer) := ⊤
+  let : MeasurableSpace (SharedBitLocalPrivacy.View G1 Tom C.stmt.commitments.length) := ⊤
+  let : MeasurableSpace (List Answer) := ⊤
+  rw [Socket.measureETVDist_congr ((rootTape_eq_full C enc project w cache).trans
+    (fullTape_programView C enc project fallback w cache)) EvalDistEq.rfl]
+  unfold simProjected
+  refine (measureETVDist_bind_bind_le_lintegral _ _ _ Measurable.of_discrete Measurable.of_discrete
+    (fun _ => C.cap * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) + 128 * (2 / ((p256Order - 1 : Nat) : ℝ≥0∞)))
+    (ae_of_all _ fun raw => ?_)).trans ?_
+  · have hAdm : Admitted (withProjectedTape C project fallback raw) (witnessWithProjectedTape C w project fallback raw) :=
+      ⟨adm.secretNonzero, adm.limbed, adm.bbsOpens, adm.coordinates, adm.bbsSpan, adm.tomSpan⟩
+    exact (measureETVDist_map_le
+      (SharedBitLocalPrivacy.real (withProjectedTape C project fallback raw) (witnessWithProjectedTape C w project fallback raw))
+      (SharedBitLocalPrivacy.sim (withProjectedTape C project fallback raw)) (programProjectedView C enc cache raw) Measurable.of_discrete).trans
+      (SharedBitLocalPrivacy.real_sim_tv _ _ hAdm)
+  · rw [lintegral_const]
+    exact mul_le_of_le_one_right' (evalDist_apply_univ_le_one _)
+
+/-- When all addresses the device can form are fresh at entry, the complete
+final device view, entered lookup pairs, and cache are close to simulation. -/
+theorem realProjected_simProjected_tv_of_fresh {Answer : Type} [SampleableType Answer]
+    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C)
+    (fallback : Words C) (w : Witness C) (adm : Admitted C w) (hHT : C.HT ≠ 0)
+    (hEntries : 0 < C.stmt.commitments.length * cfg.reps) (cache : Socket.Cache Address Answer)
+    (hFresh : ∀ f, cache (enc.address f) = none) :
+    letI : MeasurableSpace (Output G1 Tom Address cfg C.stmt.commitments.length Answer) := ⊤
+    measureETVDist (realProjected C enc project w cache) (simProjected C enc project fallback cache) ≤
+      candidateCollisionLoss C.sets + localSimulationLoss C.cap := by
+  let : MeasurableSpace (Output G1 Tom Address cfg C.stmt.commitments.length Answer) := ⊤
+  have hHit : Pr{let p ← SharedBitLocalPrivacy.prepare C w}[priorHit cache (projectedCandidates C enc project p)]
+      ≤ 0 := by
+    have noHit (p : Input C) : ¬ priorHit cache (projectedCandidates C enc project p) := by
+      rcases p with ⟨T, _ | p⟩
+      · simp [priorHit, projectedCandidates]
+      · rintro ⟨c, hc, hp⟩
+        obtain ⟨ready, _, rfl⟩ := List.mem_map.mp hc
+        rw [show (candidateWith C enc project T p ready).key = enc.address _ from rfl, hFresh] at hp
+        simp at hp
+    rw [prEvent_congr _ _ (fun _ => False) (fun p => iff_false_intro (noHit p))]
+    simp
+  refine (measureETVDist_triangle _ (projectedRootTapeRun C enc project w cache false) _).trans ?_
+  simpa only [zero_add] using add_le_add (realProjected_programmedTape_tv C enc project w hHT hEntries cache 0 hHit)
+    (projectedTape_simProjected_tv C enc project fallback w adm cache)
+
 /-- Complete one-entry native shared-bit privacy. The joint output includes
 success and failure, all entered lookup pairs and the final raw cache.
 The ordinary local simulation loss and the native programming collision
@@ -768,24 +878,9 @@ theorem real_sim_tv (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encode
       rootLoss C prior.length + (C.cap * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) +
         128 * (2 / ((p256Order - 1 : Nat) : ℝ≥0∞))) := by
   let : MeasurableSpace (Output G1 Tom Address cfg C.stmt.commitments.length) := ⊤
-  let : MeasurableSpace (SharedBitLocalPrivacy.View G1 Tom C.stmt.commitments.length) := ⊤
-  let : MeasurableSpace (List (Raw C)) := ⊤
-  refine (measureETVDist_triangle _ (rootTapeRun C hb enc w cache false) _).trans
-    (add_le_add (real_programmedTape_tv C hb enc w adm.secretNonzero hHT hEntries cache prior hprior) ?_)
-  rw [Socket.measureETVDist_congr ((rootTape_eq_full C hb enc w cache).trans
-    (fullTape_programView C hb enc w cache)) EvalDistEq.rfl]
-  unfold sim
-  refine (measureETVDist_bind_bind_le_lintegral _ _ _ Measurable.of_discrete Measurable.of_discrete
-    (fun _ => C.cap * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) + 128 * (2 / ((p256Order - 1 : Nat) : ℝ≥0∞)))
-    (ae_of_all _ fun raw => ?_)).trans ?_
-  · have hAdm : Admitted (withTape C hb raw) (witnessWithTape C w hb raw) :=
-      ⟨adm.secretNonzero, adm.limbed, adm.bbsOpens, adm.coordinates, adm.bbsSpan, adm.tomSpan⟩
-    exact (measureETVDist_map_le
-      (SharedBitLocalPrivacy.real (withTape C hb raw) (witnessWithTape C w hb raw))
-      (SharedBitLocalPrivacy.sim (withTape C hb raw)) (programView C enc cache raw) Measurable.of_discrete).trans
-      (SharedBitLocalPrivacy.real_sim_tv _ _ hAdm)
-  · rw [lintegral_const]
-    exact mul_le_of_le_one_right' (evalDist_apply_univ_le_one _)
+  exact (measureETVDist_triangle _ (rootTapeRun C hb enc w cache false) _).trans
+    (add_le_add (real_programmedTape_tv C hb enc w adm.secretNonzero hHT hEntries cache prior hprior)
+      (projectedTape_simProjected_tv C enc (words C hb) (words C hb default) w adm cache))
 
 /-- The comparison survives any subsequent probabilistic observer with access
  to the presentation-stage view and final native oracle state. -/

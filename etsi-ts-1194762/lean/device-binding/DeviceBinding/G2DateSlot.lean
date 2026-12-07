@@ -67,7 +67,7 @@ theorem dateWitness_related (cyclic : Function.Bijective (fun r : BLSScalar => r
 variable (cyclic : Function.Bijective (fun r : BLSScalar => r • pg.Y1))
 variable (opening : BLSScalar × BLSScalar) (tape : DateRange.Tape BLSScalar (BbsDate.Profile.intervalLast (dateWidth cfg)))
 
-private def portDateFirst (t : DateRange.First BlsG1 (BbsDate.Profile.intervalLast (dateWidth cfg))) :
+def portDateFirst (t : DateRange.First BlsG1 (BbsDate.Profile.intervalLast (dateWidth cfg))) :
     DateRangePortFirst cfg.digitCount :=
   ⟨t.D ∘ Fin.cast (dateDigitCount cfg), t.A ∘ Fin.cast (dateDigitCount cfg),
     t.B ∘ Fin.cast (dateDigitCount cfg)⟩

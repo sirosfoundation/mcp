@@ -372,6 +372,34 @@ private theorem option_success_entries {A B : Type} {xs : List (A × Option B)} 
         | zero => exact Prod.ext rfl hs.symm
         | succ i => exact entries i (Nat.lt_of_succ_lt_succ hi)
 
+private theorem transferSet_supported {G1 Tom : Type} {entries : Nat}
+    (entry : Fin entries → ProbComp (ObservedTransferEntry G1 Tom))
+    {obs : List (ObservedTransferEntry G1 Tom)} (hobs : obs ∈ support ((List.finRange entries).mapM entry))
+    {responses : List TransferPayload} (hs : obs.mapM Prod.snd = some responses) :
+    ∃ (first : Fin entries → G1 × Tom) (response : Fin entries → TransferPayload),
+      obs.map Prod.fst = List.ofFn first ∧ responses = List.ofFn response ∧
+      ∀ j, (first j, some (response j)) ∈ support (entry j) := by
+  obtain ⟨hlen, hobsEach⟩ := mapM_entries_supported entry (List.finRange entries) hobs
+  rw [List.length_finRange] at hlen
+  obtain ⟨hresponse, hreplyEach⟩ := option_success_entries hs
+  let first (j : Fin entries) := (obs[j.val]'(hlen.symm ▸ j.isLt)).1
+  let response (j : Fin entries) := responses[j.val]'((hresponse.trans hlen).symm ▸ j.isLt)
+  refine ⟨first, response, ?_, ?_, ?_⟩
+  · apply List.ext_get (by simp [hlen])
+    intro i hi hj
+    change (obs.map Prod.fst)[i] = (List.ofFn first)[i]
+    simp [first]
+  · apply List.ext_get (by simp [hresponse, hlen])
+    intro i hi hj
+    rw [List.get_ofFn]
+    rfl
+  · intro j
+    have ho := hobsEach j.val ((List.length_finRange (n := entries)).symm ▸ j.isLt)
+    have hp := hreplyEach j.val (hlen.symm ▸ j.isLt)
+    change (first j, some (response j)) = obs[j.val]'(hlen.symm ▸ j.isLt) at hp
+    rw [hp]
+    simpa using ho
+
 /-- The selected transfer responses and the last entered first messages
 come from the corresponding row of the challenge tape, in verifier order. -/
 theorem transferSetSelect_success {G1 Tom : Type} {entries bound : Nat}
@@ -409,28 +437,9 @@ theorem transferSetSelect_success {G1 Tom : Type} {entries bound : Nat}
       subst tr
       have he := Option.some.inj hr
       subst responses'
-      obtain ⟨hlen, hobsEach⟩ := mapM_entries_supported (fun j => entry j (c j)) (List.finRange entries) hobs
-      rw [List.length_finRange] at hlen
-      obtain ⟨hresponse, hreplyEach⟩ := option_success_entries hs
-      let first (j : Fin entries) := (obs[j.val]'(hlen.symm ▸ j.isLt)).1
-      let response (j : Fin entries) := responses[j.val]'((hresponse.trans hlen).symm ▸ j.isLt)
-      refine ⟨c, first, response, by simp, rfl, ?_, ?_, ?_⟩
-      · change some (obs.map Prod.fst) = some (List.ofFn first)
-        apply congrArg some
-        apply List.ext_get (by simp [hlen])
-        intro i hi hj
-        change (obs.map Prod.fst)[i] = (List.ofFn first)[i]
-        simp [first]
-      · apply List.ext_get (by simp [hresponse, hlen])
-        intro i hi hj
-        rw [List.get_ofFn]
-        rfl
-      · intro j
-        have ho := hobsEach j.val ((List.length_finRange (n := entries)).symm ▸ j.isLt)
-        have hp := hreplyEach j.val (hlen.symm ▸ j.isLt)
-        change (first j, some (response j)) = obs[j.val]'(hlen.symm ▸ j.isLt) at hp
-        rw [hp]
-        simpa using ho
+      obtain ⟨first, response, hfirst, hresponse, hentries⟩ :=
+        transferSet_supported (fun j => entry j (c j)) hobs hs
+      exact ⟨c, first, response, by simp, rfl, congrArg some hfirst, hresponse, hentries⟩
 
 /-- `draft00-shared-bit` numbers entries row-major by limb and repetition. -/
 def sharedBitTransferTape {limbs : Nat} {cfg : TransferConfig}
@@ -630,6 +639,38 @@ private theorem prepareTransferSet_at {entries bound : Nat}
       (List.finRange entries).mapM (fun j => finalizeTransferEntry (c j) <$> entry j) := by
   simp only [prepareTransferSet, map_mapM_result, Functor.map_map]
   rfl
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+/-- Read the successful prepared transfer set in the protocol's finite index order. -/
+theorem prepareTransferSet_success {entries bound : Nat}
+    (entry : Fin entries → ProbComp (TransferPrepared G1 Tom (Fin bound)))
+    (c : Fin entries → Fin bound) {ready : List (TransferPrepared G1 Tom (Fin entries → Fin bound))}
+    (hready : ready ∈ support (prepareTransferSet entry)) {responses : List TransferPayload}
+    (hs : (ready.map (finalizeTransferEntry c)).mapM Prod.snd = some responses) :
+    ∃ (first : Fin entries → G1 × Tom) (response : Fin entries → TransferPayload),
+      ready.map Prod.fst = List.ofFn first ∧ responses = List.ofFn response ∧
+      ∀ j, (first j, some (response j)) ∈ support (finalizeTransferEntry (c j) <$> entry j) := by
+  have h : ready.map (finalizeTransferEntry c) ∈
+      support ((List.finRange entries).mapM fun j => finalizeTransferEntry (c j) <$> entry j) := by
+    rw [← prepareTransferSet_at, support_map]
+    exact ⟨ready, hready, rfl⟩
+  obtain ⟨first, response, hf, hr, he⟩ := transferSet_supported _ h hs
+  rw [List.map_map] at hf
+  exact ⟨first, response, hf, hr, he⟩
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+/-- Each candidate was drawn independently by the same preparation. -/
+theorem prepareTransferSets_supported {entries bound n : Nat}
+    (entry : Fin entries → ProbComp (TransferPrepared G1 Tom (Fin bound)))
+    {sets : List (List (TransferPrepared G1 Tom (Fin entries → Fin bound)))}
+    (hsets : sets ∈ support (prepareTransferSets entry n))
+    {ready : List (TransferPrepared G1 Tom (Fin entries → Fin bound))} (hready : ready ∈ sets) :
+    ready ∈ support (prepareTransferSet entry) := by
+  unfold prepareTransferSets at hsets
+  obtain ⟨i, hi, he⟩ := List.getElem_of_mem hready
+  obtain ⟨hlen, hs⟩ := mapM_entries_supported _ _ hsets
+  rw [← he]
+  exact hs i (hlen ▸ hi)
 
 omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
 /-- For a fixed challenge tape, pre-sampling every spare set gives exactly the

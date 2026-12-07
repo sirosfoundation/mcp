@@ -63,10 +63,11 @@ def words (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (raw : Raw C) : Words C
 
 /-- The statistical comparison retains the output and all entered root
 queries, together with the actual raw oracle cache. -/
-structure Output (G1 Tom Address : Type) (cfg : TransferConfig) (limbs : Nat) where
+structure Output (G1 Tom Address : Type) (cfg : TransferConfig) (limbs : Nat)
+    (Answer : Type := RawDeviceAnswer limbs cfg.reps) where
   view : SharedBitLocalPrivacy.View G1 Tom limbs
-  entered : List (Address × RawDeviceAnswer limbs cfg.reps)
-  cache : Socket.Cache Address (RawDeviceAnswer limbs cfg.reps)
+  entered : List (Address × Answer)
+  cache : Socket.Cache Address Answer
 
 private def mkFrame (C : Context G1 Tom cfg) (T : Tm C) (salt : DeviceSignatureSalt) (K : P256Point)
     (first : List (G1 × Tom)) (oc : OnCurve.First Tom) (linked : Tom × Tom) (link : PAAnnouncement Tom)
@@ -75,15 +76,19 @@ private def mkFrame (C : Context G1 Tom cfg) (T : Tm C) (salt : DeviceSignatureS
 private abbrev ReadySet (C : Context G1 Tom cfg) :=
   List (TransferPrepared G1 Tom (Fin (C.stmt.commitments.length * cfg.reps) → Fin cfg.challengeBound))
 
-private def candidateAt (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
-    (T : Tm C) (p : Body C) (ready : ReadySet C) : RootProgramming.Candidate Address (Raw C) (Chosen C) :=
+private def candidateWith {Answer : Type} (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address)
+    (project : Answer → Words C) (T : Tm C) (p : Body C) (ready : ReadySet C) :
+    RootProgramming.Candidate Address Answer (Chosen C) :=
   let key := enc.address (mkFrame C T p.salt p.K (ready.map Prod.fst) p.oc.1 p.link.C_W p.link.link.1
     (p.link.rounds.map Prod.fst))
   ⟨key, fun raw =>
-    let c := words C hb raw
+    let c := project raw
     let vector (i : Fin (C.stmt.commitments.length * cfg.reps)) :=
       c.transfer (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm i).2
     ((ready.map (finalizeTransferEntry vector)).mapM Prod.snd).map (c, ·)⟩
+
+private abbrev candidateAt (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address) :=
+  candidateWith C enc (words C hb)
 
 private def candidates (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
     (input : Input C) : List (RootProgramming.Candidate Address (Raw C) (Chosen C)) :=
@@ -107,8 +112,8 @@ private def readView (C : Context G1 Tom cfg) (input : Input C)
       (OnCurve.finalize (fieldChallenge chosen.onCurve : TomScalar) p.oc)
       (LinkSMPrivacy.finalize chosen p.link)))
 
-private def render (C : Context G1 Tom cfg) (input : Input C)
-    (r : RootProgramming.Result Address (Raw C) (Chosen C)) : Output G1 Tom Address cfg C.stmt.commitments.length :=
+private def render {Answer : Type} (C : Context G1 Tom cfg) (input : Input C)
+    (r : RootProgramming.Result Address Answer (Chosen C)) : Output G1 Tom Address cfg C.stmt.commitments.length Answer :=
   ⟨readView C input r.entered.length r.selected, r.entered, r.cache⟩
 
 /-- The real native FS device entry follows the actual lazy root cache. -/
@@ -248,7 +253,7 @@ private theorem prepareRepeated_le (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384
       simp only [candidates, List.map_map]
       congr 1
       funext ready
-      simp only [Function.comp_apply, candidateAt, enc.markerReads, mkFrame, preparedTomMarker,
+      simp only [Function.comp_apply, candidateWith, enc.markerReads, mkFrame, preparedTomMarker,
         List.head?_map, Option.map_map]
       rfl
     exact List.Nodup.of_map enc.marker (he.symm ▸ hn)
@@ -604,6 +609,133 @@ theorem sim_success_verifies (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc
       ⟨ok.first, ok.response, ok.noncePoint, ok.tom, ok.transferFirst, ok.transferResponse, ok.onCurve,
         ok.linked, ok.link, ok.rounds, ok.responses, ok.verifies⟩
     exact ⟨reply, accepted, hz, install_last cache _ hz⟩
+
+private def projectedCandidates {Answer : Type} (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address)
+    (project : Answer → Words C) (input : Input C) : List (RootProgramming.Candidate Address Answer (Chosen C)) :=
+  match input with
+  | (_, none) => []
+  | (T, some p) => p.transfers.map (candidateWith C enc project T p)
+
+/-- The original shared-bit producer with challenge words read directly from a
+shared cache answer. The output retains the entire answer used at each key. -/
+noncomputable def realProjected {Answer : Type} [SampleableType Answer]
+    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C)
+    (w : Witness C) (cache : Socket.Cache Address Answer) :
+    ProbComp (Output G1 Tom Address cfg C.stmt.commitments.length Answer) := do
+  let p ← SharedBitLocalPrivacy.prepare C w
+  render C p <$> RootProgramming.lazy (projectedCandidates C enc project p) cache
+
+/-- A producer only changes the cache at its own binding addresses. -/
+theorem realProjected_preserves {Answer : Type} [SampleableType Answer]
+    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C)
+    (w : Witness C) (cache : Socket.Cache Address Answer)
+    {out : Output G1 Tom Address cfg C.stmt.commitments.length Answer}
+    (ho : out ∈ support (realProjected C enc project w cache)) (key : Address)
+    (hKey : ∀ frame, key ≠ enc.address frame) : out.cache key = cache key := by
+  simp only [realProjected, mem_support_bind_iff, support_map, Set.mem_image] at ho
+  obtain ⟨⟨T, input⟩, _, r, hr, rfl⟩ := ho
+  apply RootProgramming.lazy_preserves _ _ hr key
+  rcases input with _ | p
+  · simp [projectedCandidates]
+  · intro c hc
+    change c ∈ p.transfers.map (candidateWith C enc project T p) at hc
+    obtain ⟨ready, _, rfl⟩ := List.mem_map.mp hc
+    exact hKey _
+
+/-- The final selected cache answer supplies the precise words accepted by the
+parsed verifier. Projecting the device words leaves the whole answer available. -/
+theorem realProjected_success_verifies {Answer : Type} [SampleableType Answer]
+    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C)
+    (w : Witness C) (adm : Admitted C w) (cache : Socket.Cache Address Answer) (hGT : C.GT ≠ 0)
+    (hBits : cfg.bx = C.stmt.limbBits) (hAllowed : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
+    (hCfg : cfg.Valid) (hCount : C.stmt.commitments.length = 2 * ((256 + cfg.bx - 1) / cfg.bx))
+    {out : Output G1 Tom Address cfg C.stmt.commitments.length Answer}
+    (ho : out ∈ support (realProjected C enc project w cache))
+    {T : Tm C} {salt : DeviceSignatureSalt} {K : P256Point} {tr : TransferSelectionView G1 Tom} {body : BodyView Tom}
+    {transfers : List TransferPayload} (hview : out.view = (T, some (salt, K, tr, body)))
+    (hselected : tr.selected = some transfers) :
+    ∃ (reply : Answer) (ok : AcceptedView C T salt K tr transfers body (project reply)),
+      out.entered.getLast? = some (proofAddress C enc salt ok.first, reply) ∧
+      out.cache (proofAddress C enc salt ok.first) = some reply := by
+  simp only [realProjected, mem_support_bind_iff, support_map, Set.mem_image] at ho
+  obtain ⟨⟨T0, input⟩, hInput, r, hr, rfl⟩ := ho
+  rcases input with _ | p
+  · simp [render, readView] at hview
+  rcases hv : r.selected with _ | ⟨chosen, rs⟩
+  · simp only [render, readView, hv, Option.map_none, Option.getD_none] at hview
+    cases hview
+    cases hselected
+  · let tr' : TransferSelectionView G1 Tom := ⟨(p.transfers.take r.entered.length).map (List.map Prod.fst), some rs⟩
+    have he : (render C (T0, some p) r).view = (T0, some (p.salt, p.K, tr',
+        bodyView true (OnCurve.finalize (fieldChallenge chosen.onCurve : TomScalar) p.oc)
+          (LinkSMPrivacy.finalize chosen p.link))) := by
+      simp only [render, readView, hv, Option.map_some, Option.getD_some, tr']
+      rfl
+    simp only [he, Prod.mk.injEq, Option.some.injEq] at hview
+    obtain ⟨hT, hSalt, hPoint, hTr, hBody⟩ := hview
+    subst T
+    subst salt
+    subst K
+    subst tr
+    subst body
+    have hrs : rs = transfers := Option.some.inj hselected
+    subst transfers
+    obtain ⟨i, raw, hi, hResponse, hTrace, hCache⟩ := RootProgramming.lazy_success _ _ hr hv
+    let j : Fin p.transfers.length := ⟨i.val, by simpa only [projectedCandidates, List.length_map] using i.isLt⟩
+    let ready : ReadySet C := p.transfers[j]
+    let candidate := candidateWith C enc project T0 p ready
+    have hCandidate : (projectedCandidates C enc project (T0, some p))[i] = candidate := by
+      change (p.transfers.map (candidateWith C enc project T0 p))[i.val] = candidate
+      rw [List.getElem_map]
+      rfl
+    rw [hCandidate] at hResponse hTrace hCache
+    let vector (e : Fin (C.stmt.commitments.length * cfg.reps)) : Fin cfg.challengeBound :=
+      (project raw).transfer (finProdFinEquiv.symm e).1 (finProdFinEquiv.symm e).2
+    change ((ready.map (finalizeTransferEntry vector)).mapM Prod.snd).map (project raw, ·) =
+      some (chosen, rs) at hResponse
+    have hMap : (ready.map (finalizeTransferEntry vector)).mapM Prod.snd = some rs ∧ project raw = chosen := by
+      generalize h : (ready.map (finalizeTransferEntry vector)).mapM Prod.snd = response at hResponse ⊢
+      cases response with
+      | none => cases hResponse
+      | some found =>
+        obtain ⟨hw, hr⟩ := Prod.mk.inj (Option.some.inj hResponse)
+        exact ⟨congrArg some hr, hw⟩
+    obtain ⟨hReply, hWords⟩ := hMap
+    subst chosen
+    have hLast : tr'.entered.getLast? = some (ready.map Prod.fst) := by
+      change ((p.transfers.take r.entered.length).map (List.map Prod.fst)).getLast? = _
+      rw [← hi, List.take_add_one, List.getElem?_eq_getElem j.isLt, Option.toList_some, List.map_append]
+      exact List.getLast?_eq_some_iff.mpr ⟨_, rfl⟩
+    obtain ⟨ok⟩ := prepared_success_verifies C w adm hGT hBits hAllowed hCfg hCount hInput
+      (List.getElem_mem _) (project raw) hLast hReply
+    have hRoundCount := (prepare_counts C w hInput rfl).2
+    have hTransfer : ready.map Prod.fst = List.ofFn (fun e : Fin (C.stmt.commitments.length * cfg.reps) =>
+        let (j, i) := finProdFinEquiv.symm e
+        (ok.first.transferG1 j i, ok.first.transferTom j i)) :=
+      Option.some.inj (hLast.symm.trans ok.transferFirst)
+    have hAddr : proofAddress C enc p.salt ok.first = candidate.key := by
+      unfold proofAddress
+      rw [ok.tom, ok.noncePoint, ← hTransfer, ok.onCurve, ok.linked, ok.link, ok.rounds]
+      change enc.address (mkFrame C T0 p.salt p.K (ready.map Prod.fst) p.oc.1 p.link.C_W p.link.link.1
+        ((LinkSMPrivacy.finalize (project raw) p.link).rounds.map Prod.fst)) = candidate.key
+      rw [finalizeLink_firsts _ _ hRoundCount]
+      rfl
+    exact ⟨raw, ok, hAddr.symm ▸ hTrace, hAddr.symm ▸ hCache⟩
+
+/-- The raw device-only cache is the specialization of the shared producer
+that decodes the native device tuple itself. -/
+theorem real_success_verifies (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (w : Witness C) (adm : Admitted C w) (cache : Cache C Address) (hGT : C.GT ≠ 0)
+    (hBits : cfg.bx = C.stmt.limbBits) (hAllowed : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
+    (hCfg : cfg.Valid) (hCount : C.stmt.commitments.length = 2 * ((256 + cfg.bx - 1) / cfg.bx))
+    {out : Output G1 Tom Address cfg C.stmt.commitments.length} (ho : out ∈ support (real C hb enc w cache))
+    {T : Tm C} {salt : DeviceSignatureSalt} {K : P256Point} {tr : TransferSelectionView G1 Tom} {body : BodyView Tom}
+    {transfers : List TransferPayload} (hview : out.view = (T, some (salt, K, tr, body)))
+    (hselected : tr.selected = some transfers) :
+    ∃ (reply : Raw C) (ok : AcceptedView C T salt K tr transfers body (words C hb reply)),
+      out.entered.getLast? = some (proofAddress C enc salt ok.first, reply) ∧
+      out.cache (proofAddress C enc salt ok.first) = some reply :=
+  realProjected_success_verifies C enc (words C hb) w adm cache hGT hBits hAllowed hCfg hCount ho hview hselected
 
 /-- Complete one-entry native shared-bit privacy. The joint output includes
 success and failure, all entered lookup pairs and the final raw cache.

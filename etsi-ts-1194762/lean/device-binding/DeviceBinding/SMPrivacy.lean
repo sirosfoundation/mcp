@@ -215,19 +215,14 @@ theorem real_sim_tv (GT HT : Tom) {K W : P256Point} (C_W : Tom × Tom)
   rw [Socket.measureETVDist_congr h EvalDistEq.rfl]
   exact (measureETVDist_bind_le _ _ _ Measurable.of_discrete).trans (smResponseScalar_tv bit zeta)
 
-/-- Every sample of the full fixed-bit simulator passes the exact non-batched
-SM round checks. -/
-theorem sim_verify {GT HT : Tom} {K : P256Point} {C_W : Tom × Tom} {bit : Bool}
-    (hK : K ≠ 0) (hGT : GT ≠ 0) {out : Transcript Tom}
-    (hout : out ∈ support (sim GT HT K C_W bit)) :
+private theorem idealAfter_verifies {GT HT : Tom} {K : P256Point} {C_W : Tom × Tom} {bit : Bool}
+    {alpha : P256Scalar} (ha : alpha ≠ 0) (hK : K ≠ 0) (hGT : GT ≠ 0)
+    {out : Transcript Tom} (hout : out ∈ support (idealAfter GT HT K C_W bit alpha)) :
     SMRoundVerify (N := P256Scalar) GT HT p256Coordinates K C_W out.1 bit.toNat (bit.toNat : TomScalar) out.2 := by
-  rw [sim, mem_support_bind_iff] at hout
-  obtain ⟨alpha, ha, hout⟩ := hout
   rw [idealAfter, mem_support_bind_iff] at hout
   obtain ⟨⟨rO, rH⟩, _, hout⟩ := hout
   rw [support_map] at hout
   obtain ⟨pa, hpa, rfl⟩ := hout
-  have ha := idealSMResponseScalar_supported ha
   have hval : alpha.val ≠ 0 := fun hz => ha (ZMod.val_injective p256Order (hz.trans (ZMod.val_zero).symm))
   refine ⟨hval, alpha.val_lt, by cases bit <;> simp, ?_, ?_, ?_⟩
   · change (alpha.val : P256Scalar) • K ≠ 0
@@ -236,6 +231,32 @@ theorem sim_verify {GT HT : Tom} {K : P256Point} {C_W : Tom × Tom} {bit : Bool}
   · have hcast : ((alpha.val : P256Scalar)) = alpha := ZMod.natCast_zmod_val _
     cases bit <;> simp [assemble, SMFirst.selected, hcast, split, pointCommit]
   · exact PointAdditionPrivacy.sim_verify hGT hpa
+
+/-- The selected response of an honest round verifies for either shared challenge bit. -/
+theorem real_verify {GT HT : Tom} {K W : P256Point} {C_W : Tom × Tom} {zeta : P256Scalar}
+    {rW : Blinders} {bit : Bool} (hK : K ≠ 0) (hGT : GT ≠ 0) (hz : zeta ≠ 0)
+    (hW : W = zeta • K) (hCW : C_W = tomCommitPoint GT HT (p256Coordinates W) rW)
+    (hspan : ∃ t : TomScalar, GT = t • HT) {out : Transcript Tom}
+    (hout : out ∈ support (real GT HT K W C_W zeta rW bit)) :
+    SMRoundVerify (N := P256Scalar) GT HT p256Coordinates K C_W out.1 bit.toNat (bit.toNat : TomScalar) out.2 := by
+  rw [real, mem_support_bind_iff] at hout
+  obtain ⟨alpha, ha, hout⟩ := hout
+  rw [support_eq_of_evalDistEq (realAfter_eq GT HT C_W rW bit alpha hK hz hW hCW hspan ha)] at hout
+  have hn : alpha ≠ 0 := by
+    intro he
+    subst alpha
+    have hm := smResponseScalar_omega ha
+    cases bit <;> simp [smOmegaFromResponse, smUsableOmega] at hm
+  exact idealAfter_verifies hn hK hGT hout
+
+/-- Every sample of the full fixed-bit simulator passes the exact non-batched
+SM round checks. -/
+theorem sim_verify {GT HT : Tom} {K : P256Point} {C_W : Tom × Tom} {bit : Bool}
+    (hK : K ≠ 0) (hGT : GT ≠ 0) {out : Transcript Tom} (hout : out ∈ support (sim GT HT K C_W bit)) :
+    SMRoundVerify (N := P256Scalar) GT HT p256Coordinates K C_W out.1 bit.toNat (bit.toNat : TomScalar) out.2 := by
+  rw [sim, mem_support_bind_iff] at hout
+  obtain ⟨alpha, ha, hout⟩ := hout
+  exact idealAfter_verifies (idealSMResponseScalar_supported ha) hK hGT hout
 
 private theorem rounds_tv (GT HT : Tom) {K W : P256Point} (C_W : Tom × Tom)
     {zeta : P256Scalar} (rW : Blinders) (bits : List Bool)

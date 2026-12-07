@@ -200,15 +200,16 @@ theorem signing_implies_link (Q : P256Point) (h : P256Scalar) (sig : Signing.Sig
   change Q + (h / p256XModOrder K) • p256Generator = (s / r) • ((h / s) • p256Generator + (r / s) • Q)
   rw [hrK, smul_add, smul_smul, smul_smul, h1, h2, one_smul, add_comm]
 
-private def roundChecks (GT HT : Tom) (K : P256Point) (C_W : Tom × Tom)
+/-- The non-batched verification equations for one shared-bit round. -/
+def RoundChecks (GT HT : Tom) (K : P256Point) (C_W : Tom × Tom)
     (bit : Bool) (out : SMPrivacy.Transcript Tom) : Prop :=
   SMRoundVerify (N := P256Scalar) GT HT p256Coordinates K C_W out.1 bit.toNat (bit.toNat : TomScalar) out.2
 
-private theorem simulatedRounds_checks {GT HT : Tom} {K : P256Point} {C_W : Tom × Tom}
-    (hK : K ≠ 0) (hGT : GT ≠ 0) (bits : List Bool)
-    {rounds : List (SMPrivacy.Transcript Tom)}
-    (ho : rounds ∈ support (bits.mapM (SMPrivacy.sim GT HT K C_W))) :
-    List.Forall₂ (roundChecks GT HT K C_W) bits rounds := by
+private theorem rounds_checks {GT HT : Tom} {K : P256Point} {C_W : Tom × Tom}
+    {round : Bool → ProbComp (SMPrivacy.Transcript Tom)}
+    (hRound : ∀ bit out, out ∈ support (round bit) → RoundChecks GT HT K C_W bit out) (bits : List Bool)
+    {rounds : List (SMPrivacy.Transcript Tom)} (ho : rounds ∈ support (bits.mapM round)) :
+    List.Forall₂ (RoundChecks GT HT K C_W) bits rounds := by
   induction bits generalizing rounds with
   | nil =>
     simp only [List.mapM_nil, support_pure, Set.mem_singleton_iff] at ho
@@ -217,7 +218,34 @@ private theorem simulatedRounds_checks {GT HT : Tom} {K : P256Point} {C_W : Tom 
   | cons bit tail ih =>
     simp only [List.mapM_cons, mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at ho
     obtain ⟨round, hr, rest, hrest, rfl⟩ := ho
-    exact List.Forall₂.cons (SMPrivacy.sim_verify hK hGT hr) (ih hrest)
+    exact List.Forall₂.cons (hRound bit round hr) (ih hrest)
+
+/-- All honest responses use the linked point commitment sampled by this prover. -/
+theorem real_verify {limbs reps bc : Nat} {GT HT : Tom} {C_Q : Tom × Tom} {Q W K : P256Point}
+    {h zeta : P256Scalar} {rQ : Blinders} (words : ChallengeWords .sharedBit limbs reps bc)
+    (hQ : Q ≠ 0) (hK : K ≠ 0) (hGT : GT ≠ 0) (hH : deviceH p256_order_annihilates h K ≠ 0)
+    (hChord : (p256Coordinates Q).1 ≠ (p256Coordinates (deviceH p256_order_annihilates h K)).1)
+    (hSum : Q + deviceH p256_order_annihilates h K = W) (hz : zeta ≠ 0) (hzW : W = zeta • K)
+    (hCQ : C_Q = tomCommitPoint GT HT (p256Coordinates Q) rQ)
+    (hspan : ∃ t : TomScalar, GT = t • HT) {out : Transcript Tom}
+    (ho : out ∈ support (real GT HT C_Q Q W K h zeta rQ words)) :
+    PAVerify GT HT (linkCommitments C_Q (hashCommit GT HT h K) out.C_W) out.link.1
+      (fieldChallenge words.link : TomScalar) out.link.2 ∧
+      List.Forall₂ (RoundChecks GT HT K out.C_W) (List.ofFn words.smBit) out.rounds := by
+  simp only [real, run, mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at ho
+  obtain ⟨rW, _, link, hl, rounds, hr, rfl⟩ := ho
+  refine ⟨PointAdditionPrivacy.sim_verify hGT ?_, rounds_checks (fun _ _ hRound =>
+    SMPrivacy.real_verify hK hGT hz hzW rfl hspan hRound) _ hr⟩
+  let o := smExpectedOpenings (p256Coordinates Q) (p256Coordinates (deviceH p256_order_annihilates h K))
+    (p256Coordinates W) rQ (0, 0) rW
+  let C := linkCommitments C_Q (hashCommit GT HT h K) (commit GT HT W rW)
+  have hOpens : PAOpens GT HT C o := by
+    constructor <;> simp [C, o, hCQ, hashCommit, commit, tomCommitPoint, linkCommitments, smExpectedOpenings]
+  have hPA : PAChord o.pointA o.pointB o.pointS := by
+    change PAChord (p256Coordinates Q) (p256Coordinates (deviceH p256_order_annihilates h K)) (p256Coordinates W)
+    rw [← hSum]
+    exact (p256AffineChordModel.addition hQ hH hChord).2
+  exact support_eq_of_evalDistEq (PointAdditionPrivacy.real_sim GT HT C o _ hOpens hPA hspan) ▸ hl
 
 /-- The simulated shared `C_W`, link response and all 128 rounds satisfy the
 same PA and scalar-multiplication predicates as the mode-1 verifier. -/
@@ -226,9 +254,9 @@ theorem sim_verify {limbs reps bc : Nat} {GT HT : Tom} {C_Q : Tom × Tom} {K : P
     {out : Transcript Tom} (ho : out ∈ support (sim GT HT C_Q K h words)) :
     PAVerify GT HT (linkCommitments C_Q (hashCommit GT HT h K) out.C_W) out.link.1
       (fieldChallenge words.link : TomScalar) out.link.2 ∧
-      List.Forall₂ (roundChecks GT HT K out.C_W) (List.ofFn words.smBit) out.rounds := by
+      List.Forall₂ (RoundChecks GT HT K out.C_W) (List.ofFn words.smBit) out.rounds := by
   simp only [sim, simAt, run, mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at ho
   obtain ⟨r, _, link, hl, rounds, hr, rfl⟩ := ho
-  exact ⟨PointAdditionPrivacy.sim_verify hGT hl, simulatedRounds_checks hK hGT _ hr⟩
+  exact ⟨PointAdditionPrivacy.sim_verify hGT hl, rounds_checks (fun _ _ => SMPrivacy.sim_verify hK hGT) _ hr⟩
 
 end DeviceBinding.LinkSMPrivacy

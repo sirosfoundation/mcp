@@ -57,6 +57,74 @@ noncomputable def lazy [SampleableType Answer] : List (Candidate Key Answer Proo
     | none => extend c answer <$> lazy tail cache'
     | some out => pure ⟨cache', [(c.key, answer)], some out⟩
 
+private theorem lazy_cons {Key Answer Proof : Type} [DecidableEq Key] [SampleableType Answer]
+    (c : Candidate Key Answer Proof) (tail : List (Candidate Key Answer Proof))
+    (cache : Socket.Cache Key Answer) : lazy (c :: tail) cache = (do
+      let a ← (match cache c.key with | none => $ᵗ Answer | some a => pure a)
+      let next := Function.update cache c.key (some a)
+      match c.respond a with
+      | none => extend c a <$> lazy tail next
+      | some value => pure ⟨next, [(c.key, a)], some value⟩) := by
+  rw [lazy]
+  cases cache c.key <;> rfl
+
+/-- A successful lazy execution stops at a candidate that returned the proof.
+Its answer is also available at the same address in the returned cache. -/
+theorem lazy_success [SampleableType Answer] (cs : List (Candidate Key Answer Proof))
+    (cache : Socket.Cache Key Answer) {result : Result Key Answer Proof} {proof : Proof}
+    (hr : result ∈ support (lazy cs cache)) (hp : result.selected = some proof) :
+    ∃ (i : Fin cs.length) (a : Answer), i.val + 1 = result.entered.length ∧
+      cs[i].respond a = some proof ∧ result.entered.getLast? = some (cs[i].key, a) ∧
+      result.cache cs[i].key = some a := by
+  induction cs generalizing cache result with
+  | nil =>
+    simp [lazy] at hr
+    subst result
+    cases hp
+  | cons c tail ih =>
+    rw [lazy_cons, mem_support_bind_iff] at hr
+    obtain ⟨a, _, hr⟩ := hr
+    cases h : c.respond a with
+    | none =>
+      rw [h, support_map] at hr
+      obtain ⟨next, hn, rfl⟩ := hr
+      obtain ⟨i, b, hi, hAnswer, hLast, hCache⟩ := ih _ hn hp
+      have hPrefix := List.getLast?_eq_some_iff.mp hLast
+      obtain ⟨xs, hx⟩ := hPrefix
+      refine ⟨i.succ, b, ?_, hAnswer, ?_, hCache⟩
+      · simpa only [extend, List.length_cons, Fin.val_succ] using congrArg (· + 1) hi
+      · change ((c.key, a) :: next.entered).getLast? = some (tail[i].key, b)
+        exact List.getLast?_eq_some_iff.mpr ⟨(c.key, a) :: xs, by rw [hx, List.cons_append]⟩
+    | some value =>
+      simp only [h, support_pure, Set.mem_singleton_iff] at hr
+      subst result
+      cases hp
+      exact ⟨⟨0, by simp⟩, a, rfl, h, rfl, Function.update_self _ _ _⟩
+
+/-- Lookups and updates at other candidate addresses preserve this cache cell. -/
+theorem lazy_preserves [SampleableType Answer] (cs : List (Candidate Key Answer Proof))
+    (cache : Socket.Cache Key Answer) {result : Result Key Answer Proof}
+    (hr : result ∈ support (lazy cs cache)) (key : Key) (hkey : ∀ c ∈ cs, key ≠ c.key) :
+    result.cache key = cache key := by
+  induction cs generalizing cache result with
+  | nil =>
+    simp [lazy] at hr
+    subst result
+    rfl
+  | cons c tail ih =>
+    rw [lazy_cons, mem_support_bind_iff] at hr
+    obtain ⟨a, _, hr⟩ := hr
+    have hCell := Function.update_of_ne (hkey c (List.mem_cons_self ..)) (some a) cache
+    cases h : c.respond a with
+    | none =>
+      rw [h, support_map] at hr
+      obtain ⟨next, hn, rfl⟩ := hr
+      exact (ih _ hn (fun t ht => hkey t (List.mem_cons_of_mem _ ht))).trans hCell
+    | some value =>
+      simp only [h, support_pure, Set.mem_singleton_iff] at hr
+      subst result
+      exact hCell
+
 /-- The lazy-root law depends only on uniformity of fresh answers. Two finite
 enumerators can present the same response table with different coin code. -/
 theorem lazy_sampleable_irrel (s t : SampleableType Answer) (cs : List (Candidate Key Answer Proof))

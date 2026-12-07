@@ -64,7 +64,8 @@ variable {G1 Tom : Type} {cfg : TransferConfig} [AddCommGroup G1] [Module BLSSca
 private abbrev Rho (C : Context G1 Tom cfg) := Fin C.stmt.commitments.length → TomScalar
 private abbrev Words (C : Context G1 Tom cfg) := ChallengeWords .sharedBit C.stmt.commitments.length cfg.reps cfg.bc
 
-private def bodyView (accepted : Bool) (oc : OnCurve.LocalTranscript Tom)
+/-- Preserve the first messages, releasing the body responses on success. -/
+def bodyView (accepted : Bool) (oc : OnCurve.LocalTranscript Tom)
     (link : LinkSMPrivacy.Transcript Tom) : BodyView Tom :=
   ⟨oc.1, link.C_W, link.link.1, link.rounds.map Prod.fst,
     if accepted then some (oc.2, link.link.2, link.rounds.map Prod.snd) else none⟩
@@ -621,6 +622,111 @@ noncomputable def prepare (C : Context G1 Tom cfg) (w : Witness C) :
   let rho ← $ᵗ Rho C
   let transfers ← prepareTransfers C w rho
   prepareWithTransfers C w rho transfers
+
+/-- A successful response from any prepared candidate supplies all the original
+parsed verifier checks and reads back the same public announcements. -/
+theorem prepared_success_verifies (C : Context G1 Tom cfg) (w : Witness C) (adm : Admitted C w)
+    (hGT : C.GT ≠ 0) (hBits : cfg.bx = C.stmt.limbBits)
+    (hAllowed : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128)
+    (hCfg : cfg.Valid) (hCount : C.stmt.commitments.length = 2 * ((256 + cfg.bx - 1) / cfg.bx))
+    {T : Fin C.stmt.commitments.length → Tom} {p : Prepared G1 Tom cfg C.stmt.commitments.length}
+    (hp : (T, some p) ∈ support (prepare C w)) {ready}
+    (hready : ready ∈ p.transfers) (chosen : Words C) {tr : TransferSelectionView G1 Tom}
+    {replies : List TransferPayload} (hLast : tr.entered.getLast? = some (ready.map Prod.fst))
+    (hReply : (ready.map (finalizeTransferEntry (fun e => chosen.transfer
+      (finProdFinEquiv.symm e).1 (finProdFinEquiv.symm e).2))).mapM Prod.snd = some replies) :
+    Nonempty (AcceptedView C T p.salt p.K tr replies
+      (bodyView true (OnCurve.finalize (fieldChallenge chosen.onCurve : TomScalar) p.oc)
+        (LinkSMPrivacy.finalize chosen p.link)) chosen) := by
+  simp only [prepare, prepareWithTransfers, mem_support_bind_iff] at hp
+  obtain ⟨rho, _, sets, hSets, oc, hOC, signed, hSigned, hp⟩ := hp
+  rcases signed with _ | ⟨salt, K, zeta⟩
+  · simp [finishPrepared] at hp
+  simp only [finishPrepared, mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at hp
+  obtain ⟨link, hLink, hp⟩ := hp
+  cases hp
+  let T := tomValues C w rho
+  let F := tomFold C T
+  let Q := w.d • p256Generator
+  let h := deviceSignatureRepresentative (C.digest (C.message T salt))
+  let H := deviceH p256_order_annihilates h K
+  let W := Q + H
+  let rQ := foldedBlinders C w rho
+  have hQ : Q ≠ 0 := smul_ne_zero adm.secretNonzero p256Generator_ne_zero
+  have hFold : F = tomCommitPoint C.GT C.HT (p256Coordinates Q) rQ :=
+    (foldOpens C w rho).trans (congrArg (fun xy => tomCommitPoint C.GT C.HT xy rQ) adm.coordinates)
+  obtain ⟨sig, hs, hPoint, hScale, hHash, hChord⟩ := cappedDeviceSignatureWithScale_supported adm.secretNonzero
+    (C.message T) C.digest C.cap hSigned
+  change Signing.verificationPoint p256Generator Q h sig = K at hPoint
+  have hK : K ≠ 0 := by rw [← hPoint]; exact hs.2.2.1
+  have hX : p256XModOrder K ≠ 0 := by rw [← hPoint]; exact hs.2.2.2 ▸ hs.1
+  have hH : H ≠ 0 := smul_ne_zero (div_ne_zero hHash hX) p256Generator_ne_zero
+  obtain ⟨hz, hW⟩ := LinkSMPrivacy.signing_implies_link Q h sig hs
+  change sig.2 / sig.1 ≠ 0 at hz
+  change Q + deviceH p256_order_annihilates h (Signing.verificationPoint p256Generator Q h sig) =
+    (sig.2 / sig.1) • Signing.verificationPoint p256Generator Q h sig at hW
+  rw [hPoint, ← hScale] at hW
+  have hZeta : zeta ≠ 0 := hScale ▸ hz
+  let ocOut := OnCurve.finalize (fieldChallenge chosen.onCurve : TomScalar) oc
+  let linkOut := LinkSMPrivacy.finalize chosen link
+  have hOCOut : OnCurve.Verify C.GT C.HT F.1 F.2 p256B ocOut.1
+      (fieldChallenge chosen.onCurve : TomScalar) ocOut.2 := by
+    apply OnCurve.localSim_verify
+    rw [← support_eq_of_evalDistEq (OnCurve.localReal_sim C.GT C.HT F.1 F.2 p256B
+      (p256Coordinates Q).1 (p256Coordinates Q).2 rQ.1 rQ.2 _ adm.tomSpan
+      (congrArg Prod.fst hFold) (congrArg Prod.snd hFold) (finiteCurve hQ)), OnCurve.localReal, support_map]
+    exact ⟨oc, hOC, rfl⟩
+  have hLinkOut : linkOut ∈ support (LinkSMPrivacy.real C.GT C.HT F Q W K h zeta rQ chosen) := by
+    rw [← support_eq_of_evalDistEq (LinkSMPrivacy.prepare_finalize C.GT C.HT F h zeta rQ chosen hW), support_map]
+    exact ⟨link, hLink, rfl⟩
+  obtain ⟨hPA, hRounds⟩ := LinkSMPrivacy.real_verify chosen hQ hK hGT hH (Ne.symm hChord)
+    rfl hZeta hW hFold adm.tomSpan hLinkOut
+  let entry (e : Fin (C.stmt.commitments.length * cfg.reps)) :=
+    let j := (finProdFinEquiv.symm e).1
+    prepareTransferEntry cfg C.Y0 C.Y1 C.GT C.HT (w.m j) (w.s j) (rho j)
+  let flat (e : Fin (C.stmt.commitments.length * cfg.reps)) :=
+    chosen.transfer (finProdFinEquiv.symm e).1 (finProdFinEquiv.symm e).2
+  obtain ⟨first, response, hFirst, hResponse, hEntries⟩ :=
+    prepareTransferSet_success entry flat (prepareTransferSets_supported entry hSets hready) hReply
+  let Kentry (j : Fin C.stmt.commitments.length) (i : Fin cfg.reps) := first (finProdFinEquiv (j, i))
+  let rEntry (j : Fin C.stmt.commitments.length) (i : Fin cfg.reps) := response (finProdFinEquiv (j, i))
+  have hTransfer (j : Fin C.stmt.commitments.length) (i : Fin cfg.reps) :
+      TransferVerify cfg C.Y0 C.Y1 C.GT C.HT
+        ⟨C.stmt.commitments.get j, T j, (Kentry j i).1, (Kentry j i).2⟩
+        ((rEntry j i).response (chosen.transfer j i).val) := by
+    let chal : Fin cfg.challengeBound := chosen.transfer j i
+    have he : (Kentry j i, some (rEntry j i)) ∈ support (finalizeTransferEntry chal <$>
+        prepareTransferEntry cfg C.Y0 C.Y1 C.GT C.HT (w.m j) (w.s j) (rho j)) := by
+      simpa only [Kentry, rEntry, entry, flat, Equiv.symm_apply_apply, chal] using
+        hEntries (finProdFinEquiv (j, i))
+    rw [prepareTransferEntry_at cfg C.Y0 C.Y1 C.GT C.HT (w.m j) (w.s j) (rho j) chal] at he
+    rw [support_eq_of_evalDistEq (transferObservedReal_sim C.Y0 C.Y1 C.GT C.HT (C.stmt.commitments.get j)
+      (T j) (w.s j) (rho j) (adm.limbed j) chal.isLt (adm.bbsOpens j) rfl
+      adm.bbsSpan adm.tomSpan)] at he
+    exact transferObservedSim_verify (chosen.transfer j i).isLt he
+  obtain ⟨a, r, hN, hT, hCW, hOCa, hOCr, hL, hLr, hSM, hTr, hV⟩ :=
+    sharedBitBody_verifies (deviceSignatureRepresentative ∘ C.digest) C.Y0 C.Y1 C.GT C.HT
+      (statementAt C T salt) chosen T K Kentry rEntry ocOut linkOut hBits hAllowed hCfg hCount hK
+      hHash hX hTransfer hOCOut hPA hRounds
+  have hSMa := congrArg (List.map Prod.fst) hSM
+  have hSMr := congrArg (List.map Prod.snd) hSM
+  simp only [List.map_ofFn] at hSMa hSMr
+  change List.ofFn r.sm = linkOut.rounds.map Prod.snd at hSMr
+  refine ⟨⟨a, r, hN, hT, ?_, ?_, hOCa, hCW, hL, hSMa, ?_, hV⟩⟩
+  · rw [hLast, hFirst]
+    apply congrArg some
+    apply congrArg List.ofFn
+    funext e
+    have he := (hTr (finProdFinEquiv.symm e).1 (finProdFinEquiv.symm e).2).1
+    simpa only [Kentry, Prod.eta, Equiv.apply_symm_apply] using he.symm
+  · rw [hResponse]
+    apply congrArg List.ofFn
+    funext e
+    have he := (hTr (finProdFinEquiv.symm e).1 (finProdFinEquiv.symm e).2).2
+    simpa only [rEntry, Prod.eta, Equiv.apply_symm_apply] using he.symm
+  · change some (ocOut.2, linkOut.link.2, linkOut.rounds.map Prod.snd) = _
+    rw [hOCr, hLr]
+    exact congrArg (fun rs => some (ocOut.2, linkOut.link.2, rs)) hSMr.symm
 
 private abbrev RetryPrefix (C : Context G1 Tom cfg) := Rho C × TransferReady C × OnCurve.Prepared Tom
 

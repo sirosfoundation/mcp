@@ -1,7 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.SharedBitFSPrivacy
-import DeviceBinding.CanonicalDeviceKey
+import DeviceBinding.CanonicalFourSlot
 
 /-! # Canonical byte layout of the shared-bit device entry
 
@@ -15,6 +15,8 @@ namespace DeviceBinding.SharedBitWirePrivacy
 
 open SharedBitLocalPrivacy SharedBitFSPrivacy
 open OracleComp OracleSpec ENNReal MeasureTheory
+
+set_option exponentiation.threshold 1024
 
 variable {G1 Tom : Type} {cfg : TransferConfig}
 
@@ -79,6 +81,14 @@ def logicalEncoder (codec : PointEncoding G1 Tom) : Encoder G1 Tom LogicalDevice
     cases h : f.transfers with
     | nil => exact codec.transferEmpty
     | cons x rest => exact codec.transferRoundTrip x.1 x.2 _
+
+/-- The device producer uses the device summand of the four-entry cache key. -/
+def mixedEncoder (codec : PointEncoding G1 Tom) : Encoder G1 Tom CanonicalFourSlot.Key where
+  address f := .inr ((logicalEncoder codec).address f)
+  point key := match key with | .inl _ => none | .inr key => (logicalEncoder codec).point key
+  marker key := match key with | .inl _ => none | .inr key => (logicalEncoder codec).marker key
+  pointReads := (logicalEncoder codec).pointReads
+  markerReads := (logicalEncoder codec).markerReads
 
 private def packTransfer (codec : PointEncoding G1 Tom) (zBytes : Nat)
     (first : G1 × Tom) (reply : TransferPayload) : ByteArray :=
@@ -258,6 +268,63 @@ theorem proofAddress_eq_canonical (point : PointEncoding G1 Tom) (C : Context G1
     (hRead : parser.readTail f.val = some a.bindingTail) :
     parser.hashIn s f = proofAddress C (logicalEncoder point) salt a ∧ parser.nativeFirst s f = a :=
   ⟨Prod.ext hMessage hBytes, parser.nativeFirst_of_decoding s f a hT hRead⟩
+
+/-- Run the honest device entry inside the four-entry native mixed cache. The
+full answer stays in the cache while the responder uses its device words. -/
+noncomputable def realMixed (codec : PointEncoding G1 Tom) (C : Context G1 Tom cfg) (w : Witness C)
+    (cache : Socket.Cache CanonicalFourSlot.Key (MixedChallenge .sharedBit C.stmt.commitments.length cfg.reps cfg.bc)) :
+    ProbComp (Output G1 Tom CanonicalFourSlot.Key cfg C.stmt.commitments.length
+      (MixedChallenge .sharedBit C.stmt.commitments.length cfg.reps cfg.bc)) :=
+  realProjected C (mixedEncoder codec) (fun answer => answer.2.2) w cache
+
+/-- The other three slots can reuse every scalar entry in the shared cache. -/
+theorem realMixed_preserves_scalar (codec : PointEncoding G1 Tom) (C : Context G1 Tom cfg) (w : Witness C)
+    (cache : Socket.Cache CanonicalFourSlot.Key (MixedChallenge .sharedBit C.stmt.commitments.length cfg.reps cfg.bc))
+    {out : Output G1 Tom CanonicalFourSlot.Key cfg C.stmt.commitments.length
+      (MixedChallenge .sharedBit C.stmt.commitments.length cfg.reps cfg.bc)}
+    (ho : out ∈ support (realMixed codec C w cache)) (key : ByteArray × ByteArray) :
+    out.cache (.inl key) = cache (.inl key) :=
+  realProjected_preserves C (mixedEncoder codec) (fun answer => answer.2.2) w cache ho (.inl key)
+    (fun _ => Sum.inl_ne_inr)
+
+/-- Successful honest bytes carry exactly the parsed transcript for the
+whole mixed tuple retained at the successful binding key. -/
+theorem realMixed_success_bytes (codec : PointEncoding G1 Tom) (C : Context G1 Tom cfg)
+    (w : Witness C) (adm : Admitted C w)
+    (cache : Socket.Cache CanonicalFourSlot.Key (MixedChallenge .sharedBit C.stmt.commitments.length cfg.reps cfg.bc))
+    (hGT : C.GT ≠ 0) (hBits : cfg.bx = C.stmt.limbBits)
+    (hAllowed : cfg.bx = 64 ∨ cfg.bx = 96 ∨ cfg.bx = 128) (hCfg : cfg.Valid)
+    (hCount : C.stmt.commitments.length = 2 * ((256 + cfg.bx - 1) / cfg.bx))
+    {out : Output G1 Tom CanonicalFourSlot.Key cfg C.stmt.commitments.length
+      (MixedChallenge .sharedBit C.stmt.commitments.length cfg.reps cfg.bc)}
+    (ho : out ∈ support (realMixed codec C w cache))
+    {T : Fin C.stmt.commitments.length → Tom} {salt : DeviceSignatureSalt} {K : P256Point}
+    {tr : TransferSelectionView G1 Tom} {body : BodyView Tom} {transfers : List TransferPayload}
+    (hview : out.view = (T, some (salt, K, tr, body))) (hselected : tr.selected = some transfers) :
+    ∃ (reply : MixedChallenge .sharedBit C.stmt.commitments.length cfg.reps cfg.bc)
+      (ok : AcceptedView C T salt K tr transfers body reply.2.2),
+      encodeView codec cfg out.view = some (encodeProof codec cfg salt ok.first ok.response) ∧
+      out.entered.getLast? = some (.inr (proofAddress C (logicalEncoder codec) salt ok.first), reply) ∧
+      out.cache (.inr (proofAddress C (logicalEncoder codec) salt ok.first)) = some reply := by
+  obtain ⟨reply, ok, hTrace, hCache⟩ := realProjected_success_verifies C (mixedEncoder codec) (fun answer => answer.2.2)
+    w adm cache hGT hBits hAllowed hCfg hCount ho hview hselected
+  refine ⟨reply, ok, ?_, hTrace, hCache⟩
+  rw [hview]
+  exact encodeView_eq_proof codec C hselected ok
+
+/-- The canonical wrapper's typed equations after reading the emitted statement,
+first message and response. The whole mixed tuple supplies the verifier's word. -/
+theorem nativeChecks_of_acceptedView (C : Context G1 Tom cfg)
+    {T : Fin C.stmt.commitments.length → Tom} {salt : DeviceSignatureSalt} {K : P256Point}
+    {tr : TransferSelectionView G1 Tom} {body : BodyView Tom} {transfers : List TransferPayload}
+    (reply : MixedChallenge .sharedBit C.stmt.commitments.length cfg.reps cfg.bc)
+    (ok : AcceptedView C T salt K tr transfers body reply.2.2)
+    (s : DeviceSlotStatement G1 C.stmt.commitments.length) (hStatement : s.val = statementAt C T salt) :
+    nativeDeviceChecks p256_order_annihilates (deviceSignatureRepresentative ∘ C.digest) ⟨C.Y0, C.Y1⟩
+      C.GT C.HT s (⟨ok.first, ok.response⟩, reply.2) := by
+  have hs : s = ⟨statementAt C T salt, rfl⟩ := Subtype.ext hStatement
+  rw [hs]
+  exact ok.verifies
 
 /-- A successful simulated application payload encodes the exact accepted
 proof, and its canonical address retrieves the programmed raw reply. -/

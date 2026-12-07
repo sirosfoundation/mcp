@@ -117,6 +117,80 @@ noncomputable def real (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Enc
   let p ← SharedBitLocalPrivacy.prepare C w
   render C p <$> RootProgramming.lazy (candidates C hb enc p) cache
 
+/-- The signer cap was exhausted or no transfer set passed its response check. -/
+def aborts {limbs : Nat} (view : SharedBitLocalPrivacy.View G1 Tom limbs) : Prop :=
+  match view.2 with
+  | none => True
+  | some (_, _, tr, _) => tr.selected = none
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+private theorem lazy_selected_of_total {A R : Type} [SampleableType A]
+    (cs : List (RootProgramming.Candidate Address A R)) (cache : Socket.Cache Address A)
+    (h : ∃ c ∈ cs, ∀ a, (c.respond a).isSome) {out : RootProgramming.Result Address A R}
+    (hout : out ∈ support (RootProgramming.lazy cs cache)) : out.selected.isSome := by
+  induction cs generalizing cache out with
+  | nil => simp at h
+  | cons c tail ih =>
+    let lookup : ProbComp A := match cache c.key with
+      | none => $ᵗ A
+      | some a => pure a
+    have hrun : RootProgramming.lazy (c :: tail) cache = (lookup >>= fun a =>
+        let next := Function.update cache c.key (some a)
+        match c.respond a with
+        | none => RootProgramming.extend c a <$> RootProgramming.lazy tail next
+        | some ans => pure ⟨next, [(c.key, a)], some ans⟩) := by
+      rw [RootProgramming.lazy]
+      unfold lookup
+      cases cache c.key <;> rfl
+    rw [hrun, mem_support_bind_iff] at hout
+    obtain ⟨a, _, hout⟩ := hout
+    cases ha : c.respond a with
+    | none =>
+      have ht : ∃ x ∈ tail, ∀ a, (x.respond a).isSome := by
+        obtain ⟨x, hx, hr⟩ := h
+        rcases List.mem_cons.mp hx with he | hx
+        · subst x
+          have hh := hr a
+          simp [ha] at hh
+        · exact ⟨x, hx, hr⟩
+      rw [ha, support_map] at hout
+      obtain ⟨o, ho, rfl⟩ := hout
+      exact ih _ ht (out := o) ho
+    | some ans =>
+      simp only [ha, support_pure, Set.mem_singleton_iff] at hout
+      subst out
+      rfl
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] [DecidableEq Address] in
+private theorem candidateAt_total (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (T : Tm C) (p : Body C) (ready : ReadySet C) (h : transferSetTotal ready) (raw : Raw C) :
+    ((candidateAt C hb enc T p ready).respond raw).isSome := by
+  simp only [candidateAt, Option.isSome_map]
+  exact transferSetTotal_replies h _
+
+/-- Even on an arbitrary reached cache, a successful signer and a transfer set
+that can answer every vector guarantee a native honest response. -/
+theorem real_abort_le (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (w : Witness C) (cache : Cache C Address) (hm : ∀ j, w.m j < 2 ^ cfg.bx) (signerTail : ℝ≥0∞)
+    (hRetry : ∀ rho : Fin C.stmt.commitments.length → TomScalar,
+      retryFailure C w (tomValues C w rho) ^ C.cap ≤ signerTail) :
+    Pr{let o ← real C hb enc w cache}[aborts o.view] ≤ signerTail +
+      (((C.stmt.commitments.length * cfg.reps : Nat) : ℝ≥0∞) * transferMaskLoss cfg) ^ C.sets := by
+  unfold real
+  refine (prEvent_bind_le_prEvent_of_support _ _ noGuaranteedReply _ ?_).trans
+    (prepare_noGuaranteedReply_le C w hm signerTail hRetry)
+  rintro ⟨T, _ | p⟩ _ hguaranteed
+  · exact (hguaranteed trivial).elim
+  · have hs : ∃ ready ∈ p.transfers, transferSetTotal ready := by
+      classical
+      simpa only [noGuaranteedReply, not_forall, not_imp, not_not, exists_prop] using hguaranteed
+    rw [prEvent_map]
+    refine prEvent_eq_zero_of_forall_mem_support _ _ fun out hout => ?_
+    have he := lazy_selected_of_total _ cache (out := out) ?_ hout
+    · simpa [aborts, render, readView, Option.isSome_iff_ne_none] using he
+    · obtain ⟨ready, hmem, htotal⟩ := hs
+      exact ⟨candidateAt C hb enc T p ready, List.mem_map_of_mem hmem, candidateAt_total C hb enc T p ready htotal⟩
+
 /-- Pre-sample one raw answer for each prepared candidate, and use cached
 answers if instructed. This separates fresh coins from lookup order. -/
 noncomputable def rootTapeRun (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
@@ -936,6 +1010,79 @@ private theorem separateProve_comp (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384
       ((fun r => ((render C (T, some p) r).public, seenRows C shadow r.entered, r.cache)) <$>
         RootProgramming.lazy (p.transfers.map (candidateAt C hb enc T p)) cache)
     simpa only [Function.comp_def, hRender] using he
+
+private abbrev TwoCache (C : Context G1 Tom cfg) (Address : Type) :=
+  Socket.Cache Address BindingDigest × Socket.Cache (BindingDigest × Index C) FieldWord
+
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+private theorem separate_coins_two {A : Type} (C : Context G1 Tom cfg) (p : ProbComp A)
+    (cache : TwoCache C Address) :
+    (simulateQ Socket.twoImpl (liftComp p (Two C Address))).run cache =
+      (fun a => (a, cache)) <$> p := by
+  induction p using OracleComp.inductionOn with
+  | pure a => simp
+  | query_bind n next ih =>
+    rw [liftComp_bind]
+    change (simulateQ Socket.twoImpl ((liftM ((Two C Address).query (.inl (.inl n))) : OracleComp (Two C Address) _) >>= fun a =>
+      liftComp (next a) (Two C Address))).run cache = _
+    simp only [simulateQ_bind, simulateQ_spec_query, StateT.run_bind, twoImpl_run_coin, bind_assoc, pure_bind, map_bind]
+    simp only [ih, map_eq_bind_pure_comp]
+
+omit [Module BLSScalar G1] [Module TomScalar Tom] in
+private theorem separateDrive_selected_of_total (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384)
+    (enc : Encoder G1 Tom Address) (T : Tm C) (p : Body C) (sets : List (ReadySet C))
+    (cache : TwoCache C Address) (h : ∃ ready ∈ sets, transferSetTotal ready)
+    {z : Trace C Address × TwoCache C Address}
+    (hz : z ∈ support ((simulateQ Socket.twoImpl (separateDrive C hb enc T p sets)).run cache)) :
+    z.1.2.isSome := by
+  induction sets generalizing cache z with
+  | nil => simp at h
+  | cons ready rest ih =>
+    simp only [SeparateLookup.drive, simulateQ_bind, simulateQ_spec_query, StateT.run_bind, mem_support_bind_iff] at hz
+    obtain ⟨⟨root, _⟩, _, ⟨chosen, _⟩, _, hz⟩ := hz
+    generalize hSelect : (selectionPlan C hb enc T p).select ready root chosen = selection at hz
+    cases selection with
+    | none =>
+      have ht : ∃ ready ∈ rest, transferSetTotal ready := by
+        obtain ⟨a, ha, hTotal⟩ := h
+        rcases List.mem_cons.mp ha with he | ha
+        · subst a
+          have hs : ((selectionPlan C hb enc T p).select ready root chosen).isSome :=
+            transferSetTotal_replies hTotal _
+          simp [hSelect] at hs
+        · exact ⟨a, ha, hTotal⟩
+      simp only [simulateQ_bind, StateT.run_bind, mem_support_bind_iff, simulateQ_pure, StateT.run_pure,
+        support_pure, Set.mem_singleton_iff] at hz
+      obtain ⟨⟨⟨keys, selected⟩, endCache⟩, ho, rfl⟩ := hz
+      exact ih _ ht (z := ((keys, selected), endCache)) ho
+    | some result =>
+      simp only [simulateQ_bind, StateT.run_bind, mem_support_bind_iff, simulateQ_pure, StateT.run_pure,
+        support_pure, Set.mem_singleton_iff] at hz
+      obtain ⟨⟨words, _⟩, _, rfl⟩ := hz
+      rfl
+
+/-- The actual separate-oracle device prover has the same abort bound in
+every reached pair of lazy-oracle caches. It uses only the range of the typed
+transfer challenges, so prior or repeated queries incur no freshness loss. -/
+theorem separateProve_abort_le (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
+    (w : Witness C) (cache : TwoCache C Address) (hm : ∀ j, w.m j < 2 ^ cfg.bx) (signerTail : ℝ≥0∞)
+    (hRetry : ∀ rho : Fin C.stmt.commitments.length → TomScalar,
+      retryFailure C w (tomValues C w rho) ^ C.cap ≤ signerTail) :
+    Pr{let z ← (simulateQ Socket.twoImpl (separateProve C hb enc w)).run cache}[aborts z.1.1] ≤
+      signerTail + (((C.stmt.commitments.length * cfg.reps : Nat) : ℝ≥0∞) * transferMaskLoss cfg) ^ C.sets := by
+  unfold separateProve
+  rw [simulateQ_bind, StateT.run_bind, separate_coins_two, bind_map_left]
+  refine (prEvent_bind_le_prEvent_of_support _ _ noGuaranteedReply _ ?_).trans
+    (prepare_noGuaranteedReply_le C w hm signerTail hRetry)
+  rintro ⟨T, _ | p⟩ _ hguaranteed
+  · exact (hguaranteed trivial).elim
+  · have hs : ∃ ready ∈ p.transfers, transferSetTotal ready := by
+      classical
+      simpa only [noGuaranteedReply, not_forall, not_imp, not_not, exists_prop] using hguaranteed
+    simp only [simulateQ_map, StateT.run_map, prEvent_map]
+    refine prEvent_eq_zero_of_forall_mem_support _ _ fun out hout => ?_
+    have he := separateDrive_selected_of_total C hb enc T p p.transfers cache hs hout
+    simpa [aborts, readSeparate, readView, Option.isSome_iff_ne_none] using he
 
 /-- The actual observation game runs a continuation with the same two lazy
 oracles used by the honest device entry. -/

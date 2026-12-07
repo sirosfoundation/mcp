@@ -1,6 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.SharedBitVerifierPrivacy
+import DeviceBinding.TransferHonestFailure
 import DeviceBinding.SignatureRetry
 import DeviceBinding.CanonicalSigningTarget
 
@@ -635,6 +636,14 @@ noncomputable def retryFailure (C : Context G1 Tom cfg) (w : Witness C)
     (T : Fin C.stmt.commitments.length → Tom) : ℝ≥0∞ :=
   SignatureRetry.failureMass (saltedSignatureWithScale w.d (C.message T) C.digest)
 
+omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScalar Tom] in
+/-- The capped signer loss at a fixed Tom state under the holder's digest policy. -/
+theorem cappedRetryFailure_le (C : Context G1 Tom cfg) (w : Witness C) (hd : w.d ≠ 0)
+    (T : Fin C.stmt.commitments.length → Tom) :
+    let α := zeroRepresentativeMass (C.message T) C.digest
+    retryFailure C w T ^ C.cap ≤ (α + SignatureRetry.chordBudget * (1 - α)) ^ C.cap :=
+  pow_le_pow_left' (SignatureRetry.saltedSignatureWithScale_failure_le hd (C.message T) C.digest) C.cap
+
 /-- The signer can succeed in every Tom state sampled by preparation, and the
 cutoff tail in those states is bounded by the stated loss. -/
 structure RetryBound (C : Context G1 Tom cfg) (w : Witness C) (tail : ℝ≥0∞) : Prop where
@@ -652,8 +661,7 @@ theorem retryBound_of_zeroRepresentativeMass (C : Context G1 Tom cfg) (w : Witne
       let α := zeroRepresentativeMass (C.message (tomValues C w rho)) C.digest
       (α + SignatureRetry.chordBudget * (1 - α)) ^ C.cap ≤ tail) : RetryBound C w tail where
   positive rho := SignatureRetry.saltedSignatureWithScale_positive hd _ _ (positive rho)
-  tail_le rho := (pow_le_pow_left' (SignatureRetry.saltedSignatureWithScale_failure_le hd
-    (C.message (tomValues C w rho)) C.digest) C.cap).trans (bound rho)
+  tail_le rho := (cappedRetryFailure_le C w hd (tomValues C w rho)).trans (bound rho)
 
 /-- The actual local preparation using fresh salts until the signer succeeds,
 followed by the given continuation. The sampled transfer sets and on-curve
@@ -840,5 +848,69 @@ theorem prepare_counts (C : Context G1 Tom cfg) (w : Witness C) {input : Prepare
       simp only [mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at hlink
       obtain ⟨rw, _, pa, _, rounds, hrounds, rfl⟩ := hlink
       exact (mapM_support_length _ _ hrounds).trans List.length_replicate
+
+/-- Even an arbitrary choice of replies cannot cause transfer abort when at
+least one sampled set can answer every vector. This event also records capped
+signer exhaustion. -/
+def noGuaranteedReply {limbs : Nat} (input : PreparedInput G1 Tom cfg limbs) : Prop :=
+  match input.2 with
+  | none => True
+  | some p => ∀ ready ∈ p.transfers, ¬ transferSetTotal ready
+
+/-- The signer bound is conditioned on the Tom commitments already sampled by
+the actual holder. Signer exhaustion and the independent private transfer
+mask draws account for every preparation without a guaranteed reply. -/
+theorem prepare_noGuaranteedReply_le (C : Context G1 Tom cfg) (w : Witness C)
+    (hm : ∀ j, w.m j < 2 ^ cfg.bx) (signerTail : ℝ≥0∞)
+    (hRetry : ∀ rho : Fin C.stmt.commitments.length → TomScalar,
+      retryFailure C w (tomValues C w rho) ^ C.cap ≤ signerTail) :
+    Pr{let p ← prepare C w}[noGuaranteedReply p] ≤ signerTail +
+      (((C.stmt.commitments.length * cfg.reps : Nat) : ℝ≥0∞) * transferMaskLoss cfg) ^ C.sets := by
+  refine (prEvent_mono _ _ (fun p => p.2 = none ∨
+    ∃ st, p.2 = some st ∧ ∀ ready ∈ st.transfers, ¬ transferSetTotal ready) ?_).trans
+    ((prEvent_or_le _ _ _).trans (add_le_add ?_ ?_))
+  · rintro ⟨T, _ | p⟩ h
+    · exact Or.inl rfl
+    · exact Or.inr ⟨p, rfl, h⟩
+  · unfold prepare prepareWithTransfers
+    refine prEvent_bind_le_of_forall_le _ _ _ fun rho =>
+      prEvent_bind_le_of_forall_le _ _ _ fun transfers =>
+        prEvent_bind_le_of_forall_le _ _ _ fun oc => ?_
+    have he : Pr{let p ← signature C w rho >>= finishPrepared C w rho transfers oc}[p.2 = none] =
+        SignatureRetry.failureMass (signature C w rho) := by
+      classical
+      unfold SignatureRetry.failureMass
+      rw [prEvent_bind_eq_tsum, prEvent_eq_tsum_ite (signature C w rho) (· = none)]
+      refine tsum_congr fun reply => ?_
+      rcases reply with _ | ⟨salt, K, zeta⟩
+      · simp [finishPrepared]
+      · have hz : Pr{let p ← finishPrepared C w rho transfers oc (some (salt, K, zeta))}[p.2 = none] = 0 := by
+          refine prEvent_eq_zero_of_forall_mem_support _ _ fun p hp => ?_
+          simp only [finishPrepared, mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at hp
+          obtain ⟨link, _, rfl⟩ := hp
+          simp
+        simp [hz]
+    rw [he, signature, cappedDeviceSignatureWithScale, SignatureRetry.capped_failureMass]
+    exact hRetry rho
+  · unfold prepare
+    refine prEvent_bind_le_of_forall_le _ _ _ fun rho => ?_
+    refine (prEvent_bind_le_prEvent_of_support (prepareTransfers C w rho) (prepareWithTransfers C w rho)
+      (fun tr => ∀ ready ∈ tr, ¬ transferSetTotal ready) _ ?_).trans ?_
+    · intro tr _ hTotal
+      refine prEvent_eq_zero_of_forall_mem_support _ _ fun out ho ⟨st, hs, hst⟩ => ?_
+      unfold prepareWithTransfers at ho
+      simp only [mem_support_bind_iff] at ho
+      obtain ⟨oc, _, reply, _, ho⟩ := ho
+      rcases reply with _ | ⟨salt, K, zeta⟩
+      · simp [finishPrepared] at ho
+        subst out
+        cases hs
+      · simp only [finishPrepared, mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at ho
+        obtain ⟨link, _, rfl⟩ := ho
+        rw [← Option.some.inj hs] at hst
+        exact hTotal hst
+    · exact prepareTransferSets_not_total_le cfg C.Y0 C.Y1 C.GT C.HT
+        (fun i => w.m (finProdFinEquiv.symm i).1) (fun i => hm (finProdFinEquiv.symm i).1)
+        (fun i => w.s (finProdFinEquiv.symm i).1) (fun i => rho (finProdFinEquiv.symm i).1) C.sets
 
 end DeviceBinding.SharedBitLocalPrivacy

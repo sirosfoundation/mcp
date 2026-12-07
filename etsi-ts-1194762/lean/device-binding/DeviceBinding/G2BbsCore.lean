@@ -72,7 +72,7 @@ theorem nativeFirst (layout : BbsLayout req s v) (c : BLSScalar) (z : Masks BLSS
     have idx := layout.positions i
     simp [BbsPortStatement.native, responseProof, firstPort, recoverFirst,
       lt, layout.pedersen, layout.commitments, i] at *
-    simp [idx] 
+    simp [idx]
 
 variable {GT : Type} [AddCommGroup GT] [Module BLSScalar GT] [DecidableEq GT]
 

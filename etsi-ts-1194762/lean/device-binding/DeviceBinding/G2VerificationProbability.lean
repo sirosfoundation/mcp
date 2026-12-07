@@ -91,4 +91,20 @@ theorem fourEntryVerification_failure_le
   rw [fourEntryVerification_failure_eq h ctx bp2 digest pairing reg bounds x adm]
   exact fourEntryHolder_abort_le_of_retry h x adm signerTail hRetry
 
+
+/-- Use independent 48-octet BBS draws for the actual four-entry byte experiment.
+The extra sampler term is paid once, regardless of the configured number of retries. -/
+theorem fourEntryWideVerification_failure_le
+    (reg : HolderRegistration h ctx bp2 digest) (bounds : HolderWireBounds h ctx)
+    (x : BLSScalar) (adm : h.Admitted x) (signerTail : ℝ≥0∞)
+    (hDigest : ∀ rho : Fin h.deviceContext.stmt.commitments.length → TomScalar,
+      let T := SharedBitLocalPrivacy.tomValues h.deviceContext h.deviceWitness rho
+      let α := zeroRepresentativeMass (h.deviceContext.message T) h.deviceContext.digest
+      (α + SignatureRetry.chordBudget * (1 - α)) ^ h.deviceContext.cap ≤ signerTail) :
+    Pr{let z ← checkReturned ((fourEntryHolderWideBbs h).run (fun _ => none)) (verifyFramedOutput h ctx bp2 digest pairing)}[z.1 = false] ≤
+      h.abortLoss signerTail + bbsAttemptSamplerLoss U N := by
+  rw [checkReturned_failure _ _ (fun a cache ha => verifyFramedOutput_on_return h ctx bp2 digest pairing
+    reg bounds x adm _ cache a (fourEntryHolderWideBbs_support_subset h _ ha))]
+  exact fourEntryHolderWideBbs_abort_le h x adm signerTail hDigest
+
 end DeviceBinding.AcceptedTranscript.G2

@@ -339,3 +339,6 @@ import DeviceBinding.RegisteredAccountAuthentication
 import DeviceBinding.RegisteredOctetsPublicAuthentication
 import DeviceBinding.RegisteredOctetsPublicStrong
 import DeviceBinding.PresentationLoggedDevice
+import DeviceBinding.G9OriginalUnforge
+import DeviceBinding.G9ScalarSatisfaction
+import DeviceBinding.G9RawCollision

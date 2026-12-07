@@ -9,6 +9,57 @@ nonce is sampled. Device signing remains available on the original pass and
 on every replay. The device verifier checks the individual sub-proof equations
 in mode 1, for either challenge profile.
 
+## G9 · Four-entry presentation unforgeability
+
+The original-run verifier reads one BBS credential and three entries from one
+registered presentation. The win event is acceptance under the issuing key
+and the sampled request nonce when **no single successful issuance** in the
+pre-nonce log satisfies the raw disclosures, the packed date interval, the
+polynomial pseudonym relation and the device signature relation together.
+The device signature verifies on the retained message under the key encoded
+by that record’s designated signed limbs. A separate authentication game
+tracks who actually signed and when.
+
+| Statement | File |
+|---|---|
+| Original-output probability bound, `realLayoutRomUnforgeability` | [G9OriginalUnforge.lean](DeviceBinding/G9OriginalUnforge.lean) |
+| The four native verification calls and original win predicate | [CanonicalFourOriginalUnforge.lean](DeviceBinding/CanonicalFourOriginalUnforge.lean) |
+| Executable one-credential, three-plugin request and presentation reader | [G9WireOutput.lean](DeviceBinding/G9WireOutput.lean) |
+| Original signed device message and issued key, `realLayoutIssuedDevice` | [G9OriginalUnforge.lean](DeviceBinding/G9OriginalUnforge.lean) |
+| Issued packed date and ordered polynomial coefficients | [G9ScalarSatisfaction.lean](DeviceBinding/G9ScalarSatisfaction.lean) |
+
+Let `q₁` and `q₂` bound the wallet’s logical oracle calls before and after the
+nonce. The two explicit loss terms are `4q₁ / |Nonce|` and
+`(q₂ + 8)·fourEll / |Answer|`. Four verifier reads explain the change of
+budget from `q₂` to `q₂ + 4` in the socket reduction. Its extraction charge
+includes a further four positions. The other terms are the named BBS forgery,
+issuer-key recovery, generator relation, raw encoding collision and plugin
+break experiments. The polynomial pseudonym’s break event has probability
+zero. At a shared registered attribute kind, a scalar word is canonical and
+injective. A collision between two distinct admissible words of that kind
+requires two distinct OCTETS inputs with the same encoded scalar.
+
+### Application premises
+
+- One registered issuer, schema and credential layout supply the signed
+  positions, ordered generators, domain and disclosure decoder. The pairing
+  satisfies the stated nondegeneracy condition. Only issued vectors admitted
+  by the attribute handlers and successfully signed enter the log. The
+  selected seed scalars are nonzero and the device limbs encode a valid key.
+- The verifier uses the configured DATE parameters, polynomial scope, EPH
+  parameters, and an injective nonce encoding. Request registration checks
+  the shape, context, nonce length, issuer and schema. The port verifies the
+  range of the packed scalar. Interpreting it as a particular civil date
+  also uses the schema's issuance-time `DatePackedEncode`. The polynomial
+  interpretation uses the ordered seed vector emitted by `NymSeedEncode`.
+- The bound uses the classical logical mixed-challenge random oracle for both
+  device profiles. Direct SHA-256, XMD, SHAKE, scope hash functions and the
+  device-message digest require their registered primitive interpretations
+  when relating this result to a physical implementation. The ACL2 date,
+  pseudonym and device procedures have individual correspondence results.
+  Equivalence of one combined ACL2 dispatch with this four-entry verifier
+  remains a separate statement.
+
 ## What Lean proves
 
 [`randomKeyPreNonceNativeAuthentication`](DeviceBinding/PreNonceKeyAverage.lean)

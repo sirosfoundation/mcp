@@ -368,3 +368,5 @@ import DeviceBinding.G2DeviceContext
 import DeviceBinding.G2VerificationProbability
 import DeviceBinding.G2RegisteredOpenings
 import DeviceBinding.G2RegisteredCompleteness
+import DeviceBinding.G1RegisteredPrivacy
+import DeviceBinding.G1RegisteredDateTape

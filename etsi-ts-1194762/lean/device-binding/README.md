@@ -607,3 +607,39 @@ theorems and their correspondence to the profile is pending.
 `randomKeyLiveSeparateDeviceAuthentication` gives the same enrolled client separate ideal root, derivation and scalar ports together with a physical randomized signer. The bound adds `(qH+1)(qH+1+qG)/2^256` for the verifier and client on their original run. The inner message hash is a fixed function in this theorem.
 
 `enrolledPresentationBreak_forge` charges a valid out-of-enrollment BBS signature under its issuer’s own domain to the ordinary BBS forgery experiment. Pre-issuance, the independently sampled nonce, and every native presentation replay share the real filtered signing port. The challenger samples the credential key. A fixed device key, fixed signature generators, one enrollment, and the explicit residual event for other domains and core or binding breaks delimit this comparison.
+
+## G1 · Simulation of the four-entry presentation
+
+For one admitted credential, `registeredFourEntryPrivacy` bounds the total
+variation distance between the honest wallet and a simulator. Each returns
+the envelope and presentation octets on success, or an abort, together with
+the complete final mixed challenge table. The four entries are the BBS core,
+packed date range, polynomial pseudonym and individual mode-1 device binding
+with shared-bit challenges and randomized P-256 signing.
+[Theorem and both experiments](DeviceBinding/G1RegisteredPrivacy.lean)
+
+Both experiments start with an empty mixed table and the same public request,
+issuer, schema, disclosed bytes and scalars, signed positions, public domain
+value, range parameters, pseudonym scope and value, and retry policy.
+The simulator uses the honest issuer exponent. It samples one commitment
+vector for all four entries and generates the device nonce point K. Admission
+requires a valid signature and the plugin witnesses on the corresponding
+signed attributes for every nonidentity preparation. The conditional claim
+allows intentional links from a reused public pseudonym.
+[Public inputs and private credential](DeviceBinding/G1RegisteredPreparation.lean)
+
+The bound adds the wide-blinding sampling loss to the BBS, DATE, pseudonym
+and device simulation losses. DATE uses independent wallet randomness. Lean
+checks that the real four-stage run equals drawing that tape once and running
+the G2 wide-BBS wallet, including its aborts and final table. BBS response
+aborts retain their oracle writes. The device loss includes candidate-address
+collisions and the randomized signature and scalar-multiplication simulation.
+[Sampling](DeviceBinding/G1PreparationSampler.lean) ·
+[DATE tape equality](DeviceBinding/G1RegisteredDateTape.lean) ·
+[Stage bounds](DeviceBinding/G1RegisteredStages.lean)
+
+This is a statistical statement in the ideal mixed-oracle model. The device
+message digest is a fixed public function. G2 separately handles successful
+verification under its registration and width premises. Adaptive prior queries,
+the separate-PA profile, retry timing and simulator running time are outside
+the G1 theorem's scope.

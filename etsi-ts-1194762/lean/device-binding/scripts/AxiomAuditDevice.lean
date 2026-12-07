@@ -639,3 +639,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G2.registeredDeviceWitness_admitted
 #print axioms DeviceBinding.AcceptedTranscript.G2.registeredFourEntryCompleteness
 #print axioms DeviceBinding.AcceptedTranscript.G2.RegisteredFrameContext.presentation_frameBounds
+
+#print axioms DeviceBinding.AcceptedTranscript.G1.publicView_law
+#print axioms DeviceBinding.AcceptedTranscript.G1.holderPreparationWide_public_tv
+#print axioms DeviceBinding.AcceptedTranscript.G1.registeredReal_eq_fixedDateMixture
+#print axioms DeviceBinding.AcceptedTranscript.G1.registeredReal_sim_tv
+#print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.registeredFourEntryPrivacy

@@ -646,3 +646,12 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G1.registeredReal_sim_tv
 #print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.registeredFourEntryPrivacy
 #print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.walletCompleteness
+
+#print axioms Socket.recovery_cases
+#print axioms Socket.recover
+#print axioms Socket.fullRecoveryExtract_cost
+#print axioms Socket.socketExtractorWithCenter_phase2
+#print axioms DeviceBinding.AcceptedTranscript.G9.realLayoutRecoveredDevice
+#print axioms DeviceBinding.AcceptedTranscript.G9.realLayoutRecoveryFailure
+#print axioms DeviceBinding.AcceptedTranscript.G9.certificate_of_joint
+#print axioms DeviceBinding.AcceptedTranscript.G9.fourEntryJointRecovery

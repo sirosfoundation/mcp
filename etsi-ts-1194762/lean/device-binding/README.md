@@ -39,6 +39,21 @@ zero. At a shared registered attribute kind, a scalar word is canonical and
 injective. A collision between two distinct admissible words of that kind
 requires two distinct OCTETS inputs with the same encoded scalar.
 
+The strengthened theorem applies to every original acceptance under the issuing
+key and sampled nonce, including presentations with a satisfying logged issuance.
+The named extractor returns the BBS signature and full encoded vector, a raw
+issuance from the original log, and the openings and witnesses returned by
+each plugin. Their openings agree with the BBS openings at the registered
+signed positions. The returned ECDSA signature verifies on the retained exact
+message under that record's key and reconstructs the original point K.
+
+On one execution, the probability of acceptance without a valid certificate
+for that original is at most the sum above. The compatible-sibling extractor
+uses at most `1 + (q₂ + 8)·fourEll` complete phase-2 prover runs in expectation.
+Signing-log freshness belongs to the separate authentication theorem.
+[Joint recovery theorem](DeviceBinding/G9JointRecovery.lean) ·
+[Certificate fields and validity](DeviceBinding/G9ReturnedCertificate.lean)
+
 ### Application premises
 
 - One registered issuer, schema and credential layout supply the signed

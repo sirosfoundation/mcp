@@ -186,12 +186,12 @@ private theorem bbsPortPayload_blocks {L N : Nat} (r : BbsPortRequest L N)
   simp [bbsPortPayload, bbsChallengePayload, BbsPortStatement.native, BbsPortFirst.native, bytes, octets,
     zip_ofFn_eq, statementPoints, commitmentRecords, List.append_assoc]
 
-/-- The canonical scalar address identifies the complete native input on
-    this bounded request domain. Configured generators and header are fixed
-    and neither of the commitment vectors can be truncated by serialization. -/
-theorem bbsPortPayload_inj {L N : Nat} (r : BbsPortRequest L N) (bound : L ≤ 128)
+/-- The challenge address identifies the varying statement and first message,
+    including the presentation header, for any two bounded requests. -/
+theorem bbsPortPayload_inj_headers {L N : Nat} (r tRequest : BbsPortRequest L N) (bound : L ≤ 128)
     {s t : BbsPortStatement L N} {first next : BbsPortFirst N}
-    (h : bbsPortPayload r s first = bbsPortPayload r t next) : s = t ∧ first = next := by
+    (h : bbsPortPayload r s first = bbsPortPayload tRequest t next) :
+    s = t ∧ first = next ∧ r.header = tRequest.header := by
   have hBytes := congrArg octets h
   rw [bbsPortPayload_blocks, bbsPortPayload_blocks] at hBytes
   obtain ⟨hCount, hBytes⟩ := List.append_inj hBytes (by simp [frameUint_length])
@@ -214,23 +214,37 @@ theorem bbsPortPayload_inj {L N : Nat} (r : BbsPortRequest L N) (bound : L ≤ 1
   obtain ⟨hDomain, hBytes⟩ := List.append_inj hBytes (by simp [frameUint_length])
   have hDomainEq := scalarWord_injective hDomain
   have hBytes := List.append_cancel_left hBytes
-  obtain ⟨hCommitments, _⟩ := List.append_inj hBytes (by
+  obtain ⟨hCommitments, hHeaderBytes⟩ := List.append_inj hBytes (by
     simp [flatMap_fixedLength _ frameBbsCommitment_length, commitmentRecords])
-  have indexBound {a : Nat × BlsG1 × BlsG1} {z : BbsPortStatement L N} {f : BbsPortFirst N}
-      (ha : a ∈ commitmentRecords r z f) : a.1 < 256 ^ 8 := by
+  have indexBound (request : BbsPortRequest L N) {a : Nat × BlsG1 × BlsG1}
+      {z : BbsPortStatement L N} {f : BbsPortFirst N}
+      (ha : a ∈ commitmentRecords request z f) : a.1 < 256 ^ 8 := by
     obtain ⟨i, hi⟩ := List.mem_ofFn.mp ha
     rw [← hi]
-    exact (r.indexes i).isLt.trans (lt_of_le_of_lt bound (by decide))
+    exact (request.indexes i).isLt.trans (lt_of_le_of_lt bound (by decide))
   have hCommitmentsEq := flatMap_eq_of_wordLength _ frameBbsCommitment_length (by simp [commitmentRecords])
-    (fun _ ha _ hb => frameBbsCommitment_inj (indexBound ha) (indexBound hb)) hCommitments
+    (fun _ ha _ hb => frameBbsCommitment_inj (indexBound r ha) (indexBound tRequest hb)) hCommitments
+  have hHeaderLen : r.header.length = tRequest.header.length := by
+    have hLength := congrArg List.length hHeaderBytes
+    simp only [List.length_append, frameUint_length, flatMap_fixedLength _ serializeG1_length,
+      List.length_ofFn] at hLength
+    omega
+  simp only [List.append_assoc] at hHeaderBytes
+  obtain ⟨_, hHeaderBytes⟩ := List.append_inj hHeaderBytes (by simp [frameUint_length])
+  have hHeader := (List.append_inj hHeaderBytes hHeaderLen).1
   have hFunctions := List.ofFn_injective hCommitmentsEq
   have hC : s.commitments = t.commitments := funext (fun i => congrArg (fun x => x.2.1) (congrFun hFunctions i))
   have hCt : first.commitments = next.commitments := funext (fun i => congrArg (fun x => x.2.2) (congrFun hFunctions i))
-  cases s
-  cases t
-  cases first
-  cases next
-  simp_all [statementPoints]
+  refine ⟨?_, ?_, hHeader⟩
+  · cases s; cases t; simp_all [statementPoints]
+  · cases first; cases next; simp_all [statementPoints]
+
+/-- Fixed-request specialization of the variable-header address theorem. -/
+theorem bbsPortPayload_inj {L N : Nat} (r : BbsPortRequest L N) (bound : L ≤ 128)
+    {s t : BbsPortStatement L N} {first next : BbsPortFirst N}
+    (h : bbsPortPayload r s first = bbsPortPayload r t next) : s = t ∧ first = next :=
+  let fields := bbsPortPayload_inj_headers r r bound h
+  ⟨fields.1, fields.2.1⟩
 
 private def BbsPortFirst.ofNative (N : Nat) (first : Agm.Bbs.Commit BlsG1) : BbsPortFirst N :=
   ⟨first.T1, first.T2, fun i => first.Ct.getD i.val 0⟩

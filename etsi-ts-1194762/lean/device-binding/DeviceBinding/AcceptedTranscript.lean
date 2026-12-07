@@ -397,6 +397,24 @@ def frameRequestContext (audience body : Octets) : Octets :=
 def framePresentationHeader (nonce context : Octets) : Octets :=
   framedLabel (frameworkPrefix ++ "presentation-header") ++ framedField "nv" nonce ++ framedField "ctx" context
 
+/-- The nonce is carried as a separately length-prefixed field in the BBS
+    presentation header. The equality also identifies the original context. -/
+theorem framePresentationHeader_inj {nonce context otherNonce otherContext : Octets}
+    (width : nonce.length < 256 ^ 4) (otherWidth : otherNonce.length < 256 ^ 4)
+    (equal : framePresentationHeader nonce context = framePresentationHeader otherNonce otherContext) :
+    nonce = otherNonce ∧ context = otherContext := by
+  simp only [framePresentationHeader, List.append_assoc] at equal
+  have tail := List.append_cancel_left equal
+  have left := field_framed "nv" nonce (framedField "ctx" context) (by decide) width
+  have right := field_framed "nv" otherNonce (framedField "ctx" otherContext) (by decide) otherWidth
+  rw [tail, right] at left
+  have fieldsEqual := Option.some.inj left
+  refine ⟨(congrArg Prod.fst fieldsEqual).symm, ?_⟩
+  have ctx := congrArg Prod.snd fieldsEqual
+  simp only [framedField] at ctx
+  have words := List.append_cancel_left ctx
+  exact ((List.append_inj words (by simp [frameUint_length])).2).symm
+
 private def frameDeviceStatement (m : MessageFields) : Octets :=
   framedLabel (devicePrefix ++ "statement") ++ framedField "plugin" m.pluginId ++
   framedField "plugin_index" (frameUint 2 m.pluginIndex) ++

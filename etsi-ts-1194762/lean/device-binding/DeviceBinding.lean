@@ -339,3 +339,5 @@ import DeviceBinding.RegisteredAccountAuthentication
 import DeviceBinding.RegisteredOctetsPublicAuthentication
 import DeviceBinding.RegisteredOctetsPublicStrong
 import DeviceBinding.PresentationLoggedDevice
+import DeviceBinding.AnonymousEnrollmentAccountability
+import DeviceBinding.AnonymousEnrollmentExample

@@ -295,6 +295,95 @@ noncomputable def rawAttemptAt (s : Statement F G G₂ hidden count) (w : Witnes
   let z ← rawRespond s w state c
   pure (a, z)
 
+omit [AddCommGroup G₂] [Module F G₂] [SampleableType (Nonzero F)] [SampleableType (Nonzero G)] in
+/-- The first message and response at one fixed challenge and raw tape. -/
+noncomputable def rawAttemptAtTape (s : Statement F G G₂ hidden count) (w : Witness F G hidden count)
+    (c : F) (t : (F × F) × Masks F hidden count) :
+    Option (Announcements G count) × Option (Masks F hidden count) := by
+  classical
+  exact if ok : t.1.1 ≠ 0 ∧ t.1.2 ≠ 0 then
+    let q : Randomizers F := (⟨t.1.1, ok.1⟩, ⟨t.1.2, ok.2⟩)
+    let a := first s w q t.2
+    let z := respond w q c t.2
+    (some a, if ValidResponse s a c z then some z else none)
+  else (none, none)
+
+omit [AddCommGroup G₂] [Module F G₂] [SampleableType (Nonzero F)] [SampleableType (Nonzero G)] in
+/-- Eagerly sampled masks have no effect when a raw randomizer is zero. -/
+theorem rawAttemptAt_eager_eq (s : Statement F G G₂ hidden count) (w : Witness F G hidden count) (c : F) :
+    rawAttemptAt s w c =ᵈ (rawAttemptAtTape s w c <$> ($ᵗ ((F × F) × Masks F hidden count))) := by
+  classical
+  rw [SampleableType.uniformSample_prod_eq_bind]
+  simp only [rawAttemptAt, rawCommit, map_bind, map_pure, bind_assoc]
+  refine EvalDistEq.rfl.bind fun r => ?_
+  by_cases ok : r.1 ≠ 0 ∧ r.2 ≠ 0
+  · simp only [rawAttemptAtTape, rawCommitAt, nonzeroPair, dite_eq_left ok, bind_map_left, rawRespond, pure_bind, record]
+    rfl
+  · simp only [rawAttemptAtTape, rawCommitAt, nonzeroPair, dite_eq_right ok, pure_bind, rawRespond]
+    exact (EvalDistEq.bind_const _ _).symm
+
+private def basePoints (base : Nonzero G) (r : Randomizers F) : Points G :=
+  (⟨r.1.val • base.val, smul_ne_zero r.1.property base.property⟩,
+    ⟨r.2.val • base.val, smul_ne_zero r.2.property base.property⟩)
+
+omit [AddCommGroup G₂] [Module F G₂] [SampleableType (Nonzero F)] [SampleableType (Nonzero G)] in
+/-- Sample the prehash abort exactly using two raw field draws. On the other
+branch, use independent nonzero multiples of a public base to sample the
+randomized points and reconstruct every announcement at the given challenge. -/
+noncomputable def rawLocalSim (s : Statement F G G₂ hidden count) (base : Nonzero G) (x c : F) :
+    ProbComp (Option (Announcements G count) × Option (Masks F hidden count)) :=
+  ($ᵗ (F × F)) >>= fun r =>
+    match nonzeroPair r with
+    | none => pure (none, none)
+    | some q => (fun a => (some a.1, a.2)) <$> candidateSim s x c (basePoints base q)
+
+omit [SampleableType (Nonzero F)] [SampleableType (Nonzero G)] in
+/-- The full-vector response simulator retains the exact prehash abort and
+the first message on every posthash abort. Sampling the public base multiples
+uses only raw field draws. -/
+theorem rawAttemptAt_sim (s : Statement F G G₂ hidden count) (w : Witness F G hidden count)
+    (base : Nonzero G) (x c : F) (h : Related s x w)
+    (cyclic : ∀ y : Nonzero G, Function.Bijective (fun r : F => r • y.val)) :
+    rawAttemptAt s w c =ᵈ rawLocalSim s base x c := by
+  let points := pointsEquiv s w x h cyclic
+  let canonical : Randomizers F ≃ Points G :=
+    Equiv.prodCongr (scalarPoint base cyclic) (scalarPoint base cyclic)
+  let swap := points.trans canonical.symm
+  let tail (r : F × F) : ProbComp (Option (Announcements G count) × Option (Masks F hidden count)) :=
+    match nonzeroPair r with
+    | none => pure (none, none)
+    | some q => (fun a => (some a.1, a.2)) <$> candidateSim s x c (basePoints base q)
+  have hr := (SampleableType.map_uniformSample_evalDistEq_of_bijective (permuteRaw swap).bijective).bind_left tail
+  rw [bind_map_left] at hr
+  unfold rawAttemptAt rawCommit
+  simp only [bind_assoc]
+  refine (EvalDistEq.rfl.bind fun r => ?_).trans hr
+  change (rawCommitAt s w r >>= fun a =>
+    rawRespond s w a.2 c >>= fun z => pure (a.1, z)) =ᵈ tail (permuteRaw swap r)
+  cases ht : nonzeroPair r with
+  | none => simp [tail, rawCommitAt, rawRespond, permuteRaw, ht]
+  | some q =>
+    change (rawCommitAt s w r >>= fun a =>
+      rawRespond s w a.2 c >>= fun z => pure (a.1, z)) =ᵈ
+        tail (((nonzeroPair r).map (forgetNonzero ∘ swap)).getD r)
+    rw [ht, Option.map_some, Option.getD_some]
+    unfold rawCommitAt tail
+    rw [ht]
+    change _ =ᵈ (match nonzeroPair (forgetNonzero (swap q)) with
+      | none => pure (none, none)
+      | some q => (fun a : Announcements G count × Option (Masks F hidden count) =>
+        (some a.1, a.2)) <$> candidateSim s x c (basePoints base q))
+    rw [nonzeroPair_forget]
+    change _ =ᵈ (fun a : Announcements G count × Option (Masks F hidden count) =>
+      (some a.1, a.2)) <$> candidateSim s x c (basePoints base (swap q))
+    have hp : basePoints base (swap q) = points q := canonical.apply_symm_apply _
+    rw [hp]
+    have law := (onRandomizers_eq_sim s w x c h cyclic q).map
+      (fun a => (some a.1, a.2))
+    simp only [map_eq_bind_pure_comp, Function.comp_def, bind_assoc, pure_bind] at law
+    simpa only [bind_map_left, rawRespond, pure_bind, map_eq_bind_pure_comp, Function.comp_def, bind_assoc,
+      record] using law
+
 omit [SampleableType (Nonzero F)] [SampleableType (Nonzero G)] in
 /-- Exact two-holder equality, including prehash zeros and posthash aborts,
 for a fixed public statement and issuer exponent. -/

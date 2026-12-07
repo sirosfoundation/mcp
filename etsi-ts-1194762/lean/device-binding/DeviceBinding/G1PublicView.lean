@@ -35,24 +35,31 @@ def publicView (nym : BlsG1) (D : Fin N → BlsG1) : PublicView N k limbs :=
   ⟨D, ctx.envelope D, D date.position, D ∘ pm.positions, D ∘ base.layout.layout.position,
     ctx.disclosedBytes, ctx.nonce, nym⟩
 
-private noncomputable def prepare (D : Fin N → BlsG1) : Option (Fin N → BlsG1) := by
+/-- Keep the common commitments only if every point passes the wallet identity check. -/
+noncomputable def prepareCommitments (D : Fin N → BlsG1) : Option (Fin N → BlsG1) := by
   classical
   exact if ∀ j, D j ≠ 0 then some D else none
+
+/-- Use the supplied blindings at the actual raw-message and registered signed-index reads. -/
+noncomputable def holderPreparationWithBlindings (pg : PedGens BlsG1) (messages : Fin L → BLSScalar)
+    (position : Fin N → Fin L) (blindings : ProbComp (Fin N → BLSScalar)) {A : Type}
+    (next : Option ((Fin N → BlsG1) × (Fin N → BLSScalar)) → ProbComp A) : ProbComp A := do
+  let r ← blindings
+  let core : CoreOpenings L N := ⟨messages,position,r⟩
+  next ((prepareCommitments (core.points pg)).map (fun D => (D,r)))
 
 /-- Uniform opening generation with the actual raw-message and registered signed-index reads. -/
 noncomputable def holderPreparation (pg : PedGens BlsG1) (messages : Fin L → BLSScalar)
     (position : Fin N → Fin L) {A : Type}
-    (next : Option ((Fin N → BlsG1) × (Fin N → BLSScalar)) → ProbComp A) : ProbComp A := do
-  let r ← $ᵗ (Fin N → BLSScalar)
-  let core : CoreOpenings L N := ⟨messages,position,r⟩
-  next ((prepare (core.points pg)).map (fun D => (D,r)))
+    (next : Option ((Fin N → BlsG1) × (Fin N → BLSScalar)) → ProbComp A) : ProbComp A :=
+  holderPreparationWithBlindings pg messages position ($ᵗ (Fin N → BLSScalar)) next
 
 /-- Sample the entire public vector by multiplying independent scalars by Y₁.
 No issuer, device or wallet secret is an argument. -/
 noncomputable def publicPreparation (pg : PedGens BlsG1) {A : Type}
     (next : Option (Fin N → BlsG1) → ProbComp A) : ProbComp A := do
   let u ← $ᵗ (Fin N → BLSScalar)
-  next (prepare (fun j => u j • pg.Y1))
+  next (prepareCommitments (fun j => u j • pg.Y1))
 
 private noncomputable def openingShift (s : Fin N → BLSScalar) :
     (Fin N → BLSScalar) ≃ (Fin N → BLSScalar) :=
@@ -79,7 +86,7 @@ theorem holderPreparation_public (pg : PedGens BlsG1)
   let s : Fin N → BLSScalar := fun j => g.symm (messages (position j) • pg.Y0)
   let e := openingShift s
   let view (u : Fin N → BLSScalar) := fun j => u j • pg.Y1
-  let step (u : Fin N → BLSScalar) := next ((prepare (view u)).map
+  let step (u : Fin N → BLSScalar) := next ((prepareCommitments (view u)).map
     fun D => (D,recoverBlindings pg cyclic messages position D))
   have law := (SampleableType.map_uniformSample_evalDistEq_of_bijective e.bijective).bind_left step
   rw [bind_map_left] at law
@@ -94,9 +101,9 @@ theorem holderPreparation_public (pg : PedGens BlsG1)
     funext j
     change g.symm (g (s j + r j)) - s j = r j
     rw [g.symm_apply_apply, add_sub_cancel_left]
-  change next ((prepare (core.points pg)).map (fun D => (D,r))) =ᵈ step (e r)
+  change next ((prepareCommitments (core.points pg)).map (fun D => (D,r))) =ᵈ step (e r)
   rw [pts]
-  unfold step prepare
+  unfold step prepareCommitments
   split
   · simp only [Option.map_some, blind]
     rfl

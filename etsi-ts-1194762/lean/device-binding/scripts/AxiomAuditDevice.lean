@@ -625,3 +625,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.BbsDevicePresentationPrivacy.bbsDateDevice_eventual_tv
 #print axioms DeviceBinding.BbsDeviceWordPrivacy.bbsDevice48octets_eventual_tv
 #print axioms Socket.wordResidue_48octetTape_tv
+
+#print axioms DeviceBinding.AcceptedTranscript.G2.fourEntryHolder_abort_le
+#print axioms DeviceBinding.AcceptedTranscript.G2.fourEntryHolder_scalarEvidence
+#print axioms DeviceBinding.AcceptedTranscript.G2.verifyHonestWire_cached

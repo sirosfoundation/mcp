@@ -362,3 +362,5 @@ import DeviceBinding.SharedCorePresentationPrivacy
 import DeviceBinding.BbsVectorPrivacy
 import DeviceBinding.BbsDevicePresentationPrivacy
 import DeviceBinding.BbsDeviceWordPrivacy
+import DeviceBinding.G2HolderEvidence
+import DeviceBinding.G2WireAcceptance

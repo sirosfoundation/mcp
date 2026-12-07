@@ -35,6 +35,39 @@ noncomputable def pseudonymWideMask (k : Nat) [SampleableType (MaskRemainder k)]
   let rest ← $ᵗ MaskRemainder k
   (fun head => wideMaskOf head rest) <$> ($ᵗ FieldWord : ProbComp _)
 
+private def maskWordsEquiv (k : Nat) : MaskRemainder k × FieldWord ≃ (Fin (k + 1) → FieldWord × FieldWord) where
+  toFun v := Fin.cons (v.2, v.1.1) v.1.2
+  invFun v := (((v 0).2, fun i => v i.succ), (v 0).1)
+  left_inv v := by simp
+  right_inv v := by
+    funext i
+    refine Fin.cases ?_ (fun _ => ?_) i
+    · simp
+    · simp
+
+/-- The registered sampler draws a table of independent word pairs. The split
+    constant coefficient in the implementation preserves that full table law. -/
+theorem pseudonymWideMask_words (k : Nat) :
+    pseudonymWideMask k =ᵈ ((fun word (i : Fin (k + 1)) =>
+      (scalarAnswer (word i).1, scalarAnswer (word i).2)) <$> ($ᵗ (Fin (k + 1) → FieldWord × FieldWord))) := by
+  let E := maskWordsEquiv k
+  let reduce (word : Fin (k + 1) → FieldWord × FieldWord) (i : Fin (k + 1)) :=
+    (scalarAnswer (word i).1, scalarAnswer (word i).2)
+  have law := (SampleableType.map_uniformSample_evalDistEq_of_bijective E.bijective).map reduce
+  rw [← comp_map, SampleableType.uniformSample_prod_eq_bind, map_bind] at law
+  unfold pseudonymWideMask
+  refine (EvalDistEq.bind_right ($ᵗ MaskRemainder k) fun rest => ?_).trans law
+  rw [map_bind]
+  simp only [map_eq_bind_pure_comp, Function.comp_apply, pure_bind]
+  refine EvalDistEq.bind_right ($ᵗ FieldWord) fun head => ?_
+  have point : wideMaskOf head rest = reduce (E (rest, head)) := by
+    funext i
+    refine Fin.cases ?_ (fun _ => ?_) i
+    · rfl
+    · simp [wideMaskOf, reduce, E, maskWordsEquiv]
+  change (pure (wideMaskOf head rest) : ProbComp _) =ᵈ _
+  rw [point]
+
 variable {coreCount k : Nat} (cfg : PolynomialPseudonymPortConfig coreCount (k + 1))
 variable (pg : Socket.PedGens BlsG1) (s : PolynomialPseudonymPortStatement (k + 1))
 

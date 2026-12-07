@@ -106,7 +106,10 @@ states. Admission includes a valid BBS signature, registered positions and
 openings, a signed date in the requested interval, an admissible polynomial
 pseudonym, and the enrolled device witness. Assuming a nonidentity
 commitment base and independent uniform opening blindings, preparation adds
-at most `N/r` for an identity core commitment.
+at most `N/r` for an identity core commitment. The registered device witness
+takes each limb and its private blinding at the designated BBS commitment
+position, including any positions shared with the scalar plugins.
+[Device witness](DeviceBinding/G2RegisteredOpenings.lean)
 [Holder and failure bounds](DeviceBinding/G2FourHolder.lean) ·
 [Transfer bound](DeviceBinding/TransferHonestFailure.lean)
 

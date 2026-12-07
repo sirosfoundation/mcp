@@ -366,3 +366,4 @@ import DeviceBinding.G2HolderEvidence
 import DeviceBinding.G2WireAcceptance
 import DeviceBinding.G2DeviceContext
 import DeviceBinding.G2VerificationProbability
+import DeviceBinding.G2RegisteredOpenings

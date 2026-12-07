@@ -170,7 +170,7 @@ omit [AddCommGroup G1] [Module BLSScalar G1] [AddCommGroup Tom] [Module TomScala
 private theorem candidateAt_total (C : Context G1 Tom cfg) (hb : cfg.bc ≤ 384) (enc : Encoder G1 Tom Address)
     (T : Tm C) (p : Body C) (ready : ReadySet C) (h : transferSetTotal ready) (raw : Raw C) :
     ((candidateAt C hb enc T p ready).respond raw).isSome := by
-  simp only [candidateAt, Option.isSome_map]
+  simp only [candidateAt, candidateWith, Option.isSome_map]
   exact transferSetTotal_replies h _
 
 /-- Even on an arbitrary reached cache, a successful signer and a transfer set

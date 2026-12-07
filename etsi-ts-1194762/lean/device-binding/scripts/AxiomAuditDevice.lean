@@ -655,3 +655,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.realLayoutRecoveryFailure
 #print axioms DeviceBinding.AcceptedTranscript.G9.certificate_of_joint
 #print axioms DeviceBinding.AcceptedTranscript.G9.fourEntryJointRecovery
+#print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.registeredTwoCredentialPrivacy

@@ -184,4 +184,148 @@ theorem readOriginalScalarPlugins_wired {date : DateRangePortConfig coreCount}
   obtain ⟨_, _, _, _, _, _, _, _, hd, hp, _, _, _, _⟩ := readOriginalScalarPlugins_spec h
   exact ⟨date.wired pg _ _ hd, pm.wired _ _ hp⟩
 
+section HonestProofWords
+
+private def framePluginScalar (x : BLSScalar) : Octets := frameUint 32 x.val
+
+private theorem framePluginScalar_length (x : BLSScalar) : (framePluginScalar x).length = 32 :=
+  frameUint_length _ _
+
+private theorem canonicalScalar_frame (x : BLSScalar) : canonicalScalar (framePluginScalar x) = some x := by
+  have fits : x.val < 256 ^ 32 := x.val_lt.trans (by decide : blsOrder < 256 ^ 32)
+  unfold canonicalScalar framePluginScalar
+  rw [unsigned_frameUint _ _ fits, ite_eq_left x.val_lt, ZMod.natCast_zmod_val]
+
+private theorem take_fixed {xs ys : Octets} {n : Nat} (h : xs.length = n) :
+    (xs ++ ys).take n = xs := h ▸ List.take_left
+
+private theorem drop_fixed {xs ys : Octets} {n : Nat} (h : xs.length = n) :
+    (xs ++ ys).drop n = ys := h ▸ List.drop_left
+
+private theorem serializeG1_length (p : BlsG1) : (serializeG1 p).length = 48 :=
+  encodeBlsG1Point_length p.val
+
+private def frameDateDigit (d : BlsG1 × BLSScalar × BLSScalar × BLSScalar) : Octets :=
+  serializeG1 d.1 ++ (framePluginScalar d.2.1 ++ (framePluginScalar d.2.2.1 ++ framePluginScalar d.2.2.2))
+
+private theorem frameDateDigit_length (d : BlsG1 × BLSScalar × BLSScalar × BLSScalar) :
+    (frameDateDigit d).length = 144 := by
+  simp only [frameDateDigit, List.length_append, serializeG1_length, framePluginScalar_length]
+
+private theorem readRangeDigit_frame (d : BlsG1 × BLSScalar × BLSScalar × BLSScalar) :
+    readRangeDigit (frameDateDigit d) = some d := by
+  rcases d with ⟨p, b, s, t⟩
+  let word := frameDateDigit (p, b, s, t)
+  have cut₀ : word.take 48 = serializeG1 p := take_fixed (serializeG1_length p)
+  have drop₀ : word.drop 48 = framePluginScalar b ++ (framePluginScalar s ++ framePluginScalar t) :=
+    drop_fixed (serializeG1_length p)
+  have drop₁ : word.drop 80 = framePluginScalar s ++ framePluginScalar t := by
+    rw [show 80 = 48 + 32 by decide, ← List.drop_drop, drop₀]
+    exact drop_fixed (framePluginScalar_length b)
+  have drop₂ : word.drop 112 = framePluginScalar t := by
+    rw [show 112 = 80 + 32 by decide, ← List.drop_drop, drop₁]
+    exact drop_fixed (framePluginScalar_length s)
+  have cut₁ : (word.drop 48).take 32 = framePluginScalar b := by
+    rw [drop₀]
+    exact take_fixed (framePluginScalar_length b)
+  have cut₂ : (word.drop 80).take 32 = framePluginScalar s := by
+    rw [drop₁]
+    exact take_fixed (framePluginScalar_length s)
+  change readRangeDigit word = _
+  unfold readRangeDigit
+  rw [cut₀, cut₁, cut₂, drop₂, canonicalScalar_frame, canonicalScalar_frame, canonicalScalar_frame]
+  have read : readBlsG1 true (bytes (serializeG1 p)) = some p := by
+    simpa only [serializeG1, bytes_octets] using (readBlsG1_encode p (by simp : true = false → _))
+  simp [read]
+
+/-- Annex A.7.3.6 RGP1 words in digit order. -/
+def frameDateRangeProof {n : Nat} (c : BLSScalar) (d : Fin n → BlsG1 × BLSScalar × BLSScalar × BLSScalar) :
+    Octets :=
+  [82, 71, 80, 1] ++ (framePluginScalar c ++ (List.ofFn d).flatMap frameDateDigit)
+
+theorem readDateRangeProof_frame {n : Nat} (c : BLSScalar) (d : Fin n → BlsG1 × BLSScalar × BLSScalar × BLSScalar) :
+    readDateRangeProof n (frameDateRangeProof c d) = some ⟨c, List.ofFn d⟩ := by
+  let word := frameDateRangeProof c d
+  let payload := (List.ofFn d).flatMap frameDateDigit
+  have length : word.length = 36 + 144 * n := by
+    change ([82, 71, 80, 1] ++ (framePluginScalar c ++ payload)).length = _
+    rw [List.length_append, List.length_append, framePluginScalar_length,
+      flatMap_fixedLength frameDateDigit frameDateDigit_length, List.length_ofFn, Nat.mul_comm n]
+    change 4 + (32 + 144 * n) = _
+    omega
+  have header : word.take 4 = [82, 71, 80, 1] := take_fixed rfl
+  have drop₀ : word.drop 4 = framePluginScalar c ++ payload := drop_fixed rfl
+  have cut_c : (word.drop 4).take 32 = framePluginScalar c := by
+    rw [drop₀]
+    exact take_fixed (framePluginScalar_length c)
+  have digits : word.drop 36 = payload := by
+    rw [show 36 = 4 + 32 by decide, ← List.drop_drop, drop₀]
+    exact drop_fixed (framePluginScalar_length c)
+  change readDateRangeProof n word = _
+  unfold readDateRangeProof
+  rw [length, header, cut_c, digits, canonicalScalar_frame,
+    readVector_frame frameDateDigit d (fun i => frameDateDigit_length (d i)) (fun i => readRangeDigit_frame (d i))]
+  simp
+
+private def framePluginScalarVector {n : Nat} (v : Fin n → BLSScalar) : Octets :=
+  (List.ofFn v).flatMap framePluginScalar
+
+private theorem framePluginScalarVector_length {n : Nat} (v : Fin n → BLSScalar) :
+    (framePluginScalarVector v).length = 32 * n := by
+  rw [framePluginScalarVector, flatMap_fixedLength _ framePluginScalar_length, List.length_ofFn, Nat.mul_comm]
+
+private theorem readVector_framePluginScalarVector {n : Nat} (v : Fin n → BLSScalar) :
+    readVector canonicalScalar 32 n (framePluginScalarVector v) = some v :=
+  readVector_frame framePluginScalar v (fun i => framePluginScalar_length (v i))
+    (fun i => canonicalScalar_frame (v i))
+
+/-- Annex A.7.4.5 PSN1 words, in distinct message and opening response arrays. -/
+def framePolynomialPseudonymProof {n : Nat} (nym : BlsG1) (proof : Pseudonym.Proof BLSScalar n) : Octets :=
+  [80, 83, 78, 1] ++ (serializeG1 nym ++ (framePluginScalar proof.1 ++
+    (framePluginScalarVector (fun i => (proof.2 i).1) ++ framePluginScalarVector (fun i => (proof.2 i).2))))
+
+theorem readPolynomialPseudonymProof_frame {n : Nat} (nym basePoint : BlsG1)
+    (proof : Pseudonym.Proof BLSScalar n) (nonzero : nym ≠ 0) (different : nym ≠ basePoint) :
+    readPolynomialPseudonymProof n basePoint (framePolynomialPseudonymProof nym proof) = some (nym, proof) := by
+  let word := framePolynomialPseudonymProof nym proof
+  let zm := framePluginScalarVector (fun i => (proof.2 i).1)
+  let zs := framePluginScalarVector (fun i => (proof.2 i).2)
+  have length : word.length = 84 + 64 * n := by
+    change ([80, 83, 78, 1] ++ (serializeG1 nym ++ (framePluginScalar proof.1 ++ (zm ++ zs)))).length = _
+    simp only [List.length_append, serializeG1_length, framePluginScalar_length, zm, zs,
+      framePluginScalarVector_length]
+    change 4 + (48 + (32 + (32 * n + 32 * n))) = _
+    omega
+  have header : word.take 4 = [80, 83, 78, 1] := take_fixed rfl
+  have drop₀ : word.drop 4 = serializeG1 nym ++ (framePluginScalar proof.1 ++ (zm ++ zs)) :=
+    drop_fixed rfl
+  have cut_nym : (word.drop 4).take 48 = serializeG1 nym := by
+    rw [drop₀]
+    exact take_fixed (serializeG1_length nym)
+  have drop₁ : word.drop 52 = framePluginScalar proof.1 ++ (zm ++ zs) := by
+    rw [show 52 = 4 + 48 by decide, ← List.drop_drop, drop₀]
+    exact drop_fixed (serializeG1_length nym)
+  have cut_c : (word.drop 52).take 32 = framePluginScalar proof.1 := by
+    rw [drop₁]
+    exact take_fixed (framePluginScalar_length proof.1)
+  have drop₂ : word.drop 84 = zm ++ zs := by
+    rw [show 84 = 52 + 32 by decide, ← List.drop_drop, drop₁]
+    exact drop_fixed (framePluginScalar_length proof.1)
+  have cut_zm : (word.drop 84).take (32 * n) = zm := by
+    rw [drop₂]
+    exact take_fixed (framePluginScalarVector_length _)
+  have cut_zs : word.drop (84 + 32 * n) = zs := by
+    rw [← List.drop_drop, drop₂]
+    exact drop_fixed (framePluginScalarVector_length _)
+  have read : readBlsG1 false (bytes (serializeG1 nym)) = some nym := by
+    simpa only [serializeG1, bytes_octets] using
+      (readBlsG1_encode nym (fun _ h => nonzero (Subtype.ext h)))
+  change readPolynomialPseudonymProof n basePoint word = _
+  unfold readPolynomialPseudonymProof
+  rw [length, header, cut_nym, read, cut_c, cut_zm, cut_zs, canonicalScalar_frame,
+    readVector_framePluginScalarVector, readVector_framePluginScalarVector]
+  simp [different]
+
+end HonestProofWords
+
 end DeviceBinding.AcceptedTranscript

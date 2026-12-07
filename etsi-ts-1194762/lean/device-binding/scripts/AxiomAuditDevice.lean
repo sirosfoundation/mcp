@@ -646,3 +646,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G1.registeredReal_sim_tv
 #print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.registeredFourEntryPrivacy
 #print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.walletCompleteness
+#print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.registeredTwoCredentialPrivacy

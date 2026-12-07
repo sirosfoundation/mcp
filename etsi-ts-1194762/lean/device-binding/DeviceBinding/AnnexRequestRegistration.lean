@@ -62,6 +62,41 @@ theorem AnnexPresentationRequest.checkWidths_bounds {r : AnnexPresentationReques
   have hw := of_decide_eq_true (Bool.and_eq_true_iff.mp h).1
   exact ⟨hw.1, hw.2.1, hw.2.2.2.2.2⟩
 
+/-- The selected plugin's transmitted field widths are certified at request registration. -/
+theorem AnnexPresentationRequest.pluginWidths {r : AnnexPresentationRequest}
+    (h : r.checkWidths = true) {p : AnnexPluginEntry} (hp : p ∈ r.plugins) :
+    p.id.length ≤ 64 ∧ p.attributeName.length ≤ 64 ∧ p.params.length ≤ 1024 := by
+  unfold checkWidths at h
+  have hw := of_decide_eq_true (List.all_eq_true.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h).2).2 p hp)
+  exact ⟨hw.2.1, hw.2.2.2.1, hw.2.2.2.2⟩
+
+/-- The registered request checks bound the complete framed context. -/
+theorem AnnexPresentationRequest.context_length_le {r : AnnexPresentationRequest}
+    (h : r.checkWidths = true) : r.context.length ≤ 2 ^ 20 := by
+  have width := h
+  unfold checkWidths at width
+  obtain ⟨head, entries⟩ := Bool.and_eq_true_iff.mp width
+  obtain ⟨credentialWidths, _⟩ := Bool.and_eq_true_iff.mp entries
+  have head := of_decide_eq_true head
+  have hCredential (c : AnnexCredentialRequest) (hc : c ∈ r.credentials) : c.frame.length ≤ 4290 := by
+    obtain ⟨header, names⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp credentialWidths c hc)
+    obtain ⟨issuer, schema, count⟩ := of_decide_eq_true header
+    have bound := flatMap_boundedLength (frameVar 1) c.disclosures 65 fun w hw => by
+      have hw := of_decide_eq_true (List.all_eq_true.mp names w hw)
+      simp only [frameVar, List.length_append, frameUint_length]
+      omega
+    simp only [AnnexCredentialRequest.frame, frameVar, List.length_append, frameUint_length, issuer, schema]
+    omega
+  have hPlugin (p : AnnexPluginEntry) (hp : p ∈ r.plugins) : p.frame.length ≤ 1157 := by
+    obtain ⟨id, name, params⟩ := r.pluginWidths h hp
+    simp only [AnnexPluginEntry.frame, frameVar, List.length_append, frameUint_length]
+    omega
+  have credentials := flatMap_boundedLength AnnexCredentialRequest.frame r.credentials 4290 hCredential
+  have plugins := flatMap_boundedLength AnnexPluginEntry.frame r.plugins 1157 hPlugin
+  simp only [AnnexPresentationRequest.context, frameRequestContext_length, AnnexPresentationRequest.body,
+    List.length_append, frameUint_length]
+  omega
+
 variable {limbs coreCount L : Nat}
 
 /-- The trusted verifier supplies the typed layout. A successful registration

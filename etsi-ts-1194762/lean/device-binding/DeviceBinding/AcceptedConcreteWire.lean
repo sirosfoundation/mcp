@@ -57,7 +57,8 @@ private theorem tomPointWord_length (point : TomPoint) : (tomPointWord point).le
 def frameTomPointWords {n : Nat} (points : Fin n → TomPoint) : Octets :=
   (List.ofFn points).flatMap tomPointWord
 
-private theorem frameTomPointWords_length {n : Nat} (points : Fin n → TomPoint) :
+/-- Each canonical Tom commitment is compressed to 33 octets. -/
+theorem frameTomPointWords_length {n : Nat} (points : Fin n → TomPoint) :
     (frameTomPointWords points).length = n * 33 := by
   rw [frameTomPointWords, flatMap_fixedLength tomPointWord tomPointWord_length, List.length_ofFn]
 

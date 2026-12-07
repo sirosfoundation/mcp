@@ -159,6 +159,21 @@ def frameAnnexPresentation (parsed : PresentationReadback) : Octets :=
     parsed.credentials.flatMap framePresentationCredential ++ frameUint 1 parsed.plugins.length ++
     parsed.plugins.flatMap framePresentationPlugin
 
+/-- Length of the one-credential framing used by the registered wallet. -/
+theorem frameAnnexPresentation_single_length (credential : PresentationCredential) (plugins : List PresentationPlugin) :
+    (frameAnnexPresentation ⟨[credential], plugins⟩).length =
+      13 + (credential.disclosed.map (fun value => 4 + value.length)).sum + credential.bbsProof.length +
+        (plugins.map (fun entry => 5 + entry.id.length + entry.proof.length)).sum := by
+  simp only [frameAnnexPresentation, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.length_append,
+    framePresentationCredential, framePresentationPlugin, frameVar, List.length_flatMap, frameUint_length]
+  change 5 + 1 + (2 + _ + (4 + credential.bbsProof.length)) + 1 + _ = _
+  have hPlugin : (fun a : PresentationPlugin => 1 + a.id.length + (4 + a.proof.length)) =
+      (fun a => 5 + a.id.length + a.proof.length) := by
+    funext a
+    omega
+  rw [hPlugin]
+  omega
+
 /-- Read the original presentation, checking the framing and the expected
     disclosure counts and plugin identifiers in request order. The selected
     cryptographic proof body is checked by its separate reader. -/
@@ -387,6 +402,12 @@ def serializeG1 (point : BlsG1) : Octets := octets (encodeBlsG1Point point.val)
 def frameBbsPointWords {n : Nat} (points : Fin n → BlsG1) : Octets :=
   (List.ofFn points).flatMap serializeG1
 
+/-- Canonical compressed BLS points occupy 48 octets per point. -/
+theorem frameBbsPointWords_length {n : Nat} (points : Fin n → BlsG1) :
+    (frameBbsPointWords points).length = n * 48 := by
+  unfold frameBbsPointWords
+  rw [flatMap_fixedLength serializeG1 (fun point => encodeBlsG1Point_length point.val), List.length_ofFn]
+
 private def frameBbsScalarWords {n : Nat} (scalars : Fin n → BLSScalar) : Octets :=
   (List.ofFn scalars).flatMap (fun x => frameUint 32 x.val)
 
@@ -427,6 +448,16 @@ structure BbsProofWords.Canonical {undisclosed committed : Nat}
 def BbsProofWords.frame {undisclosed committed : Nat} (words : BbsProofWords undisclosed committed) : Octets :=
   frameUint 8 committed ++ frameBbsPointWords words.firstPoints ++ frameBbsScalarWords words.responses ++
     frameBbsPointWords words.commitments ++ frameBbsScalarWords words.openingsAndChallenge
+
+/-- The BBS proof length depends only on the two proof dimensions. -/
+theorem BbsProofWords.frame_length {undisclosed committed : Nat} (words : BbsProofWords undisclosed committed) :
+    words.frame.length = 280 + 32 * undisclosed + 80 * committed := by
+  have hScalarLength {n : Nat} (scalars : Fin n → BLSScalar) : (frameBbsScalarWords scalars).length = n * 32 := by
+    unfold frameBbsScalarWords
+    rw [flatMap_fixedLength (fun scalar : BLSScalar => frameUint 32 scalar.val)
+      (fun scalar => frameUint_length 32 scalar.val), List.length_ofFn]
+  simp only [BbsProofWords.frame, List.length_append, frameUint_length, frameBbsPointWords_length, hScalarLength]
+  omega
 
 /-- At the independently registered dimensions, the actual CD-5 parser
     recovers all values from their canonical proof bytes. -/

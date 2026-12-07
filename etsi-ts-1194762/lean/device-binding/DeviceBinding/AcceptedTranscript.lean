@@ -264,6 +264,15 @@ private def framedLabel (name : String) : Octets :=
 private def framedField (name : String) (value : Octets) : Octets :=
   framedLabel name ++ (frameUint 4 value.length ++ value)
 
+private theorem framedLabel_length (name : String) :
+    (framedLabel name).length = 1 + (ascii name).length := by
+  simp [framedLabel, frameUint_length]
+
+private theorem framedField_length (name : String) (word : Octets) :
+    (framedField name word).length = 5 + (ascii name).length + word.length := by
+  simp only [framedField, framedLabel_length, List.length_append, frameUint_length]
+  omega
+
 private theorem takeExactly_append (value rest : Octets) :
     takeExactly value.length (value ++ rest) = some (value, rest) := by
   simp [takeExactly]
@@ -393,6 +402,13 @@ def frameRequestContext (audience body : Octets) : Octets :=
   framedField "protocol" (ascii frameworkId) ++ framedField "audience" audience ++
   framedField "body" body
 
+/-- The request context adds fixed labels to the audience and body. -/
+theorem frameRequestContext_length (audience body : Octets) :
+    (frameRequestContext audience body).length = 104 + audience.length + body.length := by
+  simp only [frameRequestContext, List.length_append, framedField_length, framedLabel_length]
+  change 43 + (13 + 26) + (13 + audience.length) + (9 + body.length) = _
+  omega
+
 /-- A.7.1.7 presentation header used by the BBS proof. -/
 def framePresentationHeader (nonce context : Octets) : Octets :=
   framedLabel (frameworkPrefix ++ "presentation-header") ++ framedField "nv" nonce ++ framedField "ctx" context
@@ -434,6 +450,24 @@ def frameDeviceMessage (m : MessageFields) : Option ByteArray :=
       framedField "statement" (frameDeviceStatement m) ++ framedField "nv" m.nonce ++
       framedField "nh" m.nh))
   else none
+
+/-- Explicit field sizes guarantee the signing message has a nonempty frame,
+including enough room for the nested statement's fixed labels. -/
+theorem frameDeviceMessage_of_lengths (m : MessageFields) (index : m.pluginIndex < 256 ^ 2)
+    (payload : 116 + m.pluginId.length + m.attributeName.length + m.params.length + m.env.length +
+      m.tom.length < 256 ^ 4) (nonce : m.nonce.length < 256 ^ 4) (holder : m.nh.length = 32) :
+    ∃ message, frameDeviceMessage m = some message ∧ 0 < message.size := by
+  have hStatement : (frameDeviceStatement m).length = 116 + m.pluginId.length + m.attributeName.length +
+      m.params.length + m.env.length + m.tom.length := by
+    simp only [frameDeviceStatement, List.length_append, framedField_length, framedLabel_length, frameUint_length]
+    change 47 + (11 + m.pluginId.length) + (17 + 2) + (14 + m.attributeName.length) +
+      (11 + m.params.length) + (8 + m.env.length) + (6 + m.tom.length) = _
+    omega
+  unfold frameDeviceMessage
+  refine ⟨_, ite_eq_left ⟨index, by omega, by omega, by omega, by omega, by omega, hStatement ▸ payload,
+    nonce, holder⟩, ?_⟩
+  simp only [bytes, ByteArray.size, List.size_toArray, List.length_append, framedField_length, framedLabel_length]
+  omega
 
 /-- Only the public nonce width is new when framing the same inner
     statement and holder nonce at another admitted request nonce. -/
@@ -517,10 +551,12 @@ private theorem bytes_append_octets (a b : Octets) : bytes (a ++ b) = bytes a ++
   ext1
   simp only [bytes, ByteArray.data_append, ← Array.toList_inj, Array.toList_append]
 
-private theorem bytes_size_octets (a : Octets) : (bytes a).size = a.length := by
+/-- Packing octets preserves their length. -/
+theorem bytes_size_octets (a : Octets) : (bytes a).size = a.length := by
   simp [bytes, ByteArray.size]
 
-private theorem octets_length_byteArray (a : ByteArray) : (octets a).length = a.size := by
+/-- Unpacking a byte array preserves its size. -/
+theorem octets_length_byteArray (a : ByteArray) : (octets a).length = a.size := by
   exact Array.length_toList
 
 private def appendSigningFrameField (acc : ByteArray) (field : String × ByteArray) : ByteArray :=
@@ -568,6 +604,23 @@ def frameEnvelope (outer : EnvelopeReadback) : Octets :=
   framedField "protocol" (ascii frameworkId) ++ framedField "ctx" outer.context ++
   framedField "n_credentials" (frameUint 1 outer.credentials.length) ++
   outer.credentials.flatMap (framedField "credential")
+
+/-- The credential frame's variable-width fields and its fixed overhead. -/
+theorem frameCredential_length (c : CredentialReadback) :
+    (frameCredential c).length = 115 + c.issuerPk.length + c.header.length + c.disclosed.length +
+      c.core.committed.length + c.core.points.length := by
+  simp only [frameCredential, List.length_append, framedField_length, framedLabel_length, frameUint_length]
+  change 48 + (14 + c.issuerPk.length) + (11 + c.header.length) + (6 + 2) + (14 + c.disclosed.length) +
+    (14 + c.core.committed.length) + (6 + c.core.points.length) = _
+  omega
+
+/-- The envelope bound for one registered credential and its exact request context. -/
+theorem frameEnvelope_single_length (context credential : Octets) :
+    (frameEnvelope ⟨context, [credential]⟩).length = 127 + context.length + credential.length := by
+  simp only [frameEnvelope, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.length_append,
+    framedField_length, framedLabel_length, frameUint_length]
+  change 46 + (13 + 26) + (8 + context.length) + (18 + 1) + (15 + credential.length) = _
+  omega
 
 theorem readCredentialFields_frame (c : CredentialReadback)
     (hwidth : c.core.schemaWidth < 256 ^ 2)
@@ -710,6 +763,13 @@ def readCredentialHeader (header : Octets) : Option (Nat × Octets) := do
   let schema ← lastField "schema" rest
   pure (schemaWidth, schema)
 
+/-- The header adds a fixed protocol, API, schema width and label overhead. -/
+theorem frameCredentialHeader_length (schemaWidth : Nat) (schema : Octets) :
+    (frameCredentialHeader schemaWidth schema).length = 162 + schema.length := by
+  simp only [frameCredentialHeader, List.length_append, framedField_length, framedLabel_length, frameUint_length]
+  change 45 + (13 + 26) + (11 + 48) + (6 + 2) + (11 + schema.length) = _
+  omega
+
 theorem readCredentialHeader_frame (schemaWidth : Nat) (schema : Octets)
     (hwidth : schemaWidth < 256 ^ 2) (hschema : schema.length < 256 ^ 4) :
     readCredentialHeader (frameCredentialHeader schemaWidth schema) = some (schemaWidth, schema) := by
@@ -757,7 +817,8 @@ def readDisclosures (schemaWidth : Nat) (input : Octets) :
   let entries ← readDisclosureWords schemaWidth (input.length / 34) input
   if entries.Pairwise (fun left right => left.1 < right.1) then some entries else none
 
-private theorem frameDisclosures_length {schemaWidth : Nat}
+/-- Each disclosed index and scalar occupies 34 octets. -/
+theorem frameDisclosures_length {schemaWidth : Nat}
     (entries : List (Fin schemaWidth × BLSScalar)) :
     (frameDisclosures entries).length = entries.length * 34 := by
   induction entries with
@@ -844,6 +905,16 @@ theorem flatMap_fixedLength {A : Type} (frame : A → Octets)
   induction list with
   | nil => simp
   | cons a tail ih => simp [wordLength, ih, Nat.succ_mul, Nat.add_comm]
+
+/-- A fixed upper bound on row lengths also bounds their concatenation. -/
+theorem flatMap_boundedLength {A : Type} (frame : A → Octets) (list : List A) (width : Nat)
+    (bounded : ∀ x ∈ list, (frame x).length ≤ width) : (list.flatMap frame).length ≤ list.length * width := by
+  induction list with
+  | nil => simp
+  | cons a rest ih =>
+    simp only [List.flatMap_cons, List.length_append, List.length_cons, Nat.succ_mul]
+    exact (Nat.add_le_add (bounded a List.mem_cons_self)
+      (ih fun x hx => bounded x (List.mem_cons_of_mem _ hx))).trans_eq (Nat.add_comm ..)
 
 private theorem words_frame {width : Nat} {chunks : List Octets}
     (hWidth : ∀ word ∈ chunks, word.length = width) :

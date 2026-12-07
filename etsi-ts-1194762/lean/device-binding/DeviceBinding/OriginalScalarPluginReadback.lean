@@ -243,16 +243,20 @@ def frameDateRangeProof {n : Nat} (c : BLSScalar) (d : Fin n → BlsG1 × BLSSca
     Octets :=
   [82, 71, 80, 1] ++ (framePluginScalar c ++ (List.ofFn d).flatMap frameDateDigit)
 
+/-- The DATE proof occupies 36 header octets and 144 octets per digit. -/
+theorem frameDateRangeProof_length {n : Nat} (c : BLSScalar) (d : Fin n → BlsG1 × BLSScalar × BLSScalar × BLSScalar) :
+    (frameDateRangeProof c d).length = 36 + 144 * n := by
+  unfold frameDateRangeProof
+  rw [List.length_append, List.length_append, framePluginScalar_length,
+    flatMap_fixedLength frameDateDigit frameDateDigit_length, List.length_ofFn, Nat.mul_comm n]
+  change 4 + (32 + 144 * n) = _
+  omega
+
 theorem readDateRangeProof_frame {n : Nat} (c : BLSScalar) (d : Fin n → BlsG1 × BLSScalar × BLSScalar × BLSScalar) :
     readDateRangeProof n (frameDateRangeProof c d) = some ⟨c, List.ofFn d⟩ := by
   let word := frameDateRangeProof c d
   let payload := (List.ofFn d).flatMap frameDateDigit
-  have length : word.length = 36 + 144 * n := by
-    change ([82, 71, 80, 1] ++ (framePluginScalar c ++ payload)).length = _
-    rw [List.length_append, List.length_append, framePluginScalar_length,
-      flatMap_fixedLength frameDateDigit frameDateDigit_length, List.length_ofFn, Nat.mul_comm n]
-    change 4 + (32 + 144 * n) = _
-    omega
+  have length : word.length = 36 + 144 * n := frameDateRangeProof_length c d
   have header : word.take 4 = [82, 71, 80, 1] := take_fixed rfl
   have drop₀ : word.drop 4 = framePluginScalar c ++ payload := drop_fixed rfl
   have cut_c : (word.drop 4).take 32 = framePluginScalar c := by
@@ -284,18 +288,21 @@ def framePolynomialPseudonymProof {n : Nat} (nym : BlsG1) (proof : Pseudonym.Pro
   [80, 83, 78, 1] ++ (serializeG1 nym ++ (framePluginScalar proof.1 ++
     (framePluginScalarVector (fun i => (proof.2 i).1) ++ framePluginScalarVector (fun i => (proof.2 i).2))))
 
+/-- The pseudonym proof has 84 fixed octets and two scalar arrays. -/
+theorem framePolynomialPseudonymProof_length {n : Nat} (nym : BlsG1) (proof : Pseudonym.Proof BLSScalar n) :
+    (framePolynomialPseudonymProof nym proof).length = 84 + 64 * n := by
+  simp only [framePolynomialPseudonymProof, List.length_append, serializeG1_length, framePluginScalar_length,
+    framePluginScalarVector_length]
+  change 4 + (48 + (32 + (32 * n + 32 * n))) = _
+  omega
+
 theorem readPolynomialPseudonymProof_frame {n : Nat} (nym basePoint : BlsG1)
     (proof : Pseudonym.Proof BLSScalar n) (nonzero : nym ≠ 0) (different : nym ≠ basePoint) :
     readPolynomialPseudonymProof n basePoint (framePolynomialPseudonymProof nym proof) = some (nym, proof) := by
   let word := framePolynomialPseudonymProof nym proof
   let zm := framePluginScalarVector (fun i => (proof.2 i).1)
   let zs := framePluginScalarVector (fun i => (proof.2 i).2)
-  have length : word.length = 84 + 64 * n := by
-    change ([80, 83, 78, 1] ++ (serializeG1 nym ++ (framePluginScalar proof.1 ++ (zm ++ zs)))).length = _
-    simp only [List.length_append, serializeG1_length, framePluginScalar_length, zm, zs,
-      framePluginScalarVector_length]
-    change 4 + (48 + (32 + (32 * n + 32 * n))) = _
-    omega
+  have length : word.length = 84 + 64 * n := framePolynomialPseudonymProof_length nym proof
   have header : word.take 4 = [80, 83, 78, 1] := take_fixed rfl
   have drop₀ : word.drop 4 = serializeG1 nym ++ (framePluginScalar proof.1 ++ (zm ++ zs)) :=
     drop_fixed rfl

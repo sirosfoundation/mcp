@@ -312,6 +312,34 @@ private theorem fixedRows_length {A : Type} {n w : Nat} (rows : Fin n → A) (en
     rw [List.ofFn_succ, List.flatMap_cons, List.length_append, h 0, ih _ (fun i => h i.succ),
       Nat.mul_succ, Nat.add_comm]
 
+private theorem EPHProofFrame.section_widths {limbs : Nat} {cfg : TransferConfig}
+    (p : EPHProofFrame limbs cfg.reps) (h : p.Fits cfg) :
+    (p.sections ((cfg.bx + cfg.bc + cfg.bf + 7) / 8)).map List.length = wireWidths limbs cfg := by
+  let zw := (cfg.bx + cfg.bc + cfg.bf + 7) / 8
+  let tr := (List.ofFn p.transferRows).flatMap (frameTransfer zw)
+  let rounds := (List.ofFn p.roundRows).flatMap frameRound
+  have trLength (i : Fin (limbs * cfg.reps)) : (frameTransfer zw (p.transferRows i)).length = 145 + zw :=
+    frameTransfer_length _ (h.transferFirst i)
+  have roundLength (i : SMRound) : (frameRound (p.roundRows i)).length = 942 :=
+    frameRound_length _ (h.roundFirst i)
+  have hTransfer : tr.length = (145 + zw) * (limbs * cfg.reps) :=
+    fixedRows_length _ _ trLength
+  have hRounds : rounds.length = 942 * 128 :=
+    fixedRows_length _ _ roundLength
+  change ([4,p.holderNonce.length,p.noncePoint.length,p.tomCommitments.length,tr.length,
+      p.onCurveFirst.length,(frameTomWords p.responses.onCurve).length,p.linkFirst.length,
+      (frameTomWords (paFields p.responses.link)).length,2,rounds.length] : List Nat) = _
+  rw [h.holderNonce, h.noncePoint, h.tomCommitments, hTransfer, h.onCurveFirst, h.linkFirst, hRounds,
+      frameTomWords_length, frameTomWords_length]
+  rfl
+
+/-- The fitted EPH proof has the exact width dictated by the registered dimensions. -/
+theorem EPHProofFrame.Fits.encode_length {limbs : Nat} {cfg : TransferConfig}
+    {p : EPHProofFrame limbs cfg.reps} (h : p.Fits cfg) :
+    (octets (p.encode cfg)).length = (wireWidths limbs cfg).sum := by
+  change (octets (bytes (p.sections ((cfg.bx + cfg.bc + cfg.bf + 7) / 8)).flatten)).length = _
+  rw [show ∀ x : Octets, octets (bytes x) = x from fun x => by simp [bytes, octets], List.length_flatten, p.section_widths h]
+
 /-- The actual proof reader recovers the original nonce, all first messages,
     and each response from their canonical A.7.2 serialization. The supplied
     bytes may be the original verifier input via `hProof`. -/
@@ -325,17 +353,7 @@ theorem readEPH_frame {limbs : Nat} {cfg : TransferConfig} {proof : ByteArray}
     frameTransfer_length _ (h.transferFirst i)
   have roundLength (i : SMRound) : (frameRound (p.roundRows i)).length = 942 :=
     frameRound_length _ (h.roundFirst i)
-  have hWidths : (p.sections zw).map List.length = wireWidths limbs cfg := by
-    have hTransfer : tr.length = (145 + zw) * (limbs * cfg.reps) :=
-      fixedRows_length _ _ trLength
-    have hRounds : rounds.length = 942 * 128 :=
-      fixedRows_length _ _ roundLength
-    change ([4,p.holderNonce.length,p.noncePoint.length,p.tomCommitments.length,tr.length,
-      p.onCurveFirst.length,(frameTomWords p.responses.onCurve).length,p.linkFirst.length,
-      (frameTomWords (paFields p.responses.link)).length,2,rounds.length] : List Nat) = _
-    rw [h.holderNonce, h.noncePoint, h.tomCommitments, hTransfer, h.onCurveFirst, h.linkFirst, hRounds,
-      frameTomWords_length, frameTomWords_length]
-    rfl
+  have hWidths : (p.sections zw).map List.length = wireWidths limbs cfg := p.section_widths h
   have hBlocks : wireBlocks (wireWidths limbs cfg) (octets proof) = some (p.sections zw) := by
     rw [← hWidths, hProof]
     change wireBlocks ((p.sections zw).map List.length) (octets (bytes (p.sections zw).flatten)) = _

@@ -17,6 +17,10 @@ path = "../socket"
 name = "agm"
 path = "../agm"
 
+[[require]]
+name = "pseudonym"
+path = "../pseudonym"
+
 [[lean_lib]]
 name = "DeviceBinding"
 roots = ["DeviceBinding", "DeviceBinding.JointDevice", "DeviceBinding.ExecutableCompact", "DeviceBinding.SigningTarget"]

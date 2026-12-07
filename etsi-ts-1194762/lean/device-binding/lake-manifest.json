@@ -5,6 +5,15 @@
   {
    "type": "path",
    "scope": "",
+   "name": "pseudonym",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "../pseudonym",
+   "configFile": "lakefile.toml"
+  },
+  {
+   "type": "path",
+   "scope": "",
    "name": "agm",
    "manifestFile": "lake-manifest.json",
    "inherited": false,

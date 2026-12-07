@@ -631,3 +631,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G2.verifyHonestWire_cached
 #print axioms DeviceBinding.AcceptedTranscript.G2.checkConcreteEPH_of_acceptedView
 #print axioms DeviceBinding.AcceptedTranscript.G2.fourEntryHolder_prepared_abort_le
+#print axioms DeviceBinding.AcceptedTranscript.G2.registeredFourEntryWallet_success_reverifies
+#print axioms DeviceBinding.AcceptedTranscript.G2.registeredFourEntryWallet_abort_eq
+#print axioms DeviceBinding.AcceptedTranscript.G2.fourEntryVerification_failure_eq
+#print axioms DeviceBinding.AcceptedTranscript.G2.fourEntryVerification_failure_le
+#print axioms DeviceBinding.AcceptedTranscript.G2.fourEntryWideVerification_failure_le

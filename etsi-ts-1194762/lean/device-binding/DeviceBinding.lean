@@ -365,3 +365,4 @@ import DeviceBinding.BbsDeviceWordPrivacy
 import DeviceBinding.G2HolderEvidence
 import DeviceBinding.G2WireAcceptance
 import DeviceBinding.G2DeviceContext
+import DeviceBinding.G2VerificationProbability

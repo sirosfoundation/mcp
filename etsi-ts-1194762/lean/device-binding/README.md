@@ -60,6 +60,65 @@ requires two distinct OCTETS inputs with the same encoded scalar.
   Equivalence of one combined ACL2 dispatch with this four-entry verifier
   remains a separate statement.
 
+## G2 · Honest completeness of the registered four-entry presentation
+
+An honest wallet uses one BBS signature and the openings of its designated
+commitments for packed date range, polynomial pseudonym and shared-bit device
+binding. The device signs with randomized P-256 ECDSA in individual mode 1.
+The four prover stages use one mixed challenge cache. BBS and the two scalar
+plugins address their registered domains, and the device uses the original
+presentation-bound message and EPH first message.
+
+**Successful outputs.** Given the public registration and framing bounds,
+`registeredFourEntryWallet_success_reverifies` starts with the envelope
+and presentation octets emitted by a successful run. The original G9
+reader and all four individual verifier calls accept those bytes, using
+the answers present in the returned cache. The verifier returns that
+same cache. The theorem holds for any initial cache. Serialization adds
+zero abort probability. [Byte verifier](DeviceBinding/G2FourAccept.lean)
+
+**Failure probability.** For an admitted witness and an initially empty
+challenge cache, `fourEntryHolder_abort_le` bounds the probability that the
+typed wallet returns no presentation. Write `U` for the hidden BBS attribute
+count, `N` for the number of core commitments, `r` for the BLS group order,
+and `γ = ceil(2^384 / r) / 2^384`. The bound for uniform-field BBS masks is
+
+```text
+2/r + γ + (3+U+N)/r + γ + signerTail
+    + (limbs · reps · 2 · lower/upper)^sets.
+```
+
+The first three terms cover two BBS randomizers, a zero BBS challenge and
+zero responses. The second `γ` covers the pseudonym's identity mask before
+its oracle lookup, with independent 48-octet masks. DATE succeeds for every
+supplied range-proof tape when the signed value satisfies the interval.
+The final two terms cover exhausted signer and transfer attempts in the
+device state actually reached. Extra BBS attempts can only reduce the
+first-attempt failure probability.
+
+At each reached device state, the signer contribution takes the capped
+retry bound
+`(α + 8/(n−5) · (1−α))^cap`, where `n` is the P-256 order and `α`
+is the probability over the salt that the configured message digest has a
+zero signature representative. A fixed digest policy can give a large
+`α`. The compositional theorem takes an upper bound valid at the reached
+states. Admission includes a valid BBS signature, registered positions and
+openings, a signed date in the requested interval, an admissible polynomial
+pseudonym, and the enrolled device witness. Assuming a nonidentity
+commitment base and independent uniform opening blindings, preparation adds
+at most `N/r` for an identity core commitment.
+[Holder and failure bounds](DeviceBinding/G2FourHolder.lean) ·
+[Transfer bound](DeviceBinding/TransferHonestFailure.lean)
+
+With 48-octet BBS draws reduced modulo the scalar order,
+`fourEntryWideVerification_failure_le` adds `(U+N+5)·2^−128`
+to the bound on a missing or rejected presentation. This charges one
+sampler comparison for the first attempt at every retry cap. Both the
+wide and uniform-field executions use the same original byte verifier.
+The starting cache for this quantitative bound is empty.
+[Sampler comparison](DeviceBinding/G2BbsWideSampler.lean) ·
+[End-to-end bounds](DeviceBinding/G2VerificationProbability.lean)
+
 ## What Lean proves
 
 [`randomKeyPreNonceNativeAuthentication`](DeviceBinding/PreNonceKeyAverage.lean)

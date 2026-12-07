@@ -106,11 +106,11 @@ theorem registeredFourEntryPrivacy (w : PrivateCredential L) (x : BLSScalar)
     let h := pub.holder w r D
     have points : (pub.issued w r).core.points base.pedersen = D :=
       points_recover base.pedersen pub.cyclic _ _ _
-    have admit := admission r
-    rw [points] at admit
+    have validHolder := admission r
+    rw [points] at validHolder
     have count : h.deviceContext.stmt.commitments.length = limbs := ctx.deviceContext_length D _ _ _
     have entries : 0 < h.deviceContext.stmt.commitments.length * base.transfer.reps := count.symm ▸ hEntries
-    have compare := registeredReal_sim_tv h (registeredStagePublic h).bbsBase x (admit clean) hHT entries
+    have compare := registeredReal_sim_tv h (registeredStagePublic h).bbsBase x (validHolder clean) hHT entries
     have project := project_tv (wireProjection ctx pub.nym count)
     have stage := pub.stages_match w r D points disclosed nym
     change viewDistance (wireProjection ctx h.pseudonymStatement.nym count <$> _) (pub.simBytes (pub.stages D) x) ≤ _

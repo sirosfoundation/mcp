@@ -4,8 +4,8 @@ import Socket.Proofs.Unforge.Win
 
 /-! # Joint recovery of the original issuer record and the actual component outputs
 
-The record reader picks the first successful issuance whose encoded vector sameVector the BBS
-extractor. All openings and witnesses below come from evaluating the extractors on the
+The record reader picks the first successful issuance whose encoded vector matches the BBS
+extractor output. All openings and witnesses below come from evaluating the extractors on the
 original and its returned siblings. No failure of the existential satisfaction predicate
 is required. -/
 

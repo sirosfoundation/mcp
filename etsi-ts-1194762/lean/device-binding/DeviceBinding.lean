@@ -370,3 +370,4 @@ import DeviceBinding.G2RegisteredOpenings
 import DeviceBinding.G2RegisteredCompleteness
 import DeviceBinding.G1RegisteredPrivacy
 import DeviceBinding.G1RegisteredDateTape
+import DeviceBinding.G1WalletCompleteness

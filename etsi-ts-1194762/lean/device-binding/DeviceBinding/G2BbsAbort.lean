@@ -111,6 +111,21 @@ theorem bbsFromSampler_support (pd : Agm.Bbs.PairingData BLSScalar BlsG1 BlsG2 G
   obtain ⟨coins, _, hs⟩ := supported
   exact bbsAttemptFromCoins_support req v w builder pd bp pk x rel coins cache hs
 
+/-- The selected statement is exactly the registered builder's statement at
+one actual full-vector first message. -/
+theorem bbsFromSampler_fields (sample : ProbComp (BbsCoins U N))
+    (start finish : Cache Key (FieldWord × Device)) (b : BbsStageOutput L N)
+    (supported : (some b, finish) ∈ support ((bbsFromSampler req v w builder sample).run start)) :
+    ∃ a : Announcements BlsG1 N, b.1 = builder.build a := by
+  classical
+  simp only [bbsFromSampler, bbsAttemptFromCoins, StateT.run_bind, StateT.run_lift, StateT.run_pure,
+    bind_assoc, pure_bind, mem_support_bind_iff, support_pure, Set.mem_singleton_iff, Prod.mk.injEq] at supported
+  obtain ⟨coins, _, entry, _, he, _⟩ := supported
+  dsimp only [bbsFinish] at he
+  split at he
+  · exact ⟨first v w coins.1 coins.2, congrArg Prod.fst (Option.some.inj he)⟩
+  · cases he
+
 /-- The probability budget for zero after an independent raw XMD response. -/
 noncomputable def bbsChallengeZeroLoss : ℝ≥0∞ :=
   (wordModulusFibreCeiling bbsScalarOrder : ℝ≥0∞) / fieldWordCount
@@ -238,28 +253,35 @@ private def randomizerFromIndex (i : Fin (blsOrder - 1)) : Nonzero BLSScalar := 
 
 private instance : NeZero (blsOrder - 1) := ⟨by decide⟩
 
+/-- Add all independent uniform response masks to the supplied nonzero randomizers. -/
+noncomputable def bbsCoinsFromRandomizers (U N : Nat)
+    (randomizers : ProbComp (Nonzero BLSScalar × Nonzero BLSScalar)) : ProbComp (BbsCoins U N) := do
+  let r ← randomizers
+  let mask ← $ᵗ (Masks BLSScalar U N)
+  pure (r, mask)
+
 /-- Sample two independent uniform nonzero randomizers and all independent
 uniform response masks. The randomizer indices enumerate the nonzero field. -/
-noncomputable def uniformBbsCoins (U N : Nat) : ProbComp (BbsCoins U N) := do
-  let r ← $ᵗ (Fin (blsOrder - 1) × Fin (blsOrder - 1))
-  let mask ← $ᵗ (Masks BLSScalar U N)
-  pure ((randomizerFromIndex r.1, randomizerFromIndex r.2), mask)
+noncomputable def uniformBbsCoins (U N : Nat) : ProbComp (BbsCoins U N) :=
+  bbsCoinsFromRandomizers U N ((fun r => (randomizerFromIndex r.1, randomizerFromIndex r.2)) <$>
+    ($ᵗ (Fin (blsOrder - 1) × Fin (blsOrder - 1))))
 
 set_option maxHeartbeats 1500000 in
 /-- On a cache fresh at this stage's possible slot-0 addresses, the returned
 proof can be absent only because of a zero reduced challenge or a zero in
 its full response vector. The whole raw answer and cache update are retained. -/
-theorem bbsFromSampler_fresh_abort_le (x : BLSScalar) (h : Related v x w)
+theorem bbsFromSampler_fresh_abort_le_of_randomizers (x : BLSScalar) (h : Related v x w)
     (commit : ∀ j, v.commitments j ≠ 0) (cache : Cache Key (FieldWord × Device))
-    (fresh : ∀ coins, cache (bbsAttemptKey req v w builder coins) = none) :
-    Pr{let z ← (bbsFromSampler req v w builder (uniformBbsCoins U N)).run cache}[z.1 = none] ≤
+    (fresh : ∀ coins, cache (bbsAttemptKey req v w builder coins) = none)
+    (randomizers : ProbComp (Nonzero BLSScalar × Nonzero BLSScalar)) :
+    Pr{let z ← (bbsFromSampler req v w builder (bbsCoinsFromRandomizers U N randomizers)).run cache}[z.1 = none] ≤
       bbsChallengeZeroLoss + bbsResponseZeroLoss U N := by
   classical
   let finish (coins : BbsCoins U N) (answer : FieldWord × Device) :=
     bbsFinish req v w builder coins answer.1
   let put (coins : BbsCoins U N) (answer : FieldWord × Device) :=
     (finish coins answer, Function.update cache (bbsAttemptKey req v w builder coins) (some answer))
-  let sample := uniformBbsCoins U N
+  let sample := bbsCoinsFromRandomizers U N randomizers
   have hRun : (bbsFromSampler req v w builder sample).run cache =
       (sample >>= fun coins => ($ᵗ (FieldWord × Device)) >>= fun answer => pure (put coins answer)) := by
     simp only [bbsFromSampler, StateT.run_bind, StateT.run_lift, bind_assoc, pure_bind]
@@ -295,21 +317,29 @@ theorem bbsFromSampler_fresh_abort_le (x : BLSScalar) (h : Related v x w)
     refine prEvent_bind_le_of_forall_le _ _ _ (fun answer => ?_)
     by_cases hWord : scalarAnswer answer.1 = 0
     · simp [hWord]
-    · unfold sample uniformBbsCoins
+    · unfold sample bbsCoinsFromRandomizers
       simp only [bind_assoc, pure_bind]
       refine prEvent_bind_le_of_forall_le _ _ _ (fun r => ?_)
-      let pack (mask : Masks BLSScalar U N) := (((randomizerFromIndex r.1, randomizerFromIndex r.2), mask), answer)
+      let pack (mask : Masks BLSScalar U N) := ((r, mask), answer)
       have assign : (($ᵗ (Masks BLSScalar U N)) >>= fun mask => pure (pack mask)) =
           pack <$> ($ᵗ (Masks BLSScalar U N)) := by simp only [map_eq_bind_pure_comp, Function.comp_def]
       change Pr{let z ← ($ᵗ (Masks BLSScalar U N)) >>= fun mask => pure (pack mask)}[finish z.1 z.2 = none ∧
         ¬ scalarAnswer z.2.1 = 0] ≤ _
       rw [assign, prEvent_map]
       refine (prEvent_mono _ _
-        (fun mask => ¬ ValidResponse v (first v w (randomizerFromIndex r.1, randomizerFromIndex r.2) mask)
-          (scalarAnswer answer.1) (respond w (randomizerFromIndex r.1, randomizerFromIndex r.2) (scalarAnswer answer.1) mask))
+        (fun mask => ¬ ValidResponse v (first v w r mask)
+          (scalarAnswer answer.1) (respond w r (scalarAnswer answer.1) mask))
         (fun mask hbad hValid => ?_)).trans ?_
       · simpa [finish, bbsFinish, pack, hValid] using hbad.1
       · exact bbsResponse_zero_le v w x h commit _ hWord
+
+/-- The guarded first attempt with independently sampled nonzero randomizers. -/
+theorem bbsFromSampler_fresh_abort_le (x : BLSScalar) (h : Related v x w)
+    (commit : ∀ j, v.commitments j ≠ 0) (cache : Cache Key (FieldWord × Device))
+    (fresh : ∀ coins, cache (bbsAttemptKey req v w builder coins) = none) :
+    Pr{let z ← (bbsFromSampler req v w builder (uniformBbsCoins U N)).run cache}[z.1 = none] ≤
+      bbsChallengeZeroLoss + bbsResponseZeroLoss U N :=
+  bbsFromSampler_fresh_abort_le_of_randomizers req v w builder x h commit cache fresh _
 
 /-- The first-stage abort bound when the wallet starts BBS on the empty table. -/
 theorem bbsFromSampler_empty_abort_le (x : BLSScalar) (h : Related v x w)

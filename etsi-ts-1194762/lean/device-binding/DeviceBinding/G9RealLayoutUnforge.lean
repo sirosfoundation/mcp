@@ -1,5 +1,6 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
+import DeviceBinding.CanonicalFourOriginalUnforge
 import DeviceBinding.G9RawDisclosures
 import DeviceBinding.G9Issuance
 import DeviceBinding.DateRangePort
@@ -114,27 +115,27 @@ theorem registeredSocket_wired : (X).Wired := by
 variable {Nonce : Type} [SampleableType Nonce] [Fintype Nonce]
 variable (policy : RegisteredIssuerPolicy L) (encodeNonce : Nonce → ByteArray)
 
-/-- Real-layout ROM unforgeability for the pre-nonce issuance game. Its
-    advantages are the named BBS forgery and key recovery, generator relation,
-    raw-message encoding collision, and plugin break experiments. -/
-theorem registeredPortsRomUnforgeability
+/-- The registered ROM game on the original parsed presentation, with all
+    four answers obtained from the shared random-oracle cache. -/
+theorem registeredPortsOriginalRomUnforgeability
     (injectiveNonce : Function.Injective encodeNonce)
     (checkedMap : base.disclosures = policy.readDisclosed)
     (seedChecks : ∀ M, policy.admits M → ∀ i,
       policy.encode (M (base.layout.layout.indexes (pseudonym.positions i))) ≠ 0)
     (deviceChecks : ∀ M, policy.admits M → IsDeviceEncoding base.transfer.bx
       (List.ofFn fun j => (policy.encode (M (base.layout.layout.limbsSignedIndex j))).val))
-    (A : UnfAdv Key Answer BLSScalar BlsG1 RawIssuerMessage Nonce (Out × (Fin 4 → Answer)) (I).PK L)
+    (A : UnfAdv Key Answer BLSScalar BlsG1 RawIssuerMessage Nonce Out (I).PK L)
     (q₁ q₂ : Nat)
     (hq₁ : ∀ pk, IsQueryBoundP (A.phase1 pk) (· matches .inl (.inr _)) q₁)
     (hq₂ : ∀ st n, IsQueryBoundP (A.phase2 st n) (· matches .inr _) q₂) :
-    adv (fourSlotRawUnforgeExp (deviceCodec base) V D p256_order_annihilates messageHash base.pedersen
+    adv (fourSlotOriginalRawUnforgeExp (deviceCodec base) V D p256_order_annihilates messageHash base.pedersen
       tomGT tomHT ok C P policy encodeNonce
       (registeredSlotNonce base pairing bp2 original width date pseudonym reads)
       (runtimeRawDisclosed base original policy) A) ≤
       fourSlotRawUnforgeBound (deviceCodec base) V D p256_order_annihilates messageHash base.pedersen
-        tomGT tomHT ok C P policy (runtimeRawDisclosed base original policy) A q₁ q₂ := by
-  refine fourSlotRawUnforgeability (deviceCodec base) V D p256_order_annihilates messageHash base.pedersen
+        tomGT tomHT ok C P policy (runtimeRawDisclosed base original policy)
+        (decorateOriginalUnforgeAdv (keys (deviceCodec base) V D) A) q₁ (q₂ + 4) := by
+  refine fourSlotOriginalRawUnforgeability (deviceCodec base) V D p256_order_annihilates messageHash base.pedersen
     tomGT tomHT ok C P policy encodeNonce _ _ injectiveNonce
     (registeredSocket_wired base pairing bp2 original width date pseudonym reads messageHash ok keyGen key sign
       issuer point nondegenerate) ?_ ?_ ?_ A q₁ q₂ ?_ ?_

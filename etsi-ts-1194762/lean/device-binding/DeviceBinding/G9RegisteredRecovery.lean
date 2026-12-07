@@ -51,7 +51,7 @@ noncomputable def fourSlotOriginalRawAcceptExp
   pure (decide (accepts = true ∧ (X).pkOf ((S).stmt 0 (o, answers)) = I.pk k ∧
     (∀ i, directNonce encodeNonce slotNonce i ((S).stmt i (o, answers)) nonce)))
 
-private theorem simulate_collectMixed [SampleableType E] {n : Nat} (key : Fin n → Key) :
+private theorem simulate_collectMixed {E : Type} [SampleableType E] {n : Nat} (key : Fin n → Key) :
     simulateQ roImpl (collectMixed (Device := E) key) = seqFin (fun i => roStep (key i)) := by
   induction n with
   | zero => rfl

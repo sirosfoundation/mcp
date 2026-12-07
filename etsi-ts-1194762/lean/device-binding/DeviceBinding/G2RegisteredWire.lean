@@ -91,6 +91,11 @@ theorem RegisteredFrameContext.deviceRow (dateWords pmWords ephWords : Octets) :
 
 variable (words : BbsProofWords (L - ctx.disclosedBytes.length) coreCount)
 
+/-- The full registered disclosure table, indexed in the issuer's signed-vector order. -/
+def RegisteredFrameContext.bbsStatement (domain : BLSScalar) : BbsPortStatement L coreCount :=
+  ⟨fun i => (ctx.disclosed.find? (fun entry => entry.1 == i)).map Prod.snd,
+    words.firstPoints 0, words.firstPoints 1, words.firstPoints 2, words.commitments, domain⟩
+
 def RegisteredFrameContext.raw (dateWords pmWords ephWords : Octets) : PresentationReadback :=
   ⟨[⟨ctx.disclosedBytes, words.frame⟩], ctx.pluginRows dateWords pmWords ephWords⟩
 
@@ -201,6 +206,19 @@ def RegisteredFrameContext.scalarResult (points : Fin coreCount → BlsG1) (dige
   let env := digest (bytes (ctx.envelope points))
   ⟨⟨points date.position, env, ctx.nonce⟩, dateProof, ⟨points ∘ pm.positions, nym, env, ctx.nonce⟩, pmProof⟩
 
+/-- Reindex the ordinary prover's ordered digit list at the configured wire count. -/
+def dateDigitsOf {n : Nat} (proof : Agm.Range.Proof BLSScalar BlsG1) (width : proof.digits.length = n)
+    (i : Fin n) : BlsG1 × BLSScalar × BLSScalar × BLSScalar :=
+  proof.digits[i.val]'(width.symm ▸ i.isLt)
+
+theorem dateDigitsOf_toList {n : Nat} (proof : Agm.Range.Proof BLSScalar BlsG1)
+    (width : proof.digits.length = n) :
+    List.ofFn (dateDigitsOf proof width) = proof.digits := by
+  apply List.ext_getElem
+  · rw [List.length_ofFn, width]
+  · intro j h₁ h₂
+    simp [dateDigitsOf]
+
 /-- A presentation built from the canonical honest proof words is returned by the original
     registered reader. The output retains the exact request, BBS fields, scalar proof statements
     and device proof bytes. -/
@@ -238,7 +256,19 @@ theorem readRegisteredWireOutput_honest
       o.output.bbs.statement.ctx = framePresentationHeader (octets ctx.request.nonce) base.scope.context ∧
       o.output.retained.retained.2.statement.val = device.message ∧
       o.output.retained.retained.2.wire.proof = eph.encode base.transfer ∧
-      o.output.retained.retained.2.wire.responses = eph.responses := by
+      o.output.retained.retained.2.wire.responses = eph.responses ∧
+      (deviceCodec base).mixedHashIn
+        ((runtimeDevicePort base RegisteredWireOutput.original).statement o)
+        ((runtimeDevicePort base RegisteredWireOutput.original).first o) = .inr (device.message, eph.wire.tail) ∧
+      (deviceCodec base).nativeFirst
+        ((runtimeDevicePort base RegisteredWireOutput.original).statement o)
+        ((runtimeDevicePort base RegisteredWireOutput.original).first o) = device.first.announcements.withTom device.tom ∧
+      o.output.bbs.statement.domain = domain ∧
+      o.output.bbs.statement.disclosed = (List.ofFn fun i : Fin L =>
+        (ctx.disclosed.find? (fun entry => entry.1 == i)).map Prod.snd) ∧
+      BbsPortStatement.ofNative L coreCount o.output.bbs.statement = ctx.bbsStatement words domain ∧
+      (DeviceCanonicalCodecs.Stmt.decoded (deviceCodec base)
+        ((runtimeDevicePort base RegisteredWireOutput.original).statement o)).coreCommitments = words.commitments := by
   dsimp only
   let dateWords := frameDateRangeProof dateChallenge dateDigits
   let pmWords := framePolynomialPseudonymProof nym pmProof
@@ -256,7 +286,7 @@ theorem readRegisteredWireOutput_honest
     points := device.first
     pointFrame := device.firstFrame }
   obtain ⟨out, originalRead, env, presentation, selected, _, issuer, bbsProof, hA, hB, hD, hC, hIndexes,
-    hContext, message, ephProof, _, _, ephResponses, _⟩ :=
+    hContext, message, ephProof, key, decodedFirst, ephResponses, deviceCore⟩ :=
     readRegisteredBbsEphOutput_of_pointFrames ctx.registration wire frame domain generators domainRead
   let scalar := ctx.scalarResult words.commitments digest ⟨dateChallenge, List.ofFn dateDigits⟩ nym pmProof
   have raw : out.retained.presentation = ctx.raw words dateWords pmWords ephWords := by
@@ -271,6 +301,31 @@ theorem readRegisteredWireOutput_honest
     change out.bbs.statement.C = List.ofFn words.commitments at hC
     rw [hC]
     simp
+  have selectedFields : out.retained.selected.credential = ctx.credentialFields words.commitments :=
+    congrArg SelectedCredential.credential selected
+  obtain ⟨_, _, _, _, _, _, _, _, _, outDisclosed, _, outDomain⟩ :=
+    readBbsVerifierInput_original out.bbsRead
+  have outDisclosureRead := out.retained.credentialMatch.disclosed
+  rw [selectedFields] at outDisclosureRead outDomain
+  have width : L ≤ 256 ^ 2 := base.width.trans (by decide)
+  have disclosed : out.retained.credentialMatch.disclosures = ctx.disclosed :=
+    Option.some.inj (outDisclosureRead.symm.trans (readDisclosures_frame ctx.disclosed width ctx.disclosureOrder))
+  have disclosedTable : out.bbs.statement.disclosed = (List.ofFn fun i : Fin L =>
+      (ctx.disclosed.find? (fun entry => entry.1 == i)).map Prod.snd) := by
+    rw [outDisclosed, disclosed]
+  have domainValue : out.bbs.statement.domain = domain := Option.some.inj (outDomain.symm.trans domainRead)
+  have bbsStatement : BbsPortStatement.ofNative L coreCount out.bbs.statement = ctx.bbsStatement words domain := by
+    change out.bbs.statement.Abar = words.firstPoints 0 at hA
+    change out.bbs.statement.Bbar = words.firstPoints 1 at hB
+    change out.bbs.statement.D = words.firstPoints 2 at hD
+    have discloseFn : (fun i : Fin L => out.bbs.statement.disclosed.getD i.val none) =
+        fun i => (ctx.disclosed.find? (fun entry => entry.1 == i)).map Prod.snd := by
+      funext i
+      rw [disclosedTable]
+      simp
+    have coreFn : (fun i : Fin coreCount => out.bbs.statement.C.getD i.val 0) = words.commitments := core
+    unfold BbsPortStatement.ofNative RegisteredFrameContext.bbsStatement
+    rw [discloseFn, hA, hB, hD, coreFn, domainValue]
   have scalarRead : readOriginalScalarPlugins date pm digest out = some scalar := by
     unfold readOriginalScalarPlugins
     rw [raw]
@@ -296,7 +351,16 @@ theorem readRegisteredWireOutput_honest
   have parsed := result.read
   change readRegisteredWireOutput base date pm digest ctx.request out.envelope out.presentation = some result at parsed
   rw [env, presentation] at parsed
-  exact ⟨result, parsed, rfl, rfl, issuer, bbsProof, hA, hB, hD, hC, hIndexes,
-    hContext, message, ephProof.trans (bytes_octets _), ephResponses⟩
+  refine ⟨result, parsed, rfl, rfl, issuer, bbsProof, hA, hB, hD, hC, hIndexes,
+    hContext, message, ephProof.trans (bytes_octets _), ephResponses, ?_, ?_, domainValue, disclosedTable, bbsStatement, ?_⟩
+  · exact congrArg Sum.inr key
+  · change (deviceCodec base).nativeFirst (toDeviceStmt base out.retained.retained.2.statement)
+        out.retained.retained.2.wire.first = _
+    exact (nativeFirst_original base (n := ctx.request.nonce) _ _).trans
+      (frame.nativeFirst_of_retained _ _ message decodedFirst)
+  · change (DeviceCanonicalCodecs.Stmt.decoded (deviceCodec base)
+        (toDeviceStmt base out.retained.retained.2.statement)).coreCommitments = _
+    have same := decoded_toDeviceStmt base (n := ctx.request.nonce) out.retained.retained.2.statement
+    exact (congrArg (fun d => d.coreCommitments) same).trans (List.ofFn_injective deviceCore)
 
 end DeviceBinding.AcceptedTranscript.G2

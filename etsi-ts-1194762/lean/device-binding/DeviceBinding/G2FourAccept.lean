@@ -291,4 +291,25 @@ theorem registeredFourEntryWallet_success_reverifies
     cases sameBytes
     exact accepted
 
+include pairing in
+/-- The registered byte writer preserves the typed holder's abort probability at any
+    starting cache for which the registered honest-prover premises hold. -/
+theorem registeredFourEntryWallet_abort_eq
+    (reg : HolderRegistration h ctx bp2 digest)
+    (bounds : HolderWireBounds h ctx) (issuerExponent : BLSScalar) (admitted : h.Admitted issuerExponent)
+    (start : h.Cache) :
+    Pr{let z ← (registeredFourEntryWallet h ctx).run start}[z.1 = none] =
+      Pr{let z ← (fourEntryHolder h).run start}[z.1 = none] := by
+  change Pr{let z ← (fun result => (result.1.bind (frameHolderOutput h ctx), result.2)) <$>
+    (fourEntryHolder h).run start}[z.1 = none] = _
+  rw [prEvent_map]
+  apply prEvent_congr_of_support
+  rintro ⟨_ | ⟨b, d, p, v⟩, finish⟩ supported
+  · simp
+  · obtain ⟨env, input, emitted, _⟩ := fourEntryHolder_frame_reverifies h ctx bp2 digest pairing
+      reg bounds issuerExponent admitted start finish b d p v supported
+    change frameHolderOutput h ctx (b, d, p, v) = none ↔ some (b, d, p, v) = none
+    rw [emitted]
+    simp
+
 end DeviceBinding.AcceptedTranscript.G2

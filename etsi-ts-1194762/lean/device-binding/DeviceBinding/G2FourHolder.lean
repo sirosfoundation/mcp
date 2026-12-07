@@ -6,6 +6,7 @@ import DeviceBinding.G2FourSequence
 import DeviceBinding.G2IssuedVector
 import DeviceBinding.G2PseudonymSampler
 import Socket.Proofs.Priv.BbsDateAdmissibleInterval
+import Pseudonym.UniformFiber
 
 /-! # The registered four-entry honest holder on one mixed oracle cache -/
 
@@ -342,5 +343,48 @@ theorem fourEntryHolder_abort_le (h : FourEntryHolderConfig L N U k Tom cfg)
   fourEntryHolder_abort_le_of_retry h issuerExponent admitted signerTail (fun rho =>
     (SharedBitLocalPrivacy.cappedRetryFailure_le h.deviceContext h.deviceWitness admitted.device.secretNonzero
       (SharedBitLocalPrivacy.tomValues h.deviceContext h.deviceWitness rho)).trans (hDigest rho))
+
+/-- When the common commitments are prepared using fresh uniform opening
+blindings, their initial identity check costs at most one inverse field order per row. -/
+theorem uniformOpening_commitment_abort_le (core : CoreOpenings L N) (pg : PedGens BlsG1)
+    (hY : pg.Y1 ≠ 0) :
+    Pr{let blindings ← $ᵗ (Fin N → BLSScalar)}[∃ i, ({ core with blindings }).points pg i = 0] ≤
+      (N : ℝ≥0∞) / blsOrder := by
+  classical
+  refine (prEvent_mono _ _
+    (fun blindings => ∃ i ∈ (Finset.univ : Finset (Fin N)), ({ core with blindings }).points pg i = 0)
+    (fun _ ⟨i, hi⟩ => ⟨i, Finset.mem_univ _, hi⟩)).trans ?_
+  refine (prEvent_exists_finset_le_card_mul _ _ _ (ε := (blsOrder : ℝ≥0∞)⁻¹) (fun i _ => ?_)).trans_eq ?_
+  · let row : (Fin N → BLSScalar) →ₗ[BLSScalar] BlsG1 := (LinearMap.proj i).smulRight pg.Y1
+    have hDir : row (fun _ => 1) ≠ 0 := by
+      change (1 : BLSScalar) • pg.Y1 ≠ 0
+      simpa only [one_smul] using hY
+    rw [prEvent_congr _ _ (fun blindings => row blindings = -(core.messages (core.signedIndex i) • pg.Y0))
+      (fun blindings => ?_)]
+    · simpa only [ZMod.card] using Pseudonym.uniform_linear_fiber_le row (fun _ => 1) hDir
+        (-(core.messages (core.signedIndex i) • pg.Y0))
+    · change core.messages (core.signedIndex i) • pg.Y0 + blindings i • pg.Y1 = 0 ↔
+        blindings i • pg.Y1 = -(core.messages (core.signedIndex i) • pg.Y0)
+      rw [add_comm]
+      exact add_eq_zero_iff_eq_neg
+  · simp [div_eq_mul_inv]
+
+/-- The same actual holder can follow a randomized preparation of its common
+openings. Charge the preparation's identity event once at the outer boundary,
+then apply the reached-state bound to each configuration that passes it. -/
+theorem fourEntryHolder_prepared_abort_le (prepare : ProbComp (FourEntryHolderConfig L N U k Tom cfg))
+    (issuerExponent : BLSScalar) (signerTail budget : ℝ≥0∞)
+    (admitted : ∀ h ∈ support prepare, (∀ j, h.bbsStatement.commitments j ≠ 0) → h.Admitted issuerExponent)
+    (retry : ∀ h ∈ support prepare, ∀ rho : Fin h.deviceContext.stmt.commitments.length → TomScalar,
+      SharedBitLocalPrivacy.retryFailure h.deviceContext h.deviceWitness
+        (SharedBitLocalPrivacy.tomValues h.deviceContext h.deviceWitness rho) ^ h.deviceContext.cap ≤ signerTail)
+    (loss : ∀ h ∈ support prepare, h.abortLoss signerTail ≤ budget) :
+    Pr{let aborted ← prepare >>= fun h => (fun z => z.1.isNone) <$> ((fourEntryHolder h).run (fun _ => none))}[aborted = true] ≤ Pr{let h ← prepare}[∃ i, h.bbsStatement.commitments i = 0] + budget := by
+  refine prEvent_bind_le_prEvent_add_of_support prepare _ (fun h => ∃ i, h.bbsStatement.commitments i = 0) _ ?_
+  intro h hs hCommit
+  rw [prEvent_map, prEvent_congr _ _ (fun z => z.1 = none) (fun z => ?_)]
+  · exact (fourEntryHolder_abort_le_of_retry h issuerExponent (admitted h hs (fun j hj => hCommit ⟨j, hj⟩))
+      signerTail (retry h hs)).trans (loss h hs)
+  · cases z.1 <;> simp
 
 end DeviceBinding.AcceptedTranscript.G2

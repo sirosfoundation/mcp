@@ -629,3 +629,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G2.fourEntryHolder_abort_le
 #print axioms DeviceBinding.AcceptedTranscript.G2.fourEntryHolder_scalarEvidence
 #print axioms DeviceBinding.AcceptedTranscript.G2.verifyHonestWire_cached
+#print axioms DeviceBinding.AcceptedTranscript.G2.checkConcreteEPH_of_acceptedView
+#print axioms DeviceBinding.AcceptedTranscript.G2.fourEntryHolder_prepared_abort_le

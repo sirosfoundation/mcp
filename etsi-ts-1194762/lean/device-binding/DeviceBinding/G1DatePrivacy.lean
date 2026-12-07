@@ -93,6 +93,14 @@ noncomputable def dateSim : ScalarRun Device (Option DateProof) := fun cache => 
   pure (ScalarContinuation.program (scalarKey 1 (cfg.payload s ((cfg.fs pg).firstMsg s proof)))
     true proof answer cache)
 
+/-- The simulator writes only to the actual registered key of its own slot. -/
+theorem dateSim_offSlot (cache : Cache Key (FieldWord × Device)) (key : Key)
+    (off : ∀ text, key ≠ scalarKey 1 text) {z : Option (DateProof) × Cache Key (FieldWord × Device)}
+    (hz : z ∈ support ((dateSim cfg pg s cyclic).run cache)) : z.2 key = cache key := by
+  simp only [dateSim, StateT.run, mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at hz
+  obtain ⟨answer, _, tape, _, rfl⟩ := hz
+  exact ScalarContinuation.program_other (off _) _ _ _ _
+
 private def dateText (opening : BLSScalar × BLSScalar) (tape : DateScalarTape cfg) : ByteArray :=
   cfg.payload s (portDateFirst cfg (DateRange.first (dateModel cfg pg s cyclic) (dateWitness cfg opening) tape))
 

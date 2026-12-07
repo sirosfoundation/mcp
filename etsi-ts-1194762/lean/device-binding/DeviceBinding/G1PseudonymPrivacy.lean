@@ -61,6 +61,14 @@ noncomputable def pseudonymSim : ScalarRun Device (Option (PmProof k)) := fun ca
   pure (ScalarContinuation.program (scalarKey 2 (cfg.payload s first)) (decide (first.2 ≠ 0))
     proof answer cache)
 
+/-- The simulator writes only to the actual registered key of its own slot. -/
+theorem pseudonymSim_offSlot (cache : Cache Key (FieldWord × Device)) (key : Key)
+    (off : ∀ text, key ≠ scalarKey 2 text) {z : Option (PmProof k) × Cache Key (FieldWord × Device)}
+    (hz : z ∈ support ((pseudonymSim cfg pg s).run cache)) : z.2 key = cache key := by
+  simp only [pseudonymSim, StateT.run, mem_support_bind_iff, support_pure, Set.mem_singleton_iff] at hz
+  obtain ⟨answer, _, tape, _, rfl⟩ := hz
+  exact ScalarContinuation.program_other (off _) _ _ _ _
+
 private theorem pmProgram_eq_sim (w : Masks k) (hw : Pseudonym.ValidWitness pg (cfg.native s) w)
     (cache : Cache Key (FieldWord × Device)) :
     (do

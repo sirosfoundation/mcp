@@ -69,6 +69,13 @@ The four prover stages use one mixed challenge cache. BBS and the two scalar
 plugins address their registered domains, and the device uses the original
 presentation-bound message and EPH first message.
 
+The paper endpoint, `registeredFourEntryCompleteness`, combines verification
+of every returned transcript with the fresh-cache probability bound below.
+Each raw disclosure must fit the registered verifier limit of 4,096 octets.
+Once the registration matches, its configured dimensions give the remaining
+wire-size bounds for every generated proof.
+[Combined theorem](DeviceBinding/G2RegisteredCompleteness.lean)
+
 **Successful outputs.** Given the public registration and framing bounds,
 `registeredFourEntryWallet_success_reverifies` starts with the envelope
 and presentation octets emitted by a successful run. The original G9

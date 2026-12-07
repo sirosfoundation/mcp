@@ -637,3 +637,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G2.fourEntryVerification_failure_le
 #print axioms DeviceBinding.AcceptedTranscript.G2.fourEntryWideVerification_failure_le
 #print axioms DeviceBinding.AcceptedTranscript.G2.registeredDeviceWitness_admitted
+#print axioms DeviceBinding.AcceptedTranscript.G2.registeredFourEntryCompleteness
+#print axioms DeviceBinding.AcceptedTranscript.G2.RegisteredFrameContext.presentation_frameBounds

@@ -123,7 +123,8 @@ noncomputable def bbsAttemptWithTape (tape : AttemptTape BLSScalar U N) :
       ((⟨tape.1.1, ok.1⟩, ⟨tape.1.2, ok.2⟩), tape.2)
   else pure none
 
-private theorem bbsAttempt_uniformTape (cache : h.Cache) :
+/-- The actual uniform-field attempt can draw its complete tape before the first check. -/
+theorem bbsAttempt_uniformTape (cache : h.Cache) :
     (($ᵗ AttemptTape BLSScalar U N) >>= fun tape => (h.bbsAttemptWithTape tape).run cache) =ᵈ
       h.bbsAttempt.run cache := by
   rw [SampleableType.uniformSample_prod_eq_bind]

@@ -7,7 +7,7 @@ import DeviceBinding.G2RegisteredWire
 
 namespace DeviceBinding.AcceptedTranscript.G2
 
-open SharedBitLocalPrivacy
+open SharedBitLocalPrivacy SharedBitWirePrivacy
 
 set_option exponentiation.threshold 1024
 set_option maxHeartbeats 900000
@@ -115,5 +115,45 @@ theorem RegisteredFrameContext.deviceContext_nativeStatement (ctx : RegisteredFr
       base.layout.layout.position)) s.val = _
   rw [hPoints, hMessage]
   rfl
+
+/-- The selected mixed answer makes the original concrete non-batched EPH
+check return true after the registered reader recovers the proof fields. -/
+theorem checkConcreteEPH_of_acceptedView {cfg : TransferConfig} (C : Context BlsG1 TomPoint cfg)
+    {T : Fin C.stmt.commitments.length → TomPoint} {salt : DeviceSignatureSalt} {K : P256Point}
+    {tr : TransferSelectionView BlsG1 TomPoint} {body : BodyView TomPoint} {transfers : List TransferPayload}
+    (reply : MixedChallenge .sharedBit C.stmt.commitments.length cfg.reps cfg.bc)
+    (ok : AcceptedView C T salt K tr transfers body reply.2.2)
+    {request : RegisteredRequest C.stmt.commitments.length coreCount L} {nonce : ByteArray}
+    (s : (concreteBindingCodec (reps := cfg.reps) request nonce).Stmt)
+    (wire : CheckedEPH cfg request nonce (readBlsG1 true) readTomCompressed s)
+    (hGT : C.GT = tomGT) (hHT : C.HT = tomHT)
+    (hStatement : ((concreteBindingCodec (reps := cfg.reps) request nonce).nativeStatement s cfg.bx).val =
+      statementAt C T salt)
+    (hFirst : (concreteBindingCodec (reps := cfg.reps) request nonce).nativeFirst s wire.first = ok.first)
+    (hResponse : wire.responses = ok.response) :
+    checkConcreteEPH (deviceSignatureRepresentative ∘ C.digest) ⟨C.Y0, C.Y1⟩ reply.2 s wire = true := by
+  apply (checkConcreteEPH_iff (deviceSignatureRepresentative ∘ C.digest) ⟨C.Y0, C.Y1⟩ reply.2 s wire).mpr
+  rw [hFirst, hResponse, ← hGT, ← hHT]
+  exact nativeChecks_of_acceptedView C reply ok _ hStatement
+
+/-- The device slot of the canonical G9 verifier accepts the entire cached
+mixed tuple. The reader supplies the original statement and first message. -/
+theorem compactFS_of_acceptedView {cfg : TransferConfig} (C : Context BlsG1 TomPoint cfg)
+    {T : Fin C.stmt.commitments.length → TomPoint} {salt : DeviceSignatureSalt} {K : P256Point}
+    {tr : TransferSelectionView BlsG1 TomPoint} {body : BodyView TomPoint} {transfers : List TransferPayload}
+    (reply : MixedChallenge .sharedBit C.stmt.commitments.length cfg.reps cfg.bc)
+    (ok : AcceptedView C T salt K tr transfers body reply.2.2)
+    (parser : DeviceCanonicalCodecs BlsG1 TomPoint C.stmt.commitments.length cfg.reps coreCount)
+    (s : parser.Stmt) (f : parser.First)
+    (hStatement : (parser.nativeStatement s cfg.bx).val = statementAt C T salt)
+    (hFirst : parser.nativeFirst s f = ok.first) :
+    (parser.compactFS p256_order_annihilates (deviceSignatureRepresentative ∘ C.digest) ⟨C.Y0, C.Y1⟩ C.GT C.HT).accepts
+      s (⟨f, ok.response, reply⟩ : parser.CompactProof (profile := .sharedBit)) reply = true := by
+  classical
+  change (decide (nativeDeviceChecks p256_order_annihilates (deviceSignatureRepresentative ∘ C.digest)
+    ⟨C.Y0, C.Y1⟩ C.GT C.HT (parser.nativeStatement s cfg.bx) (⟨parser.nativeFirst s f, ok.response⟩, reply.2)) &&
+      decide (reply = reply)) = true
+  rw [hFirst]
+  simp [nativeChecks_of_acceptedView C reply ok _ hStatement]
 
 end DeviceBinding.AcceptedTranscript.G2

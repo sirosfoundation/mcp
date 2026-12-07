@@ -29,6 +29,13 @@ noncomputable def dateFromSampler {Device : Type} [SampleableType Device]
   let tape ← StateT.lift draw
   dateFromTape cfg pg s cyclic opening tape
 
+theorem dateFromSampler_run {Device : Type} [SampleableType Device]
+    (opening : BLSScalar × BLSScalar) (draw : ProbComp (DateScalarTape cfg))
+    (cache : Cache Key (FieldWord × Device)) :
+    (dateFromSampler cfg pg s cyclic opening draw).run cache =
+      (draw >>= fun tape => (dateFromTape cfg pg s cyclic opening tape).run cache) := by
+  simp only [dateFromSampler, StateT.run_bind, StateT.run_lift, bind_assoc, pure_bind]
+
 /-- The DATE port recovers a deterministic first message when its external tape
     is frozen, even though its padded challenge answer is still randomized. -/
 theorem dateFromTape_first_support {Device : Type} [SampleableType Device]
@@ -41,6 +48,61 @@ theorem dateFromTape_first_support {Device : Type} [SampleableType Device]
     Set.mem_singleton_iff] at hz
   obtain ⟨a, _, rfl⟩ := hz
   exact dateProof_first cfg pg s cyclic opening tape (scalarAnswer a.1.1)
+
+/-- Distinct deterministic DATE first messages separate the complete proof
+    and cache laws of fixed-tape invocations. -/
+theorem dateFromTape_tv_eq_one {Device : Type} [SampleableType Device]
+    (left right : BLSScalar × BLSScalar) (tl tr : DateScalarTape cfg)
+    (cache : Cache Key (FieldWord × Device))
+    (diff : portDateFirst cfg (DateRange.first (dateModel cfg pg s cyclic) (dateWitness cfg left) tl) ≠
+      portDateFirst cfg (DateRange.first (dateModel cfg pg s cyclic) (dateWitness cfg right) tr)) :
+    letI : MeasurableSpace (DateProof × Cache Key (FieldWord × Device)) := ⊤
+    measureETVDist ((dateFromTape cfg pg s cyclic left tl).run cache)
+      ((dateFromTape cfg pg s cyclic right tr).run cache) = 1 := by
+  let : MeasurableSpace (DateProof × Cache Key (FieldWord × Device)) := ⊤
+  let first := portDateFirst cfg (DateRange.first (dateModel cfg pg s cyclic) (dateWitness cfg left) tl)
+  let event (o : DateProof × Cache Key (FieldWord × Device)) := (cfg.fs pg).firstMsg s o.1 = first
+  let leftRun : ProbComp _ := (dateFromTape cfg pg s cyclic left tl).run cache
+  let rightRun : ProbComp _ := (dateFromTape cfg pg s cyclic right tr).run cache
+  have hleft : Pr{let z ← leftRun}[event z] = 1 :=
+    (prEvent_eq_one_iff _ _).mpr (fun _ hz => dateFromTape_first_support cfg pg s cyclic left tl cache hz)
+  have hright : Pr{let z ← rightRun}[event z] = 0 :=
+    (prEvent_eq_zero_iff _ _).mpr fun _ hz hEvent =>
+      diff (hEvent.symm.trans (dateFromTape_first_support cfg pg s cyclic right tr cache hz))
+  have apart := measure_absDiff_apply_le_measureETVDist leftRun rightRun (s := {z | event z})
+    MeasurableSet.of_discrete
+  rw [← prEvent_eq_evalDist_of_discrete leftRun event, ← prEvent_eq_evalDist_of_discrete rightRun event,
+    hleft, hright] at apart
+  exact le_antisymm (measureETVDist_le_one _ _) (by simpa using apart)
+
+/-- Drawing the DATE tape at its reached slot gives the same wallet law as
+    choosing it independently before the four slots and using the fixed-tape
+    wallet at the chosen value. The BBS stage sees the original cache. -/
+theorem fourStages_dateFromSampler_eq {Device B P E : Type} [SampleableType Device]
+    (bbs : ScalarRun Device (Option B)) (pm : B → DateProof → ScalarRun Device (Option P))
+    (device : B → DateProof → P → ScalarRun Device (Option E))
+    (opening : BLSScalar × BLSScalar) (draw : ProbComp (DateScalarTape cfg))
+    (cache : Cache Key (FieldWord × Device)) :
+    (fourStages bbs (fun _ => dateFromSampler cfg pg s cyclic opening draw) pm device).run cache =ᵈ
+      (draw >>= fun tape => (fourStages bbs (fun _ => dateFromTape cfg pg s cyclic opening tape) pm device).run cache) := by
+  let run (bc : Option B × Cache Key (FieldWord × Device)) (tape : DateScalarTape cfg) : ProbComp _ := do
+    let (b, next) := bc
+    let some b := b | return (none, next)
+    let (proof, next) ← (dateFromTape cfg pg s cyclic opening tape).run next
+    let (p, next) ← (pm b proof).run next
+    let some p := p | return (none, next)
+    let (e, next) ← (device b proof p).run next
+    return (e.map (fun x => (b, proof, p, x)), next)
+  have swap := EvalDistEq.bind_bind_swap draw (bbs.run cache) (fun tape bc => run bc tape)
+  refine EvalDistEq.trans ?_ swap.symm
+  change (fourStages bbs (fun _ => dateFromSampler cfg pg s cyclic opening draw) pm device).run cache =ᵈ
+    (bbs.run cache >>= fun bc => draw >>= run bc)
+  unfold fourStages
+  refine EvalDistEq.bind_right (bbs.run cache) fun bc => ?_
+  obtain ⟨_ | b, next⟩ := bc
+  · exact (EvalDistEq.bind_const _ _).symm
+  · simp only [run, dateFromSampler_run, bind_assoc]
+    exact EvalDistEq.rfl
 
 /-- The public tape coordinates are the initial digit commitments and the
     response triples. Initial points are sampled via scalar multiplication. -/

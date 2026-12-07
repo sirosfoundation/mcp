@@ -143,6 +143,32 @@ noncomputable def bbsWideAttempt : ScalarRun h.DeviceReply (Option (BbsStageOutp
     (Socket.wordResidue (r := blsOrder) <$> ($ᵗ FieldWord))
   (h.bbsAttemptWithTape (decodeAttemptTape (ZMod.finEquiv blsOrder).toEquiv words)).run cache
 
+/-- The uniform-field attempt can draw every decoded wide tape. The
+registered continuation runs from the same cache and retains the same output. -/
+theorem bbsWideAttempt_support_subset (cache : h.Cache) :
+    support (h.bbsWideAttempt.run cache) ⊆ support (h.bbsAttempt.run cache) := by
+  rw [← support_eq_of_evalDistEq (h.bbsAttempt_uniformTape cache)]
+  intro out hout
+  change out ∈ support (OracleComp.replicate (attemptScalarBudget U N)
+    (Socket.wordResidue (r := blsOrder) <$> ($ᵗ FieldWord)) >>= _) at hout
+  obtain ⟨words, _, wordRun⟩ := (mem_support_bind_iff _ _ _).mp hout
+  exact (mem_support_bind_iff _ _ _).mpr
+    ⟨decodeAttemptTape (ZMod.finEquiv blsOrder).toEquiv words, mem_support_uniformSample _, wordRun⟩
+
+private theorem firstOrRetry_support_mono {A Device : Type} (wide uniform : ScalarRun Device (Option A))
+    (hAttempt : ∀ cache, support (wide.run cache) ⊆ support (uniform.run cache)) (n : Nat)
+    (cache : Socket.Cache Key (FieldWord × Device)) :
+    support ((firstOrRetry wide n).run cache) ⊆ support ((firstOrRetry uniform n).run cache) := by
+  induction n generalizing cache with
+  | zero => exact hAttempt cache
+  | succ n ih =>
+    intro out hout
+    change out ∈ support (wide.run cache >>= _) at hout
+    change out ∈ support (uniform.run cache >>= _)
+    obtain ⟨⟨_ | a, next⟩, hFirst, hRest⟩ := (mem_support_bind_iff _ _ _).mp hout
+    · exact (mem_support_bind_iff _ _ _).mpr ⟨(none, next), hAttempt cache hFirst, ih next hRest⟩
+    · exact (mem_support_bind_iff _ _ _).mpr ⟨(some a, next), hAttempt cache hFirst, hRest⟩
+
 set_option maxHeartbeats 600000 in
 /-- Replacing the complete scalar tape costs at most one sampler term per
 coordinate, for every incoming cache. -/
@@ -178,6 +204,20 @@ noncomputable def bbsWideStage : ScalarRun h.DeviceReply (Option (BbsStageOutput
   classical
   exact if ∀ j, h.bbsStatement.commitments j ≠ 0 then firstOrRetry h.bbsWideAttempt h.bbsRetries else pure none
 
+/-- Inclusion of the attempt supports lifts to the same early commitment
+check and every cap, keeping the complete reached cache on each retry. -/
+theorem bbsWideStage_support_subset (cache : h.Cache) :
+    support (h.bbsWideStage.run cache) ⊆ support (h.bbsStage.run cache) := by
+  classical
+  by_cases commit : ∀ j, h.bbsStatement.commitments j ≠ 0
+  · have wide : h.bbsWideStage = firstOrRetry h.bbsWideAttempt h.bbsRetries := ite_eq_left commit
+    have uniform : h.bbsStage = firstOrRetry h.bbsAttempt h.bbsRetries := ite_eq_left commit
+    rw [wide, uniform]
+    exact firstOrRetry_support_mono h.bbsWideAttempt h.bbsAttempt h.bbsWideAttempt_support_subset h.bbsRetries cache
+  · have wide : h.bbsWideStage = pure none := ite_eq_right commit
+    have uniform : h.bbsStage = pure none := ite_eq_right commit
+    rw [wide, uniform]
+
 /-- At every retry cap the final abort implies the first attempt failed.
 Only the first attempt's sampler replacement term is needed in this bound. -/
 theorem bbsWideStage_empty_abort_le (x : BLSScalar) (rel : Related h.bbsStatement x h.bbsWitness)
@@ -197,6 +237,16 @@ variable [AddCommGroup Tom] [Module TomScalar Tom]
 noncomputable def fourEntryHolderWideBbs (h : FourEntryHolderConfig L N U k Tom cfg) :
     ScalarRun h.DeviceReply (Option h.Output) :=
   fourStages h.bbsWideStage (fun _ => h.dateStage) (fun _ _ => h.pseudonymStage) (fun _ _ _ => h.deviceStage)
+
+/-- Every wide-word holder execution is supported by the uniform-field
+holder on the same initial cache, with the same typed result and final cache. -/
+theorem fourEntryHolderWideBbs_support_subset (h : FourEntryHolderConfig L N U k Tom cfg) (cache : h.Cache) :
+    support ((fourEntryHolderWideBbs h).run cache) ⊆ support ((fourEntryHolder h).run cache) := by
+  intro out hout
+  change out ∈ support (h.bbsWideStage.run cache >>= _) at hout
+  change out ∈ support (h.bbsStage.run cache >>= _)
+  obtain ⟨z, hz, tailRun⟩ := (mem_support_bind_iff _ _ _).mp hout
+  exact (mem_support_bind_iff _ _ _).mpr ⟨z, h.bbsWideStage_support_subset cache hz, tailRun⟩
 
 /-- Under the same admitted openings and conditional signer policy, replacing
 BBS randomness with wide words adds the single first-attempt tape budget. -/

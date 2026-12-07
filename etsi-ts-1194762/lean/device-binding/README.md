@@ -237,7 +237,7 @@ responsibility. A revealed account value may link repeat presentations.
 A hidden pseudonym or an application that accepts any valid device requires
 its own way of identifying the account.
 
-## Anonymous multi-enrollment game for review
+## Anonymous multi-enrollment game and approved recovery target
 
 The [original game](DeviceBinding/AnonymousEnrollmentGame.lean) fixes one
 issuer and one schema and verifies one credential in mode 1 under either
@@ -262,18 +262,25 @@ honest key. The reader is a port for the selected-byte and full-source
 adapters. Its acceptance and projection still need to be tied to the
 concrete verifier.
 
-The [accountability proposal](DeviceBinding/AnonymousEnrollmentAccountability.lean)
-scores the witness returned by an actual compatible-replay recovery on that
-retained original. An explanation must match the full BBS vector with a
+Peter approved the [extraction and accountability target](DeviceBinding/AnonymousEnrollmentAccountability.lean).
+It scores the witness returned by an actual compatible-replay recovery on
+that retained original. An explanation must match the full BBS vector with a
 successful issuance under the original domain, supply openings of the
 original EV-3 commitments at the fixed signed indexes, and validate the
 recovered signature at the exact message and K under that issuance's key.
-Two such explanations at different points yield a concrete Pedersen
-relation from the two returned openings. An existential opening of a hiding
-commitment cannot identify the original credential independently of recovery.
+The issued limbs encode the canonical P-256 coordinates. When two explanations
+assign different points, their derived limb coefficients differ at some
+ordered EV-3 position. A finite scan of the returned openings identifies
+the original core commitment and its signed index, along with both openings
+under the same Pedersen generators and proofs that both open that commitment
+to distinct messages. The canonical readback requires the accepted view to
+use the original core's committed-index vector and decoded commitments.
+An existential opening of a hiding commitment cannot identify the original
+credential independently of recovery.
 
-A later reduction would bound the probability that an accepting original
-has no explanation by checked break events and explicit failure terms. It
+The probability proof remains on hold. A later reduction would bound the
+probability that an accepting original has no explanation by checked break
+events and explicit failure terms. It
 must account for failures to find a compatible pair, replay exhaustion,
 and inconsistent or missing joint recovery. A recovered unissued vector
 with a valid BBS equation is a named BBS forgery. For an explanation at an
@@ -281,13 +288,15 @@ honest key, original freshness uses only that key's original message history.
 Strong signature novelty uses that key's full history, including forwarded
 replay calls. Replay signatures on the same message that hit K or its
 reflection must be charged in this comparison. These are coupled recovery
-claims. No quantitative anonymous authentication or unlinkability theorem
-has been proved here.
+claims. The approval covers the extraction and accountability target.
+It gives no independent original-run probability bound for Alice and no
+unlinkability claim.
 
 The [three predicate traces](DeviceBinding/AnonymousEnrollmentExample.lean)
-check Bob's valid self-presentation, Alice's vector with Bob's signature,
-and Alice's own signing response clearing freshness. They use the same
-message and K with concrete P-256 signatures and synthetic retained views.
+check Bob's valid self-presentation, Bob's signature failing to explain
+Alice's credential while leaving her freshness unchanged, and Alice's own
+signing response clearing her freshness. They use the same message and K
+with concrete P-256 signatures and synthetic retained views.
 
 ## Reproduce the Lean audit
 

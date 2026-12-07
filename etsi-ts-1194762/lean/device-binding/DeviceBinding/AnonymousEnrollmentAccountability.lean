@@ -4,8 +4,8 @@ import DeviceBinding.AnonymousEnrollmentGame
 
 /-! # Recovery accountability for a retained anonymous presentation
 
-Review proposal. The original-run event is acceptance. Recovery accountability
-scores the output of a coupled extraction experiment on that same original.
+The approved target scores the output of a coupled extraction experiment on
+the retained original. The original-run event is verifier acceptance.
 An existential opening of a hiding commitment cannot independently identify
 the original credential. The definitions below use openings actually returned
 by the recovery algorithm. The reduction must still produce those outputs
@@ -74,9 +74,170 @@ structure Explains (pg : PedGens G1) (original : Original schema PK Nonce G1 hon
   opens : witness.OpensOriginal pg accepted
   signature : accepted.SignatureFits entry.record.publicKey witness.signature
 
-/-- Two concrete recoveries of one original cannot assign different device
-points without supplying different openings of one original EV-3 commitment.
-The two recoveries may return different full BBS vectors and signatures. -/
+/-- Scan the supplied opening vectors in EV-3 order, returning the first
+position with different BLS message coefficients. -/
+def Recovery.firstConflictingPosition (a b : Recovery L limbs) : Option (Fin limbs) :=
+  (List.finRange limbs).find? fun j => decide ((a.openings j).1 ≠ (b.openings j).1)
+
+/-- A computed position and its readback proofs. Both concrete openings use
+the same generators and open the same commitment in the retained original.
+Both message coefficients come from the same signed position. -/
+structure CompetingOpeningCertificate (pg : PedGens G1)
+    (original : Original schema PK Nonce G1 honest controlled)
+    (accepted : RetainedAcceptance G1 L limbs) (a b : Recovery L limbs) where
+  position : Fin limbs
+  selected : a.firstConflictingPosition b = some position
+  retained : original.accepted = some accepted
+  signedIndexes : accepted.view.signedIndex = schema.deviceIndex
+  firstOpens : Opens pg (accepted.view.commitments position) (a.openings position)
+  secondOpens : Opens pg (accepted.view.commitments position) (b.openings position)
+  firstValue : (a.openings position).1 = a.messages (accepted.view.signedIndex position)
+  secondValue : (b.openings position).1 = b.messages (accepted.view.signedIndex position)
+  coefficientsDiffer : (a.openings position).1 ≠ (b.openings position).1
+
+namespace CompetingOpeningCertificate
+
+variable {pg : PedGens G1} {original : Original schema PK Nonce G1 honest controlled}
+variable {accepted : RetainedAcceptance G1 L limbs} {a b : Recovery L limbs}
+
+def commitment (certificate : CompetingOpeningCertificate pg original accepted a b) : G1 :=
+  accepted.view.commitments certificate.position
+
+def signedIndex (certificate : CompetingOpeningCertificate pg original accepted a b) : Fin L :=
+  accepted.view.signedIndex certificate.position
+
+def firstOpening (certificate : CompetingOpeningCertificate pg original accepted a b) :
+    BLSScalar × BLSScalar :=
+  a.openings certificate.position
+
+def secondOpening (certificate : CompetingOpeningCertificate pg original accepted a b) :
+    BLSScalar × BLSScalar :=
+  b.openings certificate.position
+
+theorem signedIndex_schema (certificate : CompetingOpeningCertificate pg original accepted a b) :
+    certificate.signedIndex = schema.deviceIndex certificate.position :=
+  congrFun certificate.signedIndexes certificate.position
+
+theorem openingEquations (certificate : CompetingOpeningCertificate pg original accepted a b) :
+    certificate.commitment = certificate.firstOpening.1 • pg.Y0 + certificate.firstOpening.2 • pg.Y1 ∧
+    certificate.commitment = certificate.secondOpening.1 • pg.Y0 + certificate.secondOpening.2 • pg.Y1 :=
+  ⟨certificate.firstOpens, certificate.secondOpens⟩
+
+theorem differentMessages (certificate : CompetingOpeningCertificate pg original accepted a b) :
+    a.messages certificate.signedIndex ≠ b.messages certificate.signedIndex := by
+  intro same
+  exact certificate.coefficientsDiffer
+    (certificate.firstValue.trans (same.trans certificate.secondValue.symm))
+
+/-- If the retained view is the canonical reader's EV-3 projection of the
+original, the certificate refers to the decoded core commitment and actual
+BBS signed index at exactly the same core position. The reader supplies the
+ordered committed-index vector from that original core. -/
+theorem canonicalReadback {Tom Out : Type} {coreCount : Nat} {cfg : TransferConfig}
+    {codec : DeviceCanonicalCodecs G1 Tom limbs cfg.reps coreCount}
+    (certificate : CompetingOpeningCertificate pg original accepted a b)
+    (device : CanonicalDevicePort codec Out) (out : Out) (committedIndexes : Fin coreCount → Fin L)
+    (read : accepted.view =
+      canonicalAcceptedView device out original.issuerDomain (committedIndexes ∘ codec.request.corePosition)) :
+    let corePosition := codec.request.corePosition certificate.position
+    certificate.commitment =
+      (DeviceCanonicalCodecs.Stmt.decoded codec (device.statement out)).coreCommitments corePosition ∧
+    certificate.signedIndex = committedIndexes corePosition :=
+  ⟨congrArg (fun view => view.commitments certificate.position) read,
+    congrArg (fun view => view.signedIndex certificate.position) read⟩
+
+/-- Subtract the two original-commitment equations to obtain the Pedersen
+relation on the supplied openings. -/
+theorem pedersen (certificate : CompetingOpeningCertificate pg original accepted a b) :
+    PedRel pg certificate.firstOpening certificate.secondOpening := by
+  refine ⟨fun equal => certificate.coefficientsDiffer (congrArg Prod.fst equal), ?_⟩
+  have common : certificate.firstOpening.1 • pg.Y0 + certificate.firstOpening.2 • pg.Y1 =
+      certificate.secondOpening.1 • pg.Y0 + certificate.secondOpening.2 • pg.Y1 :=
+    certificate.openingEquations.1.symm.trans certificate.openingEquations.2
+  rw [sub_smul, sub_smul]
+  calc
+    _ = (certificate.firstOpening.1 • pg.Y0 + certificate.firstOpening.2 • pg.Y1) -
+        (certificate.secondOpening.1 • pg.Y0 + certificate.secondOpening.2 • pg.Y1) := by abel
+    _ = 0 := sub_eq_zero.mpr common
+
+end CompetingOpeningCertificate
+
+private theorem Explains.key_eq_of_coefficients_eq (pg : PedGens G1)
+    {original : Original schema PK Nonce G1 honest controlled}
+    {accepted : RetainedAcceptance G1 L limbs} {a b : Recovery L limbs}
+    {first second : Issuance original.registry schema}
+    (ha : Explains pg original accepted a first) (hb : Explains pg original accepted b second)
+    (coefficients : ∀ j, (a.openings j).1 = (b.openings j).1) :
+    first.record.publicKey = second.record.publicKey := by
+  apply first.publicKey_eq_of_limbs_eq second
+  intro j
+  rw [ha.fullVector, hb.fullVector, ← ha.signedIndexes]
+  exact (ha.opens j).2.symm.trans ((coefficients j).trans (hb.opens j).2)
+
+/-- Different canonical points require different derived coordinate limbs.
+Two explanations of the same original therefore give a conflicting pair
+by scanning their supplied openings. The proofs of explanation identify
+the original view even when each recovery supplies it separately. -/
+def Explains.conflictingOpenings (pg : PedGens G1)
+    {original : Original schema PK Nonce G1 honest controlled}
+    {firstView secondView : RetainedAcceptance G1 L limbs} {a b : Recovery L limbs}
+    {first second : Issuance original.registry schema}
+    (ha : Explains pg original firstView a first) (hb : Explains pg original secondView b second)
+    (different : first.record.publicKey ≠ second.record.publicKey) :
+    CompetingOpeningCertificate pg original firstView a b := by
+  have viewEq := Option.some.inj (ha.retained.symm.trans hb.retained)
+  subst secondView
+  cases selected : a.firstConflictingPosition b with
+  | none =>
+    exfalso
+    apply different
+    apply Explains.key_eq_of_coefficients_eq pg ha hb
+    intro j
+    by_contra mismatch
+    exact (List.find?_eq_none.mp selected j (List.mem_finRange j)) (decide_eq_true mismatch)
+  | some j =>
+    have mismatch := List.find?_some
+      (p := fun i : Fin limbs => decide ((a.openings i).1 ≠ (b.openings i).1)) selected
+    exact ⟨j, selected, ha.retained, ha.signedIndexes, (ha.opens j).1, (hb.opens j).1,
+      (ha.opens j).2, (hb.opens j).2, of_decide_eq_true mismatch⟩
+
+/-- The scan identifies different issued scalars at one common signed index
+of the original, even if the successful issuances differ at other positions. -/
+theorem Explains.conflictingOpenings_issuedValues (pg : PedGens G1)
+    {original : Original schema PK Nonce G1 honest controlled}
+    {firstView secondView : RetainedAcceptance G1 L limbs} {a b : Recovery L limbs}
+    {first second : Issuance original.registry schema}
+    (ha : Explains pg original firstView a first) (hb : Explains pg original secondView b second)
+    (different : first.record.publicKey ≠ second.record.publicKey) :
+    let certificate := ha.conflictingOpenings pg hb different
+    first.record.messages certificate.signedIndex ≠ second.record.messages certificate.signedIndex := by
+  intro certificate
+  rw [ha.fullVector, hb.fullVector]
+  exact certificate.differentMessages
+
+/-- The selected conflicting scalars are the different canonical coordinate
+limbs in the two enrollment records at that position. -/
+theorem Explains.conflictingOpenings_issuedLimbs (pg : PedGens G1)
+    {original : Original schema PK Nonce G1 honest controlled}
+    {firstView secondView : RetainedAcceptance G1 L limbs} {a b : Recovery L limbs}
+    {first second : Issuance original.registry schema}
+    (ha : Explains pg original firstView a first) (hb : Explains pg original secondView b second)
+    (different : first.record.publicKey ≠ second.record.publicKey) :
+    let certificate := ha.conflictingOpenings pg hb different
+    (original.registry.enrollment schema first.owner).issuedLimbs[certificate.position.val]? ≠
+      (original.registry.enrollment schema second.owner).issuedLimbs[certificate.position.val]? := by
+  intro certificate same
+  rw [← first.limbs_signed, ← second.limbs_signed] at same
+  have values : (first.record.messages (schema.deviceIndex certificate.position)).val =
+      (second.record.messages (schema.deviceIndex certificate.position)).val := by
+    simpa [List.getElem?_ofFn, certificate.position.isLt] using same
+  apply ha.conflictingOpenings_issuedValues pg hb different
+  rw [show (ha.conflictingOpenings pg hb different).signedIndex = schema.deviceIndex certificate.position
+    from certificate.signedIndex_schema]
+  exact ZMod.val_injective _ values
+
+/-- Two concrete recoveries of one original attribute it to the same point
+or supply a Pedersen relation at a common original EV-3 commitment. -/
 theorem Explains.sameKey_or_pedersenBreak (pg : PedGens G1)
     {original : Original schema PK Nonce G1 honest controlled}
     {accepted : RetainedAcceptance G1 L limbs} {a b : Recovery L limbs}
@@ -85,22 +246,10 @@ theorem Explains.sameKey_or_pedersenBreak (pg : PedGens G1)
     first.record.publicKey = second.record.publicKey ∨
       ∃ j, PedRel pg (a.openings j) (b.openings j) := by
   classical
-  by_cases same : ∀ j, (a.openings j).1 = (b.openings j).1
-  · left
-    apply first.publicKey_eq_of_limbs_eq second
-    intro j
-    rw [ha.fullVector, hb.fullVector, ← ha.signedIndexes]
-    exact (ha.opens j).2.symm.trans ((same j).trans (hb.opens j).2)
-  · right
-    push Not at same
-    obtain ⟨j, different⟩ := same
-    refine ⟨j, fun equal => different (congrArg Prod.fst equal), ?_⟩
-    have common := (ha.opens j).1.symm.trans (hb.opens j).1
-    rw [sub_smul, sub_smul]
-    calc
-      _ = ((a.openings j).1 • pg.Y0 + (a.openings j).2 • pg.Y1) -
-          ((b.openings j).1 • pg.Y0 + (b.openings j).2 • pg.Y1) := by abel
-      _ = 0 := sub_eq_zero.mpr common
+  by_cases same : first.record.publicKey = second.record.publicKey
+  · exact Or.inl same
+  · let certificate := ha.conflictingOpenings pg hb same
+    exact Or.inr ⟨certificate.position, certificate.pedersen⟩
 
 /-- Recovery accountability is measured on the witness actually returned by
 the extractor. A controlled-key explanation is legitimate on its own. -/

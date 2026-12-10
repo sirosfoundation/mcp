@@ -1,6 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.AnonymousCollisionRetryRead
+import DeviceBinding.AnonymousSearchTrials
 
 /-! # Physical SHAKE retries on the retained anonymous original -/
 
@@ -111,7 +112,8 @@ variable (pinned : IndexedReplayView schema PK Nonce State G1 honest controlled 
 
 /-- Start from the first-pass memo and observed original. If the reader accepted,
 its tail parses and its root is permitted by the supplied prehistory mask, read
-the original SHAKE word and sample T uniform replacement words. Every pass uses
+the original SHAKE word and sample T uniform replacement words. Run all T passes
+under the evolving memo, then select the first passing changed word. Every pass uses
 the same byte reader, public digest and root reads. The selected candidate keeps
 the actual original root and word for sibling comparison. -/
 noncomputable def retainedRetries (T : Nat) (view : IndexedReplayView schema PK Nonce State G1 honest controlled) :
@@ -125,8 +127,8 @@ noncomputable def retainedRetries (T : Nat) (view : IndexedReplayView schema PK 
       let originalWord ← (WalletClient honest).query (.inr (.inr address))
       let words ← simulateQ walletCoins ($ᵗ (Fin T → Prefix128))
       let observed := observedWallet (wallet view.walletState orig.nonce) read orig.profile orig.issuerKey orig.nonce
-      let found ← retries (rootedWallet observed parseTail)
-        (fun z => z.1.accepted.isSome && z.2.isSome) (fun z => z.2.getD 0) k originalWord (List.ofFn words) view.memo
+      let found ← completeTrials (rootedWallet observed parseTail)
+        (fun z => z.1.accepted.isSome && z.2.isSome) (fun z => z.2.getD 0) k originalWord words view.memo
       pure (found.map fun z => (k,originalWord,z))
 
 /-- Each returned candidate passed the same verifier, supplied a binding root
@@ -153,7 +155,7 @@ theorem retainedRetries_returned (T : Nat) (view : IndexedReplayView schema PK N
         obtain ⟨w,obs⟩ := z
         simp only [Option.map_some, support_pure, Set.mem_singleton_iff, Option.some.injEq, Prod.mk.injEq] at packed
         obtain ⟨rfl,rfl,rfl,rfl⟩ := packed
-        obtain ⟨_,different,ok,same⟩ := retries_returned _ _ _ _ _ _ _ _ _ actual
+        obtain ⟨_,different,ok,same⟩ := completeTrials_returned _ _ _ _ _ _ _ _ _ actual
         obtain ⟨accepts,hasRoot⟩ := Bool.and_eq_true_iff.mp ok
         refine ⟨by simpa using unpinned,different,accepts,?_⟩
         cases h : candidate.2 with
@@ -188,8 +190,7 @@ theorem retainedRetries_signBudget (T s : Nat)
         (observedWallet (wallet view.walletState view.original.nonce) read view.original.profile
           view.original.issuerKey view.original.nonce) parseTail s
         (observedWallet_signBudget _ _ _ _ _ s (budget _ _))
-      convert retries_signBudget _ _ _ k word (List.ofFn words) view.memo s bound using 1
-      simp
+      exact completeTrials_signBudget _ _ _ k word words view.memo s bound
 
 variable [SampleableType Nonce] (I : Issuer BLSScalar G1 L) (schema : Schema L width limbs)
 variable (profile : Profile) (reader : Mode1Reader I.PK Nonce G1 L limbs)

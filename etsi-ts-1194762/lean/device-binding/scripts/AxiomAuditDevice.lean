@@ -659,3 +659,4 @@ open Lean Elab Command
 
 #print axioms DeviceBinding.AnonymousEnrollment.selectHonestKey_eq_some_iff
 #print axioms DeviceBinding.AnonymousEnrollment.Explains.selectHonestKey_claimWin
+#print axioms DeviceBinding.AnonymousEnrollment.matchedRecovery_or_break

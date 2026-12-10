@@ -380,3 +380,4 @@ import DeviceBinding.AnonymousForgeryOutput
 import DeviceBinding.AnonymousMatchedAlternatives
 import DeviceBinding.AnonymousSearchBounds
 import DeviceBinding.AnonymousSearchPass
+import DeviceBinding.AnonymousCollisionReplay

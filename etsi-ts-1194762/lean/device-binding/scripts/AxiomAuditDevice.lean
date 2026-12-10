@@ -663,3 +663,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.shake_miss
 #print axioms DeviceBinding.AnonymousEnrollment.Search.bbs_miss
 #print axioms DeviceBinding.AnonymousEnrollment.Search.indexedSearch_signBudget
+#print axioms DeviceBinding.AnonymousEnrollment.runIndexedReplay_originalLaw
+#print axioms DeviceBinding.AnonymousEnrollment.runIndexedReplay_collision
+#print axioms DeviceBinding.AnonymousEnrollment.replaySuffixAfter_fromSnapshot

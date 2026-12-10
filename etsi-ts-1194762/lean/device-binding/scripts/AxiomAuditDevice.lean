@@ -771,3 +771,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRaw_words
 #print axioms DeviceBinding.AnonymousEnrollment.Search.parsedTransfer
 #print axioms DeviceBinding.AnonymousEnrollment.Search.parsedField
+#print axioms DeviceBinding.AnonymousEnrollment.poolKey_inj
+#print axioms DeviceBinding.AnonymousEnrollment.poolKey_ne_base
+#print axioms DeviceBinding.AnonymousEnrollment.transferPoolRoute_exact
+#print axioms DeviceBinding.AnonymousEnrollment.scalarPoolRoute_exact

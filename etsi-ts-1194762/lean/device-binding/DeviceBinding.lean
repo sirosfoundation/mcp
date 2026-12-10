@@ -432,3 +432,4 @@ import DeviceBinding.AnonymousReplayRoleWorld
 import DeviceBinding.AnonymousPrefixBudgetCoordinates
 import DeviceBinding.AnonymousPrefixBudgetReadback
 import DeviceBinding.AnonymousRawFamily
+import DeviceBinding.AnonymousDigestWalletTape

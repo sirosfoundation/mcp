@@ -71,21 +71,21 @@ def analytical (sha : ByteArray → BindingDigest) (P : OracleComp (Requests hon
     (c : Cache honest) (logs : Logs honest) : OracleComp (Responses honest) ((A × Cache honest) × Logs honest) :=
   (fun z => ((z.1,z.2.1),z.2.2)) <$> (simulateQ (model sha) P).run (c,logs)
 
-private noncomputable def fixedRun (sha : ByteArray → BindingDigest) (keys : Fin honest → EnrollmentSecret)
+noncomputable def fixedRun (sha : ByteArray → BindingDigest) (keys : Fin honest → EnrollmentSecret)
     (P : OracleComp (Ports honest) A) (logs : Logs honest) :=
   simulateQ (Signing.Table.fixed sha) (run keys P logs)
 
-private theorem fixedBind (sha : ByteArray → BindingDigest) (keys : Fin honest → EnrollmentSecret)
+theorem fixedBind (sha : ByteArray → BindingDigest) (keys : Fin honest → EnrollmentSecret)
     (P : OracleComp (Ports honest) A) (N : A → OracleComp (Ports honest) B) (logs : Logs honest) :
     fixedRun sha keys (P >>= N) logs = (fixedRun sha keys P logs >>= fun z => fixedRun sha keys (N z.1) z.2) := by
   simp only [fixedRun, run_bind, simulateQ_bind]
 
-private theorem readSHA (sha : ByteArray → BindingDigest) (keys : Fin honest → EnrollmentSecret)
+theorem readSHA (sha : ByteArray → BindingDigest) (keys : Fin honest → EnrollmentSecret)
     (m : ByteArray) (logs : Logs honest) :
     fixedRun sha keys (((Ports honest).query (.inr m)) : OracleComp (Ports honest) _) logs = pure (sha m,logs) := by
   simp only [fixedRun,run,simulateQ_spec_query,StateT.run,step,answer,updated,raw,simulateQ_map,Signing.Table.fixed,map_pure]
 
-private theorem sign (sha : ByteArray → BindingDigest) (keys : Fin honest → EnrollmentSecret)
+theorem sign (sha : ByteArray → BindingDigest) (keys : Fin honest → EnrollmentSecret)
     (req : Request honest) (logs : Logs honest) :
     fixedRun sha keys (((Ports honest).query (.inl (.inr (req.who,req.physical)))) : OracleComp (Ports honest) _) logs =
       (fun r => (r,logs.record req.who req.physical r)) <$> draw keys (req.key (sha req.physical)) := by
@@ -93,13 +93,13 @@ private theorem sign (sha : ByteArray → BindingDigest) (keys : Fin honest → 
     simulateQ_bind,Signing.Table.fixed,pure_bind,Signing.simulateQ_fixed_liftCoins]
   rfl
 
-private theorem fixedCoin (sha : ByteArray → BindingDigest) (keys : Fin honest → EnrollmentSecret)
+theorem fixedCoin (sha : ByteArray → BindingDigest) (keys : Fin honest → EnrollmentSecret)
     (n : Nat) (logs : Logs honest) :
     fixedRun sha keys (((Ports honest).query (.inl (.inl n))) : OracleComp (Ports honest) _) logs =
       (fun r => (r,logs)) <$> (liftM (unifSpec.query n) : ProbComp _) := by
   rfl
 
-private theorem fixedPure (sha : ByteArray → BindingDigest) (keys : Fin honest → EnrollmentSecret)
+theorem fixedPure (sha : ByteArray → BindingDigest) (keys : Fin honest → EnrollmentSecret)
     (a : A) (logs : Logs honest) : fixedRun sha keys (pure a) logs = pure (a,logs) := rfl
 
 private theorem missStep (keys : Fin honest → EnrollmentSecret) (k : Key honest) (c : Cache honest)

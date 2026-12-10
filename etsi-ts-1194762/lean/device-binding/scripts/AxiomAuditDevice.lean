@@ -760,3 +760,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.registeredMode1Reader_keepsNonce
 #print axioms DeviceBinding.AnonymousEnrollment.Search.signedRaw_exact
 #print axioms DeviceBinding.AnonymousEnrollment.Search.signedRawFamily_realized
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.walletTape_empty
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.walletCollection_fixedFamily

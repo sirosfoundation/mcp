@@ -416,3 +416,5 @@ import DeviceBinding.AnonymousBbsSignedSearch
 import DeviceBinding.AnonymousSigningFramed
 import DeviceBinding.AnonymousSearchTransport
 import DeviceBinding.AnonymousSearchRetained
+import DeviceBinding.AnonymousReplayTableFresh
+import DeviceBinding.AnonymousReplayTableConcrete

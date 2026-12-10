@@ -427,3 +427,4 @@ import DeviceBinding.AnonymousProducerEndpoint
 import DeviceBinding.AnonymousDigestSigningResolved
 import DeviceBinding.AnonymousDigestSigningCost
 import DeviceBinding.AnonymousBbsResponseFamily
+import DeviceBinding.AnonymousSearchAuxiliary

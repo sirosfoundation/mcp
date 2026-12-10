@@ -401,3 +401,6 @@ import DeviceBinding.AnonymousPrefixBudgetDigest
 import DeviceBinding.AnonymousPrefixBudgetNonce
 import DeviceBinding.AnonymousPrefixBudgetExecution
 import DeviceBinding.AnonymousProducerGame
+import DeviceBinding.AnonymousSearchPrefix
+import DeviceBinding.AnonymousSearchLazy
+import DeviceBinding.AnonymousSearchEnrollment

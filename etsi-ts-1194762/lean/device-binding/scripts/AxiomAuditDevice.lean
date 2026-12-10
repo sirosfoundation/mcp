@@ -700,3 +700,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.recordPrefixAndRun_newDigest_le
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.localRun_coupling
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.frozenScan_probability_eq_advantage
+#print axioms DeviceBinding.AnonymousEnrollment.Search.recordedPrefix_completion
+#print axioms DeviceBinding.AnonymousEnrollment.Search.recordedSearch_miss
+#print axioms DeviceBinding.AnonymousEnrollment.Search.enrollmentSearch_miss

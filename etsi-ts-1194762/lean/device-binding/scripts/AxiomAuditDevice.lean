@@ -695,3 +695,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.reachableRegisteredTwoKeyHistory
 #print axioms DeviceBinding.AnonymousEnrollment.newPrefixDigest_le
 #print axioms DeviceBinding.AnonymousEnrollment.shakeRootPin_split
+#print axioms DeviceBinding.AnonymousEnrollment.prefixRecordedOriginal_nonceHit_le

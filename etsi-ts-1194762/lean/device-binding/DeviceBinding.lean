@@ -398,3 +398,4 @@ import DeviceBinding.AnonymousProducerSigningCost
 import DeviceBinding.AnonymousSearchActual
 import DeviceBinding.AnonymousTwoKeyRegistration
 import DeviceBinding.AnonymousPrefixBudgetDigest
+import DeviceBinding.AnonymousPrefixBudgetNonce

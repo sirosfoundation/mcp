@@ -424,3 +424,5 @@ import DeviceBinding.AnonymousProducerRawCost
 import DeviceBinding.AnonymousProducerReadback
 import DeviceBinding.AnonymousDigestSigningPass
 import DeviceBinding.AnonymousProducerEndpoint
+import DeviceBinding.AnonymousDigestSigningResolved
+import DeviceBinding.AnonymousDigestSigningCost

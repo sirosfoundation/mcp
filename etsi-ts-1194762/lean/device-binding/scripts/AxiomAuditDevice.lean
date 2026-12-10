@@ -696,3 +696,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.newPrefixDigest_le
 #print axioms DeviceBinding.AnonymousEnrollment.shakeRootPin_split
 #print axioms DeviceBinding.AnonymousEnrollment.prefixRecordedOriginal_nonceHit_le
+#print axioms DeviceBinding.AnonymousEnrollment.recordPrefixFrom_sha_sound
+#print axioms DeviceBinding.AnonymousEnrollment.recordPrefixAndRun_newDigest_le

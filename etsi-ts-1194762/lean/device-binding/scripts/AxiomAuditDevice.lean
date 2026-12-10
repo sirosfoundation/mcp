@@ -706,3 +706,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.bbsSibling_forwardBytes
 #print axioms DeviceBinding.AnonymousEnrollment.forwardBytes_messageFresh
 #print axioms DeviceBinding.AnonymousEnrollment.forwardBytes_signatureFresh
+#print axioms DeviceBinding.AnonymousEnrollment.registeredMessageFitsNonce
+#print axioms DeviceBinding.AnonymousEnrollment.registeredBbsB0FitsNonce

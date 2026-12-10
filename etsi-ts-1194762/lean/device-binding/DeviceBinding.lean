@@ -376,3 +376,4 @@ import DeviceBinding.G1TwoCredentialPrivacy
 import DeviceBinding.AnonymousEnrollmentExample
 import DeviceBinding.AnonymousEnrollmentReplay
 import DeviceBinding.AnonymousReplayPass
+import DeviceBinding.AnonymousForgeryOutput

@@ -656,3 +656,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.certificate_of_joint
 #print axioms DeviceBinding.AcceptedTranscript.G9.fourEntryJointRecovery
 #print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.registeredTwoCredentialPrivacy
+
+#print axioms DeviceBinding.AnonymousEnrollment.selectHonestKey_eq_some_iff
+#print axioms DeviceBinding.AnonymousEnrollment.Explains.selectHonestKey_claimWin

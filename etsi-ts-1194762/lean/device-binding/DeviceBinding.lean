@@ -394,3 +394,4 @@ import DeviceBinding.AnonymousMultiUserPhysicalScan
 import DeviceBinding.AnonymousSearchCoupling
 import DeviceBinding.AnonymousSearchCenter
 import DeviceBinding.AnonymousPrefixBudget
+import DeviceBinding.AnonymousProducerSigningCost

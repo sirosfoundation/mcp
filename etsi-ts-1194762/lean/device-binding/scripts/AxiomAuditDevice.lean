@@ -719,3 +719,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.ReplayTable.embedProgram_run_state
 #print axioms DeviceBinding.AnonymousEnrollment.ReplayTable.embedProgram_uniform_run
 #print axioms DeviceBinding.AnonymousEnrollment.ReplayTable.trialTag_table
+#print axioms DeviceBinding.AnonymousEnrollment.Search.signedSeedProgram_budget
+#print axioms DeviceBinding.AnonymousEnrollment.Search.signedSeedSearch_miss

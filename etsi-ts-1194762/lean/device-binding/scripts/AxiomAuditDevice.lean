@@ -671,3 +671,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.registeredMode1_matchedOriginal
 #print axioms DeviceBinding.AnonymousEnrollment.prepareIndexedOriginal_retainedReadAt
 #print axioms DeviceBinding.AnonymousEnrollment.Search.runWallet_schedule_eager
+#print axioms DeviceBinding.AnonymousEnrollment.checkedAccountability_cases

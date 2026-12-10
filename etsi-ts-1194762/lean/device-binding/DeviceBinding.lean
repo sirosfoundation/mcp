@@ -384,3 +384,4 @@ import DeviceBinding.AnonymousCollisionReplay
 import DeviceBinding.AnonymousPhysicalForgery
 import DeviceBinding.AnonymousMatchedSnapshot
 import DeviceBinding.AnonymousSearchWallet
+import DeviceBinding.AnonymousCheckedAccountability

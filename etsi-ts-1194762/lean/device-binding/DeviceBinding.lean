@@ -411,3 +411,4 @@ import DeviceBinding.AnonymousProducerOriginal
 import DeviceBinding.AnonymousProducerPublicCost
 import DeviceBinding.AnonymousProducerTotalCost
 import DeviceBinding.AnonymousSigningTranslation
+import DeviceBinding.AnonymousReplayTableCoupling

@@ -672,3 +672,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.prepareIndexedOriginal_retainedReadAt
 #print axioms DeviceBinding.AnonymousEnrollment.Search.runWallet_schedule_eager
 #print axioms DeviceBinding.AnonymousEnrollment.checkedAccountability_cases
+#print axioms DeviceBinding.AnonymousEnrollment.Search.bindingRootRead_selectedRoot
+#print axioms DeviceBinding.AnonymousEnrollment.Search.runRetainedRetries_collision
+#print axioms DeviceBinding.AnonymousEnrollment.Search.runRetainedRetries_originalLaw

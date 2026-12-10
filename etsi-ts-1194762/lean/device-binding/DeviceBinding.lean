@@ -407,3 +407,6 @@ import DeviceBinding.AnonymousSearchEnrollment
 import DeviceBinding.AnonymousBbsByteAlias
 import DeviceBinding.AnonymousPrefixBudgetRegistered
 import DeviceBinding.AnonymousReplayAddressSpace
+import DeviceBinding.AnonymousProducerOriginal
+import DeviceBinding.AnonymousProducerPublicCost
+import DeviceBinding.AnonymousProducerTotalCost

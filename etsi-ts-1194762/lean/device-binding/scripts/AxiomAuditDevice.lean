@@ -711,3 +711,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.replayAddress_eq_iff
 #print axioms DeviceBinding.AnonymousEnrollment.routedReplayAddress_target_iff
 #print axioms DeviceBinding.AnonymousEnrollment.routedReplayAddress_hash
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.prepareView_original
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.pairWallet_publicBudget

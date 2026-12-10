@@ -750,3 +750,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.indexedPartners_miss
 #print axioms DeviceBinding.AnonymousEnrollment.roleWorld_hash
 #print axioms DeviceBinding.AnonymousEnrollment.transferTrial_words
+#print axioms DeviceBinding.AnonymousEnrollment.recordPrefixAndRun_digestTargets_le
+#print axioms DeviceBinding.AnonymousEnrollment.prefixCoordinateTargets_card
+#print axioms DeviceBinding.AnonymousEnrollment.coordinateShakePin_split
+#print axioms DeviceBinding.AnonymousEnrollment.coordinateTransferPin_split
+#print axioms DeviceBinding.AnonymousEnrollment.coordinateFieldPin_split
+#print axioms DeviceBinding.AnonymousEnrollment.coordinateBbsPin_split

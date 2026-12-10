@@ -429,3 +429,4 @@ import DeviceBinding.AnonymousDigestSigningCost
 import DeviceBinding.AnonymousBbsResponseFamily
 import DeviceBinding.AnonymousSearchAuxiliary
 import DeviceBinding.AnonymousReplayRoleWorld
+import DeviceBinding.AnonymousPrefixBudgetCoordinates

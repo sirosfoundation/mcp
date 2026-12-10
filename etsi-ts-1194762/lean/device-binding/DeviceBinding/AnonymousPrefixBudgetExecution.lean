@@ -11,7 +11,7 @@ open SharedShaReplay.AuxiliaryCommon SharedShaReplay.ShakeFork
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1500000
 
-private theorem rawRun_bindFixed {A B : Type} (shake : ByteArray → Prefix128)
+theorem rawRun_bindFixed {A B : Type} (shake : ByteArray → Prefix128)
     (P : OracleComp MixedPublicReads A) (next : A → OracleComp MixedPublicReads B) (table : Cache) :
     runPublic (fixedMixedShake shake (P >>= next)) table =
       (runPublic (fixedMixedShake shake P) table >>= fun out =>
@@ -115,7 +115,7 @@ theorem recordPrefixFrom_fixedShake_budget {A : Type} (P : OracleComp MixedPubli
     · simp only [fixedMixedShake, simulateQ_bind, simulateQ_spec_query, Signing.ReplayAuxiliary.resolve, pure_bind]
       exact (ih (shake k) (q - 1) (budget.2 (shake k)) (.shake k (shake k) :: log)).mono (Nat.sub_le _ _)
 
-private theorem runMixedPublic_le_of_fixedShake {A : Type} (P : OracleComp MixedPublicReads A)
+theorem runMixedPublic_le_of_fixedShake {A : Type} (P : OracleComp MixedPublicReads A)
     (initial : Cache) (bad : A → Prop) (b : ℝ≥0∞)
     (each : ∀ shake, Pr{let z ← runPublic (fixedMixedShake shake P) initial}[bad z.1] ≤ b) :
     Pr{let z ← runMixedPublic P initial}[bad z] ≤ b := by
@@ -135,18 +135,18 @@ def recordPrefixAndRun {A B : Type} (setup : OracleComp MixedPublicReads A)
   let (b, after) ← recordPrefixFrom (suffix a) before
   pure (a, b, before, after)
 
-/-- Any fresh SHA answer after the cut that hits a decoded prefix target
-costs at most two targets per actual prefix query per later public query.
-This runs the adaptive prefix and suffix on the original shared lazy SHA
-and SHAKE ports, without conditioning on a future SHA table. -/
-theorem recordPrefixAndRun_newDigest_le {A B : Type} (setup : OracleComp MixedPublicReads A)
-    (suffix : A → OracleComp MixedPublicReads B) (limbs reps qPrefix qPost : Nat)
+/-- Any fresh SHA answer after the cut that hits a bounded set decoded
+from the prefix costs one uniform point mass per target per later call. -/
+theorem recordPrefixAndRun_digestTargets_le {A B : Type} (setup : OracleComp MixedPublicReads A)
+    (suffix : A → OracleComp MixedPublicReads B) (targets : List PrefixHashRead → Finset BindingDigest)
+    (perQuery qPrefix qPost : Nat)
+    (card : ∀ reads, (targets reads).card ≤ perQuery * reads.length)
     (prefixBudget : IsQueryBoundP setup prefixHashQuery qPrefix)
     (postBudget : ∀ a, IsQueryBoundP (suffix a) prefixHashQuery qPost) :
     Pr{let z ← runMixedPublic (recordPrefixAndRun setup suffix) (fun _ => none)}[
       NewPrefixDigest (fun k => PrefixHashRead.shaAt k z.2.2.1)
-        (fun k => PrefixHashRead.shaAt k z.2.2.2) (prefixDigestTargets limbs reps z.2.2.1)] ≤
-      (qPost : ℝ≥0∞) * (((2 * qPrefix : Nat) : ℝ≥0∞) / (2 ^ 256 : ℝ≥0∞)) := by
+        (fun k => PrefixHashRead.shaAt k z.2.2.2) (targets z.2.2.1)] ≤
+      (qPost : ℝ≥0∞) * (((perQuery * qPrefix : Nat) : ℝ≥0∞) / (2 ^ 256 : ℝ≥0∞)) := by
   apply runMixedPublic_le_of_fixedShake
   intro shake
   unfold recordPrefixAndRun
@@ -155,22 +155,35 @@ theorem recordPrefixAndRun_newDigest_le {A B : Type} (setup : OracleComp MixedPu
   rintro ⟨⟨a, reads⟩, table⟩ supported
   have pre := recordPrefixFrom_sha_sound setup shake [] (fun _ => none) (by intro k; rfl) supported
   have nReads := recordPrefix_length setup qPrefix prefixBudget pre.1
-  have targets := (prefixDigestTargets_card limbs reps reads).trans (Nat.mul_le_mul_left 2 nReads)
+  have nTargets := (card reads).trans (Nat.mul_le_mul_left perQuery nReads)
   let program := fixedMixedShake shake (recordPrefixFrom (suffix a) reads)
   have fresh := newPrefixDigest_le program qPost
     (recordPrefixFrom_fixedShake_budget (suffix a) qPost (postBudget a) shake reads) table
-      (prefixDigestTargets limbs reps reads)
+      (targets reads)
   rw [rawRun_bindFixed]
   simp only [fixedMixedShake, simulateQ_pure, runPublic, StateT.run_pure]
   let project (out : (B × List PrefixHashRead) × Cache) := ((a, out.1.1, reads, out.1.2), out.2)
   change Pr{let z ← runPublic program table >>= pure ∘ project}[
     NewPrefixDigest (fun k => PrefixHashRead.shaAt k z.1.2.2.1)
-      (fun k => PrefixHashRead.shaAt k z.1.2.2.2) (prefixDigestTargets limbs reps z.1.2.2.1)] ≤ _
+      (fun k => PrefixHashRead.shaAt k z.1.2.2.2) (targets z.1.2.2.1)] ≤ _
   rw [← map_eq_bind_pure_comp, prEvent_map]
   refine (prEvent_mono_of_support _ _ _ (fun z hz bad => ?_)).trans
-    (fresh.trans (mul_le_mul' le_rfl (ENNReal.div_le_div_right (Nat.cast_le.mpr targets) _)))
+    (fresh.trans (mul_le_mul' le_rfl (ENNReal.div_le_div_right (Nat.cast_le.mpr nTargets) _)))
   obtain ⟨k, d, wasEmpty, assigned, wanted⟩ := bad
   have post := recordPrefixFrom_sha_sound (suffix a) shake reads table pre.2 hz
   exact ⟨k, d, (pre.2 k).symm.trans wasEmpty, (post.2 k).symm.trans assigned, wanted⟩
+
+/-- Two targets per prefix read suffice for BBS and the typed binding-root
+and SHAKE addresses in the basic experiment. -/
+theorem recordPrefixAndRun_newDigest_le {A B : Type} (setup : OracleComp MixedPublicReads A)
+    (suffix : A → OracleComp MixedPublicReads B) (limbs reps qPrefix qPost : Nat)
+    (prefixBudget : IsQueryBoundP setup prefixHashQuery qPrefix)
+    (postBudget : ∀ a, IsQueryBoundP (suffix a) prefixHashQuery qPost) :
+    Pr{let z ← runMixedPublic (recordPrefixAndRun setup suffix) (fun _ => none)}[
+      NewPrefixDigest (fun k => PrefixHashRead.shaAt k z.2.2.1)
+        (fun k => PrefixHashRead.shaAt k z.2.2.2) (prefixDigestTargets limbs reps z.2.2.1)] ≤
+      (qPost : ℝ≥0∞) * (((2 * qPrefix : Nat) : ℝ≥0∞) / (2 ^ 256 : ℝ≥0∞)) :=
+  recordPrefixAndRun_digestTargets_le setup suffix (prefixDigestTargets limbs reps) 2 qPrefix qPost
+    (prefixDigestTargets_card limbs reps) prefixBudget postBudget
 
 end DeviceBinding.AnonymousEnrollment

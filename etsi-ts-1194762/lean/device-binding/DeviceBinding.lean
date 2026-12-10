@@ -378,3 +378,5 @@ import DeviceBinding.AnonymousEnrollmentReplay
 import DeviceBinding.AnonymousReplayPass
 import DeviceBinding.AnonymousForgeryOutput
 import DeviceBinding.AnonymousMatchedAlternatives
+import DeviceBinding.AnonymousSearchBounds
+import DeviceBinding.AnonymousSearchPass

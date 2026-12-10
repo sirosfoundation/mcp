@@ -680,3 +680,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.bbsSibling_signing_representative_ne
 #print axioms DeviceBinding.AnonymousEnrollment.Search.run_count
 #print axioms DeviceBinding.AnonymousEnrollment.Search.run_miss
+#print axioms DeviceBinding.AnonymousEnrollment.bobSigns_aliceFresh

@@ -406,3 +406,4 @@ import DeviceBinding.AnonymousSearchLazy
 import DeviceBinding.AnonymousSearchEnrollment
 import DeviceBinding.AnonymousBbsByteAlias
 import DeviceBinding.AnonymousPrefixBudgetRegistered
+import DeviceBinding.AnonymousReplayAddressSpace

@@ -708,3 +708,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.forwardBytes_signatureFresh
 #print axioms DeviceBinding.AnonymousEnrollment.registeredMessageFitsNonce
 #print axioms DeviceBinding.AnonymousEnrollment.registeredBbsB0FitsNonce
+#print axioms DeviceBinding.AnonymousEnrollment.replayAddress_eq_iff
+#print axioms DeviceBinding.AnonymousEnrollment.routedReplayAddress_target_iff
+#print axioms DeviceBinding.AnonymousEnrollment.routedReplayAddress_hash

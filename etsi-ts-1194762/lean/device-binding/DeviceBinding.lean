@@ -392,3 +392,4 @@ import DeviceBinding.AnonymousSearchSchedule
 import DeviceBinding.AnonymousTwoKeyHistory
 import DeviceBinding.AnonymousMultiUserPhysicalScan
 import DeviceBinding.AnonymousSearchCoupling
+import DeviceBinding.AnonymousSearchCenter

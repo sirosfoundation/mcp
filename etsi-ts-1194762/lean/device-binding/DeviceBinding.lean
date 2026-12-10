@@ -390,3 +390,4 @@ import DeviceBinding.AnonymousSearchConditioned
 import DeviceBinding.AnonymousMatchedSignerWorld
 import DeviceBinding.AnonymousSearchSchedule
 import DeviceBinding.AnonymousTwoKeyHistory
+import DeviceBinding.AnonymousMultiUserPhysicalScan

@@ -681,3 +681,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.run_count
 #print axioms DeviceBinding.AnonymousEnrollment.Search.run_miss
 #print axioms DeviceBinding.AnonymousEnrollment.bobSigns_aliceFresh
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.copyRun_exact
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.physicalScan_probability_eq_advantage

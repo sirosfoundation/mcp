@@ -724,3 +724,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.phaseLogs_fresh
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.framed_wins
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.localRun_framed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.retainedRetries_fixed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.producerSearch_miss

@@ -675,3 +675,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.bindingRootRead_selectedRoot
 #print axioms DeviceBinding.AnonymousEnrollment.Search.runRetainedRetries_collision
 #print axioms DeviceBinding.AnonymousEnrollment.Search.runRetainedRetries_originalLaw
+#print axioms DeviceBinding.AnonymousEnrollment.Search.supported_search_miss

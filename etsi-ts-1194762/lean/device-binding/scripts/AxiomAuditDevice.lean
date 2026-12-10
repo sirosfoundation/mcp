@@ -748,3 +748,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.signedRaw_seed
 #print axioms DeviceBinding.AnonymousEnrollment.Search.commonPartners_miss
 #print axioms DeviceBinding.AnonymousEnrollment.Search.indexedPartners_miss
+#print axioms DeviceBinding.AnonymousEnrollment.roleWorld_hash
+#print axioms DeviceBinding.AnonymousEnrollment.transferTrial_words

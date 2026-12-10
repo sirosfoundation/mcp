@@ -729,3 +729,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.ReplayTable.addressMap_uniform_run
 #print axioms DeviceBinding.AnonymousEnrollment.ReplayTable.readAdaptiveTrialAfterBase
 #print axioms DeviceBinding.AnonymousEnrollment.ReplayTable.repeatedCell
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.compiled_fixed
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.compiled_fixedFamily

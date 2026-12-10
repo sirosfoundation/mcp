@@ -418,3 +418,4 @@ import DeviceBinding.AnonymousSearchTransport
 import DeviceBinding.AnonymousSearchRetained
 import DeviceBinding.AnonymousReplayTableFresh
 import DeviceBinding.AnonymousReplayTableConcrete
+import DeviceBinding.AnonymousDigestSigning

@@ -420,3 +420,5 @@ import DeviceBinding.AnonymousReplayTableFresh
 import DeviceBinding.AnonymousReplayTableConcrete
 import DeviceBinding.AnonymousDigestSigning
 import DeviceBinding.AnonymousBbsPartnerReadback
+import DeviceBinding.AnonymousProducerRawCost
+import DeviceBinding.AnonymousProducerReadback

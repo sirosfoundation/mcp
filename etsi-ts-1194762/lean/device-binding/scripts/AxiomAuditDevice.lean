@@ -734,3 +734,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.scored_localBbsOK
 #print axioms DeviceBinding.AnonymousEnrollment.Search.observedBbsScalar
 #print axioms DeviceBinding.AnonymousEnrollment.Search.firstBbsProof_or_collision
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.readPair_fixed
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.parsedReadback_isSome
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.clientProgram_shaBudget

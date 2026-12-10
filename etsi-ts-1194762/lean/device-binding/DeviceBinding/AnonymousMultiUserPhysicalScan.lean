@@ -69,6 +69,34 @@ noncomputable def scanClient (produce : PairProducer honest G1 Out L limbs cfg.r
     let (pair,copy) ← copyRun (produce pub) (fun _ => [])
     submit (profile := profile) pg v valid pub copy pair
 
+/-- The scan adds no physical signing requests. This includes the cost of the
+client-side history used to select its output. -/
+theorem scanClient_signBudget (produce : PairProducer honest G1 Out L limbs cfg.reps)
+    (pub : Fin honest → PublicKey) (s : Nat)
+    (budget : IsQueryBoundP (produce pub) (fun q => Signing.ReplayAuxiliary.baseCost Sum.isRight q = true) s) :
+    IsQueryBoundP (scanClient (profile := profile) pg v valid produce pub)
+      (fun q => Signing.ReplayAuxiliary.baseCost Sum.isRight q = true) s := by
+  apply isQueryBoundP_bind (m := 0) (copyRun_budget _ _ _ s budget)
+  rintro ⟨(_ | pair),logs⟩ _
+  · exact isQueryBoundP_pure _ _ _
+  · unfold submit
+    rw [← Nat.zero_add 0]
+    exact isQueryBoundP_bind ((isQueryBoundP_query_iff _ _ 0).2 (by simp [Signing.ReplayAuxiliary.baseCost]))
+      (fun _ _ => isQueryBoundP_pure _ _ 0)
+
+/-- The client makes at most one extra public SHA request to compare the
+retained digest. A submitted candidate also incurs the challenger's own final read. -/
+theorem scanClient_shaBudget (produce : PairProducer honest G1 Out L limbs cfg.reps)
+    (pub : Fin honest → PublicKey) (h : Nat)
+    (budget : IsQueryBoundP (produce pub) (fun q => q.isRight = true) h) :
+    IsQueryBoundP (scanClient (profile := profile) pg v valid produce pub)
+      (fun q => q.isRight = true) (h+1) := by
+  apply isQueryBoundP_bind (copyRun_budget _ _ _ h budget)
+  rintro ⟨(_ | pair),logs⟩ _
+  · exact isQueryBoundP_pure _ _ _
+  · exact isQueryBoundP_bind (m := 0) ((isQueryBoundP_query_iff _ _ 1).2 (fun _ => Nat.one_pos))
+      (fun _ _ => isQueryBoundP_pure _ _ 0)
+
 /-- Direct measurement on the *same* pair and the challenger's genuine full
 logs. This comparison trial does not run the producer a second time. -/
 noncomputable def scanTrial (keys : Fin honest → EnrollmentSecret)

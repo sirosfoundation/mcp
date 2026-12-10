@@ -76,6 +76,17 @@ theorem copyRun_exact (keys : Fin honest → EnrollmentSecret) (P : OracleComp (
       copyStep_run, step_run, bind_map_left, map_bind] at ih ⊢
     exact bind_congr fun r => ih r (updated logs q r)
 
+/-- Copying replies adds no queries to any counted subset of the native ports. -/
+theorem copyRun_budget (P : OracleComp (Ports honest) A) (logs : Logs honest)
+    (cost : (Ports honest).Domain → Bool) (n : Nat)
+    (budget : IsQueryBoundP P (fun q => cost q = true) n) :
+    IsQueryBoundP (copyRun P logs) (fun q => cost q = true) n := by
+  refine IsQueryBoundP.simulateQ_run_StateT_of_step budget (fun q st => ?_) logs
+  rw [copyStep_run, isQueryBoundP_map_iff]
+  apply (isQueryBoundP_query_iff _ _ _).2
+  intro counted
+  simp [counted]
+
 def walletPort : QueryImpl (Ports honest) (OracleComp (WalletClient honest))
   | .inl base => (WalletClient honest).query (.inl base)
   | .inr msg => (WalletClient honest).query (.inr (.inl (.inl msg)))

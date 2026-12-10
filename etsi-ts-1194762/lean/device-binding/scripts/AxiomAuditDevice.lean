@@ -703,3 +703,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.recordedPrefix_completion
 #print axioms DeviceBinding.AnonymousEnrollment.Search.recordedSearch_miss
 #print axioms DeviceBinding.AnonymousEnrollment.Search.enrollmentSearch_miss
+#print axioms DeviceBinding.AnonymousEnrollment.bbsSibling_forwardBytes
+#print axioms DeviceBinding.AnonymousEnrollment.forwardBytes_messageFresh
+#print axioms DeviceBinding.AnonymousEnrollment.forwardBytes_signatureFresh

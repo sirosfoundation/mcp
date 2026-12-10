@@ -756,3 +756,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.coordinateTransferPin_split
 #print axioms DeviceBinding.AnonymousEnrollment.coordinateFieldPin_split
 #print axioms DeviceBinding.AnonymousEnrollment.coordinateBbsPin_split
+#print axioms DeviceBinding.AnonymousEnrollment.rootedRead_recorded_source
+#print axioms DeviceBinding.AnonymousEnrollment.registeredMode1Reader_keepsNonce

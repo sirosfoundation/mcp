@@ -435,3 +435,5 @@ import DeviceBinding.AnonymousRawFamily
 import DeviceBinding.AnonymousDigestWalletTape
 import DeviceBinding.AnonymousDigestOriginal
 import DeviceBinding.AnonymousDigestOriginalMarginal
+import DeviceBinding.AnonymousDigestBase
+import DeviceBinding.AnonymousDigestPrefix

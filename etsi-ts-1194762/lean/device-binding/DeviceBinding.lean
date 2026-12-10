@@ -382,3 +382,4 @@ import DeviceBinding.AnonymousSearchBounds
 import DeviceBinding.AnonymousSearchPass
 import DeviceBinding.AnonymousCollisionReplay
 import DeviceBinding.AnonymousPhysicalForgery
+import DeviceBinding.AnonymousMatchedSnapshot

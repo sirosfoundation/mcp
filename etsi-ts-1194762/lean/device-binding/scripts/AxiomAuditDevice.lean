@@ -743,3 +743,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.pass_resolved
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.compiled_resolvedFamily
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.collection_signBudget
+#print axioms DeviceBinding.AnonymousEnrollment.Search.signedSeedProgram_exact
+#print axioms DeviceBinding.AnonymousEnrollment.Search.signedSeedFamily_realized

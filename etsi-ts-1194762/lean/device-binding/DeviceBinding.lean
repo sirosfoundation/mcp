@@ -396,3 +396,4 @@ import DeviceBinding.AnonymousSearchCenter
 import DeviceBinding.AnonymousPrefixBudget
 import DeviceBinding.AnonymousProducerSigningCost
 import DeviceBinding.AnonymousSearchActual
+import DeviceBinding.AnonymousTwoKeyRegistration

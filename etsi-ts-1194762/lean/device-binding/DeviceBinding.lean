@@ -437,3 +437,4 @@ import DeviceBinding.AnonymousDigestOriginal
 import DeviceBinding.AnonymousDigestOriginalMarginal
 import DeviceBinding.AnonymousDigestBase
 import DeviceBinding.AnonymousDigestPrefix
+import DeviceBinding.AnonymousSearchAuxiliaryReadback

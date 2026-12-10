@@ -766,3 +766,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.afterWallet_original_lazy
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.native_route_fromCache
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.afterPrefix_baseOriginal
+#print axioms DeviceBinding.AnonymousEnrollment.Search.transferReadback
+#print axioms DeviceBinding.AnonymousEnrollment.Search.fieldReadback
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRaw_words

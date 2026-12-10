@@ -731,3 +731,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.ReplayTable.repeatedCell
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.compiled_fixed
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.compiled_fixedFamily
+#print axioms DeviceBinding.AnonymousEnrollment.Search.scored_localBbsOK
+#print axioms DeviceBinding.AnonymousEnrollment.Search.observedBbsScalar
+#print axioms DeviceBinding.AnonymousEnrollment.Search.firstBbsProof_or_collision

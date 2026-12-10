@@ -433,3 +433,5 @@ import DeviceBinding.AnonymousPrefixBudgetCoordinates
 import DeviceBinding.AnonymousPrefixBudgetReadback
 import DeviceBinding.AnonymousRawFamily
 import DeviceBinding.AnonymousDigestWalletTape
+import DeviceBinding.AnonymousDigestOriginal
+import DeviceBinding.AnonymousDigestOriginalMarginal

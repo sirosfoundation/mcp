@@ -666,3 +666,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.runIndexedReplay_originalLaw
 #print axioms DeviceBinding.AnonymousEnrollment.runIndexedReplay_collision
 #print axioms DeviceBinding.AnonymousEnrollment.replaySuffixAfter_fromSnapshot
+#print axioms DeviceBinding.AnonymousEnrollment.physicalForgery_sound
+#print axioms DeviceBinding.AnonymousEnrollment.physicalForgery_of_matched

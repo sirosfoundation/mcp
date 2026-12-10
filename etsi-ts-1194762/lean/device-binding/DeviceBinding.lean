@@ -373,3 +373,6 @@ import DeviceBinding.G1RegisteredDateTape
 import DeviceBinding.G1WalletCompleteness
 import DeviceBinding.G9JointRecovery
 import DeviceBinding.G1TwoCredentialPrivacy
+import DeviceBinding.AnonymousEnrollmentExample
+import DeviceBinding.AnonymousEnrollmentReplay
+import DeviceBinding.AnonymousReplayPass

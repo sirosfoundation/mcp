@@ -687,3 +687,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.scanClient_signBudget
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.scanClient_shaBudget
 #print axioms DeviceBinding.AnonymousEnrollment.Search.rootedWallet_sameMemo
+#print axioms DeviceBinding.AnonymousEnrollment.beforeNonce_record_length
+#print axioms DeviceBinding.AnonymousEnrollment.prefixRecordedOriginal_forget

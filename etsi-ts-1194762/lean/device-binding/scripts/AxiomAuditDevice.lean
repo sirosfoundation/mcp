@@ -738,3 +738,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.parsedReadback_isSome
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.clientProgram_shaBudget
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.collection_fixedFamily
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.registeredScan_probability
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.registeredPairProducer_shaBudget

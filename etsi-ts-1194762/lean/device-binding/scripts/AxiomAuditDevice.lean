@@ -944,3 +944,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.checkSelectedComparisons_budget
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRows_supportedFamily
 #print axioms DeviceBinding.AnonymousEnrollment.Search.annotatedRows_supportedFamily
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredPriorPinTrace_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredNativePriorPinGame_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRawRows_priorPin_fixed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.nativePriorPin_oldest_detected

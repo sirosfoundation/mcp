@@ -666,3 +666,5 @@ import DeviceBinding.AnonymousRegisteredSelectedReportMixture
 import DeviceBinding.AnonymousRegisteredIssuerEvidenceDistribution
 
 import DeviceBinding.AnonymousRegisteredKeyedSelectedReportRun
+
+import DeviceBinding.AnonymousRegisteredSelectedFamilyReach

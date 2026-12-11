@@ -1250,3 +1250,7 @@ open Lean Elab Command
 
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredKeyedReportAnnotatedSuccess_family
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_family
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.PublicSelectedWinsAt
+#print axioms DeviceBinding.AnonymousEnrollment.Search.RegisteredAnnotatedPublicBreak
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredAnnotatedPublicBreak_of_selected

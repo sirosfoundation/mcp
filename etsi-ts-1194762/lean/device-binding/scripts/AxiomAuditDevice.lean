@@ -1085,3 +1085,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceReportRun_field_le
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixForward_joint
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixForward_signBudget
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceSelectedAuditRun_flag
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceSelectedAuditRun_evidence
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceSelectedAuditRun_le

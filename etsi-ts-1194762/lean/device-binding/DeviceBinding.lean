@@ -613,3 +613,5 @@ import DeviceBinding.AnonymousRegisteredIssuerNonceGame
 import DeviceBinding.AnonymousRegisteredSupportedPickedFixedZ
 
 import DeviceBinding.AnonymousRegisteredKeyedPrefixReach
+
+import DeviceBinding.AnonymousRegisteredIssuerEvidenceSuffix

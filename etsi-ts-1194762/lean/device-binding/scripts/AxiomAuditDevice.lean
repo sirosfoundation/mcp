@@ -1161,3 +1161,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAfterKeyed_reachedRows
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceKeyedRun_reachedRows
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceKeyedRun_annotatedReach
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAfterKeyed_annotated
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedSuffix_eq
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedRun_eq

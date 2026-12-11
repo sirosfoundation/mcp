@@ -13,7 +13,7 @@ open SharedShaReplay.AuxiliaryCommon AcceptedTranscript CanonicalFourSlot
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1500000
 
-private theorem fixedPublic_support {A : Type} (sha : ByteArray → BindingDigest)
+theorem fixedPublic_support {A : Type} (sha : ByteArray → BindingDigest)
     (shake : ByteArray → Prefix128) (P : OracleComp MixedPublicReads A) :
     support (fixedPublic sha shake P) ⊆ support P := by
   intro out reached
@@ -25,7 +25,7 @@ private theorem fixedPublic_support {A : Type} (sha : ByteArray → BindingDiges
     obtain ⟨r, _, next⟩ := reached
     exact ⟨r, by simp, ih r next⟩
 
-private theorem fixedPublic_coins {A : Type} (sha : ByteArray → BindingDigest)
+theorem fixedPublic_coins {A : Type} (sha : ByteArray → BindingDigest)
     (shake : ByteArray → Prefix128) (P : ProbComp A) :
     fixedPublic sha shake (liftComp P MixedPublicReads) = P := by
   induction P using OracleComp.inductionOn with

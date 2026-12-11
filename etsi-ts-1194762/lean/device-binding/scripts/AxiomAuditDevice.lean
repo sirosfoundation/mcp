@@ -777,3 +777,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.scalarPoolRoute_exact
 #print axioms DeviceBinding.AnonymousEnrollment.basePool_uniform_run
 #print axioms DeviceBinding.AnonymousEnrollment.basePool_words_uniform
+#print axioms DeviceBinding.AnonymousEnrollment.recordPrefixAndRun_nonceTargets_le
+#print axioms DeviceBinding.AnonymousEnrollment.enrollmentRooted_pin_le
+#print axioms DeviceBinding.AnonymousEnrollment.enrollmentRootedTrace_projection

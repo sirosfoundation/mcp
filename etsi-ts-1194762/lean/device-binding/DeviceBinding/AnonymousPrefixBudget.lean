@@ -175,7 +175,7 @@ theorem recordPrefix_length {A : Type} (P : OracleComp MixedPublicReads A)
 
 variable {honest controlled L width limbs : Nat} {G1 State : Type}
 
-private theorem liftCoins_budget {A : Type} (P : ProbComp A) :
+theorem liftCoins_budget {A : Type} (P : ProbComp A) :
     IsQueryBoundP (liftComp P MixedPublicReads) prefixHashQuery 0 := by
   induction P using OracleComp.inductionOn with
   | pure _ => simp

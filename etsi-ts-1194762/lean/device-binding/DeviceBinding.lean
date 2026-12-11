@@ -615,3 +615,5 @@ import DeviceBinding.AnonymousRegisteredSupportedPickedFixedZ
 import DeviceBinding.AnonymousRegisteredKeyedPrefixReach
 
 import DeviceBinding.AnonymousRegisteredIssuerEvidenceSuffix
+import DeviceBinding.AnonymousRegisteredEvidencePrefix
+import DeviceBinding.AnonymousRegisteredPickedBreakReached

@@ -488,3 +488,4 @@ import DeviceBinding.AnonymousPhysicalPartnerLaw
 import DeviceBinding.AnonymousPhysicalPoolLaw
 import DeviceBinding.AnonymousSearchBbsPicker
 import DeviceBinding.AnonymousSearchShakePicker
+import DeviceBinding.AnonymousSearchPhysicalRows

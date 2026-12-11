@@ -871,3 +871,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.nativeBbs_index
 #print axioms DeviceBinding.AnonymousEnrollment.Search.bbsMatch_pair_or_collision
 #print axioms DeviceBinding.AnonymousEnrollment.Search.nativeShake_index
+#print axioms DeviceBinding.AnonymousEnrollment.Search.physicalPhaseProjection

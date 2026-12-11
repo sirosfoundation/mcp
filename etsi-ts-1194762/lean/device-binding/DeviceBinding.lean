@@ -507,3 +507,5 @@ import DeviceBinding.AnonymousScheduleAddressRange
 import DeviceBinding.AnonymousSearchNativeShakePass
 import DeviceBinding.AnonymousSearchNativeShakeFamily
 import DeviceBinding.AnonymousSearchNativeShakeLoss
+import DeviceBinding.AnonymousRegisteredFirstPassLaw
+import DeviceBinding.AnonymousRegisteredOriginalMarginal

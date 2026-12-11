@@ -894,3 +894,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredRows_addressRange
 #print axioms DeviceBinding.AnonymousEnrollment.Search.nativeShakeFamily_miss
 #print axioms DeviceBinding.AnonymousEnrollment.Search.nativeShakeFamily
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplayClient_original
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.allPasses_first_law
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.firstWalletPass_map_law

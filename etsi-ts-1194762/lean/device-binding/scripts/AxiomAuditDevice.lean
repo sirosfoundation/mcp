@@ -1096,3 +1096,8 @@ open Lean Elab Command
 
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixKeyed_fixed_reorder
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixKeyed_challenger_joint
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSetupKeyedRecorded_project
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredPrefixPortsKeyedRecorded_project
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSearchSetupRawKeyed_project
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAfterKeyed_project
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceKeyedRun_project

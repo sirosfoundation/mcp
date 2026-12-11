@@ -586,3 +586,5 @@ import DeviceBinding.AnonymousRegisteredReturnedAccountability
 import DeviceBinding.AnonymousRegisteredUnexplainedReportLaw
 import DeviceBinding.AnonymousRegisteredUnexplainedSelectedAudit
 import DeviceBinding.AnonymousOpeningAddressSeparation
+
+import DeviceBinding.AnonymousRegisteredEvidenceKeyed

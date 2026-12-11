@@ -1015,3 +1015,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.fixedNative_fromSnapshot
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.fixedNative_replayCollision
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplaySplit
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredRows_fixedSplit

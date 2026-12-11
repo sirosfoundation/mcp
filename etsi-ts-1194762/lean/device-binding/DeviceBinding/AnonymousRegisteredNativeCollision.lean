@@ -205,6 +205,23 @@ private theorem registeredRows_split (p : Profile) (pk : I.PK) (n : ByteArray)
   simp only [allPasses]
   rfl
 
+/-- Splitting the registered schedule after its first pass preserves the
+physical SHA and signing state passed to every later replay. -/
+theorem registeredRows_fixedSplit (sha : ByteArray → BindingDigest)
+    (keys : Fin honest → EnrollmentSecret) (p : Profile) (pk : I.PK) (n : ByteArray)
+    (P : OracleComp (WalletClient honest) ByteArray) (S T U V : Nat)
+    (words : Fin S → Prefix128) (shake : LocalShakeCache)
+    (memo : Cache honest) (logs : Logs honest) :
+    fixedRun sha keys
+      (compiled (registeredRows base I v parsed req full p pk n P S T U V words shake) memo) logs =
+    (fixedRun sha keys
+      (compiled (walletPass (replayAddress 0)
+        (registeredRow base I v parsed req full p pk n P) fixedTape.empty shake) memo) logs >>= fun z =>
+      fixedRun sha keys (compiled (registeredReplaySuffix base I v parsed req full p pk n P S T U V words
+        z.1.1.1 z.1.1.2.1 z.1.1.2.2) z.1.2) z.2) := by
+  rw [registeredRows_split base I v parsed req full p pk n P S T U V words shake]
+  exact fixedNative_bindCompiled sha keys _ _ memo logs
+
 def RegisteredHistory (E : Type) (honest : Nat) := (Option E × Logs honest) × Logs honest
 
 /-- Run the actual registered client, retaining the physical snapshot from

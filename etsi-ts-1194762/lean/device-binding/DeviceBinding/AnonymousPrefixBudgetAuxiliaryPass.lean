@@ -156,7 +156,7 @@ theorem registeredRoleSeedPass_pin_source (base : BbsEphRequest limbs N L)
 
 variable [SampleableType Nonce]
 
-private theorem recordedSource {B : Type} (setup : OracleComp MixedPublicReads (Option A))
+theorem recordPrefixAndRun_selected_source {B : Type} (setup : OracleComp MixedPublicReads (Option A))
     (finish : A → Nonce → OracleComp MixedPublicReads B)
     (n : Nonce) (b : B)
     {z : Option A × Option (Nonce × B) × List PrefixHashRead × List PrefixHashRead}
@@ -208,7 +208,7 @@ theorem registeredBbsSeedPass_pin_le (base : BbsEphRequest limbs N L)
     (recordPrefixAndRun_auxPins_le base fits encode encodeInj setup finish qPre (qWallet + qReader + 1) prefixBound
       (registeredBbsSeedPass_budget base encode produce p issuerKey request full qWallet qReader produceBound fullBound) ν point)
   obtain ⟨n, seed, reply, ok, pin⟩ := bad
-  obtain ⟨a, checked⟩ := recordedSource setup finish n (some seed) hz ok
+  obtain ⟨a, checked⟩ := recordPrefixAndRun_selected_source setup finish n (some seed) hz ok
   exact ⟨n, some seed, ok, registeredBbsSeedPass_pin_source base encode produce p issuerKey request full sameNonce pairing bp2
     a n z.2.2.1 z.2.2.1 z.2.2.2 seed reply checked pin⟩
 
@@ -238,7 +238,7 @@ theorem registeredRoleSeedPass_pin_le (base : BbsEphRequest limbs N L)
       (registeredRoleSeedPass_budget base encode produce p issuerKey request full tail tag round qWallet qReader
         produceBound fullBound) ν point)
   obtain ⟨n, root, seed, reply, ok, pin⟩ := bad
-  obtain ⟨a, checked⟩ := recordedSource setup finish n (some (root,seed)) hz ok
+  obtain ⟨a, checked⟩ := recordPrefixAndRun_selected_source setup finish n (some (root,seed)) hz ok
   exact ⟨n, some (root,seed), ok, registeredRoleSeedPass_pin_source base encode produce p issuerKey request full sameNonce
     tail tag round a n z.2.2.1 z.2.2.1 z.2.2.2 root seed reply checked pin⟩
 
@@ -269,7 +269,7 @@ theorem registeredTransferRoot_pin_le (base : BbsEphRequest limbs N L)
   refine (runMixedPublic_le_event_of_open _ _ _ (fun z hz bad => ?_)).trans
     (recordPrefixAndRun_auxPins_le base fits encode encodeInj setup finish qPre (qWallet + qReader + 2) prefixBound ?_ ν point)
   · obtain ⟨n, obs, root, j, i, reply, ok, pin⟩ := bad
-    obtain ⟨a, checked⟩ := recordedSource setup finish n (obs,some root) hz ok
+    obtain ⟨a, checked⟩ := recordPrefixAndRun_selected_source setup finish n (obs,some root) hz ok
     change ((obs, some root), z.2.2.2) ∈ support (recordPrefixFrom
       (rootedOriginalPass produce p issuerKey reader tail a n) z.2.2.1) at checked
     rw [rootedOriginalPass, recordPrefixFrom_bind, mem_support_bind_iff] at checked

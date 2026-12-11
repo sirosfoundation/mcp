@@ -1,7 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.AnonymousPrefixBudgetSeedReads
-import DeviceBinding.AnonymousAuxiliaryWallet
+import DeviceBinding.AnonymousFiniteReplayPlan
 
 /-! # The real auxiliary route queries use the logged base seed reads -/
 
@@ -47,5 +47,14 @@ theorem jobRoute_role_address (r : Option SMRound) (root : BindingDigest) :
       b0Key (prefixFieldPayload (r.elim 1 fun _ => 2) (r.getD 0) root)
         (deviceFieldDST (r.elim 1 fun _ => 2)) := by
   cases r <;> rfl
+
+/-- The retained center's actual extra SHA lookup is the same BBS seed
+used by the prefix allowance. It preserves the per-key signing history. -/
+theorem readCenter_seed (keys : Fin honest → EnrollmentSecret) (logs : Logs honest)
+    (root : BindingDigest) (payload : ByteArray) :
+    runWallet keys (readCenter root payload) logs =
+      (fun seed => (⟨root,seed⟩,logs)) <$> auxiliarySeedRead payload bbsTag := by
+  simp [runWallet, readCenter, walletStep, auxiliarySeedRead, simulateQ_bind, StateT.run_bind,
+    StateT.run_lift, StateT.run_pure, bind_assoc, pure_bind, map_eq_bind_pure_comp]
 
 end DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning

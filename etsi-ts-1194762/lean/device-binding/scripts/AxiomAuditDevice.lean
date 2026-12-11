@@ -1133,3 +1133,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixForwardRaw_recorded_joint
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixKeyed_recorded_challenger
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixKeyed_recorded_challenger_joint
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.scheduledFieldCollision_rows

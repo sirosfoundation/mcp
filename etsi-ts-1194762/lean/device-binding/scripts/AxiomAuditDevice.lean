@@ -1309,3 +1309,4 @@ open Lean Elab Command
 
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredAnnotatedIssuerWins_events
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedSelectedReportRun_issuerWins_le_adv
+#print axioms DeviceBinding.AnonymousEnrollment.Search.pickedBreak_publicGames_observed

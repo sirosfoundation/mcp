@@ -1246,3 +1246,4 @@ open Lean Elab Command
 
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_union
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_numeric_union
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.supportedSelected_publicGames

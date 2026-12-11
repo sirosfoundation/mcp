@@ -655,3 +655,4 @@ import DeviceBinding.AnonymousRegisteredAnnotatedFailureTransport
 import DeviceBinding.AnonymousRegisteredIssuerEvidenceAdversary
 
 import DeviceBinding.AnonymousRegisteredAnnotatedUnion
+import DeviceBinding.AnonymousRegisteredSelectedPublicGames

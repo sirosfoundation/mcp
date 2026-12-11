@@ -486,3 +486,5 @@ import DeviceBinding.AnonymousTwoEnrollmentIssuance
 import DeviceBinding.AnonymousPhysicalTrialEquations
 import DeviceBinding.AnonymousPhysicalPartnerLaw
 import DeviceBinding.AnonymousPhysicalPoolLaw
+import DeviceBinding.AnonymousSearchBbsPicker
+import DeviceBinding.AnonymousSearchShakePicker

@@ -933,3 +933,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.bbsPort_checked
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.sameView
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.configuration
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.matchedOriginal
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.supportedPickedIssuance

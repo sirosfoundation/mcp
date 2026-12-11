@@ -625,3 +625,5 @@ import DeviceBinding.AnonymousRegisteredKeyedFamilyReads
 import DeviceBinding.AnonymousRegisteredKeyedAcceptedCenter
 import DeviceBinding.AnonymousRegisteredIssuerLiveKeySwap
 import DeviceBinding.AnonymousRegisteredPickerOldest
+
+import DeviceBinding.AnonymousRegisteredIssuerLiveGame

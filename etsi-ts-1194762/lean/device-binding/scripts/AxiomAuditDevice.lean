@@ -1180,3 +1180,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSetupKeyed_live_reorder
 
 #print axioms DeviceBinding.AnonymousEnrollment.Search.pickRegistered_oldest
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.recordIssuerLive_public
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.recordIssuerLive_joint
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.recordIssuerLive_signBudget
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixForwardRaw_live_joint
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixLiveGame_signBudget

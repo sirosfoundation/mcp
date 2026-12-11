@@ -977,3 +977,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.selectedRows_of_same_wire
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.dispatchBytes
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.retainedSourceAdmission
+#print axioms DeviceBinding.AnonymousEnrollment.Search.evidencePair_selected
+#print axioms DeviceBinding.AnonymousEnrollment.Search.pickedScanTrial
+#print axioms DeviceBinding.AnonymousEnrollment.Search.pickedScanAdvantage

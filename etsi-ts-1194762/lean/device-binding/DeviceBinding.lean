@@ -548,3 +548,4 @@ import DeviceBinding.AnonymousRegisteredAuditMixture
 import DeviceBinding.AnonymousSearchSourceAdmission
 import DeviceBinding.AnonymousSearchOriginalDisclosures
 import DeviceBinding.AnonymousSearchRetainedAdmission
+import DeviceBinding.AnonymousSearchPickedScan

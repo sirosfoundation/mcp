@@ -1125,3 +1125,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredGenRelater
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredTomRelater
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredPedersenRelater
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixKeyed_recorded_split
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixKeyed_recorded_reorder

@@ -1,7 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.AnonymousRegisteredIssuerKeySwap
-import DeviceBinding.AnonymousPrefixBudget
+import DeviceBinding.AnonymousPrefixBudgetReadback
 
 namespace DeviceBinding.AnonymousEnrollment.RegisteredIssuer
 open OracleComp OracleSpec Socket SharedShaXmd SharedShaReplay
@@ -93,5 +93,101 @@ theorem publicPrefixForwardRaw_recorded (pub : Fin honest → PublicKey) (k : I.
         pure (some ⟨registry,I.pk k,I.dom (I.pk k),state,issued⟩,
           successfulVectors registry schema issued)) := by
   rw [publicPrefixForwardRaw_joint]
+
+
+omit [AddCommGroup G1] [Module BLSScalar G1] in
+/-- The actual keyed prefix records registration reads before drawing the
+issuer key; later issuance reads are then appended to that same log. -/
+theorem publicPrefixKeyed_recorded_split (pub : Fin honest → PublicKey) :
+    recordPrefix (publicPrefixKeyed I schema choose pre pub) =
+      (do let (controlledKeys,reads) ← recordPrefix (choose pub)
+          match register pub controlledKeys with
+          | none => pure (none,reads)
+          | some registry => do
+            let k ← liftComp I.keyGen MixedPublicReads
+            let ((state,issued),later) ← recordPrefixFrom
+              ((simulateQ (issueStep I k registry schema)
+                (pre (I.pk k) registry.publicKey)).run []) reads
+            pure (some (k, ⟨registry,I.pk k,I.dom (I.pk k),state,issued⟩),later)) := by
+  unfold publicPrefixKeyed recordPrefix
+  rw [recordPrefixFrom_bind]
+  apply bind_congr
+  rintro ⟨controlledKeys,reads⟩
+  cases h : register pub controlledKeys with
+  | none => simp [h, recordPrefixFrom]
+  | some registry =>
+    simp only [h, recordPrefixFrom_bind, recordPrefixFrom_coins,
+      bind_map_left, bind_assoc]
+    apply bind_congr
+    intro k
+    apply bind_congr
+    rintro ⟨⟨state,issued⟩,later⟩
+    simp [recordPrefixFrom]
+
+
+omit [AddCommGroup G1] [Module BLSScalar G1] in
+/-- The sampled issuer key moves before the complete recorded registration
+prefix without changing the read log, including on registration abort. -/
+theorem publicPrefixKeyed_recorded_reorder (pub : Fin honest → PublicKey)
+    (sha : ByteArray → BindingDigest) (shake : ByteArray → Prefix128) :
+    fixedPublic sha shake (recordPrefix (publicPrefixKeyed I schema choose pre pub)) =ᵈ
+      (do let k ← I.keyGen
+          let (controlledKeys,reads) ← fixedPublic sha shake (recordPrefix (choose pub))
+          match register pub controlledKeys with
+          | none => pure (none,reads)
+          | some registry => do
+            let ((state,issued),later) ← fixedPublic sha shake (recordPrefixFrom
+              ((simulateQ (issueStep I k registry schema)
+                (pre (I.pk k) registry.publicKey)).run []) reads)
+            pure (some (k, ⟨registry,I.pk k,I.dom (I.pk k),state,issued⟩),later)) := by
+  let setup := fixedPublic sha shake (recordPrefix (choose pub))
+  let tail := fun (z : (Fin controlled → PublicKey) × List PrefixHashRead) (k : I.K) =>
+    match register pub z.1 with
+    | none => (pure (none,z.2) : ProbComp
+        (Option (I.K × PublicPrefix schema I.PK G1 State honest controlled) × List PrefixHashRead))
+    | some registry => do
+      let ((state,issued),later) ← fixedPublic sha shake (recordPrefixFrom
+        ((simulateQ (issueStep I k registry schema)
+          (pre (I.pk k) registry.publicKey)).run []) z.2)
+      pure (some (k, ⟨registry,I.pk k,I.dom (I.pk k),state,issued⟩),later)
+  rw [publicPrefixKeyed_recorded_split]
+  rw [fixedPublic_bind]
+  have swapAbort : (setup >>= fun z =>
+      match register pub z.1 with
+      | none => pure (none,z.2)
+      | some registry => I.keyGen >>= fun k => tail z k) =ᵈ
+      (setup >>= fun z => I.keyGen >>= fun k => tail z k) := by
+    apply _root_.EvalDistEq.bind_right
+    rintro ⟨controlledKeys,reads⟩
+    cases h : register pub controlledKeys with
+    | none =>
+      simpa only [tail, h] using
+        (OracleComp.EvalDistEq.bind_const I.keyGen
+          (pure (none,reads) : ProbComp
+            (Option (I.K × PublicPrefix schema I.PK G1 State honest controlled) × List PrefixHashRead))).symm
+    | some registry => simp only [tail, h, bind_assoc]; exact EvalDistEq.rfl
+  have expand : (setup >>= fun z => fixedPublic sha shake
+      (match register pub z.1 with
+      | none => pure (none,z.2)
+      | some registry => do
+        let k ← liftComp I.keyGen MixedPublicReads
+        let ((state,issued),later) ← recordPrefixFrom
+          ((simulateQ (issueStep I k registry schema)
+            (pre (I.pk k) registry.publicKey)).run []) z.2
+        pure (some (k, ⟨registry,I.pk k,I.dom (I.pk k),state,issued⟩),later))) =
+      (setup >>= fun z =>
+        match register pub z.1 with
+        | none => pure (none,z.2)
+        | some registry => I.keyGen >>= fun k => tail z k) := by
+    apply bind_congr
+    rintro ⟨controlledKeys,reads⟩
+    cases h : register pub controlledKeys with
+    | none => simp [fixedPublic, fixedMixedShake]
+    | some registry =>
+      simp only [fixedPublic_bind, fixedPublic_coins, tail, h]
+      rfl
+  rw [expand]
+  exact swapAbort.trans (by simpa only [tail, setup] using
+    (OracleComp.EvalDistEq.bind_bind_swap setup I.keyGen tail))
 
 end DeviceBinding.AnonymousEnrollment.RegisteredIssuer

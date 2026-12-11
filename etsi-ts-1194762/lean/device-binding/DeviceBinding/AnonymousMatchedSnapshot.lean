@@ -9,7 +9,7 @@ namespace DeviceBinding.AnonymousEnrollment
 open OracleComp OracleSpec SharedShaXmd SharedShaReplay Socket
 open SharedShaReplay.AuxiliaryCommon
 
-private theorem fixedPublic_runReader {A : Type} (table : ByteArray → BindingDigest)
+theorem fixedPublic_runReader {A : Type} (table : ByteArray → BindingDigest)
     (shake : ByteArray → Prefix128) (P : OracleComp VerifierReads A) :
     fixedPublic table shake (runReader P) = pure (evalVerifierReads table shake P) := by
   induction P using OracleComp.inductionOn with

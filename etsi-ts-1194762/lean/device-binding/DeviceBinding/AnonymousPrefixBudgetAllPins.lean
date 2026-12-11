@@ -1,6 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.AnonymousPrefixBudgetAllRoles
+import DeviceBinding.AnonymousMatchedSnapshot
 
 /-! # The common registered original and the joint recorded prefix-pin test -/
 
@@ -131,6 +132,47 @@ theorem registeredAllPinPass_fixed (base : BbsEphRequest limbs N L)
         apply bind_congr
         rintro ⟨inner,root⟩
         simp only [fixedPublic_bind, readAllRoleSeeds_fixed, pure_bind]
+
+/-- Read the common center on one frozen public table. -/
+noncomputable def registeredCenterAt (base : BbsEphRequest limbs N L)
+    (request : AnnexPresentationRequest) (actual : Option Octets)
+    (tail : ByteArray → Option DeviceBindingTailBytes) (wire : ByteArray)
+    (sha : ByteArray → BindingDigest) : Option (BindingDigest × BindingDigest) :=
+  match actual.bind (fun env => readRegisteredBbsEphOutput base request env wire), tail wire with
+  | some ⟨reg,out⟩, some parsed =>
+    let message := (signingTarget (bbsEphDevicePort reg.native) out).message
+    some (sha (bindingAddress (sha message) parsed), sha (b0Key (bytes out.bbs.challengePayload) bbsTag))
+  | _, _ => none
+
+theorem registeredAllPinPass_fixedCenter (base : BbsEphRequest limbs N L)
+    (encode : Nonce → AnnexVerifierNonce) (produce : A → Nonce → OracleComp MixedPublicReads ByteArray)
+    (p : Profile) (issuerKey : A → PK) (request : Profile → PK → ByteArray → AnnexPresentationRequest)
+    (full : Profile → PK → ByteArray → ByteArray → OracleComp VerifierReads (Option Octets))
+    (tail : ByteArray → Option DeviceBindingTailBytes) (roles : List (Option SMRound))
+    (a : A) (n : Nonce) (sha : ByteArray → BindingDigest) (shake : ByteArray → Prefix128) :
+    fixedPublic sha shake (registeredAllPinPass base encode produce p issuerKey request full tail roles a n) =
+      (fun wire => registeredCenterAt base (request p (issuerKey a) (encode n).val)
+        (evalVerifierReads sha shake (full p (issuerKey a) (encode n).val wire)) tail wire sha) <$>
+        fixedPublic sha shake (produce a n) := by
+  rw [map_eq_bind_pure_comp]
+  simp only [registeredAllPinPass, fixedPublic_bind, fixedPublic_runReader, pure_bind]
+  apply bind_congr
+  intro wire
+  simp only [Function.comp_apply, registeredCenterAt]
+  cases evalVerifierReads sha shake (full p (issuerKey a) (encode n).val wire) with
+  | none => rfl
+  | some env =>
+    simp only [Option.bind_some]
+    generalize readRegisteredBbsEphOutput base (request p (issuerKey a) (encode n).val) env wire = selected
+    cases selected with
+    | none => rfl
+    | some selected =>
+      obtain ⟨reg,out⟩ := selected
+      cases ht : tail wire with
+      | none => rfl
+      | some parsed =>
+        simp only [fixedPublic_bind, readAllRoleSeeds_fixed, pure_bind]
+        rfl
 
 /-- All the masks are derived from a single accepted registered wire, one
 nonce and one memoized public SHA table. -/

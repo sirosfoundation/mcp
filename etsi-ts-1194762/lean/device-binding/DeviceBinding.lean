@@ -685,3 +685,5 @@ import DeviceBinding.AnonymousRegisteredKeyedSelectedProjection
 
 import DeviceBinding.AnonymousRegisteredSelectedCombinedProjection
 import DeviceBinding.AnonymousRegisteredSelectedTraceException
+
+import DeviceBinding.AnonymousRegisteredObservedResidualSplit

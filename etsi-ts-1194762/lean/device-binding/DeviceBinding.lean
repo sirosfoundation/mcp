@@ -627,3 +627,5 @@ import DeviceBinding.AnonymousRegisteredIssuerLiveKeySwap
 import DeviceBinding.AnonymousRegisteredPickerOldest
 import DeviceBinding.AnonymousRegisteredIssuerLiveGame
 import DeviceBinding.AnonymousRegisteredKeyedTableTrace
+
+import DeviceBinding.AnonymousRegisteredIssuerLabeledLiveGame

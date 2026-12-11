@@ -790,3 +790,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.runJobs_tags
 #print axioms DeviceBinding.AnonymousEnrollment.recordPrefixAndRun_auxPins_le
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.openPass_fixed
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.walletCollect_eagerFamily

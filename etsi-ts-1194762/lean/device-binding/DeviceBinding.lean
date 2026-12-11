@@ -629,3 +629,4 @@ import DeviceBinding.AnonymousRegisteredIssuerLiveGame
 import DeviceBinding.AnonymousRegisteredKeyedTableTrace
 
 import DeviceBinding.AnonymousRegisteredIssuerLabeledLiveGame
+import DeviceBinding.AnonymousRegisteredPickedBreakSchedule

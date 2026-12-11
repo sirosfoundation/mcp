@@ -866,3 +866,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.partnerSHA_transfer
 #print axioms DeviceBinding.AnonymousEnrollment.partnerSHA_field
 #print axioms DeviceBinding.AnonymousEnrollment.partnerSHA_bbs
+#print axioms DeviceBinding.AnonymousEnrollment.conditionalPhysicalBaseLaw

@@ -552,3 +552,4 @@ import DeviceBinding.AnonymousSearchPickedScan
 import DeviceBinding.AnonymousProducerCoupling
 import DeviceBinding.AnonymousRegisteredSearchRowsLaw
 import DeviceBinding.AnonymousRegisteredSearchFinalRuntime
+import DeviceBinding.AnonymousSearchPublicAdmission

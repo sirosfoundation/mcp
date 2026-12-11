@@ -633,3 +633,4 @@ import DeviceBinding.AnonymousRegisteredPickedBreakSchedule
 import DeviceBinding.AnonymousRegisteredKeyedReportTrace
 
 import DeviceBinding.AnonymousRegisteredNonexceptionCase
+import DeviceBinding.AnonymousRegisteredIssuerPhysicalPrefixGame

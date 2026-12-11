@@ -980,7 +980,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.evidencePair_selected
 #print axioms DeviceBinding.AnonymousEnrollment.Search.pickedScanTrial
 #print axioms DeviceBinding.AnonymousEnrollment.Search.pickedScanAdvantage
-#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidence_rows
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidence_some_rows
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredReplay_rows_raw
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredReplayRowsGame_law
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredReplayRowsGame_miss_le
@@ -1137,3 +1137,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.scheduledFieldCollision_rows
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSetupKeyedRecorded_fixed_after
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSetupKeyedRecorded_challenger
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidence_some_rows
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidence_byteOriginal_oldest

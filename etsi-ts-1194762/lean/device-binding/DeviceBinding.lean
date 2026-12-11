@@ -598,3 +598,5 @@ import DeviceBinding.AnonymousRegisteredKeyedPhysicalRows
 import DeviceBinding.AnonymousRegisteredUnexplainedRelationGames
 
 import DeviceBinding.AnonymousRegisteredFieldScheduleBridge
+
+import DeviceBinding.AnonymousRegisteredEvidenceIdentity

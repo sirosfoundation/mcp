@@ -957,3 +957,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredComparison_detects
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSelectedCollisions_le
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredComparisonList_length
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.rechecked_registered
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.decoratedAdmission
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.scalarCheck
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.deviceCheck

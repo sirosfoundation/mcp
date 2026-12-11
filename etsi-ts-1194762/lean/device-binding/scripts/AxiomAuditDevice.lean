@@ -1046,3 +1046,11 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.tableRun_le_of_fixed
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplayClient_fixedCollision
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredEvidenceRun_replayCollision
+#print axioms DeviceBinding.AnonymousEnrollment.Search.reachedSelectedHashBreakAt_fixed_detects
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.publicPrefixKeyed
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.publicPrefixKeyed_project
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.publicPrefixKeyed_issuer
+#print axioms DeviceBinding.AnonymousEnrollment.Search.evidenceRun_original_law
+#print axioms DeviceBinding.AnonymousEnrollment.Search.runOriginal_issuerMismatch_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.EvidenceIssuerMismatch
+#print axioms DeviceBinding.AnonymousEnrollment.Search.evidenceRun_issuerMismatch_le

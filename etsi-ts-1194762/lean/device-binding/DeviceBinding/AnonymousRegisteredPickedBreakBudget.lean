@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.AnonymousRegisteredUnexplainedEvents
 import DeviceBinding.AnonymousRegisteredEvidenceLaw
+import DeviceBinding.AnonymousRegisteredSelectedHashBound
 
 namespace DeviceBinding.AnonymousEnrollment.Search
 open OracleComp OracleSpec SharedShaReplay SharedShaXmd Socket CanonicalFourSlot AcceptedTranscript ENNReal
@@ -83,6 +84,22 @@ theorem reachedPickedBreakAt_cases (ext table : ByteArray → BindingDigest) (GT
     · exact Or.inr (Or.inl ⟨e,z,a,b,bbs,some_e,obs,opening⟩)
     · exact Or.inr (Or.inr ⟨e,z,a,b,bbs,some_e,obs,Or.inl selected⟩)
     · exact Or.inr (Or.inr ⟨e,z,a,b,bbs,some_e,obs,Or.inr b0⟩)
+
+/-- At the actual base-address restriction of one fixed public SHA, either
+selected-hash break is detected by the registered comparison audit of those
+same returned rows. This discharges the pointwise part of the hash reduction;
+its lazy-table probability transport is a separate obligation. -/
+theorem reachedSelectedHashBreakAt_fixed_detects (H : ByteArray → BindingDigest)
+    (out : Option E × Logs honest)
+    (hit : ReachedSelectedHashBreakAt base I v parsed schema p valid S T U V check
+      (H ∘ replayAddress 0) out) :
+    simulateQ (Signing.Table.fixed H) (checkSelectedComparisons
+      (registeredComparisonList base I v parsed schema (fun n => (encode n).val)
+        p valid S T U V (fun _ _ => check) out.1)) = pure true := by
+  obtain ⟨e,z,a,b,bbs,some_e,⟨picked,ha,hb,hbb⟩,collision⟩ := hit
+  rw [some_e]
+  exact registeredComparison_detects base I v parsed schema (fun n => (encode n).val)
+    p valid S T U V (fun _ _ => check) e z a b bbs picked ha hb hbb H collision
 
 variable (req : Profile → I.PK → ByteArray → AnnexPresentationRequest)
 variable (source : Profile → I.PK → ByteArray → ByteArray → OracleComp VerifierReads (Option Octets))

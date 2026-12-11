@@ -815,3 +815,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.allPasses_eagerFamily
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.runWallet_hashBudget
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.registeredPhysicalRooted_pin_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.historyMatched
+#print axioms DeviceBinding.AnonymousEnrollment.Search.scored_localDeviceOK

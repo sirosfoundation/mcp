@@ -1142,3 +1142,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidence_byteOriginal_oldest
 
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.no_scheduledFieldCollision_of_nonexception
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.completePartners_physical_picker

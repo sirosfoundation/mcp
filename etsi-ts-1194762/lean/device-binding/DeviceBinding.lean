@@ -601,3 +601,5 @@ import DeviceBinding.AnonymousRegisteredFieldScheduleBridge
 import DeviceBinding.AnonymousRegisteredSupportedPickedCases
 
 import DeviceBinding.AnonymousRegisteredEvidenceIdentity
+
+import DeviceBinding.AnonymousRegisteredEvidencePicker

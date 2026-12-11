@@ -1000,3 +1000,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.PublishedFixture.bbsChecks_of_honestFirst
 #print axioms DeviceBinding.AnonymousEnrollment.PublishedFixture.twoEnrollmentAccepted_of_honestAlgebra
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.acceptedOriginal_missingPartners_le
+#print axioms DeviceBinding.AnonymousEnrollment.PublishedFixture.PublicXmdRows.fixedExpand_eq
+#print axioms DeviceBinding.AnonymousEnrollment.PublishedFixture.archivedDomain_projection
+#print axioms DeviceBinding.AnonymousEnrollment.PublishedFixture.archivedBbsChallenge_projection
+#print axioms DeviceBinding.AnonymousEnrollment.PublishedFixture.archivedBbsRows_publicInputs

@@ -660,3 +660,5 @@ import DeviceBinding.AnonymousRegisteredSelectedPublicGames
 import DeviceBinding.AnonymousRegisteredAnnotatedFamilyReach
 
 import DeviceBinding.AnonymousRegisteredAnnotatedPublicBreak
+
+import DeviceBinding.AnonymousRegisteredNonexceptionPublicBreak

@@ -668,3 +668,4 @@ import DeviceBinding.AnonymousRegisteredIssuerEvidenceDistribution
 import DeviceBinding.AnonymousRegisteredKeyedSelectedReportRun
 
 import DeviceBinding.AnonymousRegisteredSelectedFamilyReach
+import DeviceBinding.AnonymousRegisteredIssuerEventBound

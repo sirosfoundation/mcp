@@ -1205,3 +1205,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSetupKeyedEarly_labeled_body
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSetupKeyed_labeled_signGame
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSearchSetupRawKeyed_signGame
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.nonexception_center_reachedCases

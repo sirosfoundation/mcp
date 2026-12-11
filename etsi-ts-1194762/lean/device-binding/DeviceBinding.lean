@@ -634,3 +634,5 @@ import DeviceBinding.AnonymousRegisteredKeyedReportTrace
 
 import DeviceBinding.AnonymousRegisteredNonexceptionCase
 import DeviceBinding.AnonymousRegisteredIssuerPhysicalPrefixGame
+
+import DeviceBinding.AnonymousRegisteredNonexceptionReachedCases

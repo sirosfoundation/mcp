@@ -101,7 +101,7 @@ def RootPinned (z : Option A × Option (Nonce × Search.RootedObservation G1 L l
   ∃ n obs root word, z.2.1 = some (n, obs, some root) ∧ PrefixHashRead.shakeRootAt z.2.2.1 root = some word
 
 omit [SampleableType Nonce] in
-private theorem runReader_budget (R : OracleComp VerifierReads A) (q : Nat)
+theorem runReader_budget (R : OracleComp VerifierReads A) (q : Nat)
     (bounded : IsQueryBoundP R (fun _ => True) q) : IsQueryBoundP (runReader R) prefixHashQuery q := by
   apply bounded.simulateQ_of_step
   · intro t _
@@ -110,7 +110,7 @@ private theorem runReader_budget (R : OracleComp VerifierReads A) (q : Nat)
     exact (h trivial).elim
 
 omit [SampleableType Nonce] in
-private theorem rootedRead_budget (p : Profile) (pk : PK) (n : Nonce) (wire : ByteArray) (q : Nat)
+theorem rootedRead_budget (p : Profile) (pk : PK) (n : Nonce) (wire : ByteArray) (q : Nat)
     (bounded : IsQueryBoundP (read p pk n wire) (fun _ => True) q) :
     IsQueryBoundP (runReader (Search.rootedRead read p pk n tail wire)) prefixHashQuery (q + 2) := by
   rw [rootedRead_normal]

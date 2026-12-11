@@ -823,3 +823,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.centerBbsRoute
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.baseScan_complete
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.baseScan_advantage
+#print axioms DeviceBinding.AnonymousEnrollment.registeredBbsSeedPass_pin_le
+#print axioms DeviceBinding.AnonymousEnrollment.registeredRoleSeedPass_pin_le
+#print axioms DeviceBinding.AnonymousEnrollment.registeredTransferRoot_pin_le

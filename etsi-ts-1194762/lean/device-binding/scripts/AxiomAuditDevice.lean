@@ -903,3 +903,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRun_allMiss
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRun_shakeMiss
 #print axioms DeviceBinding.AnonymousEnrollment.Search.nativeShakeCompletion
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredRawRows_mixture

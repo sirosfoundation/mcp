@@ -1108,3 +1108,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSearchSetupRawKeyed_live
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredKeyedStage_annotatedRows
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredNonexception_fresh
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixForwardRaw_joint
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixForwardRaw_recorded

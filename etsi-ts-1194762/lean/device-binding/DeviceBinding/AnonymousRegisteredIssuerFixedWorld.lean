@@ -122,5 +122,90 @@ theorem issueForwardFixed_signBudget (pk : I.PK)
       exact isQueryBoundP_bind (n := 0) (m := 0) h
         (fun _ _ => isQueryBoundP_pure _ _ 0)
     · simp at ht
+end DeviceBinding.AnonymousEnrollment.RegisteredIssuer
+
+namespace DeviceBinding.AnonymousEnrollment.RegisteredIssuer
+open OracleComp OracleSpec Socket SharedShaXmd SharedShaReplay
+open SharedShaReplay.AuxiliaryCommon MultiUser
+set_option maxRecDepth 8192
+set_option maxHeartbeats 1500000
+set_option linter.unusedSimpArgs false
+
+variable {honest controlled L width limbs : Nat} {G1 State : Type}
+variable [AddCommGroup G1] [Module BLSScalar G1]
+variable (I : Issuer BLSScalar G1 L) (schema : Schema L width limbs)
+variable (choose : (Fin honest → PublicKey) → OracleComp MixedPublicReads (Fin controlled → PublicKey))
+variable (pre : I.PK → (Owner honest controlled → PublicKey) → OracleComp (IssueClient honest controlled L G1) State)
+local notation "Ports" => (unifSpec + SignSpec BLSScalar G1 L)
+
+/-- The actual public registration/issuance prefix, supplied with the BBS
+challenger's public key and locally fixed public hash tables. -/
+noncomputable def publicPrefixForward (pub : Fin honest → PublicKey)
+    (pk : I.PK) (sha : ByteArray → BindingDigest) (shake : ByteArray → Prefix128) :
+    OracleComp Ports (Option (PublicPrefix schema I.PK G1 State honest controlled)) := do
+  let controlledKeys ← liftComp (fixedPublic sha shake (choose pub)) Ports
+  match register pub controlledKeys with
+  | none => pure none
+  | some registry =>
+    let (state,issued) ← (simulateQ (issueForwardFixed I registry schema pk sha shake)
+      (pre pk registry.publicKey)).run []
+    pure (some ⟨registry,pk,I.dom pk,state,issued⟩)
+
+omit [AddCommGroup G1] [Module BLSScalar G1] in
+/-- Running the forwarded public prefix against key `k` has the same output
+and successful-vector log as the original fixed-table registration and
+issuance with `k`. This is the T4/T5 game-world identity before nonce/replay. -/
+theorem publicPrefixForward_joint (pub : Fin honest → PublicKey) (k : I.K)
+    (sha : ByteArray → BindingDigest) (shake : ByteArray → Prefix128) :
+    (simulateQ (signImpl I k) (publicPrefixForward I schema choose pre pub (I.pk k) sha shake)).run [] =
+      (do let controlledKeys ← fixedPublic sha shake (choose pub)
+          match register pub controlledKeys with
+          | none => pure (none, [])
+          | some registry => do
+            let (state,issued) ← fixedPublic sha shake ((simulateQ (issueStep I k registry schema)
+              (pre (I.pk k) registry.publicKey)).run [])
+            pure (some ⟨registry,I.pk k,I.dom (I.pk k),state,issued⟩,
+              successfulVectors registry schema issued)) := by
+  unfold publicPrefixForward
+  simp only [simulateQ_bind, StateT.run_bind, signImpl_liftComp, bind_map_left,
+    map_bind, pure_bind]
+  apply bind_congr
+  intro controlledKeys
+  cases h : register pub controlledKeys with
+  | none =>
+    simp [h]
+  | some registry =>
+    simp only [h, simulateQ_bind, StateT.run_bind, simulateQ_pure, StateT.run_pure,
+      map_bind, bind_map_left, pure_bind]
+    have joint := issueForwardFixed_joint I registry schema k
+      (pre (I.pk k) registry.publicKey) sha shake []
+    simp only [successfulVectors, List.map_nil] at joint
+    rw [joint]
+    simp [successfulVectors, bind_map_left, map_bind, pure_bind]
+
+omit [AddCommGroup G1] [Module BLSScalar G1] in
+/-- The complete forwarded public prefix makes at most `qSign` BBS signing
+queries when the pre-nonce issuance client makes at most `qSign` issue calls.
+Registration and the fixed public hash tables make no signing calls. -/
+theorem publicPrefixForward_signBudget (pub : Fin honest → PublicKey)
+    (pk : I.PK) (sha : ByteArray → BindingDigest) (shake : ByteArray → Prefix128)
+    (qSign : Nat)
+    (issueCount : ∀ pk owners, IsQueryBoundP (pre pk owners) (fun q => q.isRight = true) qSign) :
+    IsQueryBoundP (publicPrefixForward I schema choose pre pub pk sha shake)
+      (fun q => q.isRight = true) qSign := by
+  have h0 := liftPublic_signFree (G1 := G1) (L := L) (fixedPublic sha shake (choose pub))
+  have h : IsQueryBoundP (publicPrefixForward I schema choose pre pub pk sha shake)
+      (fun q => q.isRight = true) (0 + qSign) := by
+    unfold publicPrefixForward
+    refine isQueryBoundP_bind h0 (fun controlledKeys _ => ?_)
+    cases hr : register pub controlledKeys with
+    | none => simp [hr]
+    | some registry =>
+      simp only [hr]
+      exact isQueryBoundP_bind (n := qSign) (m := 0)
+        (issueForwardFixed_signBudget I registry schema pk sha shake
+          (pre pk registry.publicKey) qSign (issueCount pk registry.publicKey) [])
+        (fun _ _ => isQueryBoundP_pure _ _ 0)
+  simpa only [Nat.zero_add] using h
 
 end DeviceBinding.AnonymousEnrollment.RegisteredIssuer

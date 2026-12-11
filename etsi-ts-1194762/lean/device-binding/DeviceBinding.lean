@@ -525,3 +525,5 @@ import DeviceBinding.AnonymousSearchPickedMatched
 import DeviceBinding.AnonymousRegisteredB0Collision
 import DeviceBinding.AnonymousPhysicalSearchCollision
 import DeviceBinding.AnonymousSearchPrefixAggregate
+import DeviceBinding.AnonymousSearchPickedIssuance
+import DeviceBinding.AnonymousSearchRuntimePorts

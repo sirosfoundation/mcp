@@ -928,3 +928,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.exception_prior_or_field
 #print axioms DeviceBinding.AnonymousEnrollment.Search.physicalSearch_afterPrefix
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredFieldB0Report_erases
+#print axioms DeviceBinding.AnonymousEnrollment.Search.pickedIssuance_of_checks
+#print axioms DeviceBinding.AnonymousEnrollment.Search.selectedRecovery_read
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.bbsPort_checked
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.sameView
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.configuration

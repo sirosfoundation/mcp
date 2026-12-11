@@ -494,3 +494,5 @@ import DeviceBinding.AnonymousPhysicalPoolExecution
 import DeviceBinding.AnonymousSearchRegisteredPicker
 import DeviceBinding.AnonymousRegisteredExperiment
 import DeviceBinding.AnonymousSearchRegisteredLoss
+import DeviceBinding.AnonymousTwoEnrollmentTrace
+import DeviceBinding.AnonymousSingleDeviceWireVerifier

@@ -135,4 +135,38 @@ theorem checkedBbsSign_success (generators : SigGens G1 L) (domain x e : BLSScal
     smul_ne_zero (inv_ne_zero denom) numerator, ?_⟩
   rw [smul_smul, mul_inv_cancel₀ denom, one_smul]
 
+/-- One configured BLS key and its actual guarded BBS signing operation.
+The exponent function is the deployment's scalar reply at the signing input. -/
+noncomputable def configuredCoreIssuer (setup : BbsIssuerSetup L)
+    (key : ConfiguredBbsSigningKey setup) (exponent : (Fin L → BLSScalar) → BLSScalar) :
+    Issuer BLSScalar BlsG1 L :=
+  setup.issuerModel (pure ()) (fun _ => key) (fun _ messages =>
+    checkedBbsSign setup.generators key.domain key.scalar (exponent messages) messages)
+
+/-- Under the ordinary CoreSign nonzero guards, the real two calls through
+the registered issuer both return a signature satisfying the BBS equation. -/
+theorem issueBoth_configuredCore (setup : BbsIssuerSetup L) (key : ConfiguredBbsSigningKey setup)
+    (exponent : (Fin L → BLSScalar) → BLSScalar) (registry : Registry 2 0)
+    (schema : Schema L width limbs) (other : Fin 2 → Fin L → BLSScalar)
+    (guard : ∀ i, let m := enrolledMessages schema (registry.publicKey (.inl i)) (other i)
+      exponent m ≠ 0 ∧ key.scalar + exponent m ≠ 0 ∧ Bm setup.generators key.domain m ≠ 0) :
+    let I := configuredCoreIssuer setup key exponent
+    ∃ (sigAlice sigBob : BlsG1 × BLSScalar) (a b : Issuance registry schema),
+      a.owner = .inl 0 ∧ b.owner = .inl 1 ∧ a.record.domain = key.domain ∧ b.record.domain = key.domain ∧
+      SigEq setup.generators key.domain key.scalar a.record.messages sigAlice.1 sigAlice.2 ∧
+      SigEq setup.generators key.domain key.scalar b.record.messages sigBob.1 sigBob.2 ∧
+      (simulateQ (issueStep I () registry schema) (issueBoth schema other registry.publicKey)).run [] =
+        pure ((some sigAlice, some sigBob), [b, a]) := by
+  intro I
+  have nonzero : key.scalar ≠ 0 := by
+    intro zero
+    exact key.nonidentity (by rw [zero, zero_smul]; rfl)
+  let m := fun i => enrolledMessages schema (registry.publicKey (.inl i)) (other i)
+  have signs (i : Fin 2) := checkedBbsSign_success setup.generators key.domain key.scalar (exponent (m i))
+    (m i) nonzero (guard i).1 (guard i).2.1 (guard i).2.2
+  obtain ⟨a, b, alice, bob, adom, bdom, amsg, bmsg, run⟩ :=
+    issueBoth_exact I () registry schema other _ _ (signs 0).1 (signs 1).1
+  exact ⟨_, _, a, b, alice, bob, adom, bdom,
+    amsg ▸ (signs 0).2, bmsg ▸ (signs 1).2, run⟩
+
 end DeviceBinding.AnonymousEnrollment

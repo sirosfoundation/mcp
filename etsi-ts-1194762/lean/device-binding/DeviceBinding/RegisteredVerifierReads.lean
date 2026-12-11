@@ -14,7 +14,7 @@ private def verifierExpand (text dst : ByteArray) : OracleComp VerifierReads Nat
 
 /-- Compile public reads to the two verifier oracles. A private-coin or signing request
 is refused. The existing registered observer provably never takes a refused branch. -/
-private def verifierClient {A : Type} (P : OracleComp Client A) : OracleComp VerifierReads (Option A) :=
+def verifierClient {A : Type} (P : OracleComp Client A) : OracleComp VerifierReads (Option A) :=
   OracleComp.recOn (motive := fun _ => OracleComp VerifierReads (Option A)) P
     (fun a => pure (some a)) fun t _ next => match t with
       | .inl _ => pure none

@@ -522,3 +522,4 @@ import DeviceBinding.AnonymousPhysicalSearchLoss
 import DeviceBinding.AnonymousSearchPickedRows
 import DeviceBinding.AnonymousSearchPickedChecks
 import DeviceBinding.AnonymousSearchPickedMatched
+import DeviceBinding.AnonymousRegisteredB0Collision

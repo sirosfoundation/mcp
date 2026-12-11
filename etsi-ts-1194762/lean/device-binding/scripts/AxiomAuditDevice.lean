@@ -919,3 +919,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.selectedShakeFacts
 #print axioms DeviceBinding.AnonymousEnrollment.Search.selectedBbsFacts
 #print axioms DeviceBinding.AnonymousEnrollment.Search.pickedPhysicalPasses
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRawRows_shaBudget
+#print axioms DeviceBinding.AnonymousEnrollment.Search.rowsFieldCollision_detected
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRawRows_fieldB0_mixture
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredFieldB0Report_afterPrefix_birthday

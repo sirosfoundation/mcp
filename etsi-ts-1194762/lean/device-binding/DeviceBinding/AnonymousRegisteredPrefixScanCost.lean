@@ -489,7 +489,8 @@ theorem registeredReplayScan_budgets (p : Profile) (valid : base.transfer.Valid)
 
 end RegisteredScan
 
-private theorem run_challengerShaBudget {A : Type} (keys : Fin honest → EnrollmentSecret)
+/-- Count each executed native SHA request and the internal digest read of each native signing request. -/
+theorem run_challengerShaBudget {A : Type} (keys : Fin honest → EnrollmentSecret)
     (P : OracleComp (Ports honest) A) (logs : Logs honest) (h s : Nat)
     (shaBound : IsQueryBoundP P (fun t => t.isRight = true) h)
     (signBound : IsQueryBoundP P (fun t => nativeSignCost t = true) s) :

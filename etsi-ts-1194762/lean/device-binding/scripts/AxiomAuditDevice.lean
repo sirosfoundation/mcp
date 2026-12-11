@@ -793,3 +793,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.walletCollect_eagerFamily
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.walletCollect_signBudget
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.walletCollection_signBudget
+#print axioms DeviceBinding.AnonymousEnrollment.Search.fillWorld_transfer
+#print axioms DeviceBinding.AnonymousEnrollment.Search.fillWorld_XMD
+#print axioms DeviceBinding.AnonymousEnrollment.Search.fillWorld_firstAddress

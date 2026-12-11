@@ -453,3 +453,4 @@ import DeviceBinding.AnonymousDigestShakePass
 import DeviceBinding.AnonymousDigestEager
 import DeviceBinding.AnonymousProducerPorts
 import DeviceBinding.AnonymousDigestWalletCost
+import DeviceBinding.AnonymousSearchPinnedWorld

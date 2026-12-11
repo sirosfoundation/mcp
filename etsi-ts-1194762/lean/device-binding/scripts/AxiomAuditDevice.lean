@@ -1234,3 +1234,6 @@ open Lean Elab Command
 
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidence_byteOriginal_domains
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredKeyedEvidence_byteOriginal_domains
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_evidence
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_unexplained_eq

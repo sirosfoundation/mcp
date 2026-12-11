@@ -1171,3 +1171,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSearchSetupRawKeyed_reachedProject
 
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.nonexception_picked_inputs
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.supportedFamily_oldestReads
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.keyedPhysical_oldestSearchCenter

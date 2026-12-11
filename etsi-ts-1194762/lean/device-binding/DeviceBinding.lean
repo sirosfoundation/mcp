@@ -620,3 +620,6 @@ import DeviceBinding.AnonymousRegisteredPickedBreakReached
 import DeviceBinding.AnonymousRegisteredKeyedFamilyReach
 
 import DeviceBinding.AnonymousRegisteredNonexceptionPicked
+
+import DeviceBinding.AnonymousRegisteredKeyedFamilyReads
+import DeviceBinding.AnonymousRegisteredKeyedAcceptedCenter

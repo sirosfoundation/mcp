@@ -923,3 +923,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.rowsFieldCollision_detected
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRawRows_fieldB0_mixture
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredFieldB0Report_afterPrefix_birthday
+#print axioms DeviceBinding.AnonymousEnrollment.Search.annotatedRows_withCollision
+#print axioms DeviceBinding.AnonymousEnrollment.Search.physicalRows_fieldReport_miss
+#print axioms DeviceBinding.AnonymousEnrollment.Search.exception_prior_or_field

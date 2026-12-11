@@ -679,3 +679,5 @@ import DeviceBinding.AnonymousRegisteredIssuerResidualBound
 import DeviceBinding.AnonymousRegisteredObservedPublicGames
 
 import DeviceBinding.AnonymousRegisteredNonexceptionObservedBreak
+
+import DeviceBinding.AnonymousRegisteredSelectedObservedCover

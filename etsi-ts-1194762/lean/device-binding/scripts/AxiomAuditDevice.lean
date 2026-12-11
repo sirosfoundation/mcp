@@ -1314,3 +1314,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.PublicObservedWinsAt
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.RegisteredAnnotatedObservedBreak
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.nonexception_center_observedBreak
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredEvidenceAnnotatedSelectedReportRun_observedCover

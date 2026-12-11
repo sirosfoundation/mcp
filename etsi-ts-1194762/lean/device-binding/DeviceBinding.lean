@@ -606,3 +606,5 @@ import DeviceBinding.AnonymousRegisteredEvidenceIdentity
 import DeviceBinding.AnonymousRegisteredEvidencePicker
 
 import DeviceBinding.AnonymousRegisteredSelectedEvidence
+
+import DeviceBinding.AnonymousRegisteredKeyedAnnotatedReach

@@ -1193,3 +1193,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.recordIssuerLabeledLive_signBudget
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixLabeledLiveGame_signBudget
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.pickedBreak_schedule_reached
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredKeyedStage_withBothReports
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredKeyedReportAnnotatedSuccess_project

@@ -588,3 +588,5 @@ import DeviceBinding.AnonymousRegisteredUnexplainedSelectedAudit
 import DeviceBinding.AnonymousOpeningAddressSeparation
 
 import DeviceBinding.AnonymousRegisteredEvidenceKeyed
+
+import DeviceBinding.AnonymousRegisteredSelectedAuditEncoded

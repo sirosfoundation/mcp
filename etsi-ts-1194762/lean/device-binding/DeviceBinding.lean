@@ -449,3 +449,4 @@ import DeviceBinding.AnonymousSearchParsedBudget
 import DeviceBinding.AnonymousPrefixBudgetProducer
 import DeviceBinding.AnonymousAuxiliaryWallet
 import DeviceBinding.AnonymousPrefixBudgetAuxiliary
+import DeviceBinding.AnonymousDigestShakePass

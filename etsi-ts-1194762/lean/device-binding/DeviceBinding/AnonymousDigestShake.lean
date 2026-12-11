@@ -41,7 +41,7 @@ def openShake (sha : ByteArray → BindingDigest) (tab : Key honest → Reply) :
   | .inr (.inl (.inr (dst,msg))) => fun st => pure (bbsScalarView (toFieldWord (fixedExpand sha msg dst)),st)
   | .inr (.inr msg) => StateT.lift (ShakeProjection.RawShake.query (.inr msg))
 
-private theorem signedRaw (sha : ByteArray → BindingDigest) (tab : Key honest → Reply)
+theorem signedRaw (sha : ByteArray → BindingDigest) (tab : Key honest → Reply)
     (P : OracleComp Raw A) (st : Signing.PassLog P256Scalar (SignRequest honest)) :
     (simulateQ (signed sha tab) (simulateQ rawNativePort P)).run st =
       (fun a => (a,st)) <$> simulateQ (Signing.Table.fixed sha) P := by

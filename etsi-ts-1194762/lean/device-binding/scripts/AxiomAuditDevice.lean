@@ -862,3 +862,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.runMixedPublic_prEvent_pos_of_fixedPublic
 #print axioms DeviceBinding.AnonymousEnrollment.issueBoth_exact
 #print axioms DeviceBinding.AnonymousEnrollment.checkedBbsSign_success
+#print axioms DeviceBinding.AnonymousEnrollment.partnerSHA_original
+#print axioms DeviceBinding.AnonymousEnrollment.partnerSHA_transfer
+#print axioms DeviceBinding.AnonymousEnrollment.partnerSHA_field
+#print axioms DeviceBinding.AnonymousEnrollment.partnerSHA_bbs

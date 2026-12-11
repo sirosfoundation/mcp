@@ -988,3 +988,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.nativeCenterAddresses
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredRuntimeSearchRun_miss_le
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.publicAdmission_eq
+#print axioms DeviceBinding.AnonymousEnrollment.Search.explained_originalFresh_iff
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredAccountabilityOutput_explains_iff

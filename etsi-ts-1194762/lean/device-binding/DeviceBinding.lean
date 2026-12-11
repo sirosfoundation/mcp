@@ -618,3 +618,5 @@ import DeviceBinding.AnonymousRegisteredIssuerEvidenceSuffix
 import DeviceBinding.AnonymousRegisteredEvidencePrefix
 import DeviceBinding.AnonymousRegisteredPickedBreakReached
 import DeviceBinding.AnonymousRegisteredKeyedFamilyReach
+
+import DeviceBinding.AnonymousRegisteredNonexceptionPicked

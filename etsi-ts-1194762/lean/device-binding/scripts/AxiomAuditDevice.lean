@@ -1231,3 +1231,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_exception_flags
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_exception_le_reports
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_exception_le
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidence_byteOriginal_domains
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredKeyedEvidence_byteOriginal_domains

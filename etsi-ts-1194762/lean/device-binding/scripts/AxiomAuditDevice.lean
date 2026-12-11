@@ -1037,3 +1037,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.completedHonestFresh_le_scan_add_replay_add_break
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplaySplit_fixedCollision
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredAccountability_honestFresh_conditional_bound
+#print axioms DeviceBinding.AnonymousEnrollment.Search.ReachedPickedBreakAt
+#print axioms DeviceBinding.AnonymousEnrollment.Search.ReachedIssuerBreak
+#print axioms DeviceBinding.AnonymousEnrollment.Search.ReachedOpeningBreakAt
+#print axioms DeviceBinding.AnonymousEnrollment.Search.ReachedSelectedHashBreakAt
+#print axioms DeviceBinding.AnonymousEnrollment.Search.reachedPickedBreakAt_cases
+#print axioms DeviceBinding.AnonymousEnrollment.Search.reachedPickedBreakAt_le

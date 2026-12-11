@@ -590,3 +590,5 @@ import DeviceBinding.AnonymousOpeningAddressSeparation
 import DeviceBinding.AnonymousRegisteredEvidenceKeyed
 
 import DeviceBinding.AnonymousRegisteredSelectedAuditEncoded
+
+import DeviceBinding.AnonymousRegisteredKeyedPhysicalRows

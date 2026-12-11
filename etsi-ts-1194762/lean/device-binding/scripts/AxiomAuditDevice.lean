@@ -1104,3 +1104,7 @@ open Lean Elab Command
 
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredReplayClient_shaBudget_encoded
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceSelectedAuditRun_le_encoded
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSearchSetupRawKeyed_live
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredKeyedStage_annotatedRows
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredNonexception_fresh

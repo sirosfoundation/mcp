@@ -948,3 +948,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredNativePriorPinGame_le
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRawRows_priorPin_fixed
 #print axioms DeviceBinding.AnonymousEnrollment.Search.nativePriorPin_oldest_detected
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredAccountabilityGame_original
+#print axioms DeviceBinding.AnonymousEnrollment.Search.byteOriginal_failure
+#print axioms DeviceBinding.AnonymousEnrollment.Search.byteOriginal_explains

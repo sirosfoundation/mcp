@@ -1350,3 +1350,7 @@ open Lean Elab Command
 
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredAccountability_final_bound
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredAccountability_unexplained_bound
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredIssuerForger_queryBudget_iff
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredIssuerKeyer_queryBudget_iff
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredIssuerForger_keyer_queryBudget_iff

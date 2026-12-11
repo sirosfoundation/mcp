@@ -1218,3 +1218,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_project_report
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_prior_le
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_field_le
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.supportedSelected_digest

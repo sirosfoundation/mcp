@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.AnonymousRegisteredAnnotatedException
 import DeviceBinding.AnonymousRegisteredFailureSplit
+import DeviceBinding.AnonymousRegisteredIssuerKeyTrace
 
 namespace DeviceBinding.AnonymousEnrollment.Search
 open OracleComp OracleSpec SharedShaReplay SharedShaXmd Socket CanonicalFourSlot AcceptedTranscript
@@ -58,5 +59,34 @@ theorem registeredEvidenceAnnotatedReportRun_unexplained_eq (p : Profile) (S T U
   rw [prEvent_map] at law
   rw [prEvent_map] at law
   exact law
+
+
+/-- The configured-issuer mismatch is exactly the same event on the
+report-aware trace after erasing analysis data. -/
+theorem registeredEvidenceAnnotatedReportRun_issuerMismatch_eq (p : Profile) (S T U V : Nat)
+    (issuer : I.PK) (fits : limbs*base.transfer.reps ≤ 65536) :
+    Pr{let z ← registeredEvidenceAnnotatedReportRun base I v parsed req source schema choose pre wallet encode p S T U V fits}[
+      EvidenceIssuerMismatch base I schema issuer
+        (Option.map (fun x => x.2.2) z.1,fun _ => [])] =
+    Pr{let z ← registeredEvidenceRun base I v parsed req source schema choose pre wallet encode p S T U V}[
+      EvidenceIssuerMismatch base I schema issuer z] := by
+  have law := (registeredEvidenceAnnotatedReportRun_evidence base I v parsed req source schema
+    choose pre wallet encode p S T U V fits).prEvent_eq
+    (fun oe => EvidenceIssuerMismatch base I schema issuer (oe,fun _ => []))
+  rw [prEvent_map] at law
+  rw [prEvent_map] at law
+  exact law
+
+/-- The T0 issuer mismatch on the report-aware trace has the approved
+key-generation probability term. -/
+theorem registeredEvidenceAnnotatedReportRun_issuerMismatch_le (p : Profile) (S T U V : Nat)
+    (issuer : I.PK) (fits : limbs*base.transfer.reps ≤ 65536) :
+    Pr{let z ← registeredEvidenceAnnotatedReportRun base I v parsed req source schema choose pre wallet encode p S T U V fits}[
+      EvidenceIssuerMismatch base I schema issuer
+        (Option.map (fun x => x.2.2) z.1,fun _ => [])] ≤
+    Pr{let k ← I.keyGen}[I.pk k ≠ issuer] := by
+  rw [registeredEvidenceAnnotatedReportRun_issuerMismatch_eq base I v parsed req source schema
+    choose pre wallet encode p S T U V issuer fits]
+  exact evidenceRun_issuerMismatch_le base I v parsed req source schema choose pre wallet encode issuer p S T U V
 
 end DeviceBinding.AnonymousEnrollment.Search

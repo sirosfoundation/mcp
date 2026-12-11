@@ -6,6 +6,7 @@ open Socket CanonicalFourSlot SharedShaXmd SharedShaReplay
 open SharedShaReplay.AuxiliaryCommon SharedShaReplay.AuxiliaryXmd SharedShaReplay.ShakeFork
 open MultiUser MultiUser.DigestSigning OracleComp OracleSpec AcceptedTranscript Rewinding
 open Signing.ReplayAuxiliary
+open scoped Classical
 set_option maxHeartbeats 1500000
 
 def SelectedComparison.resolve (q : SelectedComparison) : OracleComp Raw (ByteArray × ByteArray) :=
@@ -48,6 +49,20 @@ private theorem comparisonPairs_budget (qs : List SelectedComparison) :
     rw [comparisonPairs, List.length_cons, show 2 * (qs.length + 1) = 2 + 2 * qs.length by omega]
     exact isQueryBoundP_bind (two q) (fun _ _ => (isQueryBoundP_map_iff ..).2 ih)
 
+private theorem comparisonPairs_range {reps T U V : Nat} (qs : List SelectedComparison) :
+    IsQueryBoundP (comparisonPairs qs) (ReplayTable.outsideImage (basePoolEmbedding reps T U V)) 0 := by
+  let charge := ReplayTable.outsideImage (basePoolEmbedding reps T U V)
+  have one (k : ByteArray) : IsQueryBoundP (raw (replayAddress 0 k)) charge 0 :=
+    (isQueryBoundP_query_iff _ _ 0).2 (fun h => (h ⟨.inl k,rfl⟩).elim)
+  have two (q : SelectedComparison) : IsQueryBoundP q.resolve charge 0 := by
+    cases q with
+    | plain => exact isQueryBoundP_pure _ _ _
+    | outer x y a b => exact isQueryBoundP_bind (m := 0) (one _) (fun _ _ =>
+        isQueryBoundP_bind (m := 0) (one _) (fun _ _ => isQueryBoundP_pure _ _ 0))
+  induction qs with
+  | nil => exact isQueryBoundP_pure _ _ _
+  | cons q qs ih => exact isQueryBoundP_bind (m := 0) (two q) (fun _ _ => (isQueryBoundP_map_iff ..).2 ih)
+
 private theorem comparisonPairs_fixed (H : ByteArray → BindingDigest) (qs : List SelectedComparison) :
     simulateQ (Signing.Table.fixed H) (comparisonPairs qs) =
       pure (qs.map (fun q => q.inputs (H ∘ replayAddress 0))) := by
@@ -73,6 +88,10 @@ theorem checkSelectedComparisons_budget (qs : List SelectedComparison) :
   rw [show 4*qs.length = 2*qs.length + 2*qs.length by omega]
   exact isQueryBoundP_bind (comparisonPairs_budget qs) (fun pairs h =>
     (comparisonPairs_length qs pairs h) ▸ readFieldB0Pairs_budget pairs)
+
+theorem checkSelectedComparisons_range {reps T U V : Nat} (qs : List SelectedComparison) :
+    IsQueryBoundP (checkSelectedComparisons qs) (ReplayTable.outsideImage (basePoolEmbedding reps T U V)) 0 :=
+  isQueryBoundP_bind (m := 0) (comparisonPairs_range qs) (fun cells _ => readFieldB0Pairs_range cells)
 
 private theorem checkSelectedComparisons_collision (qs : List SelectedComparison)
     (initial : Cache) (z : Bool × Cache) (seen : z ∈ support (runPublic (checkSelectedComparisons qs) initial))

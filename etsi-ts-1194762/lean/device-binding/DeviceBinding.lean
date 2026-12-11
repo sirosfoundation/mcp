@@ -544,3 +544,4 @@ import DeviceBinding.AnonymousSearchDecoratedAdmission
 import DeviceBinding.AnonymousRegisteredSearchFinalCoupling
 import DeviceBinding.AnonymousRegisteredSearchFinalWallet
 import DeviceBinding.AnonymousRegisteredSearchFinal
+import DeviceBinding.AnonymousRegisteredAuditMixture

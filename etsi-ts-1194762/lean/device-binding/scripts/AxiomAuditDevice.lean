@@ -1012,3 +1012,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.fixtureReads_agree
 #print axioms DeviceBinding.AnonymousEnrollment.Search.fixtureReads_sound
 #print axioms DeviceBinding.AnonymousEnrollment.Search.originalReader_of_fixtureRows
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.fixedNative_fromSnapshot
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.fixedNative_replayCollision
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplaySplit

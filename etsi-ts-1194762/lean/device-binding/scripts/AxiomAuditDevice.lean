@@ -1054,3 +1054,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.runOriginal_issuerMismatch_le
 #print axioms DeviceBinding.AnonymousEnrollment.Search.EvidenceIssuerMismatch
 #print axioms DeviceBinding.AnonymousEnrollment.Search.evidenceRun_issuerMismatch_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.EvidenceSearchExceptionalAt
+#print axioms DeviceBinding.AnonymousEnrollment.Search.EvidencePriorFlagAt
+#print axioms DeviceBinding.AnonymousEnrollment.Search.EvidenceFieldFlagAt
+#print axioms DeviceBinding.AnonymousEnrollment.Search.evidenceSearchExceptionalAt_split
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidence_fixed_exception_le_reports

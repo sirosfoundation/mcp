@@ -817,3 +817,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.registeredPhysicalRooted_pin_le
 #print axioms DeviceBinding.AnonymousEnrollment.Search.historyMatched
 #print axioms DeviceBinding.AnonymousEnrollment.Search.scored_localDeviceOK
+#print axioms DeviceBinding.AnonymousEnrollment.Search.historyMatched_miss

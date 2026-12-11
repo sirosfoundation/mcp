@@ -462,3 +462,4 @@ import DeviceBinding.AnonymousPrefixBudgetSeedRoutes
 import DeviceBinding.AnonymousAllReplayPasses
 import DeviceBinding.AnonymousPrefixBudgetWalletCost
 import DeviceBinding.AnonymousSearchMatched
+import DeviceBinding.AnonymousSearchMatchedLoss

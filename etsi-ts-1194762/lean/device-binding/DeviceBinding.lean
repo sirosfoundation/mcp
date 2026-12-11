@@ -672,3 +672,4 @@ import DeviceBinding.AnonymousRegisteredIssuerEventBound
 
 import DeviceBinding.AnonymousRegisteredSelectedTraceDetector
 import DeviceBinding.AnonymousRegisteredSelectedPointwiseCover
+import DeviceBinding.AnonymousRegisteredCombinedReportAudit

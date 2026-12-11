@@ -669,3 +669,5 @@ import DeviceBinding.AnonymousRegisteredKeyedSelectedReportRun
 
 import DeviceBinding.AnonymousRegisteredSelectedFamilyReach
 import DeviceBinding.AnonymousRegisteredIssuerEventBound
+
+import DeviceBinding.AnonymousRegisteredSelectedTraceDetector

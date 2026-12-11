@@ -800,3 +800,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.auxiliarySeedRead_recorded
 #print axioms DeviceBinding.AnonymousEnrollment.bbsLoggedPin_from_selected
 #print axioms DeviceBinding.AnonymousEnrollment.fieldLoggedPin_from_seed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.historyTransfer
+#print axioms DeviceBinding.AnonymousEnrollment.Search.historyField

@@ -1243,3 +1243,6 @@ open Lean Elab Command
 
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_issuerMismatch_eq
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_issuerMismatch_le
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_union
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_numeric_union

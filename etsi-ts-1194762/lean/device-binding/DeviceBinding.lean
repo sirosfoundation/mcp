@@ -653,3 +653,5 @@ import DeviceBinding.AnonymousRegisteredEvidenceDomains
 
 import DeviceBinding.AnonymousRegisteredAnnotatedFailureTransport
 import DeviceBinding.AnonymousRegisteredIssuerEvidenceAdversary
+
+import DeviceBinding.AnonymousRegisteredAnnotatedUnion

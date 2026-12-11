@@ -515,3 +515,4 @@ import DeviceBinding.AnonymousSearchShakeCompletion
 import DeviceBinding.AnonymousSearchNativeShakeRun
 import DeviceBinding.AnonymousSearchAllSites
 import DeviceBinding.AnonymousPhysicalRegisteredMixture
+import DeviceBinding.AnonymousPublishedFixture

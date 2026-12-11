@@ -62,8 +62,9 @@ theorem twoEnrollmentAccepted_of_fixedRead (I : Issuer BLSScalar G1 L) (schema :
     (read : Mode1Reader I.PK Nonce G1 L limbs)
     (wallet : CredentialPair G1 → Nonce → OracleComp (WalletClient 2) ByteArray)
     (sha : ByteArray → BindingDigest) (shake : ByteArray → Prefix128)
+    {keys : Fin 2 → EnrollmentSecret}
     (registry : Registry 2 0)
-    (registered : register (honestPublicKey ∘ twoEnrollmentKeys) Fin.elim0 = some registry)
+    (registered : register (honestPublicKey ∘ keys) Fin.elim0 = some registry)
     (key : I.K) (issuerKey : key ∈ support I.keyGen)
     (sigAlice sigBob : G1 × BLSScalar)
     (alice : I.sign key (enrolledMessages schema (registry.publicKey (.inl 0)) (other 0)) = some sigAlice)
@@ -71,7 +72,7 @@ theorem twoEnrollmentAccepted_of_fixedRead (I : Issuer BLSScalar G1 L) (schema :
     (nonce : Nonce) (sampled : nonce ∈ support ($ᵗ Nonce))
     (wire : ByteArray) (logs : Logs 2)
     (produced : (wire, logs) ∈ support (fixedPublic sha shake
-      (runWallet twoEnrollmentKeys (wallet (some sigAlice, some sigBob) nonce) (fun _ => []))))
+      (runWallet keys (wallet (some sigAlice, some sigBob) nonce) (fun _ => []))))
     (view : AcceptedView G1 L limbs)
     (verified : evalVerifierReads sha shake (read profile (I.pk key) nonce wire) = some view) :
     0 < Pr{let result ← (runOriginal I schema profile read (fun _ => pure Fin.elim0)
@@ -86,7 +87,7 @@ theorem twoEnrollmentAccepted_of_fixedRead (I : Issuer BLSScalar G1 L) (schema :
   refine ⟨some out, ?_, ⟨out, entryAlice, entryBob, rfl, ownerAlice, ownerBob, rfl, rfl⟩⟩
   unfold originalRun
   rw [fixedPublic_bind, fixedPublic_liftComp, mem_support_bind_iff]
-  refine ⟨twoEnrollmentKeys, twoEnrollmentKeys_supported, ?_⟩
+  refine ⟨keys, mem_sampleHonestKeys keys, ?_⟩
   rw [fixedPublic_bind, fixedPublic_pure, pure_bind, registered]
   rw [fixedPublic_bind, fixedPublic_liftComp, mem_support_bind_iff]
   refine ⟨key, issuerKey, ?_⟩

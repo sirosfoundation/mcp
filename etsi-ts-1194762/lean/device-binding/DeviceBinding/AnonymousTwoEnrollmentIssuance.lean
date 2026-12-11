@@ -18,25 +18,30 @@ noncomputable def twoEnrollmentKeys (who : Fin 2) : EnrollmentSecret :=
 theorem twoEnrollmentKeys_supported : twoEnrollmentKeys ∈ support (sampleHonestKeys 2) :=
   mem_sampleHonestKeys _
 
-theorem twoEnrollmentKeys_register :
-    ∃ registry : Registry 2 0, register (honestPublicKey ∘ twoEnrollmentKeys) Fin.elim0 = some registry := by
-  have distinct : Function.Injective (fun i : Fin 2 => (honestPublicKey (twoEnrollmentKeys i)).val) := by
+theorem twoKeys_register_of_distinct (keys : Fin 2 → EnrollmentSecret)
+    (different : (keys 0).val ≠ (keys 1).val) :
+    ∃ registry : Registry 2 0, register (honestPublicKey ∘ keys) Fin.elim0 = some registry := by
+  have distinct : Function.Injective (fun i : Fin 2 => (honestPublicKey (keys i)).val) := by
     intro a b same
-    have zero : ((twoEnrollmentKeys a).val - (twoEnrollmentKeys b).val) • p256Generator = 0 := by
+    have zero : ((keys a).val - (keys b).val) • p256Generator = 0 := by
       rw [sub_smul, sub_eq_zero]
       exact same
     have eq := sub_eq_zero.mp ((smul_eq_zero.mp zero).resolve_right p256Generator_ne_zero)
-    have different : (1 : P256Scalar) ≠ 2 := by decide
-    fin_cases a <;> fin_cases b <;>
-      first | rfl | (norm_num [twoEnrollmentKeys] at eq; first | exact (different eq).elim | exact (different eq.symm).elim)
+    fin_cases a <;> fin_cases b <;> first | rfl | exact (different eq).elim | exact (different eq.symm).elim
   have injective : Function.Injective (fun owner : Owner 2 0 =>
-      (Sum.elim (honestPublicKey ∘ twoEnrollmentKeys) Fin.elim0 owner).val) := by
+      (Sum.elim (honestPublicKey ∘ keys) Fin.elim0 owner).val) := by
     rintro (a | a) (b | b) same
     · exact congrArg Sum.inl (distinct same)
     · exact Fin.elim0 b
     · exact Fin.elim0 a
     · exact Fin.elim0 a
   exact ⟨⟨_, injective⟩, by simp [register, injective]⟩
+
+theorem twoEnrollmentKeys_register :
+    ∃ registry : Registry 2 0, register (honestPublicKey ∘ twoEnrollmentKeys) Fin.elim0 = some registry := by
+  apply twoKeys_register_of_distinct
+  change (1 : P256Scalar) ≠ 2
+  decide
 
 variable {L width limbs honest controlled : Nat}
 

@@ -29,6 +29,29 @@ def singleDevicePublicInputs {base : BbsEphRequest limbs coreCount L}
       (device.statement.val, device.wire.first.val)
     pure (domain, c, inner, reply))
 
+/-- The verifier's four public results are the exact projections of one
+fixed SHA/SHAKE assignment at the original registered byte addresses. -/
+theorem singleDevicePublicInputs_eval {base : BbsEphRequest limbs coreCount L}
+    (profile : Profile) (bits : base.transfer.bc ≤ 384) (output : BbsEphOutput base)
+    (table : ByteArray → BindingDigest) (shake : ByteArray → Prefix128) :
+    let credential := output.retained.selected.credential
+    let device := output.retained.retained.2
+    evalVerifierReads table shake (singleDevicePublicInputs profile bits output) = some
+      (bbsScalarView (toFieldWord (fixedExpand table
+          (bytes (bbsDomainPayload credential.issuerPk credential.header base.generators)) (bytes bbsDomainDst))),
+        bbsScalarView (toFieldWord (fixedExpand table (bytes output.bbs.challengePayload) (bytes bbsChallengeDst))),
+        table device.statement.val,
+        fixedDeviceAnswer table shake profile limbs base.transfer.reps base.transfer.bc bits
+          (device.statement.val, device.wire.first.val)) := by
+  intro credential device
+  rw [singleDevicePublicInputs, verifierClient_fixed]
+  have reply := readDeviceAnswer_fixed table shake profile limbs base.transfer.reps base.transfer.bc bits
+    (device.statement.val, device.wire.first.val)
+  simp only [fixedClient] at reply
+  simp only [fixedClient, simulateQ_bind, scalar, SharedShaReplay.sha, simulateQ_spec_query, fixedClientImpl,
+    pure_bind, reply, simulateQ_pure, credential, device]
+  rfl
+
 variable {GT : Type} [AddCommGroup GT] [Module BLSScalar GT] [DecidableEq GT]
 
 /-- The source for a registered layout with one credential and one EPH
@@ -144,8 +167,9 @@ theorem twoEnrollmentAccepted_singleDeviceWire (base : BbsEphRequest limbs coreC
     (pairing : BlsG1 →ₗ[BLSScalar] BlsG2 →ₗ[BLSScalar] GT) (bp2 : BlsG2)
     (req : Profile → I.PK → ByteArray → AnnexPresentationRequest) (encode : Nonce → ByteArray)
     (sha : ByteArray → BindingDigest) (shake : ByteArray → Prefix128)
+    {keys : Fin 2 → EnrollmentSecret}
     (registry : Registry 2 0)
-    (registered : register (honestPublicKey ∘ twoEnrollmentKeys) Fin.elim0 = some registry)
+    (registered : register (honestPublicKey ∘ keys) Fin.elim0 = some registry)
     (key : I.K) (issuerKey : key ∈ support I.keyGen)
     (sigAlice sigBob : BlsG1 × BLSScalar)
     (alice : I.sign key (enrolledMessages schema (registry.publicKey (.inl 0)) (other 0)) = some sigAlice)

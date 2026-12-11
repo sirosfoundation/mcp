@@ -22,7 +22,7 @@ def verifierClient {A : Type} (P : OracleComp Client A) : OracleComp VerifierRea
       | .inr (.inl (.inr (dst,text))) => verifierExpand text dst >>= next
       | .inr (.inr k) => VerifierReads.query (.inr k) >>= next
 
-private theorem verifierClient_fixed {A : Type} (P : OracleComp Client A) (table : ByteArray → BindingDigest)
+theorem verifierClient_fixed {A : Type} (P : OracleComp Client A) (table : ByteArray → BindingDigest)
     (shake : ByteArray → Prefix128) :
     evalVerifierReads table shake (verifierClient P) =
       simulateQ (r := Option) (fun _ => none) (fixedClient table shake P) := by

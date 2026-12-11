@@ -1310,3 +1310,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredAnnotatedIssuerWins_events
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedSelectedReportRun_issuerWins_le_adv
 #print axioms DeviceBinding.AnonymousEnrollment.Search.pickedBreak_publicGames_observed
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.PublicObservedWinsAt
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.RegisteredAnnotatedObservedBreak
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.nonexception_center_observedBreak

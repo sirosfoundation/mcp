@@ -518,3 +518,4 @@ import DeviceBinding.AnonymousPhysicalRegisteredMixture
 import DeviceBinding.AnonymousPublishedFixture
 import DeviceBinding.AnonymousSearchPickedEvidence
 import DeviceBinding.AnonymousSearchPickedWorld
+import DeviceBinding.AnonymousPhysicalSearchLoss

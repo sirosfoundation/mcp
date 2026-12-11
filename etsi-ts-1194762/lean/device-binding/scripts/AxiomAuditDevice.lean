@@ -911,3 +911,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.singleDevicePublicInputs_eval
 #print axioms DeviceBinding.AnonymousEnrollment.Search.supportedPickedEvidence
 #print axioms DeviceBinding.AnonymousEnrollment.Search.pickedPartnerViews
+#print axioms DeviceBinding.AnonymousEnrollment.Search.physicalRows_miss
+#print axioms DeviceBinding.AnonymousEnrollment.Search.annotatedRows_physical
+#print axioms DeviceBinding.AnonymousEnrollment.Search.annotatedRows_eligible
+#print axioms DeviceBinding.AnonymousEnrollment.Search.rowsSearchMiss_split

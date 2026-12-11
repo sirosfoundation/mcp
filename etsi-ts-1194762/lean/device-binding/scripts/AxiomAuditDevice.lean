@@ -1341,3 +1341,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedSelectedReportRun_issuerMismatch_le
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedSelectedReportRun_union
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedSelectedReportRun_numeric_union
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredEvidenceAnnotatedSelectedReportRun_eventCover

@@ -691,3 +691,5 @@ import DeviceBinding.AnonymousRegisteredRelationSelectedBound
 
 import DeviceBinding.AnonymousRegisteredObservedResidualEvidence
 import DeviceBinding.AnonymousRegisteredSelectedFailureUnion
+
+import DeviceBinding.AnonymousRegisteredSelectedEventCover

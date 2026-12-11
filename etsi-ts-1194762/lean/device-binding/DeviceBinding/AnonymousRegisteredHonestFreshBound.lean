@@ -657,6 +657,96 @@ theorem registeredReplaySuffix_signBudget (p : Profile) (pk : I.PK) (n : ByteArr
   apply allPasses_signBudget
   exact registeredRow_signBudget base I v parsed req full p pk n P s budget
 
+omit [SampleableType Nonce] in
+private theorem splitPoint_implies_any (p : Profile) (sha : ByteArray → BindingDigest)
+    (keys : Fin honest → EnrollmentSecret)
+    (st : PublicPrefix schema I.PK BlsG1 State honest controlled) (n : Nonce)
+    (reads : List PrefixHashRead) (rows : List Row) (row : Row)
+    (before suffix : Logs honest) (acc : RetainedAcceptance BlsG1 L limbs)
+    (last : rows.getLast? = some row) (hacc : row.1.original.accepted = some acc)
+    (registry : ∀ i, st.registry.publicKey (.inl i) = honestPublicKey (keys i))
+    (digest : acc.digest = sha (replayAddress 0 acc.view.target.message))
+    (hit : registeredSplitReplayPoint base I schema
+      ((registeredEvidence base I schema p st n reads rows, before), suffix)) :
+    AnyReplayPoint keys (InnerDigestSigning.p256Representative ∘ sha)
+      (MultiUser.baseAcceptance acc).view.target suffix := by
+  obtain ⟨e, accepted, who, he, ha, point⟩ := hit
+  have original := registeredEvidence_last_original base I schema p st n reads rows row last he
+  rw [original.2, hacc] at ha
+  cases ha
+  refine ⟨who, ?_⟩
+  simpa [Signing.PointSeen, Signing.PointMatches, MultiUser.baseAcceptance,
+    original.1, registry who, digest, Function.comp_apply] using point
+
+theorem registeredReplaySplit_fixedCollision (p : Profile) (S T U V s : Nat)
+    (keys : Fin honest → EnrollmentSecret) (sha : ByteArray → BindingDigest)
+    (budget : ∀ st n, IsQueryBoundP (wallet st n) (fun q => baseCost Sum.isRight q = true) s) :
+    Pr{let h ← simulateQ (Signing.Table.fixed sha) (registeredReplaySplit base I v parsed req full schema choose pre wallet encode p S T U V keys)}[registeredSplitReplayPoint base I schema h] ≤
+      (replayPassCount p limbs S T U V * s) * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞)) := by
+  unfold registeredReplaySplit
+  simp only [simulateQ_bind]
+  apply prEvent_bind_le_of_forall_le_of_support
+  rintro ⟨⟨ctx, shake⟩, logs⟩ hsetup
+  cases ctx with
+  | none =>
+    change Pr{let x ← simulateQ (Signing.Table.fixed sha) (pure ((none, fun _ => []), fun _ => []))}[registeredSplitReplayPoint base I schema x] ≤ _
+    apply (le_of_eq (prEvent_eq_zero_of_forall_mem_support _ _ (by
+      intro x hx hit
+      have eq := eq_of_mem_support_pure (reached_of_simulateQ _ _ hx)
+      subst x
+      obtain ⟨e, accepted, who, he, _⟩ := hit
+      cases he))).trans zero_le
+  | some d =>
+    rcases d with ⟨st, n, reads⟩
+    simp only [simulateQ_bind, Signing.simulateQ_fixed_liftCoins]
+    apply prEvent_bind_le_of_forall_le_of_support
+    intro words _
+    apply prEvent_bind_le_of_forall_le_of_support
+    rintro ⟨⟨⟨row, tape, cache⟩, memo⟩, before⟩ hfirst
+    let P := fixedRun sha keys (compiled (registeredReplaySuffix base I v parsed req full p
+      st.issuerKey (encode n) (wallet st.walletState n) S T U V words row tape cache) memo) (fun _ => [])
+    let f : (((List Row × fixedTape.World × LocalShakeCache) × Cache honest) × Logs honest) →
+        RegisteredHistory (RegisteredEvidence schema base I.PK Nonce honest controlled) honest :=
+      fun z => ((registeredEvidence base I schema p st n reads z.1.1.1, before), z.2)
+    have hProg : (P >>= fun z => simulateQ (Signing.Table.fixed sha) (pure (f z))) = f <$> P := by
+      simp only [simulateQ_pure, bind_pure_comp]
+    change Pr{let x ← (P >>= fun z => simulateQ (Signing.Table.fixed sha) (pure (f z)))}[registeredSplitReplayPoint base I schema x] ≤ _
+    rw [hProg, prEvent_map]
+    have lastOf : ∀ z ∈ support P, z.1.1.1.getLast? = some row := by
+      intro z hz
+      have afterSeen := reached_of_simulateQ_run _ _ _
+        (reached_of_simulateQ_run _ _ _ (fixedRun_reached sha keys _ _ hz))
+      exact retainedAfterOriginal (honest := honest) base.transfer.reps _ _ _ _ row [] tape cache afterSeen
+    have setupSeen := reached_of_simulateQ_run _ _ _ (fixedRun_reached sha keys _ _ hsetup)
+    have registry : ∀ i, st.registry.publicKey (.inl i) = honestPublicKey (keys i) :=
+      registeredSetup_registry I schema choose pre (honestPublicKey ∘ keys) setupSeen
+    cases hacc : row.1.original.accepted with
+    | none =>
+      apply (le_of_eq (prEvent_eq_zero_of_forall_mem_support P _ (by
+        intro z hz hit
+        obtain ⟨e, accepted, who, he, ha, _⟩ := hit
+        have original := registeredEvidence_last_original base I schema p st n reads z.1.1.1 row (lastOf z hz) he
+        rw [original.2, hacc] at ha
+        cases ha))).trans zero_le
+    | some acc =>
+      have digest : acc.digest = sha (replayAddress 0 acc.view.target.message) :=
+        firstRegisteredRow_digest base I v parsed req full p st.issuerKey (encode n)
+          (wallet st.walletState n) sha keys shake (fun _ => []) hfirst acc hacc
+      have mono : Pr{let z ← P}[registeredSplitReplayPoint base I schema (f z)] ≤
+          Pr{let z ← P}[AnyReplayPoint keys (InnerDigestSigning.p256Representative ∘ sha)
+            (MultiUser.baseAcceptance acc).view.target z.2] := by
+        apply prEvent_mono_of_support
+        intro z hz hit
+        exact splitPoint_implies_any base I schema p sha keys st n reads z.1.1.1 row before z.2 acc
+          (lastOf z hz) hacc registry digest hit
+      simpa only [Nat.cast_mul] using mono.trans (fixedNative_replayCollision sha keys (MultiUser.baseAcceptance acc).view.target
+        (compiled (registeredReplaySuffix base I v parsed req full p st.issuerKey (encode n)
+          (wallet st.walletState n) S T U V words row tape cache) memo)
+        (replayPassCount p limbs S T U V * s)
+        (registeredReplaySuffix_signBudget base I v parsed req full
+          p st.issuerKey (encode n) (wallet st.walletState n) S T U V words row tape cache memo s
+          (budget st.walletState n)))
+
 end RegisteredSplit
 
 end DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning

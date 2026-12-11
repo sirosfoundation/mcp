@@ -961,3 +961,12 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.decoratedAdmission
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.scalarCheck
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.deviceCheck
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSearchReport_field
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSearchReport_prior
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSearchReport_rows
+#print axioms DeviceBinding.AnonymousEnrollment.Search.annotatedRows_withBothReports
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSearchReport_miss
+#print axioms DeviceBinding.AnonymousEnrollment.Search.nativeWallet_signedSeedBudget
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSearchExperiment_rows
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSearchExperiment_miss_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSearchRun_miss_le

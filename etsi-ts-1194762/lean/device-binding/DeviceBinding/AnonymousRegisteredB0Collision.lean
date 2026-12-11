@@ -118,7 +118,8 @@ theorem readFieldB0Pairs_budget (pairs : List (ByteArray × ByteArray)) :
     exact isQueryBoundP_bind (one _) (fun _ _ => isQueryBoundP_bind (one _) (fun _ _ =>
       isQueryBoundP_bind ih (fun _ _ => isQueryBoundP_pure _ _ _)))
 
-private theorem readFieldB0Pairs_range {reps : Nat} (pairs : List (ByteArray × ByteArray)) :
+/-- Field comparisons query the ordinary base SHA namespace. -/
+theorem readFieldB0Pairs_range {reps : Nat} (pairs : List (ByteArray × ByteArray)) :
     IsQueryBoundP (readFieldB0Pairs pairs) (ReplayTable.outsideImage (basePoolEmbedding reps T U V)) 0 := by
   have one (k : ByteArray) :
       IsQueryBoundP (raw (replayAddress 0 k)) (ReplayTable.outsideImage (basePoolEmbedding reps T U V)) 0 :=

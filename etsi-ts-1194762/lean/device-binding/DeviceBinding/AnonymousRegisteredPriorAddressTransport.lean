@@ -141,16 +141,21 @@ private theorem walletReadRoleLog_fixed (table : ByteArray → BindingDigest) (s
 
 variable (base)
 
-/-- The physical registered rows return a prior-pin report after observing
-the original B0 cells through the ordinary base SHA port. -/
-noncomputable def registeredRawRows_priorPin (keys : Fin honest → EnrollmentSecret)
-    (p : Profile) (pk : I.PK) (nonce : ByteArray) (client : OracleComp (WalletClient honest) ByteArray)
-    (S T U V : Nat) (shake : LocalShakeCache) (logs : Logs honest) (before : List PrefixHashRead) : OracleComp Raw Bool := do
-  let rows ← registeredRawRows base I v parsed req full keys p pk nonce client S T U V shake logs
+/-- Score the oldest row using one ordinary base SHA read per scheduled field role. -/
+noncomputable def registeredPriorPinProbe (p : Profile) (before : List PrefixHashRead)
+    (rows : List (LayoutRow base × WalletLog honest)) : OracleComp Raw Bool :=
   match rows.getLast?.bind (fun row => row.1.forkCenter) with
   | none => pure false
   | some c => priorPinScore p limbs base.transfer.reps before c <$>
       readRoleLog (fun k => raw (replayAddress 0 k)) c.binding (fieldRounds p)
+
+/-- The physical registered rows return a prior-pin report after observing
+the original B0 cells through the ordinary base SHA port. -/
+noncomputable def registeredRawRows_priorPin (keys : Fin honest → EnrollmentSecret)
+    (p : Profile) (pk : I.PK) (nonce : ByteArray) (client : OracleComp (WalletClient honest) ByteArray)
+    (S T U V : Nat) (shake : LocalShakeCache) (logs : Logs honest) (before : List PrefixHashRead) : OracleComp Raw Bool :=
+  registeredRawRows base I v parsed req full keys p pk nonce client S T U V shake logs >>=
+    registeredPriorPinProbe base p before
 
 private noncomputable def walletPriorPin (p : Profile) (pk : I.PK) (nonce : ByteArray)
     (client : OracleComp (WalletClient honest) ByteArray) (before : List PrefixHashRead) :
@@ -159,6 +164,18 @@ private noncomputable def walletPriorPin (p : Profile) (pk : I.PK) (nonce : Byte
   match row.forkCenter with
   | none => pure false
   | some c => priorPinScore p limbs base.transfer.reps before c <$> readRoleLog walletRead c.binding (fieldRounds p)
+
+/-- The selected pin reads agree with the base SHA table used by the registered rows. -/
+theorem registeredPriorPinProbe_fixed (p : Profile) (before : List PrefixHashRead)
+    (rows : List (LayoutRow base × WalletLog honest)) (sha : ByteArray → BindingDigest) :
+    simulateQ (Signing.Table.fixed sha) (registeredPriorPinProbe base p before rows) =
+      pure (fixedPriorScore p limbs base.transfer.reps before (sha ∘ replayAddress 0)
+        (rows.getLast?.bind (fun row => row.1.forkCenter))) := by
+  unfold registeredPriorPinProbe
+  cases (rows.getLast?.bind (fun row => row.1.forkCenter)) with
+  | none => rfl
+  | some a => simp only [simulateQ_map, readRoleLog_fixed, map_pure, fixedPriorScore,
+      Option.map_some, Option.getD_some]
 
 /-- The measured physical pin score is the oldest registered row's logical
 prior-address predicate on the same base table used by the row schedule. -/
@@ -171,17 +188,30 @@ theorem registeredRawRows_priorPin_fixed (keys : Fin honest → EnrollmentSecret
       (fun rows => fixedPriorScore p limbs base.transfer.reps before (sha ∘ replayAddress 0)
         (rows.getLast?.bind (fun row => row.1.forkCenter))) <$>
       simulateQ (Signing.Table.fixed sha) (registeredRawRows base I v parsed req full keys p pk nonce client S T U V shake logs) := by
-  have audit (c : Option Center) :
-      simulateQ (Signing.Table.fixed sha) (match c with
-        | none => pure false
-        | some a => priorPinScore p limbs base.transfer.reps before a <$>
-            readRoleLog (fun k => raw (replayAddress 0 k)) a.binding (fieldRounds p)) =
-        pure (fixedPriorScore p limbs base.transfer.reps before (sha ∘ replayAddress 0) c) := by
-    cases c with
-    | none => rfl
-    | some a => simp only [simulateQ_map, readRoleLog_fixed, map_pure, fixedPriorScore,
-        Option.map_some, Option.getD_some]
-  simp only [registeredRawRows_priorPin, simulateQ_bind, audit, bind_pure_comp, Function.comp_def]
+  simp only [registeredRawRows_priorPin, simulateQ_bind, registeredPriorPinProbe_fixed, bind_pure_comp]
+
+/-- Every prior-pin probe uses the ordinary base SHA namespace. -/
+theorem registeredPriorPinProbe_addressRange (p : Profile) (before : List PrefixHashRead)
+    (rows : List (LayoutRow base × WalletLog honest)) (T U V : Nat) :
+    IsQueryBoundP (registeredPriorPinProbe base p before rows)
+      (ReplayTable.outsideImage (basePoolEmbedding base.transfer.reps T U V)) 0 := by
+  let e := basePoolEmbedding base.transfer.reps T U V
+  have one (k : ByteArray) : IsQueryBoundP (raw (replayAddress 0 k)) (ReplayTable.outsideImage e) 0 :=
+    (isQueryBoundP_query_iff _ _ 0).2 (fun missing => (missing ⟨.inl k,rfl⟩).elim)
+  have read (root : BindingDigest) (roles : List (Option SMRound)) :
+      IsQueryBoundP (readRoleLog (fun k => raw (replayAddress 0 k)) root roles) (ReplayTable.outsideImage e) 0 := by
+    induction roles with
+    | nil => exact isQueryBoundP_pure _ _ 0
+    | cons role rest ih =>
+      unfold readRoleLog
+      exact isQueryBoundP_bind (m := 0) (one _) (fun _ _ =>
+        isQueryBoundP_bind (m := 0) ih (fun _ _ => isQueryBoundP_pure _ _ 0))
+  unfold registeredPriorPinProbe
+  cases (rows.getLast?.bind (fun row => row.1.forkCenter)) with
+  | none => exact isQueryBoundP_pure _ _ 0
+  | some c =>
+    rw [isQueryBoundP_map_iff]
+    exact read c.binding (fieldRounds p)
 
 /-- The extra pin probes query only the base namespace, so the common
 physical mixture can observe them alongside the registered replay rows. -/
@@ -203,22 +233,8 @@ theorem registeredRawRows_priorPin_addressRange (keys : Fin honest → Enrollmen
     · intro words _
       rw [isQueryBoundP_map_iff]
       exact registeredRows_addressRange base I v parsed req full keys p pk nonce client words shake logs
-  have one (k : ByteArray) : IsQueryBoundP (raw (replayAddress 0 k)) (ReplayTable.outsideImage e) 0 :=
-    (isQueryBoundP_query_iff _ _ 0).2 (fun missing => (missing ⟨.inl k,rfl⟩).elim)
-  have read (root : BindingDigest) (roles : List (Option SMRound)) :
-      IsQueryBoundP (readRoleLog (fun k => raw (replayAddress 0 k)) root roles) (ReplayTable.outsideImage e) 0 := by
-    induction roles with
-    | nil => exact isQueryBoundP_pure _ _ 0
-    | cons role rest ih =>
-      unfold readRoleLog
-      exact isQueryBoundP_bind (m := 0) (one _) (fun _ _ =>
-        isQueryBoundP_bind (m := 0) ih (fun _ _ => isQueryBoundP_pure _ _ 0))
-  refine isQueryBoundP_bind (m := 0) tracked (fun rows _ => ?_)
-  cases (rows.getLast?.bind (fun row => row.1.forkCenter)) with
-  | none => exact isQueryBoundP_pure _ _ 0
-  | some c =>
-    rw [isQueryBoundP_map_iff]
-    exact read c.binding (fieldRounds p)
+  exact isQueryBoundP_bind (m := 0) tracked (fun rows _ =>
+    registeredPriorPinProbe_addressRange base p before rows T U V)
 
 /-- The actual registered row schedule has the prior-pin law of the same
 native first row in the two saved ordinary caches. -/

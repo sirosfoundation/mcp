@@ -608,3 +608,4 @@ import DeviceBinding.AnonymousRegisteredEvidencePicker
 import DeviceBinding.AnonymousRegisteredSelectedEvidence
 
 import DeviceBinding.AnonymousRegisteredKeyedAnnotatedReach
+import DeviceBinding.AnonymousRegisteredIssuerNonceGame

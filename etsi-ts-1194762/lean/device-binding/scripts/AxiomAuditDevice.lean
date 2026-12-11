@@ -1152,3 +1152,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixForwardRaw_signBudget
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixRecordedGame_signBudget
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredKeyedStage_annotatedReach
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSetupKeyedRecorded_signGame_joint

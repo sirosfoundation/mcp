@@ -783,3 +783,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredAfter_original
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.walletCollect_open
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.walletCollect_fixedTables
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredWithHistory_miss

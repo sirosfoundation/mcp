@@ -445,3 +445,4 @@ import DeviceBinding.AnonymousPrefixBudgetCenter
 import DeviceBinding.AnonymousDigestRegistered
 import DeviceBinding.AnonymousDigestShake
 import DeviceBinding.AnonymousDigestShakeFamily
+import DeviceBinding.AnonymousSearchParsedBudget

@@ -656,3 +656,5 @@ import DeviceBinding.AnonymousRegisteredIssuerEvidenceAdversary
 
 import DeviceBinding.AnonymousRegisteredAnnotatedUnion
 import DeviceBinding.AnonymousRegisteredSelectedPublicGames
+
+import DeviceBinding.AnonymousRegisteredAnnotatedFamilyReach

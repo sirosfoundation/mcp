@@ -915,3 +915,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.annotatedRows_physical
 #print axioms DeviceBinding.AnonymousEnrollment.Search.annotatedRows_eligible
 #print axioms DeviceBinding.AnonymousEnrollment.Search.rowsSearchMiss_split
+#print axioms DeviceBinding.AnonymousEnrollment.Search.supportedPickedMatched
+#print axioms DeviceBinding.AnonymousEnrollment.Search.selectedShakeFacts
+#print axioms DeviceBinding.AnonymousEnrollment.Search.selectedBbsFacts
+#print axioms DeviceBinding.AnonymousEnrollment.Search.pickedPhysicalPasses

@@ -519,3 +519,6 @@ import DeviceBinding.AnonymousPublishedFixture
 import DeviceBinding.AnonymousSearchPickedEvidence
 import DeviceBinding.AnonymousSearchPickedWorld
 import DeviceBinding.AnonymousPhysicalSearchLoss
+import DeviceBinding.AnonymousSearchPickedRows
+import DeviceBinding.AnonymousSearchPickedChecks
+import DeviceBinding.AnonymousSearchPickedMatched

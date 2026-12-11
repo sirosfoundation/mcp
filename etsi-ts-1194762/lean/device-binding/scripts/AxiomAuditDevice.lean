@@ -1043,3 +1043,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.ReachedSelectedHashBreakAt
 #print axioms DeviceBinding.AnonymousEnrollment.Search.reachedPickedBreakAt_cases
 #print axioms DeviceBinding.AnonymousEnrollment.Search.reachedPickedBreakAt_le
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.tableRun_le_of_fixed
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplayClient_fixedCollision
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredEvidenceRun_replayCollision

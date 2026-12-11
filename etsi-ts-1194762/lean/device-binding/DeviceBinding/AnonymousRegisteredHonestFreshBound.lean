@@ -302,6 +302,16 @@ theorem tableRun_le_add_of_fixed (P : OracleComp Raw A) (Q : OracleComp Raw B)
     ← (Signing.Table.fixedTableFrom (fun _ => $ᵗ BindingDigest) Q keys 0 initial hq').prEvent_eq q]
   exact prEvent_bind_le_add _ _ _ p q ε fun c => each _
 
+/-- A uniform fixed-table event bound survives lazy public SHA sampling. -/
+theorem tableRun_le_of_fixed (P : OracleComp Raw A) (initial : SharedShaXmd.Cache)
+    (p : A → Prop) (b : ℝ≥0∞)
+    (each : ∀ sha : ByteArray → BindingDigest,
+      Pr{let z ← simulateQ (Signing.Table.fixed sha) P}[p z] ≤ b) :
+    Pr{let z ← Signing.Table.run (fun _ => $ᵗ BindingDigest) P initial}[p z] ≤ b := by
+  obtain ⟨keys, covers⟩ := Signing.Table.finiteKeys (K := ByteArray) (V := BindingDigest) P
+  rw [← (Signing.Table.fixedTableFrom (fun _ => $ᵗ BindingDigest) P keys 0 initial covers).prEvent_eq p]
+  exact prEvent_bind_le_of_forall_le _ _ _ fun c => each _
+
 /-- Private coins drawn before any table query commute with the lazy table. -/
 theorem tableRun_liftComp_bind (X : ProbComp A) (f : A → OracleComp Raw B) (initial : SharedShaXmd.Cache) :
     Signing.Table.run (fun _ => $ᵗ BindingDigest) (liftComp X Raw >>= f) initial =
@@ -746,6 +756,40 @@ theorem registeredReplaySplit_fixedCollision (p : Profile) (S T U V s : Nat)
         (registeredReplaySuffix_signBudget base I v parsed req full
           p st.issuerKey (encode n) (wallet st.walletState n) S T U V words row tape cache memo s
           (budget st.walletState n)))
+
+/-- At every fixed public SHA table, the point event in the actual registered
+client is charged to the replay suffix of that very client run. -/
+theorem registeredReplayClient_fixedCollision (p : Profile) (S T U V s : Nat)
+    (keys : Fin honest → EnrollmentSecret) (sha : ByteArray → BindingDigest)
+    (budget : ∀ st n, IsQueryBoundP (wallet st n) (fun q => baseCost Sum.isRight q = true) s) :
+    Pr{let z ← simulateQ (Signing.Table.fixed sha) (run keys (registeredReplayClient base I v parsed req full schema choose pre encode wallet p S T U V (honestPublicKey ∘ keys)) (fun _ => []))}[registeredPhysicalReplayPoint base I schema z] ≤
+      (replayPassCount p limbs S T U V * s) * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞)) := by
+  rw [registeredReplayClient_split]
+  simp only [simulateQ_map, prEvent_map]
+  have mono : Pr{let h ← simulateQ (Signing.Table.fixed sha) (registeredReplaySplit base I v parsed req full schema choose pre wallet encode p S T U V keys)}[registeredPhysicalReplayPoint base I schema (recombine h)] ≤
+      Pr{let h ← simulateQ (Signing.Table.fixed sha) (registeredReplaySplit base I v parsed req full schema choose pre wallet encode p S T U V keys)}[registeredSplitReplayPoint base I schema h] := by
+    apply prEvent_mono_of_support
+    intro h hh point
+    exact registeredReplaySplit_fixedPointTransport base I v parsed req full schema choose pre wallet encode
+      p S T U V keys sha hh point
+  exact mono.trans (registeredReplaySplit_fixedCollision base I v parsed req full schema choose pre wallet encode
+    p S T U V s keys sha budget)
+
+/-- The collision loss is scored on the actual registered evidence run, with
+its sampled honest enrollment keys and lazy public SHA table. -/
+theorem registeredEvidenceRun_replayCollision
+    (schema' : Schema L base.transfer.bx limbs) (encodeNonce : Nonce → AnnexVerifierNonce)
+    (p : Profile) (S T U V s : Nat)
+    (budget : ∀ st n, IsQueryBoundP (wallet st n) (fun q => baseCost Sum.isRight q = true) s) :
+    Pr{let z ← Search.registeredEvidenceRun base I v parsed req full schema' choose pre wallet encodeNonce p S T U V}[registeredPhysicalReplayPoint base I schema' z] ≤
+      (replayPassCount p limbs S T U V * s) * (2 / ((p256Order - 9 : Nat) : ℝ≥0∞)) := by
+  unfold Search.registeredEvidenceRun
+  apply prEvent_bind_le_of_forall_le_of_support
+  intro keys _
+  apply tableRun_le_of_fixed
+  intro sha
+  exact registeredReplayClient_fixedCollision base I v parsed req full schema' choose pre wallet
+    (fun n => (encodeNonce n).val) p S T U V s keys sha budget
 
 end RegisteredSplit
 

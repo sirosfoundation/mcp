@@ -835,3 +835,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.registeredAllPinPass_fixed
 #print axioms DeviceBinding.AnonymousEnrollment.readAllRoleSeeds_recorded_presence
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.readCenter_seed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.physicalMatched
+#print axioms DeviceBinding.AnonymousEnrollment.Search.historyPhysical

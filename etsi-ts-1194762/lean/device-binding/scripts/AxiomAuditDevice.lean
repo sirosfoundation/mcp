@@ -821,3 +821,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.choices_length
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.selectOriginal_same
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.centerBbsRoute
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.baseScan_complete
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.baseScan_advantage

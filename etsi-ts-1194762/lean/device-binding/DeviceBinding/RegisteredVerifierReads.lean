@@ -6,7 +6,7 @@ namespace DeviceBinding.SharedShaReplay.AuxiliaryCommon
 open OracleComp OracleSpec SharedShaXmd ShakeFork AuxiliaryXmd AuxiliaryTransfer Rewinding
 open CanonicalFourSlot Socket
 
-private def verifierExpand (text dst : ByteArray) : OracleComp VerifierReads Nat := do
+def verifierExpand (text dst : ByteArray) : OracleComp VerifierReads Nat := do
   let b0 ← VerifierReads.query (.inl (b0Key text dst))
   let b1 ← VerifierReads.query (.inl (blockKey b0.val 1 dst))
   let b2 ← VerifierReads.query (.inl (blockKey (b0.val ^^^ b1.val) 2 dst))

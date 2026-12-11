@@ -43,7 +43,7 @@ def indexedSearch (P : OracleComp (WalletClient honest) A) (accepted : A → Boo
     Prod.mk a <$> retries P accepted root k originalWord words memo
   else pure (a, none)
 
-private theorem modified_signBudget (P : OracleComp (WalletClient honest) A) (q : Nat)
+theorem modified_signBudget (P : OracleComp (WalletClient honest) A) (q : Nat)
     (addr : ByteArray) (word : Prefix128)
     (budget : IsQueryBoundP P (fun t => baseCost Sum.isRight t = true) q) :
     IsQueryBoundP (simulateQ (shakeStep addr word) P) (fun t => baseCost Sum.isRight t = true) q := by

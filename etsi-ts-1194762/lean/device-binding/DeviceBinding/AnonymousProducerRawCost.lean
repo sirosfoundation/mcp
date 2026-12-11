@@ -48,13 +48,10 @@ private theorem localStepSHA (q : (WalletClient honest).Domain) (cache : LocalSh
 /-- Logical XMD reads make three physical SHA requests. Raw SHA reads make
 one and locally sampled SHAKE makes zero; three times the aggregate logical
 budget is a uniform upper bound for the native client's direct SHA port. -/
-theorem clientProgram_shaBudget (P : OracleComp (WalletClient honest) A) (h : Nat)
+theorem localRun_shaBudget (P : OracleComp (WalletClient honest) A) (h : Nat)
+    (cache : LocalShakeCache)
     (budget : IsQueryBoundP P (fun q => publicCost q = true) h) :
-    IsQueryBoundP (clientProgram P) (fun q => q.isRight = true) (3*h) := by
-  unfold clientProgram
-  rw [isQueryBoundP_map_iff]
-  generalize hcache : (fun _ : ByteArray => (none : Option Prefix128)) = cache
-  clear hcache
+    IsQueryBoundP (localRun P cache) (fun q => q.isRight = true) (3*h) := by
   induction P using OracleComp.inductionOn generalizing h cache with
   | pure a => simp [localRun]
   | query_bind q cont ih =>
@@ -65,9 +62,15 @@ theorem clientProgram_shaBudget (P : OracleComp (WalletClient honest) A) (h : Na
       have total : 3 + 3*(h-1) = 3*h := by omega
       rw [← total]
       apply isQueryBoundP_bind (by simpa only [counted,ite_true] using localStepSHA q cache)
-      exact fun z _ => ih z.1 _ (by simpa [counted] using budget.2 z.1) z.2
+      exact fun z _ => ih z.1 _ z.2 (by simpa [counted] using budget.2 z.1)
     · rw [← Nat.zero_add (3*h)]
       apply isQueryBoundP_bind (by simpa [counted] using localStepSHA q cache)
-      exact fun z _ => ih z.1 _ (by simpa [counted] using budget.2 z.1) z.2
+      exact fun z _ => ih z.1 _ z.2 (by simpa [counted] using budget.2 z.1)
+
+theorem clientProgram_shaBudget (P : OracleComp (WalletClient honest) A) (h : Nat)
+    (budget : IsQueryBoundP P (fun q => publicCost q = true) h) :
+    IsQueryBoundP (clientProgram P) (fun q => q.isRight = true) (3*h) := by
+  rw [clientProgram, isQueryBoundP_map_iff]
+  exact localRun_shaBudget P h _ budget
 
 end DeviceBinding.AnonymousEnrollment.MultiUser

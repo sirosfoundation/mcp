@@ -882,3 +882,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.twoEnrollmentAccepted_singleDeviceWire
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.byDevice_fixedWallet
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredSchedule_oldest
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.registeredVerifierReads_cost
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplayScan_budgets
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.nativeGame_shaBudget
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredPrefixThenRows_shakeGrowth
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplayClient_issuedBudget

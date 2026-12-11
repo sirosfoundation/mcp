@@ -485,3 +485,4 @@ import DeviceBinding.AnonymousFixedPathSupport
 import DeviceBinding.AnonymousTwoEnrollmentIssuance
 import DeviceBinding.AnonymousPhysicalTrialEquations
 import DeviceBinding.AnonymousPhysicalPartnerLaw
+import DeviceBinding.AnonymousPhysicalPoolLaw

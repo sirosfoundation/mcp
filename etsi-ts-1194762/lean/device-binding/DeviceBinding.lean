@@ -440,3 +440,4 @@ import DeviceBinding.AnonymousDigestPrefix
 import DeviceBinding.AnonymousSearchAuxiliaryReadback
 import DeviceBinding.AnonymousSearchParsedPartners
 import DeviceBinding.AnonymousReplayWordPool
+import DeviceBinding.AnonymousReplayWordPoolLaw

@@ -848,3 +848,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.selectedRegisteredG9Cells
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRaw_read
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredFamily_parsed
+#print axioms DeviceBinding.AnonymousEnrollment.physicalPartnerTable_cells
+#print axioms DeviceBinding.AnonymousEnrollment.physicalPartnerTable_base
+#print axioms DeviceBinding.AnonymousEnrollment.physicalPartnerTable_transfer
+#print axioms DeviceBinding.AnonymousEnrollment.physicalPartnerTable_field
+#print axioms DeviceBinding.AnonymousEnrollment.physicalPartnerTable_bbs

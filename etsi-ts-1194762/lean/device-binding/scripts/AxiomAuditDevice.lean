@@ -1067,3 +1067,10 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.pickedBreak_concreteGames
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAfter
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredReplay_evidence_raw
+#print axioms DeviceBinding.AnonymousEnrollment.Search.completedHonestFresh_returnedFresh_or_point
+#print axioms DeviceBinding.AnonymousEnrollment.Search.returnedScanClient_budgets
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredReturnedPhysicalFresh_le_advantage
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredHonestFresh_returnedScan_bound
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredHonestFresh_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredHonestFreshForger_budgets
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredAccountability_honestFresh_bound

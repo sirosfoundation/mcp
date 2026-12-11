@@ -490,3 +490,4 @@ import DeviceBinding.AnonymousSearchBbsPicker
 import DeviceBinding.AnonymousSearchShakePicker
 import DeviceBinding.AnonymousSearchPhysicalRows
 import DeviceBinding.AnonymousFiniteUniformRun
+import DeviceBinding.AnonymousPhysicalPoolExecution

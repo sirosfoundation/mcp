@@ -496,3 +496,4 @@ import DeviceBinding.AnonymousRegisteredExperiment
 import DeviceBinding.AnonymousSearchRegisteredLoss
 import DeviceBinding.AnonymousTwoEnrollmentTrace
 import DeviceBinding.AnonymousSingleDeviceWireVerifier
+import DeviceBinding.AnonymousRegisteredOriginalLog

@@ -880,3 +880,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredPicks_miss
 #print axioms DeviceBinding.AnonymousEnrollment.issueBoth_configuredCore
 #print axioms DeviceBinding.AnonymousEnrollment.twoEnrollmentAccepted_singleDeviceWire
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.byDevice_fixedWallet
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredSchedule_oldest

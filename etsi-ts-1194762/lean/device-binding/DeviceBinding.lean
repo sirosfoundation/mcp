@@ -502,3 +502,4 @@ import DeviceBinding.AnonymousRegisteredScheduleCost
 import DeviceBinding.AnonymousScheduleShakeCost
 import DeviceBinding.AnonymousRegisteredPrefixScanCost
 import DeviceBinding.AnonymousSearchRegisteredRun
+import DeviceBinding.AnonymousPhysicalClientRange

@@ -888,3 +888,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredPrefixThenRows_shakeGrowth
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplayClient_issuedBudget
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRun_auxMiss
+#print axioms DeviceBinding.AnonymousEnrollment.conditionalPhysicalClient
+#print axioms DeviceBinding.AnonymousEnrollment.finiteRegisteredClient
+#print axioms DeviceBinding.AnonymousEnrollment.ReplayTable.exists_embedded_client

@@ -1004,3 +1004,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.PublishedFixture.archivedDomain_projection
 #print axioms DeviceBinding.AnonymousEnrollment.PublishedFixture.archivedBbsChallenge_projection
 #print axioms DeviceBinding.AnonymousEnrollment.PublishedFixture.archivedBbsRows_publicInputs
+#print axioms DeviceBinding.AnonymousEnrollment.Search.evidenceRun_accountability
+#print axioms DeviceBinding.AnonymousEnrollment.Search.evidenceRun_rows
+#print axioms DeviceBinding.AnonymousEnrollment.Search.evidenceRun_oldestAccepted

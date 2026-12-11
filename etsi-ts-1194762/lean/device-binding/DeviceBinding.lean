@@ -560,3 +560,4 @@ import DeviceBinding.AnonymousRegisteredOldestReads
 import DeviceBinding.AnonymousPublishedFixtureAlgebra
 import DeviceBinding.AnonymousRegisteredAcceptedSearchBound
 import DeviceBinding.AnonymousPublishedFixturePublicXmd
+import DeviceBinding.AnonymousRegisteredEvidenceLaw

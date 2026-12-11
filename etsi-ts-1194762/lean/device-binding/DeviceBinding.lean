@@ -501,3 +501,4 @@ import DeviceBinding.RegisteredVerifierReadsCost
 import DeviceBinding.AnonymousRegisteredScheduleCost
 import DeviceBinding.AnonymousScheduleShakeCost
 import DeviceBinding.AnonymousRegisteredPrefixScanCost
+import DeviceBinding.AnonymousSearchRegisteredRun

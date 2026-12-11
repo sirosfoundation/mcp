@@ -887,3 +887,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.nativeGame_shaBudget
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredPrefixThenRows_shakeGrowth
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplayClient_issuedBudget
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRun_auxMiss

@@ -1222,3 +1222,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.supportedSelected_digest
 
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredIssuerBody_domains
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.publicPrefixKeyed_domains
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSearchSetupRawKeyed_domains

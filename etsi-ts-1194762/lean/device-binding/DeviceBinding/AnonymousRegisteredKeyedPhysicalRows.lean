@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.AnonymousRegisteredEvidenceKeyed
 import DeviceBinding.AnonymousPhysicalSearchLoss
+import DeviceBinding.AnonymousRegisteredHonestFreshBound
 
 namespace DeviceBinding.AnonymousEnrollment.Search
 open OracleComp OracleSpec SharedShaReplay SharedShaXmd Socket CanonicalFourSlot AcceptedTranscript ENNReal
@@ -44,6 +45,60 @@ theorem registeredSearchSetupRawKeyed_live (keys : Fin honest → EnrollmentSecr
     exact ⟨st,seen,rfl⟩
   exact (registeredPrefixPortsRecorded_live I schema choose pre (Nonce := Nonce)
     (honestPublicKey ∘ keys) keys (fun _ => []) ordinary).1
+
+/-- The retained key of a reached keyed prefix really is the key used for
+issuance; the equality survives the read logger and both public adapters. -/
+theorem registeredSearchSetupRawKeyed_issuer (keys : Fin honest → EnrollmentSecret)
+    (st : KStage × Cache)
+    (seen : st ∈ support (runPublic (registeredSearchSetupRawKeyed base I schema choose pre keys)
+      (fun _ => none)))
+    (k : I.K) (ctx : Ctx) (n : Nonce)
+    (prepared : st.1.1.1.1 = some ((k,ctx),n)) : ctx.issuerKey = I.pk k := by
+  have h0 : st.1 ∈ support (registeredSearchSetupRawKeyed base I schema choose pre keys) := by
+    exact reached_of_simulateQ_run _ _ _ (by simpa only [runPublic] using seen)
+  have h1 : st.1.1 ∈ support (registeredPrefixPortsKeyedRecorded base I schema choose pre
+      (Nonce := Nonce) (honestPublicKey ∘ keys)) := by
+    exact reached_of_simulateQ_run _ _ _ (by simpa only [registeredSearchSetupRawKeyed, MultiUser.run] using h0)
+  have h2 : st.1.1 ∈ support (localRun
+      (simulateQ (mixedWalletPort (honest := honest))
+        (registeredSetupKeyedRecorded base I schema choose pre (Nonce := Nonce) (honestPublicKey ∘ keys)))
+      (fun _ => none)) := by
+    exact reached_of_simulateQ _ _ (by simpa only [registeredPrefixPortsKeyedRecorded] using h1)
+  have h3 : st.1.1.1 ∈ support (simulateQ (mixedWalletPort (honest := honest))
+      (registeredSetupKeyedRecorded base I schema choose pre (Nonce := Nonce) (honestPublicKey ∘ keys))) := by
+    exact reached_of_simulateQ_run _ _ _ (by simpa only [localRun] using h2)
+  have h4 : st.1.1.1 ∈ support
+      (registeredSetupKeyedRecorded base I schema choose pre (Nonce := Nonce) (honestPublicKey ∘ keys)) :=
+    reached_of_simulateQ _ _ h3
+  simp only [registeredSetupKeyedRecorded, mem_support_bind_iff] at h4
+  obtain ⟨⟨preOut,reads⟩,prefixSeen,rest⟩ := h4
+  cases hp : preOut with
+  | none =>
+    simp only [hp, support_pure, Set.mem_singleton_iff] at rest
+    have same := congrArg Prod.fst rest
+    rw [prepared] at same
+    cases same
+  | some pair =>
+    rcases pair with ⟨key,prectx⟩
+    simp only [hp, mem_support_bind_iff] at rest
+    obtain ⟨nonce,_,done⟩ := rest
+    simp only [support_pure, Set.mem_singleton_iff] at done
+    have same := congrArg Prod.fst done
+    rw [prepared] at same
+    injection same with samePair
+    have hk : k = key := (Prod.mk.inj (Prod.mk.inj samePair).1).1
+    have hc : ctx = prectx := (Prod.mk.inj (Prod.mk.inj samePair).1).2
+    subst key
+    subst prectx
+    have sourceSeen : some (k,ctx) ∈ support (publicPrefixKeyed I schema choose pre
+        (honestPublicKey ∘ keys)) := by
+      have projected : some (k,ctx) ∈ support (Prod.fst <$>
+        recordPrefix (publicPrefixKeyed I schema choose pre (honestPublicKey ∘ keys))) := by
+        rw [support_map]
+        exact ⟨(some (k,ctx),reads),by simpa only [hp] using prefixSeen,rfl⟩
+      simpa only [recordPrefix_forget] using projected
+    exact publicPrefixKeyed_issuer I schema choose pre (honestPublicKey ∘ keys)
+      (some (k,ctx)) sourceSeen k ctx rfl
 
 /-- At every reached keyed issuer prefix, the actual selected rows have an
 analytical table-and-family coupling. The table witness is sampled in the

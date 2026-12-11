@@ -1211,3 +1211,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.ReachedSelectedCollisionAt
 #print axioms DeviceBinding.AnonymousEnrollment.Search.ReachedB0CollisionAt
 #print axioms DeviceBinding.AnonymousEnrollment.Search.reachedPickedBreakAt_cases_flat
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredIssuerBody_history
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredLiveGame_history

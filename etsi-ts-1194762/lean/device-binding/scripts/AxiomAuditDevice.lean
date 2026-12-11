@@ -837,3 +837,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.readCenter_seed
 #print axioms DeviceBinding.AnonymousEnrollment.Search.physicalMatched
 #print axioms DeviceBinding.AnonymousEnrollment.Search.historyPhysical
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredHistory_of_center

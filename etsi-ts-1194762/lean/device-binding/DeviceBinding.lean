@@ -662,3 +662,4 @@ import DeviceBinding.AnonymousRegisteredAnnotatedFamilyReach
 import DeviceBinding.AnonymousRegisteredAnnotatedPublicBreak
 
 import DeviceBinding.AnonymousRegisteredNonexceptionPublicBreak
+import DeviceBinding.AnonymousRegisteredSelectedReportMixture

@@ -671,3 +671,4 @@ import DeviceBinding.AnonymousRegisteredSelectedFamilyReach
 import DeviceBinding.AnonymousRegisteredIssuerEventBound
 
 import DeviceBinding.AnonymousRegisteredSelectedTraceDetector
+import DeviceBinding.AnonymousRegisteredSelectedPointwiseCover

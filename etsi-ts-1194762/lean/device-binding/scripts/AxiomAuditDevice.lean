@@ -843,3 +843,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredRows_eagerFamily_beforeWorld
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registered_fixed
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.fixed_native
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredFamily_realized

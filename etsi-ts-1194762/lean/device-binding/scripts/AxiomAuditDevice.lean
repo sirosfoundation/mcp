@@ -1024,3 +1024,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.UnexplainedKey
 #print axioms DeviceBinding.AnonymousEnrollment.Search.UnexplainedGenRel
 #print axioms DeviceBinding.AnonymousEnrollment.Search.pickedBreak_events
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplayClient_split
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplaySplit_fixedReached
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredPhysicalReplayPoint_split
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplaySplit_fixedPointTransport
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplaySuffix_signBudget

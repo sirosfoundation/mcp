@@ -1,6 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.AnonymousRegisteredForgeryBridge
+import DeviceBinding.AnonymousRegisteredHonestFreshUnion
 
 namespace DeviceBinding.AnonymousEnrollment.Search
 open OracleComp OracleSpec SharedShaReplay SharedShaXmd Socket CanonicalFourSlot AcceptedTranscript ENNReal
@@ -193,5 +194,35 @@ theorem registeredPhysicalForge_le_pickedScanAdvantage :
         (fun n => (encode n).val) wallet S T U V))) :=
       pickedScanAdvantage base I v parsed req source schema p valid check choose pre
         (fun n => (encode n).val) wallet S T U V
+
+
+/-- Once a supported selected-issuance certificate supplies the pointwise
+cover, the honest-fresh residual is charged to the public strong ECDSA scan,
+one actual replay-point collision budget, and one named selected-break budget.
+The two budgets are explicit premises until their reductions are instantiated. -/
+theorem completedHonestFresh_le_scan_add_replay_add_break
+    (namedBreak : Option E × Logs honest → Prop)
+    (cover : ∀ z ∈ support (registeredEvidenceRun base I v parsed req source schema choose pre
+      wallet encode p S T U V),
+      completedHonestFresh base I v schema encode p valid S T U V check z →
+        (registeredPhysicalForge base I v schema p valid S T U V check z ∨
+          registeredPhysicalReplayPoint base I schema z) ∨ namedBreak z)
+    (replayBound breakBound : ENNReal)
+    (collision : Pr{let z ← (registeredEvidenceRun base I v parsed req source schema choose pre
+      wallet encode p S T U V)}[registeredPhysicalReplayPoint base I schema z] ≤ replayBound)
+    (breaks : Pr{let z ← (registeredEvidenceRun base I v parsed req source schema choose pre
+      wallet encode p S T U V)}[namedBreak z] ≤ breakBound) :
+    Pr{let z ← (registeredEvidenceRun base I v parsed req source schema choose pre
+      wallet encode p S T U V)}[completedHonestFresh base I v schema encode p valid S T U V check z] ≤
+      (advantage (scanClient (profile := p) base.pedersen v valid
+        (basePairProducer (pickedPairProducer base I v parsed req source schema p valid check choose pre
+          (fun n => (encode n).val) wallet S T U V))) + replayBound) + breakBound := by
+  have split := completedHonestFresh_le_forgery_add_replay_add_break base I v parsed req source
+    schema choose pre wallet encode p valid S T U V check
+    (registeredPhysicalForge base I v schema p valid S T U V check)
+    (registeredPhysicalReplayPoint base I schema) namedBreak cover replayBound breakBound collision breaks
+  exact split.trans (add_le_add (add_le_add
+    (registeredPhysicalForge_le_pickedScanAdvantage base I v parsed req source schema choose pre wallet
+      encode p valid S T U V check) le_rfl) le_rfl)
 
 end DeviceBinding.AnonymousEnrollment.Search

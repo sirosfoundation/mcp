@@ -1146,3 +1146,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.supportedPickedIssuance_left
 
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.selectedPhysicalEvidence_identity
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.recordIssuerFixed_joint
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixKeyed_recorded_signGame_joint
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.recordIssuerFixed_signBudget
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixForwardRaw_signBudget
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixRecordedGame_signBudget

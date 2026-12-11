@@ -695,3 +695,5 @@ import DeviceBinding.AnonymousRegisteredSelectedFailureUnion
 import DeviceBinding.AnonymousRegisteredSelectedEventCover
 
 import DeviceBinding.AnonymousRegisteredUnexplainedFinal
+
+import DeviceBinding.AnonymousRegisteredFinalAccountability

@@ -448,3 +448,4 @@ import DeviceBinding.AnonymousDigestShakeFamily
 import DeviceBinding.AnonymousSearchParsedBudget
 import DeviceBinding.AnonymousPrefixBudgetProducer
 import DeviceBinding.AnonymousAuxiliaryWallet
+import DeviceBinding.AnonymousPrefixBudgetAuxiliary

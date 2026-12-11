@@ -788,3 +788,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.physicalRootedOriginal_pin_le
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.auxiliaryJobs_length
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.runJobs_tags
+#print axioms DeviceBinding.AnonymousEnrollment.recordPrefixAndRun_auxPins_le

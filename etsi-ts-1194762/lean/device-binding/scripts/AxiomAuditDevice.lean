@@ -1074,3 +1074,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredHonestFresh_le
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredHonestFreshForger_budgets
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredAccountability_honestFresh_bound
+
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.issueForwardFixed_joint
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.issueForwardFixed_signBudget

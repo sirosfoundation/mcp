@@ -121,6 +121,13 @@ noncomputable def registeredRaw (p : Profile) (pk : I.PK) (nonce : ByteArray)
   let wire ← wallet
   simulateQ (rawVerifier shake) (MultiUser.parsedReadback base req source I v parsed p pk nonce wire)
 
+theorem registeredRaw_read (p : Profile) (pk : I.PK) (nonce : ByteArray)
+    (sha : ByteArray → BindingDigest) (shake : ByteArray → Prefix128) (wallet : OracleComp RawSHA ByteArray) :
+    runAt (registeredRaw base I v parsed req source p pk nonce shake wallet) sha =
+      evalVerifierReads sha shake (MultiUser.parsedReadback base req source I v parsed p pk nonce (runAt wallet sha)) := by
+  simp only [registeredRaw, runAt, simulateQ_bind]
+  exact rawVerifier_exact sha shake _
+
 theorem registeredRaw_exact (p : Profile) (pk : I.PK) (nonce : ByteArray)
     (sha : ByteArray → BindingDigest) (shake : ByteArray → Prefix128) (wallet : OracleComp RawSHA ByteArray)
     (o : Obs) (hit : runAt (registeredRaw base I v parsed req source p pk nonce shake wallet) sha = some o) :

@@ -846,3 +846,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredFamily_realized
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredRow_center_eq_pinPass
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.selectedRegisteredG9Cells
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRaw_read
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredFamily_parsed

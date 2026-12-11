@@ -476,3 +476,4 @@ import DeviceBinding.AnonymousEagerFamilySlice
 import DeviceBinding.AnonymousRegisteredRowEvaluation
 import DeviceBinding.AnonymousRegisteredFamilyRealization
 import DeviceBinding.AnonymousPrefixBudgetNativeBridge
+import DeviceBinding.AnonymousRegisteredRawProjection

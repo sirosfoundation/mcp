@@ -796,3 +796,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.fillWorld_transfer
 #print axioms DeviceBinding.AnonymousEnrollment.Search.fillWorld_XMD
 #print axioms DeviceBinding.AnonymousEnrollment.Search.fillWorld_firstAddress
+#print axioms DeviceBinding.AnonymousEnrollment.loggedDeviceRoot_from_rooted
+#print axioms DeviceBinding.AnonymousEnrollment.auxiliarySeedRead_recorded
+#print axioms DeviceBinding.AnonymousEnrollment.bbsLoggedPin_from_selected
+#print axioms DeviceBinding.AnonymousEnrollment.fieldLoggedPin_from_seed

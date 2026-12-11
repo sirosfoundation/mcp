@@ -631,3 +631,5 @@ import DeviceBinding.AnonymousRegisteredKeyedTableTrace
 import DeviceBinding.AnonymousRegisteredIssuerLabeledLiveGame
 import DeviceBinding.AnonymousRegisteredPickedBreakSchedule
 import DeviceBinding.AnonymousRegisteredKeyedReportTrace
+
+import DeviceBinding.AnonymousRegisteredNonexceptionCase

@@ -442,3 +442,4 @@ import DeviceBinding.AnonymousSearchParsedPartners
 import DeviceBinding.AnonymousReplayWordPool
 import DeviceBinding.AnonymousReplayWordPoolLaw
 import DeviceBinding.AnonymousPrefixBudgetCenter
+import DeviceBinding.AnonymousDigestRegistered

@@ -780,3 +780,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.recordPrefixAndRun_nonceTargets_le
 #print axioms DeviceBinding.AnonymousEnrollment.enrollmentRooted_pin_le
 #print axioms DeviceBinding.AnonymousEnrollment.enrollmentRootedTrace_projection
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredAfter_original

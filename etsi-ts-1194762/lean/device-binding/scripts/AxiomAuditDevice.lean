@@ -853,3 +853,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.physicalPartnerTable_transfer
 #print axioms DeviceBinding.AnonymousEnrollment.physicalPartnerTable_field
 #print axioms DeviceBinding.AnonymousEnrollment.physicalPartnerTable_bbs
+#print axioms DeviceBinding.AnonymousEnrollment.Search.transferMatch_eq
+#print axioms DeviceBinding.AnonymousEnrollment.Search.fieldMatch_eq_or_collision
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.taggedRows_exact
+#print axioms DeviceBinding.AnonymousEnrollment.Search.nativeTransfer_index
+#print axioms DeviceBinding.AnonymousEnrollment.Search.nativeField_index

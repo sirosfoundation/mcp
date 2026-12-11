@@ -623,3 +623,4 @@ import DeviceBinding.AnonymousRegisteredNonexceptionPicked
 
 import DeviceBinding.AnonymousRegisteredKeyedFamilyReads
 import DeviceBinding.AnonymousRegisteredKeyedAcceptedCenter
+import DeviceBinding.AnonymousRegisteredIssuerLiveKeySwap

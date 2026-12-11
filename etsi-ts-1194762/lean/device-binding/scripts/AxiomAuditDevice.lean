@@ -1029,3 +1029,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredPhysicalReplayPoint_split
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplaySplit_fixedPointTransport
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplaySuffix_signBudget
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredPhysicalForge
+#print axioms DeviceBinding.AnonymousEnrollment.Search.matchedHonest_physicalOrPoint
+#print axioms DeviceBinding.AnonymousEnrollment.Search.pickedIssuance_honestFresh_physical
+#print axioms DeviceBinding.AnonymousEnrollment.Search.pickedScan_budgets

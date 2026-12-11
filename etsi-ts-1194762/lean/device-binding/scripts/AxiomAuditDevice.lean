@@ -877,3 +877,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredPicks_agree
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredEvidence_oldest
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.byDevice_advance
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredPicks_miss

@@ -1008,3 +1008,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.evidenceRun_rows
 #print axioms DeviceBinding.AnonymousEnrollment.Search.evidenceRun_oldestAccepted
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredFailure_le_search_and_residual
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredAccountability_residual_bound

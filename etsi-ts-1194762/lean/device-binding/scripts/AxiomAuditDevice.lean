@@ -993,3 +993,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.retainedOriginal_isSearchCenter
 #print axioms DeviceBinding.AnonymousEnrollment.Search.acceptedMissingPartners_iff
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredAcceptedMissingPartners_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.physicalOldest_reads
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredReplayRowsGame_oldestReads

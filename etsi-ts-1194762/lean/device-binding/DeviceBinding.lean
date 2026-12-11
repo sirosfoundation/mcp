@@ -556,3 +556,4 @@ import DeviceBinding.AnonymousSearchPublicAdmission
 import DeviceBinding.AnonymousRegisteredReturnedRecord
 import DeviceBinding.AnonymousRegisteredAcceptedCenter
 import DeviceBinding.AnonymousRegisteredAcceptedPartners
+import DeviceBinding.AnonymousRegisteredOldestReads

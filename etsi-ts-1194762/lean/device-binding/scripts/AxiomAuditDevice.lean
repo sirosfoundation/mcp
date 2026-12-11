@@ -1178,3 +1178,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSetupKeyedRecorded_split
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSetupKeyed_live_delayed
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSetupKeyed_live_reorder
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.pickRegistered_oldest

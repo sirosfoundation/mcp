@@ -636,3 +636,5 @@ import DeviceBinding.AnonymousRegisteredNonexceptionCase
 import DeviceBinding.AnonymousRegisteredIssuerPhysicalPrefixGame
 
 import DeviceBinding.AnonymousRegisteredNonexceptionReachedCases
+
+import DeviceBinding.AnonymousRegisteredReachedBreakAtomic

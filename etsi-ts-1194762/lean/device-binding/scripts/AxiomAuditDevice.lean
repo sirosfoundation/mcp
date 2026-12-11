@@ -1207,3 +1207,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSearchSetupRawKeyed_signGame
 
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.nonexception_center_reachedCases
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.ReachedSelectedCollisionAt
+#print axioms DeviceBinding.AnonymousEnrollment.Search.ReachedB0CollisionAt
+#print axioms DeviceBinding.AnonymousEnrollment.Search.reachedPickedBreakAt_cases_flat

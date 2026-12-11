@@ -1018,3 +1018,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredRows_fixedSplit
 #print axioms DeviceBinding.AnonymousEnrollment.Search.PickedBreak
 #print axioms DeviceBinding.AnonymousEnrollment.Search.pickedIssuance_recoveryMiss
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.withKey
+#print axioms DeviceBinding.AnonymousEnrollment.Search.PickedObservations
+#print axioms DeviceBinding.AnonymousEnrollment.Search.UnexplainedForge
+#print axioms DeviceBinding.AnonymousEnrollment.Search.UnexplainedKey
+#print axioms DeviceBinding.AnonymousEnrollment.Search.UnexplainedGenRel
+#print axioms DeviceBinding.AnonymousEnrollment.Search.pickedBreak_events

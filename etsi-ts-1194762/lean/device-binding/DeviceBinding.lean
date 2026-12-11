@@ -567,3 +567,4 @@ import DeviceBinding.AnonymousSearchFixtureReader
 import DeviceBinding.AnonymousSearchFixtureOriginal
 import DeviceBinding.AnonymousRegisteredNativeCollision
 import DeviceBinding.AnonymousRegisteredUnexplainedBound
+import DeviceBinding.AnonymousRegisteredUnexplainedEvents

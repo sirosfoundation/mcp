@@ -1093,3 +1093,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.selectedOpeningRelations_congr_inner
 #print axioms DeviceBinding.AnonymousEnrollment.originalPartnerTable_deviceMessage
 #print axioms DeviceBinding.AnonymousEnrollment.selectedOpeningRelations_originalPartnerTable
+
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixKeyed_fixed_reorder
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixKeyed_challenger_joint

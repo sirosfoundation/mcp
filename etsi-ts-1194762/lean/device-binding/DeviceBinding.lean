@@ -688,3 +688,5 @@ import DeviceBinding.AnonymousRegisteredSelectedTraceException
 
 import DeviceBinding.AnonymousRegisteredObservedResidualSplit
 import DeviceBinding.AnonymousRegisteredRelationSelectedBound
+
+import DeviceBinding.AnonymousRegisteredObservedResidualEvidence

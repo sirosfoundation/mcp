@@ -603,3 +603,5 @@ import DeviceBinding.AnonymousRegisteredSupportedPickedCases
 import DeviceBinding.AnonymousRegisteredEvidenceIdentity
 
 import DeviceBinding.AnonymousRegisteredEvidencePicker
+
+import DeviceBinding.AnonymousRegisteredSelectedEvidence

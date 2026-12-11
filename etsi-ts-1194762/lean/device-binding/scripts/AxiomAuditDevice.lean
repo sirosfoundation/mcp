@@ -874,3 +874,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.physicalPhaseProjection
 #print axioms DeviceBinding.AnonymousEnrollment.FiniteTable.uniformRun
 #print axioms DeviceBinding.AnonymousEnrollment.conditionalPhysicalPoolExecution
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredPicks_agree

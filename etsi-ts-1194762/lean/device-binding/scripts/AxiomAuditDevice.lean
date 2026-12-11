@@ -909,3 +909,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.PublishedFixture.nonce_supported
 #print axioms DeviceBinding.AnonymousEnrollment.PublishedFixture.bbsChecks_of_issuerScalar
 #print axioms DeviceBinding.AnonymousEnrollment.singleDevicePublicInputs_eval
+#print axioms DeviceBinding.AnonymousEnrollment.Search.supportedPickedEvidence
+#print axioms DeviceBinding.AnonymousEnrollment.Search.pickedPartnerViews

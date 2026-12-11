@@ -451,3 +451,5 @@ import DeviceBinding.AnonymousAuxiliaryWallet
 import DeviceBinding.AnonymousPrefixBudgetAuxiliary
 import DeviceBinding.AnonymousDigestShakePass
 import DeviceBinding.AnonymousDigestEager
+import DeviceBinding.AnonymousProducerPorts
+import DeviceBinding.AnonymousDigestWalletCost

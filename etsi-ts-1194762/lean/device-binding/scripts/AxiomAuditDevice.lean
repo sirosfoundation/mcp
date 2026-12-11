@@ -791,3 +791,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.recordPrefixAndRun_auxPins_le
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.openPass_fixed
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.walletCollect_eagerFamily
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.walletCollect_signBudget
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.walletCollection_signBudget

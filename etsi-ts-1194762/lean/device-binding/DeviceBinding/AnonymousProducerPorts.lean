@@ -65,10 +65,9 @@ private theorem coinsNoSign (P : ProbComp A) :
     apply isQueryBoundP_bind (m := 0) _ (fun r _ => ih r)
     exact (isQueryBoundP_query_iff _ _ 0).2 (by simp [nativeSignCost,baseCost])
 
-theorem clientProgram_signBudget (P : OracleComp (WalletClient honest) A) (s : Nat)
+theorem localRun_signBudget (P : OracleComp (WalletClient honest) A) (cache : LocalShakeCache) (s : Nat)
     (budget : IsQueryBoundP P (fun q => baseCost Sum.isRight q = true) s) :
-    IsQueryBoundP (clientProgram P) (fun q => nativeSignCost q = true) s := by
-  rw [clientProgram, isQueryBoundP_map_iff]
+    IsQueryBoundP (localRun P cache) (fun q => nativeSignCost q = true) s := by
   refine budget.simulateQ_run_StateT_of_step (fun q cache => ?_) _
   rcases q with (n | req) | ((msg | ⟨dst,msg⟩) | msg)
   · change IsQueryBoundP ((StateT.lift ((Ports honest).query (.inl (.inl n))) : StateT LocalShakeCache (OracleComp (Ports honest)) _).run cache) _ 0
@@ -89,6 +88,12 @@ theorem clientProgram_signBudget (P : OracleComp (WalletClient honest) A) (s : N
     split
     · exact isQueryBoundP_pure _ _ _
     · exact isQueryBoundP_bind (m := 0) (coinsNoSign _) (fun r _ => isQueryBoundP_pure _ _ 0)
+
+theorem clientProgram_signBudget (P : OracleComp (WalletClient honest) A) (s : Nat)
+    (budget : IsQueryBoundP P (fun q => baseCost Sum.isRight q = true) s) :
+    IsQueryBoundP (clientProgram P) (fun q => nativeSignCost q = true) s := by
+  rw [clientProgram, isQueryBoundP_map_iff]
+  exact localRun_signBudget P _ s budget
 
 def walletRecord : QueryImpl (WalletClient honest) (StateT (Logs honest) (OracleComp (WalletClient honest)))
   | .inl (.inr (who,msg)) => fun logs => (fun r => (r,logs.record who msg r)) <$>

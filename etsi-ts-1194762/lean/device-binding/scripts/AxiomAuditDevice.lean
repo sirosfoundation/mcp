@@ -858,3 +858,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.taggedRows_exact
 #print axioms DeviceBinding.AnonymousEnrollment.Search.nativeTransfer_index
 #print axioms DeviceBinding.AnonymousEnrollment.Search.nativeField_index
+#print axioms DeviceBinding.AnonymousEnrollment.support_fixedPublic_subset_runMixedPublic
+#print axioms DeviceBinding.AnonymousEnrollment.runMixedPublic_prEvent_pos_of_fixedPublic
+#print axioms DeviceBinding.AnonymousEnrollment.issueBoth_exact
+#print axioms DeviceBinding.AnonymousEnrollment.checkedBbsSign_success

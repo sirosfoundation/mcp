@@ -481,3 +481,5 @@ import DeviceBinding.AnonymousPhysicalPartnerWorld
 import DeviceBinding.AnonymousSearchCandidateTests
 import DeviceBinding.AnonymousSearchReplayRows
 import DeviceBinding.AnonymousSearchNativePicker
+import DeviceBinding.AnonymousFixedPathSupport
+import DeviceBinding.AnonymousTwoEnrollmentIssuance

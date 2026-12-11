@@ -190,4 +190,140 @@ theorem publicPrefixKeyed_recorded_reorder (pub : Fin honest → PublicKey)
   exact swapAbort.trans (by simpa only [tail, setup] using
     (OracleComp.EvalDistEq.bind_bind_swap setup I.keyGen tail))
 
+
+omit [AddCommGroup G1] [Module BLSScalar G1] in
+/-- At each fixed issuer key, forwarding through the BBS challenger retains
+exactly the registered context and the full pre-nonce public read log. -/
+theorem publicPrefixForwardRaw_recorded_key (pub : Fin honest → PublicKey) (k : I.K)
+    (sha : ByteArray → BindingDigest) (shake : ByteArray → Prefix128) :
+    (do let (controlledKeys,reads) ← fixedPublic sha shake (recordPrefix (choose pub))
+        match register pub controlledKeys with
+        | none => pure (none,reads)
+        | some registry => do
+          let ((state,issued),later) ← fixedPublic sha shake (recordPrefixFrom
+            ((simulateQ (issueStep I k registry schema)
+              (pre (I.pk k) registry.publicKey)).run []) reads)
+          pure (some ⟨registry,I.pk k,I.dom (I.pk k),state,issued⟩,later)) =
+      (fun z => (z.1.1,z.2)) <$>
+        fixedPublic sha shake (recordPrefix
+          ((simulateQ (issueChallenger I k)
+            (publicPrefixForwardRaw I schema choose pre pub (I.pk k))).run [])) := by
+  rw [publicPrefixForwardRaw_recorded]
+  unfold recordPrefix
+  rw [recordPrefixFrom_bind, fixedPublic_bind]
+  simp only [map_bind, fixedPublic_bind, bind_map_left]
+  apply bind_congr
+  rintro ⟨controlledKeys,reads⟩
+  cases h : register pub controlledKeys with
+  | none => simp [h, recordPrefixFrom, fixedPublic, fixedMixedShake]
+  | some registry =>
+    simp only [h, recordPrefixFrom_bind, fixedPublic_bind]
+    simp [recordPrefixFrom, fixedPublic, fixedMixedShake]
+
+
+omit [AddCommGroup G1] [Module BLSScalar G1] in
+/-- The actual keyed, recorded prefix has the same law as the BBS challenger
+prefix with the sampled issuer key attached. This includes every public
+pre-nonce read and the complete successful signing history. -/
+theorem publicPrefixKeyed_recorded_challenger (pub : Fin honest → PublicKey)
+    (sha : ByteArray → BindingDigest) (shake : ByteArray → Prefix128) :
+    fixedPublic sha shake (recordPrefix (publicPrefixKeyed I schema choose pre pub)) =ᵈ
+      (do let k ← I.keyGen
+          (fun (z : (Option (PublicPrefix schema I.PK G1 State honest controlled) ×
+            List (Fin L → BLSScalar)) × List PrefixHashRead) =>
+              (z.1.1.map (fun ctx => (k,ctx)),z.2)) <$>
+            fixedPublic sha shake (recordPrefix
+              ((simulateQ (issueChallenger I k)
+                (publicPrefixForwardRaw I schema choose pre pub (I.pk k))).run []))) := by
+  have swap := publicPrefixKeyed_recorded_reorder I schema choose pre pub sha shake
+  apply swap.trans
+  apply _root_.EvalDistEq.bind_right
+  intro k
+  let attach := fun (z : Option (PublicPrefix schema I.PK G1 State honest controlled) ×
+      List PrefixHashRead) => (z.1.map (fun ctx => (k,ctx)),z.2)
+  have law := congrArg (fun P => attach <$> P)
+    (publicPrefixForwardRaw_recorded_key I schema choose pre pub k sha shake)
+  simp only [Functor.map_map, Function.comp_def, attach] at law
+  rw [← law]
+  simp only [map_bind]
+  apply _root_.EvalDistEq.bind_right
+  rintro ⟨controlledKeys,reads⟩
+  cases h : register pub controlledKeys with
+  | none => simp [h, attach]
+  | some registry =>
+    simp only [h, map_bind]
+    apply _root_.EvalDistEq.bind_right
+    rintro ⟨⟨state,issued⟩,later⟩
+    simp [attach]
+
+
+omit [AddCommGroup G1] [Module BLSScalar G1] in
+/-- The recorded fixed-key challenger retains the successful signing vector
+history jointly with the registered context and every prefix read. -/
+theorem publicPrefixForwardRaw_recorded_joint (pub : Fin honest → PublicKey) (k : I.K)
+    (sha : ByteArray → BindingDigest) (shake : ByteArray → Prefix128) :
+    (do let (controlledKeys,reads) ← fixedPublic sha shake (recordPrefix (choose pub))
+        match register pub controlledKeys with
+        | none => pure ((none,[]),reads)
+        | some registry => do
+          let ((state,issued),later) ← fixedPublic sha shake (recordPrefixFrom
+            ((simulateQ (issueStep I k registry schema)
+              (pre (I.pk k) registry.publicKey)).run []) reads)
+          pure ((some ⟨registry,I.pk k,I.dom (I.pk k),state,issued⟩,
+            successfulVectors registry schema issued),later)) =
+      fixedPublic sha shake (recordPrefix
+        ((simulateQ (issueChallenger I k)
+          (publicPrefixForwardRaw I schema choose pre pub (I.pk k))).run [])) := by
+  rw [publicPrefixForwardRaw_recorded]
+  unfold recordPrefix
+  rw [recordPrefixFrom_bind, fixedPublic_bind]
+  simp only [fixedPublic_bind]
+  apply bind_congr
+  rintro ⟨controlledKeys,reads⟩
+  cases h : register pub controlledKeys with
+  | none => simp [h, recordPrefixFrom, fixedPublic, fixedMixedShake]
+  | some registry =>
+    simp only [h, recordPrefixFrom_bind, fixedPublic_bind]
+    simp [recordPrefixFrom, fixedPublic, fixedMixedShake]
+
+
+omit [AddCommGroup G1] [Module BLSScalar G1] in
+/-- The actual keyed prefix and the BBS challenger agree jointly on the
+issuer key, issued records, all recorded public reads, and the complete
+successful signing history, including registration aborts. -/
+theorem publicPrefixKeyed_recorded_challenger_joint (pub : Fin honest → PublicKey)
+    (sha : ByteArray → BindingDigest) (shake : ByteArray → Prefix128) :
+    (fun z => (keyedIssueSummary I schema z.1,z.2)) <$>
+        fixedPublic sha shake (recordPrefix (publicPrefixKeyed I schema choose pre pub)) =ᵈ
+      (do let k ← I.keyGen
+          (fun (z : (Option (PublicPrefix schema I.PK G1 State honest controlled) ×
+            List (Fin L → BLSScalar)) × List PrefixHashRead) =>
+              ((z.1.1.map (fun ctx => (k,ctx)),z.1.2),z.2)) <$>
+            fixedPublic sha shake (recordPrefix
+              ((simulateQ (issueChallenger I k)
+                (publicPrefixForwardRaw I schema choose pre pub (I.pk k))).run []))) := by
+  have swap := (publicPrefixKeyed_recorded_reorder I schema choose pre pub sha shake).map
+    (fun z => (keyedIssueSummary I schema z.1,z.2))
+  simp only [map_bind] at swap
+  apply swap.trans
+  apply _root_.EvalDistEq.bind_right
+  intro k
+  let attach := fun (z : (Option (PublicPrefix schema I.PK G1 State honest controlled) ×
+      List (Fin L → BLSScalar)) × List PrefixHashRead) =>
+      ((z.1.1.map (fun ctx => (k,ctx)),z.1.2),z.2)
+  have law := congrArg (fun P => attach <$> P)
+    (publicPrefixForwardRaw_recorded_joint I schema choose pre pub k sha shake)
+  simp only [Functor.map_map, Function.comp_def, attach] at law
+  rw [← law]
+  simp only [map_bind]
+  apply _root_.EvalDistEq.bind_right
+  rintro ⟨controlledKeys,reads⟩
+  cases h : register pub controlledKeys with
+  | none => simp [h, keyedIssueSummary]
+  | some registry =>
+    simp only [h, map_bind]
+    apply _root_.EvalDistEq.bind_right
+    rintro ⟨⟨state,issued⟩,later⟩
+    simp [keyedIssueSummary, successfulVectors]
+
 end DeviceBinding.AnonymousEnrollment.RegisteredIssuer

@@ -106,7 +106,7 @@ def readFieldB0Pairs : List (ByteArray × ByteArray) → OracleComp Raw Bool
     let later ← readFieldB0Pairs rest
     pure (decide (x ≠ y ∧ dx = dy) || later)
 
-private theorem readFieldB0Pairs_budget (pairs : List (ByteArray × ByteArray)) :
+theorem readFieldB0Pairs_budget (pairs : List (ByteArray × ByteArray)) :
     IsQueryBoundP (readFieldB0Pairs pairs) rawShaQuery (2 * pairs.length) := by
   have one (k : ByteArray) : IsQueryBoundP (raw k) rawShaQuery 1 :=
     (isQueryBoundP_query_iff _ _ 1).2 (fun _ => Nat.one_pos)
@@ -135,7 +135,7 @@ private theorem runPublic_bind_field {B : Type} (P : OracleComp Raw A) (next : A
     runPublic (P >>= next) c = runPublic P c >>= fun z => runPublic (next z.1) z.2 := by
   simp only [runPublic, simulateQ_bind, StateT.run_bind]
 
-private theorem readFieldB0Pairs_collision (pairs : List (ByteArray × ByteArray)) (c : Cache)
+theorem readFieldB0Pairs_collision (pairs : List (ByteArray × ByteArray)) (c : Cache)
     (z : Bool × Cache) (hz : z ∈ support (runPublic (readFieldB0Pairs pairs) c)) (bad : z.1 = true) :
     RepresentativeCacheCollision z.2 := by
   induction pairs generalizing c z with
@@ -181,7 +181,7 @@ theorem rowsFieldCollision_detected (table : ByteArray → BindingDigest) (p : P
   obtain ⟨pair,mem,bad⟩ := rowsFieldCollision_hasPair base p table S T U V rows original c a old center parsed hit
   exact List.any_eq_true.mpr ⟨pair,mem,decide_eq_true bad⟩
 
-private theorem readFieldB0Pairs_fixed (H : ByteArray → BindingDigest) (pairs : List (ByteArray × ByteArray)) :
+theorem readFieldB0Pairs_fixed (H : ByteArray → BindingDigest) (pairs : List (ByteArray × ByteArray)) :
     simulateQ (Signing.Table.fixed H) (readFieldB0Pairs pairs) =
       pure (fieldB0Hit (H ∘ replayAddress 0) pairs) := by
   induction pairs with

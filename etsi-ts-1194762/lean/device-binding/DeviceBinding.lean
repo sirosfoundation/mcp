@@ -531,3 +531,4 @@ import DeviceBinding.AnonymousSearchRuntimeOriginal
 import DeviceBinding.AnonymousSearchRuntimeIssuance
 import DeviceBinding.AnonymousSearchPickedAccountability
 import DeviceBinding.AnonymousSearchSelectedCollisions
+import DeviceBinding.AnonymousSelectedCollisionReport

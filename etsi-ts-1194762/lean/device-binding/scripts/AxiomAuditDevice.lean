@@ -938,3 +938,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.pickedAccountability
 #print axioms DeviceBinding.AnonymousEnrollment.Search.selectedComparisons_detect
 #print axioms DeviceBinding.AnonymousEnrollment.Search.selectedComparisons_length
+#print axioms DeviceBinding.AnonymousEnrollment.Search.selectedComparisons_birthday
+#print axioms DeviceBinding.AnonymousEnrollment.Search.selectedChecks_detect
+#print axioms DeviceBinding.AnonymousEnrollment.Search.checkSelectedComparisons_fixed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.checkSelectedComparisons_budget

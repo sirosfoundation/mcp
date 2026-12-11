@@ -472,3 +472,4 @@ import DeviceBinding.AnonymousPrefixBudgetAllRoles
 import DeviceBinding.AnonymousPrefixBudgetAllPins
 import DeviceBinding.AnonymousSearchPhysicalMatched
 import DeviceBinding.AnonymousRegisteredList
+import DeviceBinding.AnonymousEagerFamilySlice

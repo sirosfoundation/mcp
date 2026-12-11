@@ -838,3 +838,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.physicalMatched
 #print axioms DeviceBinding.AnonymousEnrollment.Search.historyPhysical
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredHistory_of_center
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.eagerTable_slice
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredRows_eagerFamily_common
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredRows_eagerFamily_beforeWorld

@@ -611,3 +611,5 @@ import DeviceBinding.AnonymousRegisteredKeyedAnnotatedReach
 import DeviceBinding.AnonymousRegisteredIssuerNonceGame
 
 import DeviceBinding.AnonymousRegisteredSupportedPickedFixedZ
+
+import DeviceBinding.AnonymousRegisteredKeyedPrefixReach

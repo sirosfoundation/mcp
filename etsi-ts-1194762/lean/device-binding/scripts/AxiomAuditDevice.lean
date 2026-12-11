@@ -1156,3 +1156,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSetupKeyedRecorded_signGame_joint
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.pickedBreak_fixedZ_of_issuance
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.supportedPickedBreak_fixedZ
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceKeyedRun_reachedPrefix
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAfterKeyed_reachedRows
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceKeyedRun_reachedRows
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceKeyedRun_annotatedReach

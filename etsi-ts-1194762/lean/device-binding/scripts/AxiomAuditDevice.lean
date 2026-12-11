@@ -1059,3 +1059,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.EvidenceFieldFlagAt
 #print axioms DeviceBinding.AnonymousEnrollment.Search.evidenceSearchExceptionalAt_split
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidence_fixed_exception_le_reports
+#print axioms DeviceBinding.AnonymousEnrollment.Search.unexplainedForgeOutput_wins
+#print axioms DeviceBinding.AnonymousEnrollment.Search.unexplainedKeyOutput_wins
+#print axioms DeviceBinding.AnonymousEnrollment.Search.unexplainedGenOutput_wins
+#print axioms DeviceBinding.AnonymousEnrollment.Search.unexplainedOpeningOutputs_wins
+#print axioms DeviceBinding.AnonymousEnrollment.Search.unexplainedPedersenPad
+#print axioms DeviceBinding.AnonymousEnrollment.Search.pickedBreak_concreteGames

@@ -524,3 +524,4 @@ import DeviceBinding.AnonymousSearchPickedChecks
 import DeviceBinding.AnonymousSearchPickedMatched
 import DeviceBinding.AnonymousRegisteredB0Collision
 import DeviceBinding.AnonymousPhysicalSearchCollision
+import DeviceBinding.AnonymousSearchPrefixAggregate

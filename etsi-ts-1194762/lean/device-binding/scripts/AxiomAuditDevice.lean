@@ -926,3 +926,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.annotatedRows_withCollision
 #print axioms DeviceBinding.AnonymousEnrollment.Search.physicalRows_fieldReport_miss
 #print axioms DeviceBinding.AnonymousEnrollment.Search.exception_prior_or_field
+#print axioms DeviceBinding.AnonymousEnrollment.Search.physicalSearch_afterPrefix
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredFieldB0Report_erases

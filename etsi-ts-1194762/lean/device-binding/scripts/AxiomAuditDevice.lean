@@ -802,3 +802,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.fieldLoggedPin_from_seed
 #print axioms DeviceBinding.AnonymousEnrollment.Search.historyTransfer
 #print axioms DeviceBinding.AnonymousEnrollment.Search.historyField
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.originalCells
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.jobRoute_resolved
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.jobTable_exact

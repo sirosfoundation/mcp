@@ -456,3 +456,4 @@ import DeviceBinding.AnonymousDigestWalletCost
 import DeviceBinding.AnonymousSearchPinnedWorld
 import DeviceBinding.AnonymousPrefixBudgetSeedReads
 import DeviceBinding.AnonymousSearchPinnedPartners
+import DeviceBinding.AnonymousAuxiliaryCells

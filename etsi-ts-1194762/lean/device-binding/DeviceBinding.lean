@@ -643,3 +643,5 @@ import DeviceBinding.AnonymousRegisteredKeyedReportRun
 import DeviceBinding.AnonymousRegisteredKeyedReportProjection
 
 import DeviceBinding.AnonymousRegisteredSelectedDigest
+
+import DeviceBinding.AnonymousRegisteredIssuerDomains

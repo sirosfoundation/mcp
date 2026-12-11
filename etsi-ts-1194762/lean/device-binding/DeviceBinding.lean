@@ -536,3 +536,4 @@ import DeviceBinding.AnonymousSearchReturnedFamily
 import DeviceBinding.AnonymousRegisteredPriorAddressBounds
 import DeviceBinding.AnonymousRegisteredPriorAddressTransport
 import DeviceBinding.AnonymousRegisteredRecoveryGame
+import DeviceBinding.AnonymousRegisteredIssuerLog

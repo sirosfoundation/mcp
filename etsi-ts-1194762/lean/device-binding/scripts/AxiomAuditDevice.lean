@@ -951,3 +951,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredAccountabilityGame_original
 #print axioms DeviceBinding.AnonymousEnrollment.Search.byteOriginal_failure
 #print axioms DeviceBinding.AnonymousEnrollment.Search.byteOriginal_explains
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.issueForward_joint
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.issueStep_domain
+#print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.unissuedCore_socket

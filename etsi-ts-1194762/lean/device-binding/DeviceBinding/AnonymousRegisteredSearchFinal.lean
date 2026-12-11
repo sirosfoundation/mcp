@@ -33,12 +33,12 @@ local notation "Row" => LayoutRow base × WalletLog honest
 local notation "Obs" => InnerDigestNative.Observation (SelectedOutput base) limbs base.transfer.reps
 local notation "Report" => List Row × Bool × Bool
 
-private noncomputable def registeredSearchSetupRaw (keys : Fin honest → EnrollmentSecret) (logs : Logs honest) :
+noncomputable def registeredSearchSetupRaw (keys : Fin honest → EnrollmentSecret) (logs : Logs honest) :
     OracleComp Raw Stage :=
   MultiUser.run keys
     (registeredPrefixPortsRecorded I schema choose pre (Nonce := Nonce) (honestPublicKey ∘ keys)) logs
 
-private noncomputable def registeredSearchAfter (keys : Fin honest → EnrollmentSecret) (p : Profile)
+noncomputable def registeredSearchAfter (keys : Fin honest → EnrollmentSecret) (p : Profile)
     (S T U V : Nat) (st : Stage) : OracleComp Raw (List Row) :=
   match st.1.1.1 with
   | none => pure []

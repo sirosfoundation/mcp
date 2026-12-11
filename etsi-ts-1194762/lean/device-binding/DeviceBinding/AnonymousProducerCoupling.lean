@@ -23,7 +23,7 @@ private theorem rawThroughNative (keys : Fin honest → EnrollmentSecret) (P : O
       updated, raw, bind_map_left] at ih ⊢
     all_goals exact bind_congr fun a => ih a
 
-private theorem nativeCoins (keys : Fin honest → EnrollmentSecret) (P : ProbComp A) (logs : Logs honest) :
+theorem nativeCoins (keys : Fin honest → EnrollmentSecret) (P : ProbComp A) (logs : Logs honest) :
     run keys (liftComp P (Ports honest)) logs = (fun a => (a,logs)) <$> liftComp P Raw := by
   induction P using OracleComp.inductionOn with
   | pure _ => rfl

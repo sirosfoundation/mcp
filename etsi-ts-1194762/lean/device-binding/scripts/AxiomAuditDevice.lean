@@ -1065,3 +1065,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.unexplainedOpeningOutputs_wins
 #print axioms DeviceBinding.AnonymousEnrollment.Search.unexplainedPedersenPad
 #print axioms DeviceBinding.AnonymousEnrollment.Search.pickedBreak_concreteGames
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAfter
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredReplay_evidence_raw

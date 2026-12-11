@@ -1237,3 +1237,6 @@ open Lean Elab Command
 
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_evidence
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedReportRun_unexplained_eq
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredIssuerGameEvidenceAt_signBudget
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredIssuerGameEvidenceAt_run
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceKeyedForKeys_signGame

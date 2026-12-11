@@ -571,3 +571,4 @@ import DeviceBinding.AnonymousRegisteredUnexplainedEvents
 import DeviceBinding.AnonymousRegisteredHonestFreshBound
 import DeviceBinding.AnonymousRegisteredHonestFreshUnion
 import DeviceBinding.AnonymousRegisteredForgeryBridge
+import DeviceBinding.AnonymousRegisteredForgeReduction

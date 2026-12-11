@@ -1033,3 +1033,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.matchedHonest_physicalOrPoint
 #print axioms DeviceBinding.AnonymousEnrollment.Search.pickedIssuance_honestFresh_physical
 #print axioms DeviceBinding.AnonymousEnrollment.Search.pickedScan_budgets
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredPhysicalForge_le_pickedScanAdvantage

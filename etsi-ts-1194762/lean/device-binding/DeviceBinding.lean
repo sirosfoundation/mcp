@@ -639,3 +639,5 @@ import DeviceBinding.AnonymousRegisteredNonexceptionReachedCases
 
 import DeviceBinding.AnonymousRegisteredReachedBreakAtomic
 import DeviceBinding.AnonymousRegisteredIssuerGameEvidence
+import DeviceBinding.AnonymousRegisteredKeyedReportRun
+import DeviceBinding.AnonymousRegisteredKeyedReportProjection

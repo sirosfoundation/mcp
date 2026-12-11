@@ -492,3 +492,4 @@ import DeviceBinding.AnonymousSearchPhysicalRows
 import DeviceBinding.AnonymousFiniteUniformRun
 import DeviceBinding.AnonymousPhysicalPoolExecution
 import DeviceBinding.AnonymousSearchRegisteredPicker
+import DeviceBinding.AnonymousRegisteredExperiment

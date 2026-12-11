@@ -45,7 +45,7 @@ private theorem open_fixed (sha : ByteArray → BindingDigest) (shake : ByteArra
         StateT.run,Search.answersAt]
       exact ih _ _
 
-private theorem fixed_native (sha : ByteArray → BindingDigest) (shake : ByteArray → Prefix128) (tab : Key honest → Reply)
+theorem fixed_native (sha : ByteArray → BindingDigest) (shake : ByteArray → Prefix128) (tab : Key honest → Reply)
     (P : OracleComp (WalletClient honest) A) (st : Signing.PassLog P256Scalar (SignRequest honest)) :
     (simulateQ (walletFixed sha shake tab) P).run st =
       (simulateQ (signed sha tab) (simulateQ (nativeAt shake) P)).run st := by

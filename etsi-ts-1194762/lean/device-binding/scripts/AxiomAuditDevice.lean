@@ -999,3 +999,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.PublishedFixture.honestBbsFirst_issuerScalar
 #print axioms DeviceBinding.AnonymousEnrollment.PublishedFixture.bbsChecks_of_honestFirst
 #print axioms DeviceBinding.AnonymousEnrollment.PublishedFixture.twoEnrollmentAccepted_of_honestAlgebra
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.acceptedOriginal_missingPartners_le

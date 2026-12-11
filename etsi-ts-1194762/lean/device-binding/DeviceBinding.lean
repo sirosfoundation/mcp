@@ -558,3 +558,4 @@ import DeviceBinding.AnonymousRegisteredAcceptedCenter
 import DeviceBinding.AnonymousRegisteredAcceptedPartners
 import DeviceBinding.AnonymousRegisteredOldestReads
 import DeviceBinding.AnonymousPublishedFixtureAlgebra
+import DeviceBinding.AnonymousRegisteredAcceptedSearchBound

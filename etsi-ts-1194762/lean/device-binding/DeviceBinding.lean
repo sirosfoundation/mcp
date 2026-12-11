@@ -555,3 +555,4 @@ import DeviceBinding.AnonymousRegisteredSearchFinalRuntime
 import DeviceBinding.AnonymousSearchPublicAdmission
 import DeviceBinding.AnonymousRegisteredReturnedRecord
 import DeviceBinding.AnonymousRegisteredAcceptedCenter
+import DeviceBinding.AnonymousRegisteredAcceptedPartners

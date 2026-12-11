@@ -1167,3 +1167,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceAnnotatedRun_eq
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidence_prefix
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.pickedBreak_fixedZ_reached
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredEvidenceKeyedRun_supportedFamily
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSearchSetupRawKeyed_reachedProject

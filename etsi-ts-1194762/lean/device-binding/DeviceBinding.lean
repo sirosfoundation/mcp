@@ -647,3 +647,4 @@ import DeviceBinding.AnonymousRegisteredSelectedDigest
 import DeviceBinding.AnonymousRegisteredIssuerDomains
 
 import DeviceBinding.AnonymousRegisteredKeyedDomains
+import DeviceBinding.AnonymousRegisteredAnnotatedException

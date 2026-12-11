@@ -466,3 +466,4 @@ import DeviceBinding.AnonymousSearchMatchedLoss
 import DeviceBinding.AnonymousFiniteReplayPlan
 import DeviceBinding.AnonymousBaseByteForgery
 import DeviceBinding.AnonymousPrefixBudgetAuxiliaryPass
+import DeviceBinding.AnonymousRegisteredReplayRows

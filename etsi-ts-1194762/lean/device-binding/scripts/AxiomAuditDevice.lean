@@ -826,3 +826,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.registeredBbsSeedPass_pin_le
 #print axioms DeviceBinding.AnonymousEnrollment.registeredRoleSeedPass_pin_le
 #print axioms DeviceBinding.AnonymousEnrollment.registeredTransferRoot_pin_le
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredRows_eagerFamily

@@ -954,3 +954,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.issueForward_joint
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.issueStep_domain
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.unissuedCore_socket
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredComparison_detects
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredSelectedCollisions_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredComparisonList_length

@@ -561,3 +561,4 @@ import DeviceBinding.AnonymousPublishedFixtureAlgebra
 import DeviceBinding.AnonymousRegisteredAcceptedSearchBound
 import DeviceBinding.AnonymousPublishedFixturePublicXmd
 import DeviceBinding.AnonymousRegisteredEvidenceLaw
+import DeviceBinding.AnonymousRegisteredFailureSplit

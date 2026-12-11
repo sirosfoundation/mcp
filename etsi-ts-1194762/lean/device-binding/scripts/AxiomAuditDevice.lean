@@ -900,3 +900,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.physicalClient_mixture
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredPrefixPorts_live
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredPrefixPorts_recorded_eq
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRun_allMiss
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRun_shakeMiss
+#print axioms DeviceBinding.AnonymousEnrollment.Search.nativeShakeCompletion

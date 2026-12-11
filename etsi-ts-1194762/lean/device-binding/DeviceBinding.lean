@@ -511,3 +511,6 @@ import DeviceBinding.AnonymousRegisteredFirstPassLaw
 import DeviceBinding.AnonymousRegisteredOriginalMarginal
 import DeviceBinding.AnonymousPhysicalClientMixture
 import DeviceBinding.AnonymousRegisteredPrefixCache
+import DeviceBinding.AnonymousSearchShakeCompletion
+import DeviceBinding.AnonymousSearchNativeShakeRun
+import DeviceBinding.AnonymousSearchAllSites

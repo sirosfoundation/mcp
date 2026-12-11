@@ -545,3 +545,4 @@ import DeviceBinding.AnonymousRegisteredSearchFinalCoupling
 import DeviceBinding.AnonymousRegisteredSearchFinalWallet
 import DeviceBinding.AnonymousRegisteredSearchFinal
 import DeviceBinding.AnonymousRegisteredAuditMixture
+import DeviceBinding.AnonymousSearchSourceAdmission

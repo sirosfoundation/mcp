@@ -973,3 +973,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.annotatedRows_withReport
 #print axioms DeviceBinding.AnonymousEnrollment.Search.annotatedRows_selectedComparisons
 #print axioms DeviceBinding.AnonymousEnrollment.Search.checkSelectedComparisons_range
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.fullSourceAdmission

@@ -818,3 +818,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.historyMatched
 #print axioms DeviceBinding.AnonymousEnrollment.Search.scored_localDeviceOK
 #print axioms DeviceBinding.AnonymousEnrollment.Search.historyMatched_miss
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.choices_length
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.selectOriginal_same
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.centerBbsRoute

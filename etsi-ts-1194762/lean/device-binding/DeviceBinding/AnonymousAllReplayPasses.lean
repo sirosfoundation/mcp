@@ -16,25 +16,28 @@ local notation "Row" => A × WalletLog honest
 inductive ReplayPass (limbs : Nat) where
   | original
   | shake (address : ByteArray) (word : Prefix128)
+  | bbsSeed (seed : BindingDigest) (trial : Nat)
   | auxiliary (root : BindingDigest) (payload : ByteArray) (job : AuxiliaryJob limbs)
 
 def ReplayPass.address (reps : Nat) : ReplayPass limbs → OracleComp (Requests honest) (ByteArray → ByteArray)
   | .original | .shake .. => pure (replayAddress 0)
+  | .bbsSeed seed trial => pure (scalarPoolRoute 2 trial (blockKey seed.val 1 bbsTag))
   | .auxiliary root payload j => jobRoute reps root payload j
 
 def ReplayPass.fixed (H : ByteArray → BindingDigest) (reps : Nat) : ReplayPass limbs → ByteArray → ByteArray
   | .original | .shake .. => replayAddress 0
+  | .bbsSeed seed trial => scalarPoolRoute 2 trial (blockKey seed.val 1 bbsTag)
   | .auxiliary root payload j => routed H reps root payload j
 
 def ReplayPass.wallet (P : OracleComp (WalletClient honest) A) : ReplayPass limbs → OracleComp (WalletClient honest) A
-  | .original | .auxiliary .. => P
+  | .original | .auxiliary .. | .bbsSeed .. => P
   | .shake address word => simulateQ (Search.shakeStep address word) P
 
 theorem ReplayPass.resolve (H : ByteArray → BindingDigest) (tab : Key honest → Reply) (reps : Nat)
     (j : ReplayPass limbs) :
     simulateQ (resolved H tab) (j.address reps) = pure (j.fixed H reps) := by
   cases j with
-  | original | shake => rfl
+  | original | shake | bbsSeed => rfl
   | auxiliary root payload job => exact jobRoute_resolved H tab reps root payload job
 
 /-- Selection depends only on the returned rows. The caller can keep the

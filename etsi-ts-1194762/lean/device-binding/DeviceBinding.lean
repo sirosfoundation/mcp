@@ -690,3 +690,4 @@ import DeviceBinding.AnonymousRegisteredObservedResidualSplit
 import DeviceBinding.AnonymousRegisteredRelationSelectedBound
 
 import DeviceBinding.AnonymousRegisteredObservedResidualEvidence
+import DeviceBinding.AnonymousRegisteredSelectedFailureUnion

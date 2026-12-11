@@ -807,3 +807,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.jobTable_exact
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.publicJobs_resolved
 #print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.publicJobs_signBudget
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.baseSeedRead_resolve
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.jobRoute_field_seed
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.jobRoute_bbs_seed

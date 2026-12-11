@@ -891,3 +891,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.conditionalPhysicalClient
 #print axioms DeviceBinding.AnonymousEnrollment.finiteRegisteredClient
 #print axioms DeviceBinding.AnonymousEnrollment.ReplayTable.exists_embedded_client
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredRows_addressRange

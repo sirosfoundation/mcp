@@ -700,3 +700,6 @@ import DeviceBinding.AnonymousRegisteredFinalAccountability
 import DeviceBinding.AnonymousRegisteredAccountabilityUnexplained
 
 import DeviceBinding.AnonymousRegisteredIssuerQueryBudget
+
+import DeviceBinding.AnonymousAccountabilityLogDiagnostics
+import DeviceBinding.AnonymousAccountabilityReplayDiagnostics

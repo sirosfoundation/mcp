@@ -1110,3 +1110,18 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.registeredNonexception_fresh
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixForwardRaw_joint
 #print axioms DeviceBinding.AnonymousEnrollment.RegisteredIssuer.publicPrefixForwardRaw_recorded
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.unexplainedOpeningOutputs_congr_inner
+#print axioms DeviceBinding.AnonymousEnrollment.Search.unexplainedRelationOutputs_selected
+#print axioms DeviceBinding.AnonymousEnrollment.Search.unexplainedRelationOutputs_openingAt
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRelationOutput_selected
+#print axioms DeviceBinding.AnonymousEnrollment.Search.pickedBreak_publicRelationGames
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredGenRelater_advantage
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredTomRelater_advantage
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredPedersenRelater_advantage
+
+#print axioms DeviceBinding.AnonymousEnrollment.Search.unexplainedRelationOutputs
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredRelationOutput
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredGenRelater
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredTomRelater
+#print axioms DeviceBinding.AnonymousEnrollment.Search.registeredPedersenRelater

@@ -36,6 +36,9 @@ import G9JointFirstIssuance
 import AnonymousIssuerJointSetup
 import AnonymousIssuerJointIssuance
 import AnonymousIssuerFirstCall
+import G9JointRetabling
+import G9NonceFrames
+import G9PriorRoles
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1951,3 +1954,21 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.mentions_le
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.length_pre
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.firstHit_le
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.scalar_pivot
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.device_pivot
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.pivot_message
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.pivot_root
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.resume_at
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_replay
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.fitsNonce_unique
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.fitsNonce_fibre
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.fitsNonce_fibre_iff
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.fitsNonce_card
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.fitsNonce_card_or_collision
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.registered_scalar_fits
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.parsed_nonce_frames
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_nonce_frames
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_nonce_hit
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.target_unique
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.pivot_target
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.four_first_hits

@@ -84,6 +84,38 @@ import HonestFourMessageInj
 import HonestFourSixBudget
 import HonestFourSaltTail
 import AnonymousHonestPreparedSix
+import G9JointRetabling
+import G9NonceFrames
+import G9PriorRoles
+import G9JointPrior
+import G9JointPartners
+import G9JointReturned
+import G9JointTrials
+import G9PriorAttempt
+import G9JointCallCosts
+import G9JointExampleCosts
+import G9JointPriced
+import G9JointRelease
+import G9JointDecoder
+import G9JointBreakOutputs
+import G9JointCertificateBound
+import G9JointForward
+import G9JointSearchCongr
+import G9SampledRegistration
+import G9SampledPublic
+import G9SampledExperiments
+import G9SampledReplay
+import G9SampledFresh
+import G9SampledEvent
+import G9SampledProjection
+import G9SampledSplit
+import G9SampledCenter
+import G9SampledFixed
+import G9SampledAverage
+import G9SampledCover
+import G9SampledRecovery
+import G9SampledRelease
+import G9SampledRequest
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2121,3 +2153,90 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.reserve_salt
 #print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.tail_rare
 #print axioms DeviceBinding.AcceptedTranscript.G2.honest_prepared_six
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.prefixSet_card
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.freshHit_le
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.mentions_le
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.length_pre
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.firstHit_le
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.scalar_pivot
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.device_pivot
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.pivot_message
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.pivot_root
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.resume_at
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_replay
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.fitsNonce_unique
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.fitsNonce_fibre
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.fitsNonce_fibre_iff
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.fitsNonce_card
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.fitsNonce_card_or_collision
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.registered_scalar_fits
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.parsed_nonce_frames
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_nonce_frames
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_nonce_hit
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.target_unique
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.pivot_target
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.four_first_hits
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_first_hits
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.saved_partners
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_returned
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_returned_support
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_registered
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.trial_reads
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_trials
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_collision_alias
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.first_tape
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.schedule_prior
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.schedule_priced
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.issuer_calls
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_issuer_calls
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.picked_address
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_resume_cost
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_search_cost
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.allowance_total
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.example_reads
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_example_40
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_example_64
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joint_priced
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.dependentCover
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_footprint
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joint_covered_recovery
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.jointDecoder_outcome
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.tomCoeffs_win
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.dateCoeffs_win
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.concrete_break
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.candidateLoss_le_sum
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.candidate_bound
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.decoded_alternatives
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joint_certificate_bound
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.forward_world
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.forward_budget
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.forwardSetup_budget
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.forwardSetup_world
+#print axioms DeviceBinding.PublicRounds.afterRun_congr
+#print axioms DeviceBinding.PublicRounds.afterRun_project
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.afterRun_resume
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.publicIndex_run
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.afterRun_public
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.setup_identity
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.setup_forward
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.publicClient_same
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.guess_same
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.reduction_law
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.reduction_budget
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.issuer_games
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.resume_le
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.joint_fresh
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.projected_event
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.project_erase
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.public_projection
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.other_games
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.split_loss
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.fixed_candidates
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.clean_schedule
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.fixed_bound
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.average_bound
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.common_footprint
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.signing_budgets
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.sampled_recovery
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.sampled_covered_recovery
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.sampled_registers

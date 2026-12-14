@@ -47,6 +47,8 @@ import G9PriorAttempt
 import G9JointCallCosts
 import G9JointExampleCosts
 import G9JointPriced
+import G9JointRelease
+import G9JointDecoder
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2003,3 +2005,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joint_priced
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.dependentCover
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_footprint
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joint_covered_recovery
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.jointDecoder_outcome

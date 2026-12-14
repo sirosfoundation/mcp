@@ -106,6 +106,8 @@ roots = [
   "G9JointCallCosts",
   "G9JointExampleCosts",
   "G9JointPriced",
+  "G9JointRelease",
+  "G9JointDecoder",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

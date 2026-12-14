@@ -125,6 +125,7 @@ roots = [
   "AnonymousIssuerDeploymentCost",
   "AnonymousIssuerDeploymentAccountability",
   "HonestFourPostPreparation",
+  "HonestFourBbsMarginal",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

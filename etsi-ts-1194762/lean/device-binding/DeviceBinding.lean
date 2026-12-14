@@ -793,3 +793,4 @@ import DeviceBinding.G9DeviceAliasCount
 import DeviceBinding.G9DeviceAliasTrials
 import DeviceBinding.G9WireCosts
 import DeviceBinding.G9WirePriced
+import DeviceBinding.G9PhysicalMarginal

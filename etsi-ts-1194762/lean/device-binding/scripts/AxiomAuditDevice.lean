@@ -17,6 +17,7 @@ import AnonymousOriginalEvidence
 import AnonymousEvidenceDomain
 import AnonymousCheckedAccountability
 import FourEntryPublicWireReplay
+import AnonymousIssuerDomain
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1552,3 +1553,17 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.registeredReplay_device
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.registeredReplay_envelope
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.registeredReplay_read
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.anonymousSetup_sampledIssuer
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.anonymousOriginal_installedView
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.anonymousSetup_checkedIssuer
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.sourceXmdWordAt_repliesMatch
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.anonymousGuard_ordinary
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.anonymousCheck_iff_retainedScalar
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.anonymousCheck_of_setupCells
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.anonymousInstalled_alias
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.anonymousStaged_issuerTrace
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.issuerSetupScalar_read
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.anonymousStaged_checkOfIssuerSetup
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.issuerDomain_independent
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.issuerSetupRows_can_differ
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.anonymousOriginal_unreadIssuerCell

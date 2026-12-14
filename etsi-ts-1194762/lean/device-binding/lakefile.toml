@@ -76,6 +76,7 @@ roots = [
   "AnonymousEvidenceDomain",
   "AnonymousCheckedAccountability",
   "FourEntryPublicWireReplay",
+  "AnonymousIssuerDomain",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

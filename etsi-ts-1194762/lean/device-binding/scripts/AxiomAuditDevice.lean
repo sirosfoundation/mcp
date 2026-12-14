@@ -1633,3 +1633,16 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.Staged.registered_jobs
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.Staged.support_covers
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.Staged.joint_extends
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicScalars.address_number
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicScalars.address_injective
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicScalars.located
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicScalars.at_address
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicScalars.at_seed
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicScalars.update
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicScalars.exactRun
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicScalars.budget
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicScalars.role
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicScalars.pick_eq
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicScalars.replay_eq
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicScalars.matched_pairs
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicScalars.joint_first_accepting

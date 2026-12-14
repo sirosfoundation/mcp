@@ -747,3 +747,5 @@ import DeviceBinding.G9PublicVisitRounds
 import DeviceBinding.G9PublicVisitProgram
 import DeviceBinding.G2SeparatePARounds
 import DeviceBinding.G2SeparatePADevice
+import DeviceBinding.G9PublicScalarTable
+import DeviceBinding.G9PublicScalarJoint

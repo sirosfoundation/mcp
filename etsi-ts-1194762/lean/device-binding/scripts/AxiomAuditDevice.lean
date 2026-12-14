@@ -1512,3 +1512,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.run_tv
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.anonymousOriginal_readTarget
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.anonymousOriginal_checkedSource
+#print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.simulatorAfter_growth

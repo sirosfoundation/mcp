@@ -733,3 +733,4 @@ import DeviceBinding.G1PriorRegression
 import DeviceBinding.G1PriorObserved
 import DeviceBinding.G1Adaptive
 import DeviceBinding.G1AdaptiveComposition
+import DeviceBinding.G1PriorGrowth

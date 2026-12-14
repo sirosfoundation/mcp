@@ -102,6 +102,8 @@ roots = [
   "AnonymousIssuerJointDeployment",
   "AnonymousIssuerTwoPreparation",
   "AnonymousIssuerTwoSuccess",
+  "AnonymousIssuerReaderBoundary",
+  "AnonymousIssuerJointHistory",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

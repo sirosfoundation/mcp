@@ -1485,3 +1485,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G1.device_cover_after_pseudonym
 #print axioms DeviceBinding.AcceptedTranscript.G1.registeredReal_prior_sim_tv
 #print axioms DeviceBinding.AcceptedTranscript.G1.registeredReal_preserves_prior
+#print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.walletAfter_extends
+#print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.registeredFourEntryPrivacyAfter

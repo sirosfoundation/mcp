@@ -129,6 +129,7 @@ roots = [
   "HonestFourLiveRead",
   "HonestFourBbsPrefix",
   "HonestFourLiveSigner",
+  "HonestFourMessageInj",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

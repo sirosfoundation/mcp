@@ -104,6 +104,7 @@ roots = [
   "AnonymousIssuerTwoSuccess",
   "AnonymousIssuerReaderBoundary",
   "AnonymousIssuerJointHistory",
+  "AnonymousIssuerPrefixCache",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

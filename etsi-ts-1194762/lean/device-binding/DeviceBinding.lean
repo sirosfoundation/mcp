@@ -707,3 +707,10 @@ import DeviceBinding.AnonymousRegisteredIssuerQueryBudget
 
 import DeviceBinding.AnonymousAccountabilityLogDiagnostics
 import DeviceBinding.AnonymousAccountabilityReplayDiagnostics
+import DeviceBinding.FourWalletAdmission
+import DeviceBinding.FourWalletIssuer
+import DeviceBinding.FourWalletRegistration
+import DeviceBinding.FourWalletRetry
+import DeviceBinding.FourWalletRetryBudget
+import DeviceBinding.FourWalletSchema
+import DeviceBinding.FourWalletVector

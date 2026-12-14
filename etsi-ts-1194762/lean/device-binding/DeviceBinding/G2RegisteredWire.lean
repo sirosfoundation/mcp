@@ -22,7 +22,9 @@ structure RegisteredFrameContext (base : BbsEphRequest limbs coreCount L)
   request : AnnexPresentationRequest
   oneCredential : request.credentials.length = 1
   threePlugins : request.plugins.length = 3
-  schema : (request.credentials.head?).map (·.schemaDigest) = some base.scope.issuerSchema
+  /-- Bound on the canonical encoding supplied by ACL2 ev-encode-schema-octets.
+      The digest check uses the actual hash parameter at registration. -/
+  schemaSize : base.scope.issuerSchema.length < 9000
   registration : AnnexRequestRegistration base request
   pluginBinding : ScalarPluginRequestBinding base request date pm
   disclosedBytes : List Octets
@@ -223,8 +225,8 @@ theorem dateDigitsOf_toList {n : Nat} (proof : Agm.Range.Proof BLSScalar BlsG1)
     registered reader. The output retains the exact request, BBS fields, scalar proof statements
     and device proof bytes. -/
 theorem readRegisteredWireOutput_honest
-    (digest : ByteArray → BindingDigest) (dateChallenge : BLSScalar)
-    (dateDigits : Fin date.digitCount → BlsG1 × BLSScalar × BLSScalar × BLSScalar)
+    (digest : ByteArray → BindingDigest) (schema : NamesSchema ctx.request base.scope.issuerSchema digest)
+    (dateChallenge : BLSScalar) (dateDigits : Fin date.digitCount → BlsG1 × BLSScalar × BLSScalar × BLSScalar)
     (nym : BlsG1) (pmProof : Pseudonym.Proof BLSScalar k)
     (nonzeroNym : nym ≠ 0) (differentNym : nym ≠ pm.basePoint)
     (eph : EPHProofFrame limbs base.transfer.reps)
@@ -341,7 +343,7 @@ theorem readRegisteredWireOutput_honest
     request := ctx.request
     oneCredential := ctx.oneCredential
     threePlugins := ctx.threePlugins
-    schema := ctx.schema
+    schema := schema
     registration := ctx.registration
     pluginBinding := ctx.pluginBinding
     output := out

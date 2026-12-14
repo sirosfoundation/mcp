@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 import DeviceBinding.G9DeviceRequest
+import DeviceBinding.RegisteredSchemaDigest
 import DeviceBinding.OriginalScalarPluginReadback
 
 namespace DeviceBinding.AcceptedTranscript.G9
@@ -13,6 +14,12 @@ variable (digest : ByteArray → BindingDigest)
 
 deriving instance DecidableEq for AnnexPluginEntry
 
+/-- A.7.1.6 names the enrolled schema by its A.7.1.4 digest. The credential
+    header and BBS domain still contain the entire canonical schema. -/
+abbrev NamesSchema (request : AnnexPresentationRequest) (encoded : Octets)
+    (hash : ByteArray → BindingDigest) : Prop :=
+  (request.credentials.head?).map (·.schemaDigest) = some (SharedShaReplay.schemaReplyBytes hash encoded)
+
 /-- The nonce-indexed BBS/EPH read and both scalar plugin reads on one checked
     request. The envelope is the canonical one-row frame of the request and
     the credential matched by the original presentation parser. -/
@@ -20,7 +27,7 @@ structure RegisteredWireOutput where
   request : AnnexPresentationRequest
   oneCredential : request.credentials.length = 1
   threePlugins : request.plugins.length = 3
-  schema : (request.credentials.head?).map (·.schemaDigest) = some base.scope.issuerSchema
+  schema : NamesSchema request base.scope.issuerSchema digest
   registration : AnnexRequestRegistration base request
   pluginBinding : ScalarPluginRequestBinding base request date pseudonym
   output : BbsEphOutput (atNonce base request.nonce)
@@ -80,7 +87,7 @@ private def pseudonymEntry (base : BbsEphRequest limbs coreCount L)
 def readRegisteredWireOutput (request : AnnexPresentationRequest) (envelope : Octets) (presentation : ByteArray) :
     Option (RegisteredWireOutput base date pseudonym digest) :=
   if hShape : request.credentials.length = 1 ∧ request.plugins.length = 3 ∧
-      (request.credentials.head?).map (·.schemaDigest) = some base.scope.issuerSchema then
+      NamesSchema request base.scope.issuerSchema digest then
     if hEntries : request.plugins[date.context.index.val]? = some (dateEntry base date) ∧
         request.plugins[pseudonym.context.index.val]? = some (pseudonymEntry base pseudonym) then
       match readRegisteredBbsEphOutput base request envelope presentation with
@@ -99,7 +106,7 @@ variable {base date pseudonym digest} in
 theorem RegisteredWireOutput.read (o : RegisteredWireOutput base date pseudonym digest) :
     readRegisteredWireOutput base date pseudonym digest o.request o.output.envelope o.output.presentation = some o := by
   have hShape : o.request.credentials.length = 1 ∧ o.request.plugins.length = 3 ∧
-      (o.request.credentials.head?).map (·.schemaDigest) = some base.scope.issuerSchema :=
+      NamesSchema o.request base.scope.issuerSchema digest :=
     ⟨o.oneCredential, o.threePlugins, o.schema⟩
   have hEntries : o.request.plugins[date.context.index.val]? = some (dateEntry base date) ∧
       o.request.plugins[pseudonym.context.index.val]? = some (pseudonymEntry base pseudonym) :=

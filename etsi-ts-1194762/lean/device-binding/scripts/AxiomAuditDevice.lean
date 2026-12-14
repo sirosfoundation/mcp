@@ -1396,3 +1396,6 @@ open Lean Elab Command
 #print axioms Socket.FirstAccepting.Checks.singleton_pool_success
 #print axioms Socket.FirstAccepting.Checks.incompatible_first
 #print axioms Socket.FirstAccepting.Checks.prior_cache_hit
+#print axioms DeviceBinding.AcceptedTranscript.G9.readRegisteredWireOutput_schema
+#print axioms DeviceBinding.AcceptedTranscript.G9.readRegisteredWireOutput_wrongDigest
+#print axioms DeviceBinding.AcceptedTranscript.G9.namesSchema_long

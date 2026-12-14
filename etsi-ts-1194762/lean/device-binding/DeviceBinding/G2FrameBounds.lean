@@ -50,28 +50,26 @@ private theorem soleCredential : ∃ c, ctx.request.credentials = [c] := by
     rw [List.length_eq_zero_iff.mp hZero]
     exact ⟨c, rfl⟩
 
-private theorem credential_widths : base.scope.issuerKey.length = 96 ∧ base.scope.issuerSchema.length = 32 ∧
+private theorem credential_widths : base.scope.issuerKey.length = 96 ∧
     ctx.disclosedBytes.length ≤ 64 := by
   obtain ⟨c, hc⟩ := soleCredential ctx
   have hw := ctx.registration.widths
   unfold AnnexPresentationRequest.checkWidths at hw
   obtain ⟨_, entries⟩ := Bool.and_eq_true_iff.mp hw
   have hAll := List.all_eq_true.mp (Bool.and_eq_true_iff.mp entries).1 c (by simp [hc])
-  obtain ⟨issuer, schema, disclosed⟩ := of_decide_eq_true (Bool.and_eq_true_iff.mp hAll).1
+  obtain ⟨issuer, _, disclosed⟩ := of_decide_eq_true (Bool.and_eq_true_iff.mp hAll).1
   have hIssuer := ctx.registration.issuer
   rw [ctx.registration.credential, ctx.credentialIndex, hc] at hIssuer
-  have hSchema := ctx.schema
-  rw [hc] at hSchema
   have hCounts := ctx.registration.disclosureCounts
   rw [hc, ← ctx.count] at hCounts
   have issuer' : c.issuerKey = base.scope.issuerKey := Option.some.inj hIssuer
-  have schema' : c.schemaDigest = base.scope.issuerSchema := Option.some.inj hSchema
   have count' : c.disclosures.length = ctx.disclosedBytes.length := by simpa using hCounts
-  exact ⟨issuer' ▸ issuer, schema' ▸ schema, count' ▸ disclosed⟩
+  exact ⟨issuer' ▸ issuer, count' ▸ disclosed⟩
 
 private theorem core_frame_length_le (points : Fin coreCount → BlsG1) (coreWidth : coreCount ≤ L) :
     (frameCredential (ctx.credentialFields points)).length ≤ 2 ^ 20 := by
-  obtain ⟨issuer, schema, disclosed⟩ := credential_widths ctx
+  obtain ⟨issuer, disclosed⟩ := credential_widths ctx
+  have schemaSize := ctx.schemaSize
   have hDisclosed : ctx.disclosed.length = ctx.disclosedBytes.length := by
     have h := mapM_option_length _ _ ctx.disclosureRead
     rwa [List.length_zip, ← ctx.indexCount, min_self] at h
@@ -80,7 +78,7 @@ private theorem core_frame_length_le (points : Fin coreCount → BlsG1) (coreWid
       List.length_ofFn]
   have width := base.width
   rw [frameCredential_length]
-  simp only [RegisteredFrameContext.credentialFields, issuer, frameCredentialHeader_length, schema,
+  simp only [RegisteredFrameContext.credentialFields, issuer, frameCredentialHeader_length,
     frameDisclosures_length, hDisclosed, hIndexes, frameBbsPointWords_length]
   omega
 
@@ -141,7 +139,7 @@ theorem RegisteredFrameContext.presentation_frameBounds
   have ephBound : ephWords.length ≤ 2 ^ 20 := eph_length_le fits valid
   have credBound := core_frame_length_le ctx words.commitments coreWidth
   have contextBound := ctx.request.context_length_le ctx.registration.widths
-  have hCount := (credential_widths ctx).2.2
+  have hCount := (credential_widths ctx).2
   have bbsWidth : words.frame.length ≤ 2 ^ 14 := by
     rw [words.frame_length]
     have := base.width

@@ -1,17 +1,13 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 import DeviceBinding.RegisteredSchemaXmd
+import DeviceBinding.RegisteredSchemaDigest
 import DeviceBinding.AuxiliaryBbsSeeds
 import DeviceBinding.AuxiliaryPublicRouter
 
 namespace DeviceBinding.SharedShaReplay
 
 open AcceptedTranscript SharedShaXmd
-
-/-- The registered A.7.1.4 schema digest's original SHA transcript, with
-its canonical schema encoding as the final field. -/
-def registeredSchemaAddress (schema : Octets) : ByteArray :=
-  frame "ETSI-TS-119-476-2/BBS-CD/1/schema".toUTF8 [("schema", bytes schema)]
 
 private theorem append_head (left right : ByteArray) (head : UInt8) (known : (octets left).head? = some head) :
     (octets (left ++ right)).head? = some head := by

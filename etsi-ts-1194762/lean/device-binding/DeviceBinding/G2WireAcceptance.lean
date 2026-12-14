@@ -86,10 +86,11 @@ structure Readback (o : Output) : Prop where
   deviceResponse : (D).response o = wire.eph.responses
 
 /-- Actual framed bytes recover every local operand used by re-verification. -/
-theorem readback : ∃ o : Output, wire.Readback digest o := by
+theorem readback (schema : NamesSchema ctx.request base.scope.issuerSchema digest) :
+    ∃ o : Output, wire.Readback digest o := by
   obtain ⟨o, read, request, scalar, _, proof, _, _, _, _, _, _, message, _, response, key, first,
     _, _, bbs, points⟩ :=
-    readRegisteredWireOutput_honest ctx wire.words digest wire.dateChallenge wire.dateDigits wire.nym wire.pmProof
+    readRegisteredWireOutput_honest ctx wire.words digest schema wire.dateChallenge wire.dateDigits wire.nym wire.pmProof
       wire.nonzeroNym wire.differentNym wire.eph wire.device wire.bounds wire.disclosedWidth wire.committedWidth
       wire.canonical wire.domain wire.generators wire.domainRead
   refine ⟨o, read, congrArg AnnexPresentationRequest.nonce request, bbs, proof, scalar, key, ?_, first, response⟩
@@ -156,10 +157,11 @@ structure GeneratedSlotChecks (cache : Cache Key Answer) (answers : Fin 4 → An
 /-- The original registered verifier accepts the one emitted presentation and every one of its
     four lookups is cached. Re-verification therefore leaves the shared oracle state unchanged. -/
 theorem verifyHonestWire_cached (cache : Cache Key Answer) (answers : Fin 4 → Answer)
+    (schema : NamesSchema ctx.request base.scope.issuerSchema digest)
     (h : GeneratedSlotChecks digest pairing bp2 messageHash wire cache answers) :
     (verifyHonestWire (date := date) (pm := pm) digest pairing bp2 messageHash ctx.request wire.envelope wire.presentation).run cache =
       pure (true, cache) := by
-  obtain ⟨o, readback⟩ := wire.readback digest
+  obtain ⟨o, readback⟩ := wire.readback digest schema
   have bbs := bbsSlot_transport (profile := profile) pairing bp2 messageHash o ctx.request.nonce B π
     readback.nonce readback.bbsStatement readback.bbsProof
   have dr := dateSlot_transport (profile := profile) pairing bp2 messageHash o P readback.scalarResult

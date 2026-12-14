@@ -22,6 +22,7 @@ structure PublicParameters (ctx : RegisteredFrameContext base date pm) (U : Nat)
   bp₂ : BlsG2
   cyclic : Function.Bijective (fun u : BLSScalar => u • base.pedersen.Y1)
   digest : ByteArray → BindingDigest
+  schema : NamesSchema ctx.request base.scope.issuerSchema digest
   deviceCap : Nat
   transferSets : Nat
   bbsRetries : Nat

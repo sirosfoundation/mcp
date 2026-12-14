@@ -7,17 +7,6 @@ namespace DeviceBinding.SharedShaReplay
 
 open AcceptedTranscript SharedShaXmd
 
-/-- Name the selected issuer schema by the response on the actual public SHA
-    table. The octets are big-endian, as in the direct SHA interface. -/
-def schemaReplyBytes (sha : ByteArray → BindingDigest) (schema : Octets) : Octets :=
-  octets (be 32 (sha (registeredSchemaAddress schema)).val)
-
-theorem schemaReplyBytes_length (sha : ByteArray → BindingDigest) (schema : Octets) :
-    (schemaReplyBytes sha schema).length = 32 := by
-  change (be 32 (sha (registeredSchemaAddress schema)).val).data.toList.length = 32
-  rw [Array.length_toList]
-  exact be_size 32 (sha (registeredSchemaAddress schema)).val
-
 variable {limbs n L : Nat} {base : BbsEphRequest limbs n L} {template : AnnexPresentationRequest}
 
 /-- Reading the selected issuer's schema entry on the public table sets the

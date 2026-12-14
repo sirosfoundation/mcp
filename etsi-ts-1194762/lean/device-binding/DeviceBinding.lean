@@ -94,6 +94,7 @@ import DeviceBinding.AcceptedBbsEphPort
 import DeviceBinding.ConcreteCommonOutputBounds
 import DeviceBinding.AnnexRequestRegistration
 import DeviceBinding.PhysicalEphRead
+import DeviceBinding.RegisteredSchemaDigest
 import DeviceBinding.RegisteredSchemaRequest
 import DeviceBinding.LinkTransport
 import DeviceBinding.OnCurveTransport
@@ -373,6 +374,7 @@ import DeviceBinding.G1RegisteredDateTape
 import DeviceBinding.G1WalletCompleteness
 import DeviceBinding.G9JointRecovery
 import DeviceBinding.G9FirstAcceptingRecovery
+import DeviceBinding.G9SchemaReadback
 import DeviceBinding.G9FirstAcceptingChecks
 import DeviceBinding.G1TwoCredentialPrivacy
 import DeviceBinding.AnonymousEnrollmentExample

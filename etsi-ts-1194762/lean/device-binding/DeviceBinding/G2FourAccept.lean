@@ -46,6 +46,7 @@ variable (bp2 : BlsG2) (digest : ByteArray → BindingDigest)
 /-- Correspondence of the typed holder configuration with the registered request and encoding.
     The shared device context uses the same commitment vector, generators, and message framing. -/
 structure HolderRegistration : Prop where
+  schema : NamesSchema ctx.request base.scope.issuerSchema digest
   request : h.request = (atNonce registered ctx.request.nonce).bbsPortRequest
   disclosures : h.issued.disclosed = fun i => (ctx.disclosed.find? (fun entry => entry.1 == i)).map Prod.snd
   hiddenCount : U = L - ctx.disclosedBytes.length
@@ -264,7 +265,7 @@ theorem fourEntryHolder_frame_reverifies
     have readView : frameDeviceView cfg v = some eph := sameView ▸ frameRead
     simp only [frameHolderOutput, readView, Option.bind_eq_bind, Option.bind_some, scalar.dateSize, dite_true]
     rfl
-  exact ⟨w.envelope, w.presentation, frameReturn, verifyHonestWire_cached digest pairing bp2 messageHash w finish answers built⟩
+  exact ⟨w.envelope, w.presentation, frameReturn, verifyHonestWire_cached digest pairing bp2 messageHash w finish answers reg.schema built⟩
 
 /-- Starting with the original emitted octets, the verifier accepts every successful return
     of the registered wallet and performs only cache reads. -/

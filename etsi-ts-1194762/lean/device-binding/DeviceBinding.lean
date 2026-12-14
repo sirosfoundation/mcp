@@ -798,3 +798,5 @@ import DeviceBinding.G9WireExampleCosts
 import DeviceBinding.G9WireRegistration
 import DeviceBinding.G9AttemptMarginal
 import DeviceBinding.G9RegisteredWireRecovery
+import DeviceBinding.G9PrefixReplay
+import DeviceBinding.G9RawIssuance

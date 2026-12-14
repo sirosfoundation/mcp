@@ -725,3 +725,4 @@ import DeviceBinding.FourWalletModel
 import DeviceBinding.FourWalletRecovery
 import DeviceBinding.G1PriorHistory
 import DeviceBinding.G1DevicePriorPrivacy
+import DeviceBinding.G1BbsPriorPrivacy

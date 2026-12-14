@@ -78,12 +78,16 @@ local notation "rowType" => LayoutRow (client).spec × WalletLog honest
 reader result on its own bytes. It does not assert admission, issuance,
 any verdict of the extractor, or equality to a preset domain. -/
 def Projects : Prop :=
-  ∃ (seed : d.Seed t) (binding : (d.family t ports seed).OriginalSourceBinding
-      (profile := p) ports.configs (primitives (d.spec t) d.pairing d.bp2 root.issuer)),
-    ∀ n H sh wire msg, t = atTable root H →
-      evalVerifierReads H sh (ports.read t p (d.publicAt t).wire (d.encode n).val wire) = some msg →
-      Nonempty (OriginalAcceptedSource binding (d.publicAt t) n
-        (wire,publishedRowsAt ports.plan H sh wire) H sh msg)
+  ∀ n H sh wire (out : BbsEphOutput ((d.registration t).atNonce (d.encode n)).native),
+    t = atTable root H → out.presentation = wire →
+    evalVerifierReads H sh (fullEnvelope (d.spec t) ports.configs ports.plan
+      (fun mode (pk : ConfiguredBbsPublicKey ((d.spec t).issuerSetup d.bp2)) => ports.read t mode pk.wire)
+      p (d.publicAt t) (d.encode n).val wire) = some out.envelope →
+    ∃ binding : (d.family t ports ⟨d.encode n,out⟩).OriginalSourceBinding
+      (profile := p) ports.configs (primitives (d.spec t) d.pairing d.bp2 root.issuer),
+      ∀ msg, evalVerifierReads H sh (ports.read t p (d.publicAt t).wire (d.encode n).val wire) = some msg →
+        Nonempty (OriginalAcceptedSource binding (d.publicAt t) n
+          (wire,publishedRowsAt ports.plan H sh wire) H sh msg)
 
 theorem readback (projects : d.Projects t ports p)
     (n : Nonce) (H : ByteArray → BindingDigest) (sh : ByteArray → Prefix128) (o : rowType)
@@ -92,12 +96,21 @@ theorem readback (projects : d.Projects t ports p)
       (client).source p (d.publicAt t) (d.encode n).val H sh o)
     (accepted : o.1.original.accepted.isSome) :
     ∃ c a, rowCenter (client).spec o = some c ∧ o.1.parsed = some a ∧ (client).check a = true := by
-  obtain ⟨seed,binding,source⟩ := projects
-  exact retainedOriginal_isSearchCenter (d.family t ports seed) (d.publicAt t) rfl
+  have kept := accepted
+  rw [facts.original] at kept
+  simp only [retainedReadAt,Option.isSome_map] at kept
+  have parsed := (parsedReadback_isSome (client).spec (client).I (client).v (client).parsed
+    (client).req (client).source p (d.publicAt t) (d.encode n).val o.1.original.wire H sh).trans kept
+  obtain ⟨observed,native⟩ := Option.isSome_iff_exists.mp parsed
+  obtain ⟨_,_,out,fullRead,dispatch,_⟩ := selectedReadback (client).spec (client).I (client).v (client).parsed
+    (client).req (client).source p (d.publicAt t) (d.encode n).val sh H o.1.original.wire observed native
+  obtain ⟨binding,source⟩ := projects n H sh o.1.original.wire out same (dispatchBytes dispatch).2
+    (fullRead.trans (congrArg some (dispatchBytes dispatch).1.symm))
+  exact retainedOriginal_isSearchCenter (d.family t ports ⟨d.encode n,out⟩) (d.publicAt t) rfl
     (ports.other t) (ports.plugins t) (ports.ok t) p n (d.publicAt t) ports.configs ports.plan
     binding (client).req (fun mode pk => ports.read t mode pk.wire) d.valid t.domain.val
     (d.domain_installed t) H sh o (d.domain_val t H same) rfl
-    (fun msg => source n H sh _ msg same) facts.original facts.parsedResult facts.center accepted
+    source facts.original facts.parsedResult facts.center accepted
 
 variable [SampleableType Nonce]
 theorem admission (S T U V : Nat) (fitI : limbs*root.transfer.reps ≤ 65536)

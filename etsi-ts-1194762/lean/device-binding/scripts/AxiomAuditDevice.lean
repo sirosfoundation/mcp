@@ -1529,3 +1529,12 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.twoRegisteredHistories
 #print axioms DeviceBinding.AcceptedTranscript.FourWallet.distinctSignedMessages
 #print axioms DeviceBinding.AcceptedTranscript.FourWallet.twoDeviceHistoryModel
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.prefix_iff
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.scalarReplay_recomputed
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.scalarReplay_other
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.scalarReplay_domain
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.scalarReplay_schema
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.scalarReplay_device
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.registeredMessage_long
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.same_cell_iff
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.scalarReplay_fiber

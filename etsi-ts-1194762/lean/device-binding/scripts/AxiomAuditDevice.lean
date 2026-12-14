@@ -49,6 +49,10 @@ import AnonymousIssuerPrefixCache
 import AnonymousIssuerPrefixLaw
 import AnonymousIssuerPrefixOldest
 import AnonymousIssuerDeploymentReader
+import AnonymousIssuerPinCost
+import AnonymousIssuerPinTransfer
+import AnonymousIssuerStagedSearch
+import AnonymousIssuerMissing
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2013,3 +2017,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.domain_installed
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.readback
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.admission
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.priorPins
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.ExtendedPin.probe_bound
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Staged.probe_budget
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Staged.probe_collision
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Staged.miss
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.missing_le

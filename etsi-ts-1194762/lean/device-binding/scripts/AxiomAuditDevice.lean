@@ -1538,3 +1538,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.registeredMessage_long
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.same_cell_iff
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.scalarReplay_fiber
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.seed_unchanged
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.real_replay
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.publicScalar_fewPartners
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.publicScalar_partner

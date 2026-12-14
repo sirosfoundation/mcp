@@ -740,3 +740,4 @@ import DeviceBinding.G1AdaptiveOracle
 import DeviceBinding.G1AdaptiveExample
 import DeviceBinding.G1AdaptiveModel
 import DeviceBinding.G9PublicScalarReplay
+import DeviceBinding.G9PublicScalarPartners

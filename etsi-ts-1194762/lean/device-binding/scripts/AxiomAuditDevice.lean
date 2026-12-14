@@ -1872,3 +1872,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.reachable_binding_cover
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.selected_fixed_cover
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.selected_numbered_cover
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.deviceAlias_cut

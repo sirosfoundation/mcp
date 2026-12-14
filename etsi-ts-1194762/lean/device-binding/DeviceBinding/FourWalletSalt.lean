@@ -40,11 +40,15 @@ private theorem get_frame {p : Prop} [Decidable p] {x y : ByteArray}
   · exact (Option.some.inj h).symm
   · contradiction
 
+/-- The portion before the final 32 salt bytes, including the nh label and length. -/
+def saltPrefix (m : ByteArray) : Octets :=
+  (octets m).take ((octets m).length - 32)
+
 /-- The final nh field has a fixed label and length word. Cutting the
 last 32 bytes off any one frame recovers the prefix common to all salts. -/
 private theorem common_prefix (m : MessageFields) (msg : DeviceSignatureSalt → ByteArray)
     (ok : ∀ s, frameDeviceMessage {m with nh := frameUint 32 s.val} = some (msg s)) :
-    ∃ p : Octets, ∀ s, msg s = bytes (p ++ frameUint 32 s.val) := by
+    ∀ s, msg s = bytes (saltPrefix (msg 0) ++ frameUint 32 s.val) := by
   unfold frameDeviceMessage at ok
   have framed (u : DeviceSignatureSalt) := get_frame (ok u)
   have tail (s t : DeviceSignatureSalt) :
@@ -59,7 +63,38 @@ private theorem common_prefix (m : MessageFields) (msg : DeviceSignatureSalt →
       · rfl
     · intro w
       rfl
-  exact ⟨_, fun s => tail s 0⟩
+  exact fun s => tail s 0
+
+/-- A finite family of prefixes at one fixed registration and nonce. Use
+salt zero to read off the prefix for each vector of six nonidentity BLS
+commitments and four Tom points. No unrelated digest inputs are constrained. -/
+def FrameSaltFibres {base : BbsEphRequest 4 6 6}
+    {date : DateRangePortConfig 6} {pm : PolynomialPseudonymPortConfig 6 1}
+    (ctx : RegisteredFrameContext base date pm) (digest : ByteArray → BindingDigest) : Prop :=
+  ∀ D : Fin 6 → BlsG1, (∀ j, D j ≠ 0) →
+    ∀ (T : Fin 4 → TomPoint) (m : ByteArray),
+    frameDeviceMessage (ctx.deviceMessageFields D T 0) = some m →
+    ∀ v : Nat, v = 0 ∨ v = p256Order →
+    (Finset.univ.filter fun s : DeviceSignatureSalt =>
+      (digest (bytes (saltPrefix m ++ frameUint 32 s.val))).val = v).card ≤ 2 ^ 254
+
+theorem FrameSaltFibres.digestBound {base : BbsEphRequest 4 6 6}
+    {date : DateRangePortConfig 6} {pm : PolynomialPseudonymPortConfig 6 1}
+    {ctx : RegisteredFrameContext base date pm} {digest : ByteArray → BindingDigest}
+    (small : FrameSaltFibres ctx digest) : DigestBound ctx digest := by
+  intro D clean T msg framed
+  let p := saltPrefix (msg 0)
+  have hp := common_prefix (ctx.deviceMessageFields D T 0) msg framed
+  have count := small D clean T (msg 0) (framed 0)
+  let fibre (v : Nat) := Finset.univ.filter fun s : DeviceSignatureSalt =>
+    (digest (bytes (p ++ frameUint 32 s.val))).val = v
+  refine (Finset.card_le_card (t := fibre 0 ∪ fibre p256Order) ?_).trans
+    ((Finset.card_union_le _ _).trans ((Nat.add_le_add (count 0 (Or.inl rfl))
+      (count p256Order (Or.inr rfl))).trans (by decide)))
+  intro s hs
+  have h := zero_word _ (Finset.mem_filter.mp hs).2
+  rw [hp s] at h
+  simpa only [fibre, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and] using h
 
 /-- A context-free digest assumption supplies the count on every actual
 registered frame, without any condition on the credential or its openings. -/
@@ -67,17 +102,9 @@ theorem SmallSaltFibres.digestBound {digest : ByteArray → BindingDigest}
     (small : SmallSaltFibres digest) {base : BbsEphRequest 4 6 6}
     {date : DateRangePortConfig 6} {pm : PolynomialPseudonymPortConfig 6 1}
     (ctx : RegisteredFrameContext base date pm) : DigestBound ctx digest := by
-  intro D _ T msg framed
-  obtain ⟨p, hp⟩ := common_prefix (ctx.deviceMessageFields D T 0) msg framed
-  let fibre (v : Nat) := Finset.univ.filter fun s : DeviceSignatureSalt =>
-    (digest (bytes (p ++ frameUint 32 s.val))).val = v
-  refine (Finset.card_le_card (t := fibre 0 ∪ fibre p256Order) ?_).trans
-    ((Finset.card_union_le _ _).trans ((Nat.add_le_add (small p 0 (Or.inl rfl))
-      (small p p256Order (Or.inr rfl))).trans (by decide)))
-  intro s hs
-  have h := zero_word _ (Finset.mem_filter.mp hs).2
-  rw [hp s] at h
-  simpa only [fibre, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and] using h
+  apply FrameSaltFibres.digestBound
+  intro D _ T m _
+  exact small (saltPrefix m)
 
 /-- A consistency witness for this count alone. The constant digest is
 unsuitable for cryptography and says nothing about SHA-256 security. -/

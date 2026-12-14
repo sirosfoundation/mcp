@@ -63,12 +63,12 @@ theorem issuedWallet
 
 /-- The wallet failure allowance is strictly smaller than one. In particular
 the empty-table experiment has a successful return accepted by its verifier. -/
-theorem positive_acceptance
+theorem positive_acceptance_of_digestBound
     (ok : p.Signable d (exponent (messages d)))
-    (salts : FourWalletRetry.SmallSaltFibres p.digest) :
+    (salts : FourWalletRetry.DigestBound (p.context policy.readDisclosed n) p.digest) :
     0 < Pr{let b ← ((pub).wallet w >>=
       verifyWalletObservation (p.context policy.readDisclosed n) p.bp₂ p.digest pairing)}[b = true] := by
-  have bound := (p.simultaneous policy.readDisclosed n d _ pairing ok (salts.digestBound _)).1
+  have bound := (p.simultaneous policy.readDisclosed n d _ pairing ok salts).1
   have small : (2 ^ 123 : ℝ≥0∞)⁻¹ < 1 := by norm_num
   have lt := lt_of_le_of_lt bound small
   let check := (pub).wallet w >>= verifyWalletObservation (p.context policy.readDisclosed n) p.bp₂ p.digest pairing
@@ -78,5 +78,35 @@ theorem positive_acceptance
   change Pr{let b ← check}[b = true] ≤ 0 at hz
   rw [nonpos_iff_eq_zero.mp hz, add_zero] at both
   exact (ne_of_lt lt) both
+
+
+theorem positive_acceptance
+    (ok : p.Signable d (exponent (messages d)))
+    (salts : FourWalletRetry.SmallSaltFibres p.digest) :
+    0 < Pr{let b ← ((pub).wallet w >>=
+      verifyWalletObservation (p.context policy.readDisclosed n) p.bp₂ p.digest pairing)}[b = true] :=
+  p.positive_acceptance_of_digestBound n d exponent pairing ok (salts.digestBound _)
+
+/-- The operational witness needs a salt count only at prefixes from
+this request. It imposes no assumptions on other registrations or on
+arbitrarily long inputs. The issuance and both experiments use one wallet. -/
+theorem issuedWalletOnFrames
+    (ok : p.Signable d (exponent (messages d)))
+    (salts : FourWalletRetry.FrameSaltFibres (p.context policy.readDisclosed n) p.digest) :
+    let holder := w
+    let ctx := p.context policy.readDisclosed n
+    let params := pub
+    let run := params.wallet holder >>= verifyWalletObservation ctx p.bp₂ p.digest pairing
+    policy.issue (configuredCoreIssuer _ (p.signingKey n) exponent) () (rawMessages d) =
+      some (holder.signaturePoint, holder.signatureExponent) ∧
+    params.admitted holder p.x ∧
+    (0 < Pr{let b ← run}[b = true]) ∧
+    (Pr{let b ← run}[b = false] ≤ (2 ^ 123 : ℝ≥0∞)⁻¹) ∧
+    viewDistance (params.wallet holder) (params.simulator p.x) ≤
+      preparationSamplerLoss 6 + params.stageLoss :=
+  ⟨(issue_credential d (p.signingKey n) exponent ok.exponent ok.denominator ok.point).1,
+   p.admitted _ _ _ _ ok,
+   p.positive_acceptance_of_digestBound n d exponent pairing ok salts.digestBound,
+   p.simultaneous _ _ _ _ pairing ok salts.digestBound⟩
 
 end DeviceBinding.AcceptedTranscript.FourWallet.Parameters

@@ -1460,3 +1460,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.FourWallet.recoveryNonce_covers
 #print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.g9Key_provisioned
 #print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.recoveryFirstAccepting
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.positive_acceptance_of_digestBound
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.issuedWalletOnFrames
+#print axioms DeviceBinding.AcceptedTranscript.G1.FourWalletRetry.FrameSaltFibres.digestBound

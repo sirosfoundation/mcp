@@ -756,3 +756,5 @@ import DeviceBinding.FourWalletSeparatePA
 import DeviceBinding.G9PublicFourTable
 import DeviceBinding.G9PublicFourSelection
 import DeviceBinding.G9ReplayCertificate
+import DeviceBinding.G9PublicFourComparison
+import DeviceBinding.G9PublicFourJoint

@@ -1702,3 +1702,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.certificate_or_break_of_pairs
 #print axioms DeviceBinding.AcceptedTranscript.G9.compatPair_of_same_address
 #print axioms DeviceBinding.AcceptedTranscript.G9.certificate_or_break_of_local_replays
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.clipped_bound
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.comparison_bound
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.matched_partners
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.four_first_accepting

@@ -56,6 +56,8 @@ import G9JointSearchCongr
 import G9SampledRegistration
 import G9SampledPublic
 import G9SampledExperiments
+import G9SampledReplay
+import G9SampledFresh
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2037,3 +2039,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.reduction_law
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.reduction_budget
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.issuer_games
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.resume_le
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.joint_fresh

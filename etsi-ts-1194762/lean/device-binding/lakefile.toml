@@ -115,6 +115,8 @@ roots = [
   "G9SampledRegistration",
   "G9SampledPublic",
   "G9SampledExperiments",
+  "G9SampledReplay",
+  "G9SampledFresh",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

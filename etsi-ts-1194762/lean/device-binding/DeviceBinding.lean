@@ -749,3 +749,6 @@ import DeviceBinding.G2SeparatePARounds
 import DeviceBinding.G2SeparatePADevice
 import DeviceBinding.G9PublicScalarTable
 import DeviceBinding.G9PublicScalarJoint
+import DeviceBinding.G2SeparatePAHolder
+import DeviceBinding.G2SeparatePARelease
+import DeviceBinding.G1SeparatePAWallet

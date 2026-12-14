@@ -1663,3 +1663,17 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.FixedSchemaRawSetup.registeredEmission_checked
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.FixedSchemaRawSetup.registeredEmission_source
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.FixedSchemaRawSetup.provisioned_registered_ordinary_evidence_authentication
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.bbs_project
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.date_project
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.nym_project
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.lastStage_project
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.holder_project
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.holder_abort_le
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.holder_valid
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.holder_support
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.release_reverifies
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.wallet_success
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.wallet_failure_eq
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.wallet_failure_le
+#print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.separateWallet_success
+#print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.separateWalletCompleteness

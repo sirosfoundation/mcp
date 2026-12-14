@@ -126,6 +126,7 @@ roots = [
   "AnonymousIssuerDeploymentAccountability",
   "AnonymousHonestSourceRead",
   "AnonymousHonestEnvelope",
+  "AnonymousHonestWalletEnvelope",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

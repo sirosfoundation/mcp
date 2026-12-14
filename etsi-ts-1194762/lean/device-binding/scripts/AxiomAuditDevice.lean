@@ -67,6 +67,7 @@ import AnonymousIssuerDeploymentCost
 import AnonymousIssuerDeploymentAccountability
 import AnonymousHonestSourceRead
 import AnonymousHonestEnvelope
+import AnonymousHonestWalletEnvelope
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2067,3 +2068,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestSource.envelope_eval
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestSource.retained_iff
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestSource.rebuild
+#print axioms DeviceBinding.AcceptedTranscript.G2.holder_emits_honestWire
+#print axioms DeviceBinding.AcceptedTranscript.G2.registeredReal_wire

@@ -71,6 +71,7 @@ roots = [
   "CommonEvidenceCheck",
   "CommonEvidenceSelection",
   "CommonEvidenceReplay",
+  "CheckedSchemaSourceAuthentication",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

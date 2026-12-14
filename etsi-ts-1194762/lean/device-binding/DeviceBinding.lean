@@ -753,3 +753,5 @@ import DeviceBinding.G2SeparatePAHolder
 import DeviceBinding.G2SeparatePARelease
 import DeviceBinding.G1SeparatePAWallet
 import DeviceBinding.FourWalletSeparatePA
+import DeviceBinding.G9PublicFourTable
+import DeviceBinding.G9PublicFourSelection

@@ -1360,3 +1360,39 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Explains.not_accountabilityFailure_of_controlled_owner
 #print axioms DeviceBinding.AnonymousEnrollment.Explains.not_recoveredHonestFresh_of_originalSigned
 #print axioms DeviceBinding.AnonymousEnrollment.Explains.replayOnly_signed_diagnostic
+
+#print axioms Socket.FirstAccepting.firstAcceptingPair
+#print axioms Socket.FirstAccepting.algWithCenter_forget
+#print axioms Socket.FirstAccepting.run_algWithCenter
+#print axioms Socket.FirstAccepting.extractWithCenter_forget
+#print axioms Socket.FirstAccepting.extractWithCenter_agrees
+#print axioms Socket.FirstAccepting.extractWithCenter_posRun
+#print axioms Socket.FirstAccepting.extractWithCenter_phase2
+#print axioms Socket.FirstAccepting.forwarded_world
+#print axioms Socket.FirstAccepting.recovery_log
+#print axioms Socket.FirstAccepting.adv_forgeFA
+#print axioms Socket.FirstAccepting.adv_keyFA
+#print axioms Socket.FirstAccepting.adv_relFA
+#print axioms Socket.FirstAccepting.adv_collFA
+#print axioms Socket.FirstAccepting.adv_brkFA
+#print axioms Socket.FirstAccepting.B_FA
+#print axioms Socket.FirstAccepting.accept_le_candidate
+#print axioms Socket.FirstAccepting.candidate_le_checked
+#print axioms Socket.FirstAccepting.recoverFA
+#print axioms Socket.FirstAccepting.recovery_cost
+
+#print axioms DeviceBinding.AcceptedTranscript.G9.realLayoutRecoveryFirstAccepting_forget
+#print axioms DeviceBinding.AcceptedTranscript.G9.realLayoutRecoveryFirstAccepting_accept
+#print axioms DeviceBinding.AcceptedTranscript.G9.realLayoutRecoveryFirstAccepting_agrees
+#print axioms DeviceBinding.AcceptedTranscript.G9.realLayoutRecoveryFirstAccepting_bound
+#print axioms DeviceBinding.AcceptedTranscript.G9.certificate_of_checked
+#print axioms DeviceBinding.AcceptedTranscript.G9.fourEntryCertificateExtractorFirstAccepting
+#print axioms DeviceBinding.AcceptedTranscript.G9.fourEntryCertificateExtractorFirstAccepting_agrees
+#print axioms DeviceBinding.AcceptedTranscript.G9.fourEntryJointRecoveryFirstAccepting
+
+#print axioms Socket.FirstAccepting.Checks.rejection
+#print axioms Socket.FirstAccepting.Checks.singleton
+#print axioms Socket.FirstAccepting.Checks.exhausted
+#print axioms Socket.FirstAccepting.Checks.singleton_pool_success
+#print axioms Socket.FirstAccepting.Checks.incompatible_first
+#print axioms Socket.FirstAccepting.Checks.prior_cache_hit

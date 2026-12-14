@@ -782,3 +782,5 @@ import DeviceBinding.G9HeavyProbability
 import DeviceBinding.G9WireOccupancy
 import DeviceBinding.G9HeavyAverage
 import DeviceBinding.G9WireAverage
+import DeviceBinding.G9ScalarCollision
+import DeviceBinding.G9ScalarCollisionTrials

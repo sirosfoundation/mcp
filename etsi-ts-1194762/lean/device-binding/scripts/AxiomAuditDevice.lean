@@ -58,6 +58,8 @@ import G9SampledPublic
 import G9SampledExperiments
 import G9SampledReplay
 import G9SampledFresh
+import G9SampledEvent
+import G9SampledProjection
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2041,3 +2043,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.issuer_games
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.resume_le
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.joint_fresh
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.projected_event
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.project_erase
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.public_projection

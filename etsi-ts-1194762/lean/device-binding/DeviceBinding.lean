@@ -781,3 +781,4 @@ import DeviceBinding.G9HeavyTables
 import DeviceBinding.G9HeavyProbability
 import DeviceBinding.G9WireOccupancy
 import DeviceBinding.G9HeavyAverage
+import DeviceBinding.G9WireAverage

@@ -1848,3 +1848,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.heavy_le_bad_environment
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.wire_recovery_env
 #print axioms DeviceBinding.Occupancy.average_good
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.wire_recovery_averaged

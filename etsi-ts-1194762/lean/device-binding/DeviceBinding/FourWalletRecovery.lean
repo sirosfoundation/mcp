@@ -1,7 +1,6 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
-import DeviceBinding.FourWalletContext
-import DeviceBinding.FourWalletIssuanceSigning
+import DeviceBinding.FourWalletEndpoint
 import DeviceBinding.G9FirstAcceptingRecovery
 
 /-! # First-accepting recovery at the six-message wallet registration -/
@@ -58,11 +57,11 @@ local notation "B" => p.base policy.readDisclosed n
 local notation "Setup" => BbsEphRequest.issuerSetup B p.bp₂
 
 /-- The public key, secret and domain are precisely those of the wallet. -/
-noncomputable def g9Key : ConfiguredBbsSigningKey Setup where
-  scalar := p.x
-  nonidentity := issuer_nonzero _ _ p.x_ne p.bp_ne
-  domain := p.domain
-  domainRead := p.domain_registered policy.readDisclosed n
+noncomputable abbrev g9Key : ConfiguredBbsSigningKey Setup := p.signingKey n
+
+theorem g9Key_provisioned :
+    (Setup).provisionKey p.x = some (p.g9Key n) :=
+  p.key_provisioned n
 
 local notation "Output" => RegisteredWireOutput B date p.pm p.digest
 local notation "Answer" => MixedChallenge Profile.sharedBit 4 cfg.reps cfg.bc

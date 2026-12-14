@@ -7,6 +7,7 @@ import MultiEnrollmentSchemaSourceAuthentication
 import MultiEnrollmentRegisteredOctetsAuthentication
 import LazyConfiguredAuthentication
 import OriginalAcceptedSourceTrace
+import CommonEvidence
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1463,3 +1464,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.positive_acceptance_of_digestBound
 #print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.issuedWalletOnFrames
 #print axioms DeviceBinding.AcceptedTranscript.G1.FourWalletRetry.FrameSaltFibres.digestBound
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.read_invalid
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.read_target
+#print axioms DeviceBinding.AcceptedTranscript.G1.keepHistory_extends
+#print axioms DeviceBinding.AcceptedTranscript.G1.keepHistory_eq
+#print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.simulatorAfter_extends

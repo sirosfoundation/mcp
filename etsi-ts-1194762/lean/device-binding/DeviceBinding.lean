@@ -764,3 +764,4 @@ import DeviceBinding.G9RetabledReplay
 import DeviceBinding.G9PhysicalRecovery
 import DeviceBinding.G9Occupancy
 import DeviceBinding.G9OccupancyUnions
+import DeviceBinding.G9FieldCells

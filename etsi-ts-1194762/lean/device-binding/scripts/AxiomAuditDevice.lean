@@ -29,6 +29,7 @@ import AnonymousIssuerSetupSupport
 import AnonymousIssuerSetupFinal
 import AnonymousIssuerSetupCalls
 import AnonymousIssuerJointSetup
+import AnonymousIssuerJointIssuance
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1893,3 +1894,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.installed_of_calls
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.calls_domain
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.keyDomain
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.issuing_eq
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.joint_erase
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.joint_marginal
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.joint_aligned
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.joint_bad_zero
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.joint_fixed

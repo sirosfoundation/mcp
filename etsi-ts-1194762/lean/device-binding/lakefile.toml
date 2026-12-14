@@ -126,6 +126,7 @@ roots = [
   "G9SampledCover",
   "G9SampledRecovery",
   "G9SampledRelease",
+  "G9SampledRequest",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

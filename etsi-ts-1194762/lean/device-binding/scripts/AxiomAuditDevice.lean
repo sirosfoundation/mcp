@@ -67,6 +67,7 @@ import G9SampledAverage
 import G9SampledCover
 import G9SampledRecovery
 import G9SampledRelease
+import G9SampledRequest
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2063,3 +2064,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.signing_budgets
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.sampled_recovery
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.sampled_covered_recovery
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.sampled_registers

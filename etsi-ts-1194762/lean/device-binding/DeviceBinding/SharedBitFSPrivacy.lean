@@ -865,6 +865,34 @@ theorem realProjected_simProjected_tv_of_fresh {Answer : Type} [SampleableType A
   simpa only [zero_add] using add_le_add (realProjected_programmedTape_tv C enc project w hHT hEntries cache 0 hHit)
     (projectedTape_simProjected_tv C enc project fallback w adm cache)
 
+/-- A prior list need only cover occupied keys that can be device
+addresses. The extra charge is for one previously known signing point
+across all candidates, regardless of the other occupied cache keys. -/
+theorem realProjected_simProjected_tv_of_prior {Answer : Type} [SampleableType Answer]
+    (C : Context G1 Tom cfg) (enc : Encoder G1 Tom Address) (project : Answer → Words C)
+    (fallback : Words C) (w : Witness C) (adm : Admitted C w) (hHT : C.HT ≠ 0)
+    (hEntries : 0 < C.stmt.commitments.length * cfg.reps) (cache : Socket.Cache Address Answer)
+    (prior : List Address) (cover : ∀ f, (cache (enc.address f)).isSome → enc.address f ∈ prior) :
+    letI : MeasurableSpace (Output G1 Tom Address cfg C.stmt.commitments.length Answer) := ⊤
+    measureETVDist (realProjected C enc project w cache) (simProjected C enc project fallback cache) ≤
+      rootLoss C prior.length + localSimulationLoss C.cap := by
+  let : MeasurableSpace (Output G1 Tom Address cfg C.stmt.commitments.length Answer) := ⊤
+  have hit : Pr{let p ← SharedBitLocalPrivacy.prepare C w}[priorHit cache (projectedCandidates C enc project p)] ≤
+      prior.length / ((p256Order - 5 : Nat) : ℝ≥0∞) + C.cap * (8 / ((p256Order - 5 : Nat) : ℝ≥0∞)) := by
+    let known := prior.filterMap enc.point
+    refine (prEvent_mono _ _ (fun p => deviceSignaturePointIn known (preparedSignature p)) ?_).trans ?_
+    · rintro ⟨T, _ | p⟩ h
+      · simp [projectedCandidates, priorHit] at h
+      · obtain ⟨a, ha, hc⟩ := h
+        obtain ⟨ready, _, rfl⟩ := List.mem_map.mp ha
+        exact List.mem_filterMap.mpr
+          ⟨(candidateWith C enc project T p ready).key, cover _ hc, enc.pointReads _⟩
+    · refine (prepare_signature_known_le C w adm.secretNonzero known).trans (add_le_add ?_ le_rfl)
+      exact ENNReal.div_le_div_right (by exact_mod_cast List.length_filterMap_le enc.point prior) _
+  exact (measureETVDist_triangle _ (projectedRootTapeRun C enc project w cache false) _).trans
+    (add_le_add (realProjected_programmedTape_tv C enc project w hHT hEntries cache _ hit)
+      (projectedTape_simProjected_tv C enc project fallback w adm cache))
+
 /-- Complete one-entry native shared-bit privacy. The joint output includes
 success and failure, all entered lookup pairs and the final raw cache.
 The ordinary local simulation loss and the native programming collision

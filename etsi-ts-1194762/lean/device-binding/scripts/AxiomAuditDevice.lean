@@ -46,6 +46,7 @@ import AnonymousIssuerTwoSuccess
 import AnonymousIssuerReaderBoundary
 import AnonymousIssuerJointHistory
 import AnonymousIssuerPrefixCache
+import AnonymousIssuerPrefixLaw
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2000,3 +2001,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.record_append
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.public_live
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.registered_live
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.setupRaw_budget
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.setupLaw_live
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.prefix_run
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.experiment_setup

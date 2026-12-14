@@ -1606,3 +1606,14 @@ open Lean Elab Command
 #print axioms DeviceBinding.PublicRounds.search_failure
 #print axioms DeviceBinding.PublicRounds.search_marginal
 #print axioms DeviceBinding.PublicRounds.search_sound
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.prepareRound_project
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.prepareRound_valid
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.prepareLink_project
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.prepareLink_count
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.prepareLink_valid
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.prepareDevice_project
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.prepareDevice_valid
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.device_erase
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.device_abort_le
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.device_valid
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.device_project

@@ -745,3 +745,5 @@ import DeviceBinding.G2SeparatePAFrame
 import DeviceBinding.G9PublicVisitCharge
 import DeviceBinding.G9PublicVisitRounds
 import DeviceBinding.G9PublicVisitProgram
+import DeviceBinding.G2SeparatePARounds
+import DeviceBinding.G2SeparatePADevice

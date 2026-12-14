@@ -1450,3 +1450,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.simultaneous
 #print axioms DeviceBinding.AcceptedTranscript.G1.FourWalletRetry.SmallSaltFibres.digestBound
 #print axioms DeviceBinding.AcceptedTranscript.G1.FourWalletRetry.smallSaltFibres_consistent
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.jointlySatisfiable
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.key_provisioned
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.issuedWallet
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.positive_acceptance
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.signableModel

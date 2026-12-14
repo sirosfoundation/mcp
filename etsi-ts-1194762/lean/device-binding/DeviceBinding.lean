@@ -719,3 +719,6 @@ import DeviceBinding.FourWalletIssuance
 import DeviceBinding.FourWalletIssuanceSigning
 import DeviceBinding.FourWalletJoint
 import DeviceBinding.FourWalletSalt
+import DeviceBinding.FourWalletConsistency
+import DeviceBinding.FourWalletEndpoint
+import DeviceBinding.FourWalletModel

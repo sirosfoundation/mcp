@@ -770,3 +770,7 @@ import DeviceBinding.G9DevicePrefixes
 import DeviceBinding.G9DeviceHeavy
 import DeviceBinding.G9FieldOccupancy
 import DeviceBinding.G9OccupancyProbability
+import DeviceBinding.G9PhysicalVerifier
+import DeviceBinding.G9PhysicalReadback
+import DeviceBinding.G9PhysicalScore
+import DeviceBinding.G9PhysicalSelection

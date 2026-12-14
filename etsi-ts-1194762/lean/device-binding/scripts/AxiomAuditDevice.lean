@@ -66,6 +66,7 @@ import AnonymousIssuerJointPrice
 import AnonymousIssuerDeploymentCost
 import AnonymousIssuerDeploymentAccountability
 import HonestFourPublicCheck
+import HonestFourPhysicalReturns
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2064,3 +2065,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.registered_joint_accountability
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.registered_joint_costs
 #print axioms DeviceBinding.AcceptedTranscript.G2.verify_public
+#print axioms DeviceBinding.AcceptedTranscript.G2.real_public_return

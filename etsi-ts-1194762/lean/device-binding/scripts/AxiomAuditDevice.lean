@@ -71,6 +71,7 @@ import AnonymousHonestWalletEnvelope
 import HonestFourPublicCheck
 import HonestFourPhysicalReturns
 import HonestFourLiveRead
+import AnonymousHonestFourSource
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2077,3 +2078,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G2.real_public_return
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.liveRead_eval
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.liveRead_pass
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestSource.source_pass
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestSource.rebuilt_wire

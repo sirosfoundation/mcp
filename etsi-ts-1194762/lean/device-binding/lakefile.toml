@@ -112,6 +112,7 @@ roots = [
   "G9JointCertificateBound",
   "G9JointForward",
   "G9JointSearchCongr",
+  "G9SampledRegistration",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

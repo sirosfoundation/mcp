@@ -742,3 +742,5 @@ import DeviceBinding.G1AdaptiveModel
 import DeviceBinding.G9PublicScalarReplay
 import DeviceBinding.G9PublicScalarPartners
 import DeviceBinding.G2SeparatePAFrame
+import DeviceBinding.G9PublicVisitCharge
+import DeviceBinding.G9PublicVisitRounds

@@ -1594,3 +1594,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.unchecked_reader
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.assembled_check
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.checkedExports_of_components
+#print axioms DeviceBinding.PublicRounds.demand_le
+#print axioms DeviceBinding.PublicRounds.marginal
+#print axioms DeviceBinding.PublicRounds.sound
+#print axioms DeviceBinding.PublicRounds.attempt_sound
+#print axioms DeviceBinding.PublicRounds.cost
+#print axioms DeviceBinding.PublicRounds.failure

@@ -1542,3 +1542,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.real_replay
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.publicScalar_fewPartners
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.publicScalar_partner
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.PreparedRounds.verify
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.project_uniform
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.project_lookup
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.native
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.reframe_read
+#print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.reverify

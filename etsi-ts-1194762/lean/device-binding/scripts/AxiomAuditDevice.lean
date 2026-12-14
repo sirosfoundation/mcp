@@ -48,6 +48,7 @@ import AnonymousIssuerJointHistory
 import AnonymousIssuerPrefixCache
 import AnonymousIssuerPrefixLaw
 import AnonymousIssuerPrefixOldest
+import AnonymousIssuerDeploymentReader
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2008,3 +2009,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.experiment_setup
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.sampled_issuer
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.oldest_live
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.domain_val
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.domain_installed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.readback
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.admission

@@ -67,6 +67,7 @@ import AnonymousIssuerDeploymentCost
 import AnonymousIssuerDeploymentAccountability
 import HonestFourPostPreparation
 import HonestFourBbsMarginal
+import HonestFourXmdMarginal
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2069,3 +2070,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.first_wide
 #print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.stage_le
 #print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.wide_abort_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestXmd.first_xmd
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestXmd.first_xmd_table

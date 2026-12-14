@@ -801,3 +801,4 @@ import DeviceBinding.G9RegisteredWireRecovery
 import DeviceBinding.G9PrefixReplay
 import DeviceBinding.G9RawIssuance
 import DeviceBinding.G9PriorQueries
+import DeviceBinding.G9PriorDecomposition

@@ -28,6 +28,7 @@ import AnonymousIssuerSetupBound
 import AnonymousIssuerSetupSupport
 import AnonymousIssuerSetupFinal
 import AnonymousIssuerSetupCalls
+import G9TableSetup
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1904,3 +1905,13 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.issueRun_signed
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.issued_log
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.issueRun_budget
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.domainCalls_exact
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.domainCalls_cost
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.setup_exact
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.setup_signed
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.setup_budget
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.request_field
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.setup_domain
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.setup_names
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.installation
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.setup_registers

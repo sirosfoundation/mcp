@@ -87,6 +87,7 @@ roots = [
   "AnonymousIssuerSetupSupport",
   "AnonymousIssuerSetupFinal",
   "AnonymousIssuerSetupCalls",
+  "G9TableSetup",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

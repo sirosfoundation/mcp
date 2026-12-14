@@ -1807,3 +1807,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.Occupancy.first_rare
 #print axioms DeviceBinding.Occupancy.seed_rare
 #print axioms DeviceBinding.Occupancy.field_rare
+#print axioms DeviceBinding.Occupancy.small_pr_iff

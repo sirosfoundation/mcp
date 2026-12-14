@@ -1776,3 +1776,11 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.FieldCells.onCurve_sha
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.FieldCells.link_sha
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.FieldCells.pa_sha
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.FieldCells.uniform_restriction
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.FieldCells.mem_keys
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.FieldCells.uniform
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.FieldCells.independent
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.FieldCells.keys_subset
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.FieldCells.uniform_event
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.FieldCells.uniform_sha
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.FieldCells.onCurve_law

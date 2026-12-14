@@ -765,3 +765,4 @@ import DeviceBinding.G9PhysicalRecovery
 import DeviceBinding.G9Occupancy
 import DeviceBinding.G9OccupancyUnions
 import DeviceBinding.G9FieldCells
+import DeviceBinding.G9FieldTable

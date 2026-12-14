@@ -39,6 +39,7 @@ import AnonymousIssuerFirstCall
 import G9JointRetabling
 import G9NonceFrames
 import G9PriorRoles
+import G9JointPrior
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1972,3 +1973,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.target_unique
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.pivot_target
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.four_first_hits
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_first_hits

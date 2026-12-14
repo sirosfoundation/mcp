@@ -98,6 +98,7 @@ roots = [
   "G9JointRetabling",
   "G9NonceFrames",
   "G9PriorRoles",
+  "G9JointPrior",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

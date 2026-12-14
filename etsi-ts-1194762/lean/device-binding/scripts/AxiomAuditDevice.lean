@@ -1946,3 +1946,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.scalarLaw_projection
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.first_marginal
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.first_enrolled
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.prefixSet_card
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.freshHit_le

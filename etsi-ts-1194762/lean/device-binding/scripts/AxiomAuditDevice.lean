@@ -1838,3 +1838,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.transfer_rare
 #print axioms DeviceBinding.Occupancy.shake_rare
 #print axioms DeviceBinding.Occupancy.shake_384
+#print axioms DeviceBinding.Occupancy.fields_rare
+#print axioms DeviceBinding.Occupancy.good_except
+#print axioms DeviceBinding.Occupancy.Good.not_heavy

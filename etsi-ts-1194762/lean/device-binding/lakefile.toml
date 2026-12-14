@@ -113,6 +113,7 @@ roots = [
   "G9JointForward",
   "G9JointSearchCongr",
   "G9SampledRegistration",
+  "G9SampledPublic",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

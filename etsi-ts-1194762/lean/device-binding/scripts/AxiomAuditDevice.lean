@@ -54,6 +54,7 @@ import G9JointCertificateBound
 import G9JointForward
 import G9JointSearchCongr
 import G9SampledRegistration
+import G9SampledPublic
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2030,3 +2031,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.afterRun_public
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.setup_identity
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.setup_forward
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.publicClient_same
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.Sampled.guess_same

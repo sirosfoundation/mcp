@@ -25,6 +25,8 @@ import StagedEvidenceRetention
 import StagedEvidenceReadback
 import RegisteredStagedEvidenceAuthentication
 import AnonymousIssuerSetupBound
+import AnonymousIssuerSetupSupport
+import AnonymousIssuerSetupFinal
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1717,3 +1719,13 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.replay_accepts
 #print axioms DeviceBinding.AcceptedTranscript.G9.replayCompatible_slots
 #print axioms DeviceBinding.AcceptedTranscript.G9.certificate_or_break_of_public_replays
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.preserved_fill
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.capture_empty
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.capture_rows
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.sharesSha_of_capture
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.oldest_preserved
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.capture_length
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.capturedSetup_budget
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.acceptedOriginal_capturedIssuer_missingPartners_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.retained_key_sampled
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredAccountability_capturedIssuer_bound

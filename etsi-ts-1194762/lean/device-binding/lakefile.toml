@@ -84,6 +84,8 @@ roots = [
   "StagedEvidenceReadback",
   "RegisteredStagedEvidenceAuthentication",
   "AnonymousIssuerSetupBound",
+  "AnonymousIssuerSetupSupport",
+  "AnonymousIssuerSetupFinal",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

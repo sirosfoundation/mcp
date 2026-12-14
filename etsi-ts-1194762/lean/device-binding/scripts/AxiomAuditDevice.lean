@@ -77,6 +77,7 @@ import HonestFourPostPreparation
 import HonestFourBbsMarginal
 import HonestFourXmdMarginal
 import HonestFourBbsPhysical
+import HonestFourBbsPrefix
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2096,3 +2097,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.physicalMarginal
 #print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.admittedAt
 #print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.physical_abort
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestPrefix.keep
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestPrefix.setup_free
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestPrefix.envelope_free

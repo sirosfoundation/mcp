@@ -1518,3 +1518,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.checkWithDomain_source
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.Input.covers_issuerDomain
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.checkWithDomain_of_retained
+#print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.Family.real_consistent
+#print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.Family.sim_consistent
+#print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.Family.adaptivePrivacy

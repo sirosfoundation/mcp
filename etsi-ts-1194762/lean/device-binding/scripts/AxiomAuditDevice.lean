@@ -1881,3 +1881,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.physical_restriction_uniform
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.physical_raw_marginal
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.joint_original_marginal
+#print axioms DeviceBinding.Occupancy.physicalLoss_40
+#print axioms DeviceBinding.Occupancy.physicalLoss_64

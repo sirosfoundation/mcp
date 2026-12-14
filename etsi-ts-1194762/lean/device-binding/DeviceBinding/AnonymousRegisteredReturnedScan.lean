@@ -379,4 +379,15 @@ theorem registeredHonestFresh_returnedScan_bound
     (registeredReturnedPhysicalFresh_le_advantage base I v parsed req source schema
       choose pre wallet encode p valid S T U V check) _)
 
+/-- Fixed-table interface for a setup selected using earlier public reads. -/
+theorem returnedPhysicalFresh_jointTrial
+    (keys : Fin honest → EnrollmentSecret) (sha : ByteArray → BindingDigest) :
+    Pr{let z ← (simulateQ (Signing.Table.fixed sha)
+      (MultiUser.run keys (program (honestPublicKey ∘ keys)) (fun _ => [])))}[
+        registeredReturnedPhysicalFresh base I v schema encode p valid S T U V check z] ≤
+    Pr{let won ← (simulateQ (Signing.Table.fixed sha)
+      (trial keys (returnedScanClient base I v parsed req source schema choose pre wallet encode
+        p valid S T U V check)))}[won = true] := by
+  exact returnedPhysicalFresh_fixed_le_trial base I v parsed req source schema choose pre wallet encode p valid S T U V check keys sha
+
 end DeviceBinding.AnonymousEnrollment.Search

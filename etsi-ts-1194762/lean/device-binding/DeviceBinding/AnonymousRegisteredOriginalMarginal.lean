@@ -190,4 +190,16 @@ theorem registeredReplayClient_original (p : Profile) (S T U V : Nat) :
   simp only [simulateQ_map]
   exact registeredReplayClient_first_fixed base I v parsed req full schema choose pre wallet encode p S T U V keys sha
 
+/-- Fixed-table interface for a setup selected using earlier public reads. -/
+theorem registeredReplayClient_jointFirst (p : Profile) (S T U V : Nat)
+    (keys : Fin honest → EnrollmentSecret) (sha : ByteArray → BindingDigest) :
+    (fun z => z.1.map RegisteredEvidence.original) <$>
+      fixedRun sha keys (registeredReplayClient base I v parsed req full schema choose pre encode wallet p S T U V
+        (honestPublicKey ∘ keys)) (fun _ => []) =ᵈ
+    (fun z => z.1.1) <$>
+      fixedRun sha keys (afterPrefix (replayAddress 0) (registeredSetup (Nonce := Nonce) I schema choose pre
+        (honestPublicKey ∘ keys)) (registeredFirst I schema wallet p (encodedRegisteredReader base I encode req full))
+        (fun _ _ => pure ())) (fun _ => []) := by
+  exact registeredReplayClient_first_fixed base I v parsed req full schema choose pre wallet encode p S T U V keys sha
+
 end DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning

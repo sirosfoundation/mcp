@@ -95,6 +95,8 @@ roots = [
   "AnonymousIssuerJointSetup",
   "AnonymousIssuerJointIssuance",
   "AnonymousIssuerFirstCall",
+  "AnonymousIssuerJointClients",
+  "AnonymousIssuerJointScan",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

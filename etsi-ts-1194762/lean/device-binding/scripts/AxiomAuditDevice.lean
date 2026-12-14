@@ -36,6 +36,8 @@ import G9JointFirstIssuance
 import AnonymousIssuerJointSetup
 import AnonymousIssuerJointIssuance
 import AnonymousIssuerFirstCall
+import AnonymousIssuerJointClients
+import AnonymousIssuerJointScan
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1946,3 +1948,17 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.scalarLaw_projection
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.first_marginal
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.first_enrolled
+#print axioms DeviceBinding.AnonymousEnrollment.MultiUser.DigestSigning.registeredReplayClient_jointFirst
+#print axioms DeviceBinding.AnonymousEnrollment.Search.returnedPhysicalFresh_jointTrial
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Parameters.width
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.prefixReads_fixed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.prefixReads_budget
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.physical_fixed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.scanJoint_fixed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.marginal_fixed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.marginal
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.failed_split
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.freshJoint_fixed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.freshJoint_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.joint_residual
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.scanJoint_budget

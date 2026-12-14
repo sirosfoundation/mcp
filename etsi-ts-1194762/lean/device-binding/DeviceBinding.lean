@@ -727,3 +727,4 @@ import DeviceBinding.G1PriorHistory
 import DeviceBinding.G1DevicePriorPrivacy
 import DeviceBinding.G1BbsPriorPrivacy
 import DeviceBinding.G1ScalarPriorStages
+import DeviceBinding.G1PriorStages

@@ -1877,3 +1877,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.deviceAlias_bound
 #print axioms DeviceBinding.Occupancy.per_prefix
 #print axioms DeviceBinding.Occupancy.priced
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.wire_recovery_priced

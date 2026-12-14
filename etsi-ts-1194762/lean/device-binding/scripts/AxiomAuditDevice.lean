@@ -1841,3 +1841,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.Occupancy.fields_rare
 #print axioms DeviceBinding.Occupancy.good_except
 #print axioms DeviceBinding.Occupancy.Good.not_heavy
+#print axioms DeviceBinding.Occupancy.weight_le
+#print axioms DeviceBinding.Occupancy.limits_528
+#print axioms DeviceBinding.Occupancy.good_528
+#print axioms DeviceBinding.Occupancy.heavy_528

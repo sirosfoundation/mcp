@@ -1875,3 +1875,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.deviceAlias_cut
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.aliasTrial_bound
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.deviceAlias_bound
+#print axioms DeviceBinding.Occupancy.per_prefix
+#print axioms DeviceBinding.Occupancy.priced

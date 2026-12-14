@@ -72,6 +72,7 @@ import HonestFourPublicCheck
 import HonestFourPhysicalReturns
 import HonestFourLiveRead
 import AnonymousHonestFourSource
+import AnonymousHonestFourReturn
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2080,3 +2081,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.liveRead_pass
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestSource.source_pass
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestSource.rebuilt_wire
+#print axioms DeviceBinding.AcceptedTranscript.G2.real_retained

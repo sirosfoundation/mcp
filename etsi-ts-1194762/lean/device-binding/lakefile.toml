@@ -131,6 +131,7 @@ roots = [
   "HonestFourPhysicalReturns",
   "HonestFourLiveRead",
   "AnonymousHonestFourSource",
+  "AnonymousHonestFourReturn",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

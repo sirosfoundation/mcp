@@ -731,3 +731,4 @@ import DeviceBinding.G1PriorStages
 import DeviceBinding.G1PriorWallet
 import DeviceBinding.G1PriorRegression
 import DeviceBinding.G1PriorObserved
+import DeviceBinding.G1Adaptive

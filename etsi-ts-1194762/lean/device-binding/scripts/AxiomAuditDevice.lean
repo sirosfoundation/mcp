@@ -66,6 +66,7 @@ import AnonymousIssuerJointPrice
 import AnonymousIssuerDeploymentCost
 import AnonymousIssuerDeploymentAccountability
 import AnonymousHonestSourceRead
+import AnonymousHonestEnvelope
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2065,3 +2066,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.registered_joint_costs
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestSource.envelope_eval
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestSource.retained_iff
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestSource.rebuild

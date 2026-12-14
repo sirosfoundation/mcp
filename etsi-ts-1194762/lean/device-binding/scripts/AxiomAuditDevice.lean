@@ -1736,3 +1736,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.provision_captured
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.calls_can_provision
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.calls_can_reject
+#print axioms DeviceBinding.AcceptedTranscript.G9.SameScope.transport
+#print axioms DeviceBinding.AcceptedTranscript.G9.PublicReplay.retained
+#print axioms DeviceBinding.AcceptedTranscript.G9.PublicReplay.local_accepts
+#print axioms DeviceBinding.AcceptedTranscript.G9.certificate_or_break_of_retabled_replays

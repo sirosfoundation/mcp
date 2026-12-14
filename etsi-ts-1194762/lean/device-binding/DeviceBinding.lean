@@ -760,3 +760,4 @@ import DeviceBinding.G9PublicFourComparison
 import DeviceBinding.G9PublicFourJoint
 import DeviceBinding.G9PublicFourLoss
 import DeviceBinding.G9PublicReplayCertificate
+import DeviceBinding.G9RetabledReplay

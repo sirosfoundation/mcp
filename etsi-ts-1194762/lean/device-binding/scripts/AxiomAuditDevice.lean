@@ -1679,3 +1679,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.separateWallet_success
 #print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.separateWalletCompleteness
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredAccountability_issuerReceipt_bound
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.separatePA_success
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.separatePA_failure_le
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.issuedSeparatePA

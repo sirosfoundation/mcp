@@ -752,3 +752,4 @@ import DeviceBinding.G9PublicScalarJoint
 import DeviceBinding.G2SeparatePAHolder
 import DeviceBinding.G2SeparatePARelease
 import DeviceBinding.G1SeparatePAWallet
+import DeviceBinding.FourWalletSeparatePA

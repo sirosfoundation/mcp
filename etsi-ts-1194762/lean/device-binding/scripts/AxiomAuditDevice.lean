@@ -28,6 +28,7 @@ import AnonymousIssuerSetupBound
 import AnonymousIssuerSetupSupport
 import AnonymousIssuerSetupFinal
 import AnonymousIssuerSetupCalls
+import AnonymousIssuerJointSetup
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1889,3 +1890,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.verifier_allowance
 #print axioms DeviceBinding.Occupancy.attempt_marginal
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.registered_wire_recovery
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.installed_of_calls
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.calls_domain
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.keyDomain

@@ -1744,3 +1744,12 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.physical_first_accepting_recovery
 #print axioms DeviceBinding.Occupancy.factorial_moment
 #print axioms DeviceBinding.Occupancy.rare
+#print axioms DeviceBinding.Occupancy.small_iff
+#print axioms DeviceBinding.Occupancy.Small.mono
+#print axioms DeviceBinding.Occupancy.Small.or
+#print axioms DeviceBinding.Occupancy.small_union
+#print axioms DeviceBinding.Occupancy.small_right
+#print axioms DeviceBinding.Occupancy.small_left
+#print axioms DeviceBinding.Occupancy.Small.lift_right
+#print axioms DeviceBinding.Occupancy.Small.lift_left
+#print axioms DeviceBinding.Occupancy.simultaneously

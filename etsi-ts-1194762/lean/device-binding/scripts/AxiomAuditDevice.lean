@@ -1742,3 +1742,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.certificate_or_break_of_retabled_replays
 #print axioms DeviceBinding.AcceptedTranscript.G9.returned_of_partners
 #print axioms DeviceBinding.AcceptedTranscript.G9.physical_first_accepting_recovery
+#print axioms DeviceBinding.Occupancy.factorial_moment
+#print axioms DeviceBinding.Occupancy.rare

@@ -30,6 +30,7 @@ import AnonymousIssuerSetupFinal
 import AnonymousIssuerSetupCalls
 import AnonymousIssuerJointSetup
 import AnonymousIssuerJointIssuance
+import AnonymousIssuerFirstCall
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1900,3 +1901,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.joint_aligned
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.joint_bad_zero
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.joint_fixed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.scalarLaw_projection
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.first_marginal
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.first_enrolled

@@ -109,6 +109,7 @@ roots = [
   "G9JointRelease",
   "G9JointDecoder",
   "G9JointBreakOutputs",
+  "G9JointCertificateBound",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

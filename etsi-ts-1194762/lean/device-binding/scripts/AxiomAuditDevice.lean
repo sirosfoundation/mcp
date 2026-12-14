@@ -33,6 +33,9 @@ import G9JointWireReplay
 import G9JointWireMarginal
 import G9JointWireReadback
 import G9JointFirstIssuance
+import AnonymousIssuerJointSetup
+import AnonymousIssuerJointIssuance
+import AnonymousIssuerFirstCall
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1931,3 +1934,15 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.prior_issuance_iff
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.first_available
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.first_issued
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.installed_of_calls
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.calls_domain
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.keyDomain
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.issuing_eq
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.joint_erase
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.joint_marginal
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.joint_aligned
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.joint_bad_zero
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.joint_fixed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.scalarLaw_projection
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.first_marginal
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.first_enrolled

@@ -1503,3 +1503,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.Input.covers_replay
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.check_source
 #print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.provisioned_public_schema_checked_evidence_authentication
+#print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.walletAfter_empty
+#print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.simulatorAfter_empty

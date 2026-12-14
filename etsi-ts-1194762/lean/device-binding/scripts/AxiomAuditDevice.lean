@@ -51,6 +51,8 @@ import G9JointRelease
 import G9JointDecoder
 import G9JointBreakOutputs
 import G9JointCertificateBound
+import G9JointForward
+import G9JointSearchCongr
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2016,3 +2018,12 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.candidate_bound
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.decoded_alternatives
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joint_certificate_bound
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.forward_world
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.forward_budget
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.forwardSetup_budget
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.forwardSetup_world
+#print axioms DeviceBinding.PublicRounds.afterRun_congr
+#print axioms DeviceBinding.PublicRounds.afterRun_project
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.afterRun_resume
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.publicIndex_run
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.afterRun_public

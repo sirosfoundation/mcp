@@ -788,3 +788,4 @@ import DeviceBinding.G9DeviceAlias
 import DeviceBinding.G9DeviceAliasWire
 import DeviceBinding.G9DeviceAliasObserved
 import DeviceBinding.G9ScalarCollisionBound
+import DeviceBinding.G9PhysicalCover

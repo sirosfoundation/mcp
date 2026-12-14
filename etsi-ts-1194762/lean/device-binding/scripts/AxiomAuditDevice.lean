@@ -83,6 +83,7 @@ import HonestFourLiveSigner
 import HonestFourMessageInj
 import HonestFourSixBudget
 import HonestFourSaltTail
+import AnonymousHonestPreparedSix
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2119,3 +2120,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.salt_union
 #print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.reserve_salt
 #print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.tail_rare
+#print axioms DeviceBinding.AcceptedTranscript.G2.honest_prepared_six

@@ -69,6 +69,7 @@ import HonestFourPublicCheck
 import HonestFourPhysicalReturns
 import HonestFourLiveRead
 import HonestFourBbsPrefix
+import HonestFourLiveSigner
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2073,3 +2074,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestPrefix.keep
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestPrefix.setup_free
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.HonestPrefix.envelope_free
+#print axioms DeviceBinding.AnonymousEnrollment.HonestSigning.one
+#print axioms DeviceBinding.AnonymousEnrollment.HonestSigning.attempt_eq
+#print axioms DeviceBinding.AnonymousEnrollment.HonestSigning.capped_eq

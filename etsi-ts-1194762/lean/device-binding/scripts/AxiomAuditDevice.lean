@@ -24,6 +24,7 @@ import StagedEvidenceTrace
 import StagedEvidenceRetention
 import StagedEvidenceReadback
 import RegisteredStagedEvidenceAuthentication
+import AnonymousIssuerSetupBound
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1677,3 +1678,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.wallet_failure_le
 #print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.separateWallet_success
 #print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.separateWalletCompleteness
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredAccountability_issuerReceipt_bound

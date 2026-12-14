@@ -15,6 +15,7 @@ import CommonEvidenceReplay
 import CheckedSchemaSourceAuthentication
 import AnonymousOriginalEvidence
 import AnonymousEvidenceDomain
+import AnonymousCheckedAccountability
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1521,3 +1522,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.Family.real_consistent
 #print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.Family.sim_consistent
 #print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.Family.adaptivePrivacy
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredAccountability_checkedEvidence_bound

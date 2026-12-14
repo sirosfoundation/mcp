@@ -49,6 +49,7 @@ import G9JointExampleCosts
 import G9JointPriced
 import G9JointRelease
 import G9JointDecoder
+import G9JointBreakOutputs
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2007,3 +2008,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_footprint
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joint_covered_recovery
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.jointDecoder_outcome
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.tomCoeffs_win
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.dateCoeffs_win
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.concrete_break
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.candidateLoss_le_sum
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.candidate_bound

@@ -53,6 +53,7 @@ import AnonymousIssuerPinCost
 import AnonymousIssuerPinTransfer
 import AnonymousIssuerStagedSearch
 import AnonymousIssuerMissing
+import AnonymousIssuerDeploymentSearch
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2023,3 +2024,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Staged.probe_collision
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Staged.miss
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.missing_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.search_bound

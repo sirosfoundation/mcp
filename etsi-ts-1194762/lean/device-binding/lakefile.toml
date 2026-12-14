@@ -112,6 +112,7 @@ roots = [
   "AnonymousIssuerPinTransfer",
   "AnonymousIssuerStagedSearch",
   "AnonymousIssuerMissing",
+  "AnonymousIssuerDeploymentSearch",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

@@ -776,3 +776,4 @@ import DeviceBinding.G9PhysicalScore
 import DeviceBinding.G9PhysicalSelection
 import DeviceBinding.G9FieldRoles
 import DeviceBinding.G9TransferOccupancy
+import DeviceBinding.G9ShakeOccupancy

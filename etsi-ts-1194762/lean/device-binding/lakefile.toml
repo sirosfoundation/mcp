@@ -123,6 +123,7 @@ roots = [
   "AnonymousIssuerSelectedBudget",
   "AnonymousIssuerJointPrice",
   "AnonymousIssuerDeploymentCost",
+  "AnonymousIssuerDeploymentAccountability",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

@@ -64,6 +64,7 @@ import AnonymousIssuerFlagCosts
 import AnonymousIssuerSelectedBudget
 import AnonymousIssuerJointPrice
 import AnonymousIssuerDeploymentCost
+import AnonymousIssuerDeploymentAccountability
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2059,3 +2060,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.joint_unexplained
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.diagnostic_bounds
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.unexplained_bound
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.registered_joint_accountability
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.registered_joint_costs

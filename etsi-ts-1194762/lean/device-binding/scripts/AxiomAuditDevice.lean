@@ -1740,3 +1740,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PublicReplay.retained
 #print axioms DeviceBinding.AcceptedTranscript.G9.PublicReplay.local_accepts
 #print axioms DeviceBinding.AcceptedTranscript.G9.certificate_or_break_of_retabled_replays
+#print axioms DeviceBinding.AcceptedTranscript.G9.returned_of_partners
+#print axioms DeviceBinding.AcceptedTranscript.G9.physical_first_accepting_recovery

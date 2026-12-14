@@ -1507,3 +1507,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.simulatorAfter_empty
 #print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.registeredFourEntryPrivacyWithHistory
 #print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.run_consistent
+#print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.callLoss_mono
+#print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.run_tv

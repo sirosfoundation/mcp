@@ -79,6 +79,8 @@ roots = [
   "AnonymousIssuerDomain",
   "CommonEvidenceAssembly",
   "AnonymousIssuerSetup",
+  "StagedEvidenceTrace",
+  "StagedEvidenceRetention",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

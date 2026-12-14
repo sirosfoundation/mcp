@@ -20,6 +20,8 @@ import FourEntryPublicWireReplay
 import AnonymousIssuerDomain
 import CommonEvidenceAssembly
 import AnonymousIssuerSetup
+import StagedEvidenceTrace
+import StagedEvidenceRetention
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1625,3 +1627,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.scalar_at_read
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.installed
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.guarded
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.Staged.acquired_trace
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.Staged.retainCells_lookup
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.Staged.retain_extends
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.Staged.registered_jobs
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.Staged.support_covers
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.Staged.joint_extends

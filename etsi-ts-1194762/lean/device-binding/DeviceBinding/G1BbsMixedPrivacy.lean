@@ -169,7 +169,8 @@ theorem bbsAttempt_fresh_sim (base : Nonzero BlsG1) (x : BLSScalar)
   exact (rawAttemptAt_sim h.bbsStatement h.bbsWitness base x (scalarAnswer reply.1) rel h.bbsPoint_cyclic).map
     (h.bbsPublic.program cache reply)
 
-private theorem firstOrRetry_first_tv {A Device : Type}
+/-- Compare retries with a reference first attempt, charging its abort probability once. -/
+theorem firstOrRetry_first_tv {A Device : Type}
     (wide uniform : ScalarRun Device (Option A)) (retries : Nat)
     (cache : Socket.Cache Key (FieldWord × Device)) (samplerLoss : ℝ≥0∞)
     (sampler : let : MeasurableSpace (Option A × Socket.Cache Key (FieldWord × Device)) := ⊤

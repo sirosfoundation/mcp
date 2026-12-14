@@ -86,6 +86,7 @@ roots = [
   "AnonymousIssuerSetupBound",
   "AnonymousIssuerSetupSupport",
   "AnonymousIssuerSetupFinal",
+  "AnonymousIssuerSetupCalls",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

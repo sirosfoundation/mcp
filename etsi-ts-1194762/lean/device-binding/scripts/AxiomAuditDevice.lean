@@ -27,6 +27,7 @@ import RegisteredStagedEvidenceAuthentication
 import AnonymousIssuerSetupBound
 import AnonymousIssuerSetupSupport
 import AnonymousIssuerSetupFinal
+import AnonymousIssuerSetupCalls
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1729,3 +1730,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.acceptedOriginal_capturedIssuer_missingPartners_le
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.retained_key_sampled
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredAccountability_capturedIssuer_bound
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.calls_budget
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.calls_captured
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.calls_public
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.provision_captured
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.calls_can_provision
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.calls_can_reject

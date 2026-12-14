@@ -1710,3 +1710,10 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.substitute_message
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.substitute_root
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.four_failure_le
+#print axioms DeviceBinding.AcceptedTranscript.G9.mixedReply_publicWord
+#print axioms DeviceBinding.AcceptedTranscript.G9.readPublicReply_fixed
+#print axioms DeviceBinding.AcceptedTranscript.G9.publicCheckAt_accepts
+#print axioms DeviceBinding.AcceptedTranscript.G9.replay_address
+#print axioms DeviceBinding.AcceptedTranscript.G9.replay_accepts
+#print axioms DeviceBinding.AcceptedTranscript.G9.replayCompatible_slots
+#print axioms DeviceBinding.AcceptedTranscript.G9.certificate_or_break_of_public_replays

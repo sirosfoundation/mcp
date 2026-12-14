@@ -1827,3 +1827,10 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.selected_finite
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.selectable_readback
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.wire_recovery
+#print axioms DeviceBinding.Occupancy.role_value
+#print axioms DeviceBinding.Occupancy.role_crowded
+#print axioms DeviceBinding.Occupancy.role_kept
+#print axioms DeviceBinding.Occupancy.not_heavy_joined_of_fibres
+#print axioms DeviceBinding.Occupancy.role_rare
+#print axioms DeviceBinding.Occupancy.role_rare_all
+#print axioms DeviceBinding.Occupancy.onCurve_retained_rare

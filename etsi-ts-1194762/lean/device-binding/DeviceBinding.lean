@@ -774,3 +774,4 @@ import DeviceBinding.G9PhysicalVerifier
 import DeviceBinding.G9PhysicalReadback
 import DeviceBinding.G9PhysicalScore
 import DeviceBinding.G9PhysicalSelection
+import DeviceBinding.G9FieldRoles

@@ -1865,3 +1865,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.supported_deviceAlias_collision
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.scored_inner
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.wire_deviceAlias_collision
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.manyTrials_le
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.manyScalarTrials_bound
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.averageTrials_le
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.scalarCollision_bound

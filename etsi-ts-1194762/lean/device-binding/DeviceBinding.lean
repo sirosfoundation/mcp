@@ -787,3 +787,4 @@ import DeviceBinding.G9ScalarCollisionTrials
 import DeviceBinding.G9DeviceAlias
 import DeviceBinding.G9DeviceAliasWire
 import DeviceBinding.G9DeviceAliasObserved
+import DeviceBinding.G9ScalarCollisionBound

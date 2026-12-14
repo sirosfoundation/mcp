@@ -73,6 +73,7 @@ roots = [
   "CommonEvidenceReplay",
   "CheckedSchemaSourceAuthentication",
   "AnonymousOriginalEvidence",
+  "AnonymousEvidenceDomain",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

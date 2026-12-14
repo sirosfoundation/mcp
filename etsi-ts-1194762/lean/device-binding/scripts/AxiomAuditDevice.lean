@@ -14,6 +14,7 @@ import CommonEvidenceSelection
 import CommonEvidenceReplay
 import CheckedSchemaSourceAuthentication
 import AnonymousOriginalEvidence
+import AnonymousEvidenceDomain
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1513,3 +1514,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.anonymousOriginal_readTarget
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.anonymousOriginal_checkedSource
 #print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.simulatorAfter_growth
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.Checked.domain_eq
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.checkWithDomain_source
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.Input.covers_issuerDomain
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.checkWithDomain_of_retained

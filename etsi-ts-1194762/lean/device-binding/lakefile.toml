@@ -70,6 +70,7 @@ roots = [
   "CommonEvidenceGuards",
   "CommonEvidenceCheck",
   "CommonEvidenceSelection",
+  "CommonEvidenceReplay",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

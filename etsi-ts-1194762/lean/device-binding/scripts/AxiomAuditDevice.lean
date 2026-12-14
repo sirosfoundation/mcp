@@ -60,6 +60,7 @@ import AnonymousIssuerCachedProjections
 import AnonymousIssuerCachedCover
 import AnonymousIssuerCachedReports
 import AnonymousIssuerConditional
+import AnonymousIssuerFlagCosts
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2048,3 +2049,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.ticket_le
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.report_cost
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.residual_at_cache
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Staged.both_prior_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Staged.both_field_le

@@ -715,3 +715,7 @@ import DeviceBinding.FourWalletRetryBudget
 import DeviceBinding.FourWalletSchema
 import DeviceBinding.FourWalletVector
 import DeviceBinding.FourWalletContext
+import DeviceBinding.FourWalletIssuance
+import DeviceBinding.FourWalletIssuanceSigning
+import DeviceBinding.FourWalletJoint
+import DeviceBinding.FourWalletSalt

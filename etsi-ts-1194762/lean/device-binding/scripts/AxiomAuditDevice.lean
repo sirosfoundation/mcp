@@ -54,6 +54,12 @@ import AnonymousIssuerPinTransfer
 import AnonymousIssuerStagedSearch
 import AnonymousIssuerMissing
 import AnonymousIssuerDeploymentSearch
+import AnonymousIssuerCachedTrace
+import AnonymousIssuerCachedReductions
+import AnonymousIssuerCachedProjections
+import AnonymousIssuerCachedCover
+import AnonymousIssuerCachedReports
+import AnonymousIssuerConditional
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2025,3 +2031,20 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Staged.miss
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.missing_le
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.search_bound
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.keyed_project
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.keyed_trace
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.trace_history
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.signing_budget
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.issuer_break_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.augment_keeps
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.table_map
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.report_keyed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.report_both
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.report_selected
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.row_cover
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.starts
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.reached_issuer
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.report_cover
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.ticket_le
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.report_cost
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.IssuerBridge.residual_at_cache

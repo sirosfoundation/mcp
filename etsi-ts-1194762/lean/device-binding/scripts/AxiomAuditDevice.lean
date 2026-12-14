@@ -1887,3 +1887,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.transfer_rows
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.transfer_conditions
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.verifier_allowance
+#print axioms DeviceBinding.Occupancy.attempt_marginal

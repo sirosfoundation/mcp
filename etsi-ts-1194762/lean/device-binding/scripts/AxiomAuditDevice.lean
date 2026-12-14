@@ -8,6 +8,8 @@ import MultiEnrollmentRegisteredOctetsAuthentication
 import LazyConfiguredAuthentication
 import OriginalAcceptedSourceTrace
 import CommonEvidence
+import CommonEvidenceGuards
+import CommonEvidenceCheck
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1487,3 +1489,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G1.registeredReal_preserves_prior
 #print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.walletAfter_extends
 #print axioms DeviceBinding.AcceptedTranscript.G1.PublicParameters.registeredFourEntryPrivacyAfter
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.Checked.toSource
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.inspect
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.Checked.reads_target

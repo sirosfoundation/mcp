@@ -67,6 +67,8 @@ roots = [
   "OriginalAcceptedSourceRead",
   "OriginalAcceptedSourceTrace",
   "CommonEvidence",
+  "CommonEvidenceGuards",
+  "CommonEvidenceCheck",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

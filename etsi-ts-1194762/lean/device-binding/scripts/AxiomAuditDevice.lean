@@ -1706,3 +1706,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.comparison_bound
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.matched_partners
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.four_first_accepting
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.constantShake_full
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.substitute_message
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.substitute_root
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.four_failure_le

@@ -1429,3 +1429,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.FourWallet.messages_limbs
 #print axioms DeviceBinding.AcceptedTranscript.FourWallet.messages_canonical
 #print axioms DeviceBinding.AcceptedTranscript.FourWallet.credential_signature
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.registered_request
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.domain_registered
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.orderedPositions
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.sameCommitments

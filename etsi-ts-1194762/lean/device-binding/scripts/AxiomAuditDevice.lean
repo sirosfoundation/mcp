@@ -69,6 +69,7 @@ import HonestFourPostPreparation
 import HonestFourBbsMarginal
 import HonestFourXmdMarginal
 import HonestFourBbsPhysical
+import HonestFourSaltTail
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2076,3 +2077,10 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.physicalMarginal
 #print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.admittedAt
 #print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.physical_abort
+#print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.in_zeroSet
+#print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.rare_salts
+#print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.message_law
+#print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.mass_of_low
+#print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.salt_union
+#print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.reserve_salt
+#print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.tail_rare

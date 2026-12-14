@@ -128,6 +128,7 @@ roots = [
   "HonestFourBbsMarginal",
   "HonestFourXmdMarginal",
   "HonestFourBbsPhysical",
+  "HonestFourSaltTail",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

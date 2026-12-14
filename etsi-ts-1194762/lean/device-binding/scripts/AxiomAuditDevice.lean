@@ -16,6 +16,7 @@ import CheckedSchemaSourceAuthentication
 import AnonymousOriginalEvidence
 import AnonymousEvidenceDomain
 import AnonymousCheckedAccountability
+import FourEntryPublicWireReplay
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1548,3 +1549,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.native
 #print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.reframe_read
 #print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.reverify
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.registeredReplay_device
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.registeredReplay_envelope
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.registeredReplay_read

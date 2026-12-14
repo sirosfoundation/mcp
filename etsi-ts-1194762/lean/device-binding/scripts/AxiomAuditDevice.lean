@@ -40,6 +40,10 @@ import G9JointRetabling
 import G9NonceFrames
 import G9PriorRoles
 import G9JointPrior
+import G9JointPartners
+import G9JointReturned
+import G9JointTrials
+import G9PriorAttempt
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1974,3 +1978,13 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.pivot_target
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.four_first_hits
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_first_hits
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.saved_partners
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_returned
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_returned_support
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_registered
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.trial_reads
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_trials
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_collision_alias
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.first_tape
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.schedule_prior
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.schedule_priced

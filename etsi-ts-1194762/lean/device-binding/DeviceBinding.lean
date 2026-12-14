@@ -738,3 +738,4 @@ import DeviceBinding.G1AdaptiveFamily
 import DeviceBinding.G1AdaptiveTwoCredential
 import DeviceBinding.G1AdaptiveOracle
 import DeviceBinding.G1AdaptiveExample
+import DeviceBinding.G1AdaptiveModel

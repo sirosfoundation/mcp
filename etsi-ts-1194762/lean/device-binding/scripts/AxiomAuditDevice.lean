@@ -1527,3 +1527,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.Family.adaptiveTwoCredentialObservation
 #print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.interleave_bounded
 #print axioms DeviceBinding.AcceptedTranscript.FourWallet.Parameters.twoRegisteredHistories
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.distinctSignedMessages
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.twoDeviceHistoryModel

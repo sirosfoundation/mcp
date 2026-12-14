@@ -768,3 +768,4 @@ import DeviceBinding.G9FieldCells
 import DeviceBinding.G9FieldTable
 import DeviceBinding.G9DevicePrefixes
 import DeviceBinding.G9DeviceHeavy
+import DeviceBinding.G9FieldOccupancy

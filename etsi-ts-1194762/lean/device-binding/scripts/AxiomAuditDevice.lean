@@ -1803,3 +1803,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.not_heavy_of_roles
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.not_heavy_joined
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.heavy_large_fibre
+#print axioms DeviceBinding.Occupancy.eligible_le
+#print axioms DeviceBinding.Occupancy.first_rare
+#print axioms DeviceBinding.Occupancy.seed_rare
+#print axioms DeviceBinding.Occupancy.field_rare

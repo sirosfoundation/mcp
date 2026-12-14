@@ -81,6 +81,7 @@ import HonestFourBbsPrefix
 import AnonymousHonestFourBound
 import HonestFourLiveSigner
 import HonestFourMessageInj
+import HonestFourSixBudget
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2109,3 +2110,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.HonestSigning.attempt_eq
 #print axioms DeviceBinding.AnonymousEnrollment.HonestSigning.capped_eq
 #print axioms DeviceBinding.AcceptedTranscript.G2.LiveSalt.unique
+#print axioms DeviceBinding.AcceptedTranscript.G2.physical_six_budget

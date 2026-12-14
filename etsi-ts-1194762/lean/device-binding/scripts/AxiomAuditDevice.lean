@@ -19,6 +19,7 @@ import AnonymousCheckedAccountability
 import FourEntryPublicWireReplay
 import AnonymousIssuerDomain
 import CommonEvidenceAssembly
+import AnonymousIssuerSetup
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1617,3 +1618,10 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.device_abort_le
 #print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.device_valid
 #print axioms DeviceBinding.AcceptedTranscript.G2.SeparatePA.device_project
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.confirms_of_hash
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.confirms_scalar
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.sharesSha_of_table
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.sharesSha_issuerSetupRows
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.scalar_at_read
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.installed
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.IssuerReceipt.guarded

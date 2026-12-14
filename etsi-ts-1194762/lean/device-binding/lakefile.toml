@@ -78,6 +78,7 @@ roots = [
   "FourEntryPublicWireReplay",
   "AnonymousIssuerDomain",
   "CommonEvidenceAssembly",
+  "AnonymousIssuerSetup",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

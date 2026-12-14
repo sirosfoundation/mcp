@@ -779,3 +779,4 @@ import DeviceBinding.G9TransferOccupancy
 import DeviceBinding.G9ShakeOccupancy
 import DeviceBinding.G9HeavyTables
 import DeviceBinding.G9HeavyProbability
+import DeviceBinding.G9WireOccupancy

@@ -1523,3 +1523,5 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.Family.sim_consistent
 #print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.Family.adaptivePrivacy
 #print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.registeredAccountability_checkedEvidence_bound
+#print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.Family.adaptiveTwoCredentialPrivacy
+#print axioms DeviceBinding.AcceptedTranscript.G1.Adaptive.Family.adaptiveTwoCredentialObservation

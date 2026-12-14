@@ -735,3 +735,4 @@ import DeviceBinding.G1Adaptive
 import DeviceBinding.G1AdaptiveComposition
 import DeviceBinding.G1PriorGrowth
 import DeviceBinding.G1AdaptiveFamily
+import DeviceBinding.G1AdaptiveTwoCredential

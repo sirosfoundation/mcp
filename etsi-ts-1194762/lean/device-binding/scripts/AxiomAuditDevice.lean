@@ -1883,3 +1883,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.joint_original_marginal
 #print axioms DeviceBinding.Occupancy.physicalLoss_40
 #print axioms DeviceBinding.Occupancy.physicalLoss_64
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.limb_count
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.transfer_rows
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.transfer_conditions
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.verifier_allowance

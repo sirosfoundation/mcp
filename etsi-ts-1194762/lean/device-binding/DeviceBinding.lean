@@ -795,3 +795,4 @@ import DeviceBinding.G9WireCosts
 import DeviceBinding.G9WirePriced
 import DeviceBinding.G9PhysicalMarginal
 import DeviceBinding.G9WireExampleCosts
+import DeviceBinding.G9WireRegistration

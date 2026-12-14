@@ -138,6 +138,8 @@ roots = [
   "HonestFourBbsPhysical",
   "HonestFourBbsPrefix",
   "AnonymousHonestFourBound",
+  "HonestFourLiveSigner",
+  "HonestFourMessageInj",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

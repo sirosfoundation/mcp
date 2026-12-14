@@ -141,6 +141,7 @@ roots = [
   "HonestFourLiveSigner",
   "HonestFourMessageInj",
   "HonestFourSixBudget",
+  "HonestFourSaltTail",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

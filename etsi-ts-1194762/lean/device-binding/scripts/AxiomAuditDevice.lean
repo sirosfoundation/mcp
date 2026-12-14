@@ -82,6 +82,7 @@ import AnonymousHonestFourBound
 import HonestFourLiveSigner
 import HonestFourMessageInj
 import HonestFourSixBudget
+import HonestFourSaltTail
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -2111,3 +2112,10 @@ open Lean Elab Command
 #print axioms DeviceBinding.AnonymousEnrollment.HonestSigning.capped_eq
 #print axioms DeviceBinding.AcceptedTranscript.G2.LiveSalt.unique
 #print axioms DeviceBinding.AcceptedTranscript.G2.physical_six_budget
+#print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.in_zeroSet
+#print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.rare_salts
+#print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.message_law
+#print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.mass_of_low
+#print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.salt_union
+#print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.reserve_salt
+#print axioms DeviceBinding.AcceptedTranscript.G2.BbsMarginal.tail_rare

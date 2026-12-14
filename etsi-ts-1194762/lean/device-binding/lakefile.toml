@@ -91,6 +91,7 @@ roots = [
   "G9JointWireReplay",
   "G9JointWireMarginal",
   "G9JointWireReadback",
+  "G9JointFirstIssuance",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

@@ -1600,3 +1600,9 @@ open Lean Elab Command
 #print axioms DeviceBinding.PublicRounds.attempt_sound
 #print axioms DeviceBinding.PublicRounds.cost
 #print axioms DeviceBinding.PublicRounds.failure
+#print axioms DeviceBinding.PublicRounds.run_unread
+#print axioms DeviceBinding.PublicRounds.chargeBound_of_reads
+#print axioms DeviceBinding.PublicRounds.search_cost
+#print axioms DeviceBinding.PublicRounds.search_failure
+#print axioms DeviceBinding.PublicRounds.search_marginal
+#print axioms DeviceBinding.PublicRounds.search_sound

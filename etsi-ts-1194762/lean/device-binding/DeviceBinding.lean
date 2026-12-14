@@ -766,3 +766,5 @@ import DeviceBinding.G9Occupancy
 import DeviceBinding.G9OccupancyUnions
 import DeviceBinding.G9FieldCells
 import DeviceBinding.G9FieldTable
+import DeviceBinding.G9DevicePrefixes
+import DeviceBinding.G9DeviceHeavy

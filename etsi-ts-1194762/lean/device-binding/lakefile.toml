@@ -127,6 +127,7 @@ roots = [
   "HonestFourPostPreparation",
   "HonestFourBbsMarginal",
   "HonestFourXmdMarginal",
+  "HonestFourBbsPhysical",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

@@ -1478,3 +1478,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G2.FourEntryHolderConfig.firstOrRetry_first_tv
 #print axioms DeviceBinding.AcceptedTranscript.G2.FourEntryHolderConfig.bbsWideStage_preserves
 #print axioms DeviceBinding.AcceptedTranscript.G2.FourEntryHolderConfig.bbsWideStage_prior_stageSim_tv
+#print axioms DeviceBinding.AcceptedTranscript.G1.registeredDateWide_preserves_prior
+#print axioms DeviceBinding.AcceptedTranscript.G1.pseudonymStage_preserves_prior
+#print axioms DeviceBinding.AcceptedTranscript.G1.date_cover_after_bbs
+#print axioms DeviceBinding.AcceptedTranscript.G1.pseudonym_cover_after_date
+#print axioms DeviceBinding.AcceptedTranscript.G1.device_cover_after_pseudonym

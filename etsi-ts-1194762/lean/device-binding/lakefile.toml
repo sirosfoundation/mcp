@@ -89,6 +89,8 @@ roots = [
   "AnonymousIssuerSetupCalls",
   "G9TableSetup",
   "G9JointWireReplay",
+  "G9JointWireMarginal",
+  "G9JointWireReadback",
   "OriginalAcl2Bbs",
   "OriginalAcl2EphRows",
   "OriginalAcl2Target",

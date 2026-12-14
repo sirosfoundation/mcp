@@ -30,6 +30,8 @@ import AnonymousIssuerSetupFinal
 import AnonymousIssuerSetupCalls
 import G9TableSetup
 import G9JointWireReplay
+import G9JointWireMarginal
+import G9JointWireReadback
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1921,3 +1923,7 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.join_prefix_fact
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_signed
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_bbs_replay
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_marginal
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.forget_record
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.forget_prefix_reads
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_readback

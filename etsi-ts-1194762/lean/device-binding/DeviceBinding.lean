@@ -755,3 +755,4 @@ import DeviceBinding.G1SeparatePAWallet
 import DeviceBinding.FourWalletSeparatePA
 import DeviceBinding.G9PublicFourTable
 import DeviceBinding.G9PublicFourSelection
+import DeviceBinding.G9ReplayCertificate

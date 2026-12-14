@@ -1699,3 +1699,6 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.scalar_address
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.at_preimage
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.device_address
+#print axioms DeviceBinding.AcceptedTranscript.G9.certificate_or_break_of_pairs
+#print axioms DeviceBinding.AcceptedTranscript.G9.compatPair_of_same_address
+#print axioms DeviceBinding.AcceptedTranscript.G9.certificate_or_break_of_local_replays

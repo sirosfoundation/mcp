@@ -1853,3 +1853,15 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.finiteRawLaw
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.finiteRawCollision
 #print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.scalarTrial_bound
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.Alias.binding_eq_of_widths
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.Alias.binding_eq
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.Alias.preimage_eq
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.deviceAlias_iff
+#print axioms DeviceBinding.SharedShaReplay.FourEntry.PublicFour.DeviceMessageCollision.collision
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.bindingTail_registered
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.deviceFrame_registered
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.selected_deviceAlias_iff
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.selected_deviceAlias_collision
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.supported_deviceAlias_collision
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.scored_inner
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.wire_deviceAlias_collision

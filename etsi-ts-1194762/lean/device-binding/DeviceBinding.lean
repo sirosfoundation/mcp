@@ -784,3 +784,6 @@ import DeviceBinding.G9HeavyAverage
 import DeviceBinding.G9WireAverage
 import DeviceBinding.G9ScalarCollision
 import DeviceBinding.G9ScalarCollisionTrials
+import DeviceBinding.G9DeviceAlias
+import DeviceBinding.G9DeviceAliasWire
+import DeviceBinding.G9DeviceAliasObserved

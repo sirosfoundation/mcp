@@ -44,6 +44,9 @@ import G9JointPartners
 import G9JointReturned
 import G9JointTrials
 import G9PriorAttempt
+import G9JointCallCosts
+import G9JointExampleCosts
+import G9JointPriced
 import OriginalAcl2Bbs
 import OriginalAcl2EphRows
 import OriginalSourceReadInclusion
@@ -1988,3 +1991,15 @@ open Lean Elab Command
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.first_tape
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.schedule_prior
 #print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.schedule_priced
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.issuer_calls
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_issuer_calls
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.picked_address
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_resume_cost
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_search_cost
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.allowance_total
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.example_reads
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_example_40
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_example_64
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joint_priced
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.dependentCover
+#print axioms DeviceBinding.AcceptedTranscript.G9.PhysicalWire.Joint.joined_footprint

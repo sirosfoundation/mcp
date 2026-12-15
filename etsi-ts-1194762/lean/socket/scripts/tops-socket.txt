@@ -529,3 +529,7 @@ Socket.Credential.Session.oracle_bound
 Socket.Credential.Session.postprocess
 Socket.Credential.Session.same
 Socket.Credential.Session.weighted
+Socket.Credential.Session.censor_law
+Socket.Credential.Session.tv_censor_map
+Socket.Credential.Session.tv_defaultOn
+Socket.Credential.Session.tv_of_censor

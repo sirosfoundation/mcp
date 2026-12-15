@@ -222,6 +222,20 @@ import Socket.Credential.TypedLinkGame
 import Socket.Credential.TypedLinkLocal
 import Socket.Credential.TypedLinkVisits
 import Socket.Credential.VisibleSuppression
+import Socket.Credential.ExposureTight
+import Socket.Credential.ReaderFactor
+import Socket.Credential.SelectionCore
+import Socket.Credential.SelectionLift
+import Socket.Credential.SelectionLimit
+import Socket.Credential.SelectionParameter
+import Socket.Credential.SelectionSeparation
+import Socket.Credential.TypedGeneratorPrefix
+import Socket.Credential.TypedRelativeComposition
+import Socket.Credential.TypedRelativeExchange
+import Socket.Credential.TypedRelativeParameter
+import Socket.Credential.TypedRelativeRecovery
+import Socket.Credential.TypedRelativeState
+import Socket.Credential.WalletCheckpoint
 
 /-!
 # The proofs

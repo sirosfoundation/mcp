@@ -533,3 +533,5 @@ Socket.Credential.Session.censor_law
 Socket.Credential.Session.tv_censor_map
 Socket.Credential.Session.tv_defaultOn
 Socket.Credential.Session.tv_of_censor
+Socket.Credential.Independent.SetupTape.interchange
+Socket.Credential.Independent.SetupTape.project_exact

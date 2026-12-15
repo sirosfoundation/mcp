@@ -142,6 +142,7 @@ import Socket.Credential.WordReader
 import Socket.Credential.AdaptiveSession
 import Socket.Credential.SessionOracle
 import Socket.Credential.Censor
+import Socket.Credential.ProjectionTape
 
 /-!
 # The proofs

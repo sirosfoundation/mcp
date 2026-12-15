@@ -139,6 +139,8 @@ import Socket.Credential.OracleImage
 import Socket.Credential.OraclePartition
 import Socket.Credential.SeparateRuns
 import Socket.Credential.WordReader
+import Socket.Credential.AdaptiveSession
+import Socket.Credential.SessionOracle
 
 /-!
 # The proofs

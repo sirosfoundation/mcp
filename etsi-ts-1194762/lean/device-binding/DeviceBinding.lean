@@ -1147,3 +1147,15 @@ import DeviceBinding.PSFourOwnUniformLive
 import DeviceBinding.PSFourOwnUniformMarker
 import DeviceBinding.PSFourOwnUniformNonce
 import DeviceBinding.PSFourOwnUniformRecovery
+import DeviceBinding.PSFourOwnDateCoefficients
+import DeviceBinding.PSFourOwnIssuedCertificate
+import DeviceBinding.PSFourOwnIssuedPoint
+import DeviceBinding.PSFourOwnJointInstance
+import DeviceBinding.PSFourOwnJointSupport
+import DeviceBinding.PSFourOwnLimitedAccounting
+import DeviceBinding.PSFourOwnLimitedGames
+import DeviceBinding.PSFourOwnLiveAccounting
+import DeviceBinding.PSFourOwnLiveGames
+import DeviceBinding.PSFourOwnMeasuredDate
+import DeviceBinding.PSFourOwnRelations
+import DeviceBinding.PSFourOwnTomCoefficients

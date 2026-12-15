@@ -197,6 +197,16 @@ import Socket.Credential.TypedIssueComposition
 import Socket.Credential.TypedIssuePlugins
 import Socket.Credential.TypedIssuePrefix
 import Socket.Credential.TypedIssueTrace
+import Socket.Credential.KnowledgeBitGame
+import Socket.Credential.KnowledgeBits
+import Socket.Credential.TypedCoreExchange
+import Socket.Credential.TypedCoreTheorem
+import Socket.Credential.TypedPrefixMenu
+import Socket.Credential.TypedPublicAttribution
+import Socket.Credential.TypedPublicComposition
+import Socket.Credential.TypedPublicFamily
+import Socket.Credential.TypedPublicPrefix
+import Socket.Credential.TypedPublicRecovery
 
 /-!
 # The proofs

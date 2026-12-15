@@ -1068,3 +1068,15 @@ import DeviceBinding.PSFourOwnPositive
 import DeviceBinding.PSFourOwnProgram
 import DeviceBinding.PSFourOwnPublic
 import DeviceBinding.PSFourOwnStop
+import DeviceBinding.PSDatePmBoundAdaptive
+import DeviceBinding.PSDatePmBoundCensor
+import DeviceBinding.PSDatePmBoundFresh
+import DeviceBinding.PSDatePmBoundPrior
+import DeviceBinding.PSDatePmBoundState
+import DeviceBinding.PSFourOwnComparison
+import DeviceBinding.PSFourOwnHistory
+import DeviceBinding.PSFourOwnIssuer
+import DeviceBinding.PSFourOwnScalar
+import DeviceBinding.PSFourOwnSessions
+import DeviceBinding.PSFourOwnTwoIssued
+import DeviceBinding.PSFourOwnVisible

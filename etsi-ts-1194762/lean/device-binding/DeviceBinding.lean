@@ -802,3 +802,15 @@ import DeviceBinding.G9PrefixReplay
 import DeviceBinding.G9RawIssuance
 import DeviceBinding.G9PriorQueries
 import DeviceBinding.G9PriorDecomposition
+import DeviceBinding.FirstAcceptingLimited
+import DeviceBinding.FirstAcceptingRunLimit
+import DeviceBinding.G1IssuerSample
+import DeviceBinding.G1SampleAdaptive
+import DeviceBinding.G1SamplePrior
+import DeviceBinding.G1SampleSimulator
+import DeviceBinding.G9CertificateSatisfaction
+import DeviceBinding.G9CredentialFrame
+import DeviceBinding.G9CredentialReductions
+import DeviceBinding.G9FirstAcceptingUnforge
+import DeviceBinding.G9LimitedRecovery
+import DeviceBinding.G9Threshold

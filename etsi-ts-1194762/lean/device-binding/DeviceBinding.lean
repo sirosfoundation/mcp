@@ -1043,3 +1043,16 @@ import DeviceBinding.PSFourTypedTail
 import DeviceBinding.PSFourTypedWitness
 import DeviceBinding.PSFourWalletInputs
 import DeviceBinding.PSFourWalletLive
+import DeviceBinding.PSFourOwnDispatch
+import DeviceBinding.PSFourOwnDraw
+import DeviceBinding.PSFourOwnFinish
+import DeviceBinding.PSFourOwnHolder
+import DeviceBinding.PSFourOwnJoint
+import DeviceBinding.PSFourOwnMasks
+import DeviceBinding.PSFourOwnRead
+import DeviceBinding.PSFourOwnRetry
+import DeviceBinding.PSFourOwnRun
+import DeviceBinding.PSFourOwnSalt
+import DeviceBinding.PSFourOwnSupported
+import DeviceBinding.PSFourTypedPublic
+import DeviceBinding.PSFourTypedSupplied

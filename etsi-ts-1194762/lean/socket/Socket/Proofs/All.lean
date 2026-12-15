@@ -182,6 +182,16 @@ import Socket.Credential.PortableView
 import Socket.Credential.SequenceComposition
 import Socket.Credential.SequenceKnowledge
 import Socket.Credential.UniformComposition
+import Socket.Credential.TypedFamily
+import Socket.Credential.TypedGame
+import Socket.Credential.TypedGuarantees
+import Socket.Credential.TypedIssueForger
+import Socket.Credential.TypedIssueGame
+import Socket.Credential.TypedIssueTape
+import Socket.Credential.TypedPorts
+import Socket.Credential.TypedPresentation
+import Socket.Credential.TypedSingle
+import Socket.Credential.TypedStatements
 
 /-!
 # The proofs

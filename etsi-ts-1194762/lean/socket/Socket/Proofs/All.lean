@@ -143,6 +143,17 @@ import Socket.Credential.AdaptiveSession
 import Socket.Credential.SessionOracle
 import Socket.Credential.Censor
 import Socket.Credential.ProjectionTape
+import Socket.Credential.AdaptiveDisclosure
+import Socket.Credential.JointSetupTape
+import Socket.Credential.MenuReliability
+import Socket.Credential.PerfectDisclosure
+import Socket.Credential.ProjectionTapeExamples
+import Socket.Credential.ProjectionTapeKnowledge
+import Socket.Credential.ProjectionTapeStat
+import Socket.Credential.RepeatedSetup
+import Socket.Credential.SetupMenu
+import Socket.Credential.SetupSelection
+import Socket.Credential.VisibleSetup
 
 /-!
 # The proofs

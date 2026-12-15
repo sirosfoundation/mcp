@@ -236,6 +236,15 @@ import Socket.Credential.TypedRelativeParameter
 import Socket.Credential.TypedRelativeRecovery
 import Socket.Credential.TypedRelativeState
 import Socket.Credential.WalletCheckpoint
+import Socket.Credential.ConditionalBits
+import Socket.Credential.ConditionalChallenge
+import Socket.Credential.ConditionalReading
+import Socket.Credential.ReaderAlternatives
+import Socket.Credential.TypedBitExchange
+import Socket.Credential.TypedConditionalMenu
+import Socket.Credential.TypedConditionalRecovery
+import Socket.Credential.TypedConditionalWallet
+import Socket.Credential.TypedIssueBits
 
 /-!
 # The proofs

@@ -135,6 +135,10 @@ import Socket.Credential.RegisteredClients
 import Socket.Credential.RegisteredProjection
 import Socket.Credential.StatelessGame
 import Socket.Credential.StatelessTerms
+import Socket.Credential.OracleImage
+import Socket.Credential.OraclePartition
+import Socket.Credential.SeparateRuns
+import Socket.Credential.WordReader
 
 /-!
 # The proofs

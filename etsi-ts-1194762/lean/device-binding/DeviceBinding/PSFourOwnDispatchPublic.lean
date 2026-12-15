@@ -43,7 +43,7 @@ noncomputable def decorateAll (last : Cache Key A) (v : LocalReturn request doma
   let a ← $ᵗ Pad
   let b ← $ᵗ Pad
   let c ← $ᵗ Pad
-  restore p last v s a b c
+  restoreMixed p last v s a b c
 
 /-- This continuation is total on all simulator outputs. Every failure to
 read a device return uses the same public stop. -/
@@ -66,9 +66,9 @@ theorem decorate_eq (last : Cache Key A) (v : LocalReturn request domain cfg)
     (do let x ← $ᵗ A
         let y ← $ᵗ A
         let z ← $ᵗ A
-        restore p last v (triple p n e w t x.1 y.1 z.1) x.2 y.2 z.2) =ᵈ
+        restoreMixed p last v (triple p n e w t x.1 y.1 z.1) x.2 y.2 z.2) =ᵈ
       (threeWords p n e w t >>= decorateAll p last v) := by
   simp only [threeWords,bind_assoc,pure_bind]
-  exact late_padding (fun x y z => restore p last v (triple p n e w t x y z))
+  exact late_padding (fun x y z => restoreMixed p last v (triple p n e w t x y z))
 
 end DeviceBinding.PSFour.Typed.Six

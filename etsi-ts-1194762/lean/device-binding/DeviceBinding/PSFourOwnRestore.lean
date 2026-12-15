@@ -39,7 +39,7 @@ variable (w : PSDate.Holder 6 RawIssuerMessage) (t : (scalar p).Tape)
     (v : LocalReturn request domain cfg)
 abbrev Pad := DeviceAnswer .sharedBit 4 cfg.reps cfg.bc
 
-noncomputable def restore (s : ScalarView GT) (u₀ u₁ u₂ : Pad) :
+noncomputable def restoreMixed (s : ScalarView GT) (u₀ u₁ u₂ : Pad) :
     ProbComp (Final p GT) := do
   let (a,c) ← lastRead (Setup.translate ∘ s.2)
     (.inr ((S).codec.mixedHashIn v.msg v.head)) (carry last)
@@ -56,7 +56,7 @@ theorem finish_restore (cl : Clean last) (K : P256Point) (raw : ByteArray)
       let x ← $ᵗ A
       let y ← $ᵗ A
       let z ← $ᵗ A
-      restore p last v (triple p n e w t x.1 y.1 z.1) x.2 y.2 z.2) := by
+      restoreMixed p last v (triple p n e w t x.1 y.1 z.1) x.2 y.2 z.2) := by
   let q := (S).walletQueries e w n t p.cyclic v.msg v.head
   obtain ⟨c₁,c₂,d₁,d₂,d₃⟩ := predicate_addresses p n e w t last v.msg v.head cl
   have E := first_three_cache q (carry last) rfl c₁ c₂ d₁ d₂ d₃
@@ -70,7 +70,7 @@ theorem finish_restore (cl : Clean last) (K : P256Point) (raw : ByteArray)
   have addr : (fun i : Fin 3 => q i.castSucc) = Setup.translate ∘ s.2 :=
     funext ((scalar_inputs p d n e w rec₁ t last K raw v given (fun _ => x)).1)
   rw [addr]
-  simp only [lastRead,restore,bind_assoc,pure_bind]
+  simp only [lastRead,restoreMixed,bind_assoc,pure_bind]
   refine bind_congr_of_forall_mem_support _ fun u _ => ?_
   let a : Fin 4 → A := Fin.cons x (Fin.cons y (Fin.cons z u.1))
   have packets := (scalar_inputs p d n e w rec₁ t last K raw v given a).2

@@ -110,6 +110,31 @@ import Socket.Credential.MachineFamily
 import Socket.Credential.MachineScore
 import Socket.Credential.PublicParameters
 import Socket.Credential.ReplaceAuthentication
+import Socket.Credential.AbstractFamily
+import Socket.Credential.AbstractIssuance
+import Socket.Credential.AuxiliaryLeakage
+import Socket.Credential.CorrelatedCoins
+import Socket.Credential.FreshPrefix
+import Socket.Credential.FreshSigner
+import Socket.Credential.IssuancePrefix
+import Socket.Credential.JointLeakage
+import Socket.Credential.MachineSpecialization
+import Socket.Credential.MachineUnforge
+import Socket.Credential.OnlineGame
+import Socket.Credential.OnlinePublic
+import Socket.Credential.OnlineReductions
+import Socket.Credential.OnlineUnforge
+import Socket.Credential.PSHonest
+import Socket.Credential.PSRepresentation
+import Socket.Credential.PSSignature
+import Socket.Credential.PSSimulation
+import Socket.Credential.PSSound
+import Socket.Credential.PublicHiding
+import Socket.Credential.RegisteredAttribution
+import Socket.Credential.RegisteredClients
+import Socket.Credential.RegisteredProjection
+import Socket.Credential.StatelessGame
+import Socket.Credential.StatelessTerms
 
 /-!
 # The proofs

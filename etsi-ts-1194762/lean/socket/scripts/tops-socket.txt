@@ -630,3 +630,8 @@ Socket.Credential.Disclosure.Abstract.Selected.simulation_distance
 Socket.Credential.Disclosure.Abstract.Selected.transparent
 Socket.Credential.Individual.Task.Knowledge
 Socket.Credential.Individual.Task.original
+Socket.Credential.Decoration.append_law
+Socket.Credential.Decoration.calls
+Socket.Credential.Decoration.original_law
+Socket.Credential.Pair.onlineCertified
+Socket.Credential.Pair.onlineCertifiedCapped

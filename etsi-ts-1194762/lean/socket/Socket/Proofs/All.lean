@@ -164,6 +164,8 @@ import Socket.Credential.LocalChallengeComposition
 import Socket.Credential.SelectedKnowledge
 import Socket.Credential.SelectedProjection
 import Socket.Credential.SelectedStatement
+import Socket.Credential.Decoration
+import Socket.Credential.OnlineCertified
 
 /-!
 # The proofs

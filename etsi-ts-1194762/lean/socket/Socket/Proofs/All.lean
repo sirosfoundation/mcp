@@ -102,6 +102,14 @@ import Socket.Credential.ProjectedExperiment
 import Socket.Credential.SingleRelation
 import Socket.Credential.SubstitutionKnowledge
 import Socket.Credential.TwoFormats
+import Socket.Credential.AbstractAssembly
+import Socket.Credential.AbstractCommitment
+import Socket.Credential.AbstractKnowledge
+import Socket.Credential.LocalParameters
+import Socket.Credential.MachineFamily
+import Socket.Credential.MachineScore
+import Socket.Credential.PublicParameters
+import Socket.Credential.ReplaceAuthentication
 
 /-!
 # The proofs

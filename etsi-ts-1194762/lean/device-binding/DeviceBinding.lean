@@ -827,3 +827,14 @@ import DeviceBinding.G9SampledLocal
 import DeviceBinding.G9SampledRecovery
 import DeviceBinding.G9SampledRegistration
 import DeviceBinding.G9SampledSum
+import DeviceBinding.FourWalletSampledAcceptance
+import DeviceBinding.FourWalletSampledRecovery
+import DeviceBinding.FourWalletSampledRegistration
+import DeviceBinding.G9IndexedBudget
+import DeviceBinding.G9IndexedClients
+import DeviceBinding.G9IndexedEndpoint
+import DeviceBinding.G9IndexedLocal
+import DeviceBinding.G9IndexedRecovery
+import DeviceBinding.G9IndexedRequest
+import DeviceBinding.G9SampledSigning
+import DeviceBinding.G9SampledUniform

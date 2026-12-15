@@ -814,3 +814,16 @@ import DeviceBinding.G9CredentialReductions
 import DeviceBinding.G9FirstAcceptingUnforge
 import DeviceBinding.G9LimitedRecovery
 import DeviceBinding.G9Threshold
+import DeviceBinding.G1SampleSetup
+import DeviceBinding.G1SampleSetupPrior
+import DeviceBinding.G9CredentialPublic
+import DeviceBinding.G9ExactTrial
+import DeviceBinding.G9SampledAdvantages
+import DeviceBinding.G9SampledBudget
+import DeviceBinding.G9SampledClients
+import DeviceBinding.G9SampledEndpoint
+import DeviceBinding.G9SampledLaw
+import DeviceBinding.G9SampledLocal
+import DeviceBinding.G9SampledRecovery
+import DeviceBinding.G9SampledRegistration
+import DeviceBinding.G9SampledSum

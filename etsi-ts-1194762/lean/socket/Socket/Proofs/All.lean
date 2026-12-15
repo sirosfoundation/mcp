@@ -82,6 +82,26 @@ import Socket.Credential.SharedCoordinates
 import Socket.Credential.TraceLimit
 import Socket.Credential.Unforge
 import Socket.Proofs.ZeroAbort
+import Socket.Credential.CappedScans
+import Socket.Credential.CoreSubstitution
+import Socket.Credential.DisclosureKnowledge
+import Socket.Credential.DisclosurePrograms
+import Socket.Credential.DisclosureRequest
+import Socket.Credential.ExampleTape
+import Socket.Credential.Machine
+import Socket.Credential.MachineAlternatives
+import Socket.Credential.MachineCapped
+import Socket.Credential.MachineGame
+import Socket.Credential.MachineHistory
+import Socket.Credential.MachineJoint
+import Socket.Credential.MachineLimited
+import Socket.Credential.MachineScans
+import Socket.Credential.MachineTrace
+import Socket.Credential.ProjectedAssembly
+import Socket.Credential.ProjectedExperiment
+import Socket.Credential.SingleRelation
+import Socket.Credential.SubstitutionKnowledge
+import Socket.Credential.TwoFormats
 
 /-!
 # The proofs

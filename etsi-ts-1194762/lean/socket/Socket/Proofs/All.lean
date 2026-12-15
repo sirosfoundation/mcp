@@ -166,6 +166,15 @@ import Socket.Credential.SelectedProjection
 import Socket.Credential.SelectedStatement
 import Socket.Credential.Decoration
 import Socket.Credential.OnlineCertified
+import Socket.Credential.AuxiliaryKnowledge
+import Socket.Credential.CompositeExtraction
+import Socket.Credential.CompositeKnowledge
+import Socket.Credential.CompositeSystem
+import Socket.Credential.IndependentChallenge
+import Socket.Credential.InstalledSystem
+import Socket.Credential.OtherParameters
+import Socket.Credential.PublicAuxiliary
+import Socket.Credential.SingleChallengeKnowledge
 
 /-!
 # The proofs

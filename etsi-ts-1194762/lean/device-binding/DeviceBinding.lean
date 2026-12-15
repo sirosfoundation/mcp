@@ -1022,3 +1022,13 @@ import DeviceBinding.PSFourSixSubstitute
 import DeviceBinding.PSFourUnforge
 import DeviceBinding.PSFourVerifier
 import DeviceBinding.PSFourWitness
+import DeviceBinding.PSFourHolderIssuer
+import DeviceBinding.PSFourHolderNative
+import DeviceBinding.PSFourHolderPorts
+import DeviceBinding.PSFourHolderTrace
+import DeviceBinding.PSFourSixFrequency
+import DeviceBinding.PSFourSixInterop
+import DeviceBinding.PSFourSixLive
+import DeviceBinding.PSFourSixLiveInput
+import DeviceBinding.PSFourSixSource
+import DeviceBinding.PSFourSixTable

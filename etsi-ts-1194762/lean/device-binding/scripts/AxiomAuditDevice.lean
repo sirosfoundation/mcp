@@ -24,6 +24,14 @@ import StagedEvidenceTrace
 import StagedEvidenceRetention
 import StagedEvidenceReadback
 import RegisteredStagedEvidenceAuthentication
+import PublicFieldConstructor
+import PublicFieldCD5
+import RegisteredPublicFieldAuthentication
+import AnonymousComponentAccountability
+import AnonymousPublicFields
+import FourWalletPublicWire
+import FourWalletSupportedPayload
+import FourWalletLiveChecks
 import AnonymousIssuerSetupBound
 import AnonymousIssuerSetupSupport
 import AnonymousIssuerSetupFinal
@@ -3920,3 +3928,29 @@ open Lean Elab Command
 #print axioms DeviceBinding.TripleProfile.Swap.priced
 #print axioms DeviceBinding.TripleProfile.Swap.fromBbs
 #print axioms DeviceBinding.TripleProfile.Swap.emptyTransfer
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.PublicFields.portable_emit
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.PublicFields.signed_source
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.PublicFields.retained_columns
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.PublicFields.target_read
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.PublicFields.retained_read
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.PublicFields.CD5.to_frame
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.PublicFields.CD5.native_read
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.RegisteredCurves.CommonEvidence.PublicFields.CD5.emitted_read
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.FixedSchemaRawSetup.ordinary_of_local
+#print axioms DeviceBinding.SharedShaReplay.AuxiliaryCommon.ConfiguredRawFamily.FixedSchemaRawSetup.provisioned_registered_local_field_authentication
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.components_domain
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.projects_of_components
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.accountability_of_components
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.field_reads
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.literal_checked
+#print axioms DeviceBinding.AnonymousEnrollment.Search.Runtime.JointRegistration.Deployment.projects_of_fields
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Bridge.parts_frame
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Bridge.wire_length
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Bridge.parts_read
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Bridge.registered_frame
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Bridge.emitted
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Bridge.projection
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Bridge.wallet_payload
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Bridge.accepted_checks
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Bridge.checks_accepted
+#print axioms DeviceBinding.AcceptedTranscript.FourWallet.Bridge.issued_payload_checks

@@ -207,6 +207,15 @@ import Socket.Credential.TypedPublicComposition
 import Socket.Credential.TypedPublicFamily
 import Socket.Credential.TypedPublicPrefix
 import Socket.Credential.TypedPublicRecovery
+import Socket.Credential.BitComposition
+import Socket.Credential.BitProjection
+import Socket.Credential.KnowledgeBitAppend
+import Socket.Credential.MarginalCommitment
+import Socket.Credential.MarginalPresentation
+import Socket.Credential.MarginalSeparation
+import Socket.Credential.TypedBitComposition
+import Socket.Credential.TypedBitFamily
+import Socket.Credential.TypedVisibleCommitment
 
 /-!
 # The proofs

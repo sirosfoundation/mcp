@@ -1080,3 +1080,7 @@ import DeviceBinding.PSFourOwnScalar
 import DeviceBinding.PSFourOwnSessions
 import DeviceBinding.PSFourOwnTwoIssued
 import DeviceBinding.PSFourOwnVisible
+import DeviceBinding.PSFourOwnAvailability
+import DeviceBinding.PSFourOwnLiveMixture
+import DeviceBinding.PSFourOwnMixture
+import DeviceBinding.PSFourOwnRejection

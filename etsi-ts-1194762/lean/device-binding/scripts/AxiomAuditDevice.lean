@@ -3254,3 +3254,10 @@ open Lean Elab Command
 #print axioms DeviceBinding.PSFour.Typed.Six.verify_iff
 #print axioms DeviceBinding.PSFour.Typed.Six.visibleCompleteness
 #print axioms DeviceBinding.PSFour.Typed.Six.visible_ok
+#print axioms DeviceBinding.PSFour.Typed.Six.beforeDevice
+#print axioms DeviceBinding.PSFour.Typed.Six.live_mixture
+#print axioms DeviceBinding.PSFour.Typed.Six.loss_tight
+#print axioms DeviceBinding.PSFour.Typed.Six.mask_mixture
+#print axioms DeviceBinding.PSFour.Typed.Six.mask_stop
+#print axioms DeviceBinding.PSFour.Typed.Six.publicAvailability
+#print axioms DeviceBinding.PSFour.Typed.Six.rejection_exact

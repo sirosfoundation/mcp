@@ -1285,3 +1285,13 @@ import DeviceBinding.DateSourceParts
 import DeviceBinding.DateTargetLaw
 import DeviceBinding.DateTargetReplay
 import DeviceBinding.DateTransferredChoice
+import DeviceBinding.TripleSwapComparison
+import DeviceBinding.TripleSwapCore
+import DeviceBinding.TripleSwapFront
+import DeviceBinding.TripleSwapHits
+import DeviceBinding.TripleSwapModel
+import DeviceBinding.TripleSwapObserved
+import DeviceBinding.TripleSwapPrior
+import DeviceBinding.TripleSwapReal
+import DeviceBinding.TripleSwapReplay
+import DeviceBinding.TripleSwapTransfer

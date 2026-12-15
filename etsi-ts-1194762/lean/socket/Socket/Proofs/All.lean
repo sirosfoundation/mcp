@@ -297,6 +297,8 @@ import Socket.Credential.PluginPairWallet
 import Socket.Credential.PluginProjection
 import Socket.Credential.OptionalTransfer
 import Socket.Credential.ProjectionParts
+import Socket.Credential.OpeningBit
+import Socket.Credential.HiddenFlag
 
 /-!
 # The proofs

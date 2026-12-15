@@ -295,6 +295,8 @@ import Socket.Credential.PluginPairPublic
 import Socket.Credential.PluginPairRecovery
 import Socket.Credential.PluginPairWallet
 import Socket.Credential.PluginProjection
+import Socket.Credential.OptionalTransfer
+import Socket.Credential.ProjectionParts
 
 /-!
 # The proofs

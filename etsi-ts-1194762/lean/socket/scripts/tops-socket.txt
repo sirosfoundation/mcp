@@ -1253,3 +1253,10 @@ Socket.Credential.Pair.Extension.passes
 Socket.Credential.Pair.Extension.returned
 Socket.Credential.Pair.Extension.completeness
 Socket.Credential.Session.projected_bind
+Socket.Credential.Session.Replacement.unmask
+Socket.Credential.Session.Replacement.transfer
+Socket.Credential.Session.Replacement.splitDraw
+Socket.Credential.Session.Replacement.ignoreDraw
+Socket.Credential.Session.Replacement.erase
+Socket.Credential.Session.Replacement.report
+Socket.Credential.Session.Replacement.replaceSource

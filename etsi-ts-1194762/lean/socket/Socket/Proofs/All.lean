@@ -154,6 +154,16 @@ import Socket.Credential.RepeatedSetup
 import Socket.Credential.SetupMenu
 import Socket.Credential.SetupSelection
 import Socket.Credential.VisibleSetup
+import Socket.Credential.IssuedKnowledge
+import Socket.Credential.IssuedProjection
+import Socket.Credential.IssuedTape
+import Socket.Credential.JointAttribution
+import Socket.Credential.LocalChallenge
+import Socket.Credential.LocalChallengeAdapter
+import Socket.Credential.LocalChallengeComposition
+import Socket.Credential.SelectedKnowledge
+import Socket.Credential.SelectedProjection
+import Socket.Credential.SelectedStatement
 
 /-!
 # The proofs

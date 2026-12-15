@@ -1056,3 +1056,15 @@ import DeviceBinding.PSFourOwnSalt
 import DeviceBinding.PSFourOwnSupported
 import DeviceBinding.PSFourTypedPublic
 import DeviceBinding.PSFourTypedSupplied
+import DeviceBinding.PSDatePmBoundHit
+import DeviceBinding.PSDatePmBoundPair
+import DeviceBinding.PSFourOwnCompleteness
+import DeviceBinding.PSFourOwnEndpoint
+import DeviceBinding.PSFourOwnExact
+import DeviceBinding.PSFourOwnLive
+import DeviceBinding.PSFourOwnMarginal
+import DeviceBinding.PSFourOwnOutcome
+import DeviceBinding.PSFourOwnPositive
+import DeviceBinding.PSFourOwnProgram
+import DeviceBinding.PSFourOwnPublic
+import DeviceBinding.PSFourOwnStop

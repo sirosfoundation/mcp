@@ -192,6 +192,11 @@ import Socket.Credential.TypedPorts
 import Socket.Credential.TypedPresentation
 import Socket.Credential.TypedSingle
 import Socket.Credential.TypedStatements
+import Socket.Credential.TypedIssueBound
+import Socket.Credential.TypedIssueComposition
+import Socket.Credential.TypedIssuePlugins
+import Socket.Credential.TypedIssuePrefix
+import Socket.Credential.TypedIssueTrace
 
 /-!
 # The proofs

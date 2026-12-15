@@ -1032,3 +1032,14 @@ import DeviceBinding.PSFourSixLive
 import DeviceBinding.PSFourSixLiveInput
 import DeviceBinding.PSFourSixSource
 import DeviceBinding.PSFourSixTable
+import DeviceBinding.PSFourOwnRegistration
+import DeviceBinding.PSFourSixAvailable
+import DeviceBinding.PSFourTypedContext
+import DeviceBinding.PSFourTypedDelivery
+import DeviceBinding.PSFourTypedMessage
+import DeviceBinding.PSFourTypedRegistration
+import DeviceBinding.PSFourTypedRelease
+import DeviceBinding.PSFourTypedTail
+import DeviceBinding.PSFourTypedWitness
+import DeviceBinding.PSFourWalletInputs
+import DeviceBinding.PSFourWalletLive

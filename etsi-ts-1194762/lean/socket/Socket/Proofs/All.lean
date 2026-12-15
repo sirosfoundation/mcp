@@ -175,6 +175,13 @@ import Socket.Credential.InstalledSystem
 import Socket.Credential.OtherParameters
 import Socket.Credential.PublicAuxiliary
 import Socket.Credential.SingleChallengeKnowledge
+import Socket.Credential.ModularAssembly
+import Socket.Credential.PortableComposition
+import Socket.Credential.PortablePlugin
+import Socket.Credential.PortableView
+import Socket.Credential.SequenceComposition
+import Socket.Credential.SequenceKnowledge
+import Socket.Credential.UniformComposition
 
 /-!
 # The proofs

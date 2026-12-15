@@ -42,7 +42,7 @@ def movePair (t : (C₃).toConfig.Tape) : (C₃).toConfig.Tape :=
 def moveTape (t : (C₃).Tape) : (C₃).Tape :=
   { t with two := movePair p a t.two }
 
-noncomputable local instance : SampleableType BLSScalarˣ := SampleableType.ofFintype _
+noncomputable local instance openingUnitTape : SampleableType BLSScalarˣ := SampleableType.ofFintype _
 
 theorem move_pair_law :
     movePair p a <$> (C₃).toConfig.tapes =ᵈ (C₃).toConfig.tapes := by

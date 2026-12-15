@@ -281,6 +281,9 @@ import Socket.Credential.TypedCoreRestore
 import Socket.Credential.TypedPublicProjection
 import Socket.Credential.TypedRandomSelection
 import Socket.Credential.TypedSetupSelection
+import Socket.Credential.TypedCoveredExchange
+import Socket.Credential.TypedPrivacyReuse
+import Socket.Credential.TypedPrivacyTransfer
 
 /-!
 # The proofs

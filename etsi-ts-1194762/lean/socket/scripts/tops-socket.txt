@@ -1164,3 +1164,17 @@ Socket.Credential.Session.averageVariation
 Socket.Credential.Session.underBind
 Socket.Credential.Session.underMap
 Socket.Credential.Session.underSwap
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.soundAt
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.substituteCovered
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Transfer.ordinary
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Transfer.fixed
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Transfer.reusable
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Transfer.byCoverage
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Transfer.bySigning
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Transfer.bySelected
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Transfer.necessary
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Transfer.sufficient
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Transfer.sandwich
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Transfer.inheritAt
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Transfer.inheritAll
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Transfer.transport

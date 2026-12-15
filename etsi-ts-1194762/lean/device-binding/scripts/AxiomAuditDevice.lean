@@ -3571,3 +3571,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.PSFour.Typed.Six.triple_points
 #print axioms DeviceBinding.PSFour.Typed.Six.twice_deviceLoss
 #print axioms DeviceBinding.PSFour.Typed.Six.unfiltered_privacy
+#print axioms DeviceBinding.PSFour.Typed.Six.selectedSimulation
+#print axioms DeviceBinding.PSFour.Typed.Six.selectedTwo
+#print axioms DeviceBinding.PSFour.Typed.Six.selectedRun
+#print axioms DeviceBinding.PSFour.Typed.Six.selected_law
+#print axioms DeviceBinding.PSFour.Typed.Six.selected_fixed

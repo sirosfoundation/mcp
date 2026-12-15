@@ -1221,3 +1221,5 @@ import DeviceBinding.PSFourOwnRetainedRun
 import DeviceBinding.PSFourOwnSampleFee
 import DeviceBinding.PSFourOwnSnapshotPrivacy
 import DeviceBinding.PSFourOwnUnfilteredPrivacy
+import DeviceBinding.PSFourOwnSelectedPrivacy
+import DeviceBinding.PSFourOwnSelection

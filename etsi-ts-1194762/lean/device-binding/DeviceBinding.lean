@@ -1183,3 +1183,17 @@ import DeviceBinding.PSFourOwnSamePorts
 import DeviceBinding.PSFourOwnSameQueries
 import DeviceBinding.PSFourOwnShift
 import DeviceBinding.PSFourOwnTwoReplies
+import DeviceBinding.PSFourOwnCoinCancel
+import DeviceBinding.PSFourOwnFinishTriple
+import DeviceBinding.PSFourOwnLastRead
+import DeviceBinding.PSFourOwnProposal
+import DeviceBinding.PSFourOwnProposedOut
+import DeviceBinding.PSFourOwnPublicDevice
+import DeviceBinding.PSFourOwnScalarAverage
+import DeviceBinding.PSFourOwnScalarDistance
+import DeviceBinding.PSFourOwnScalarRelease
+import DeviceBinding.PSFourOwnSendWords
+import DeviceBinding.PSFourOwnThreeReplies
+import DeviceBinding.PSFourOwnUncut
+import DeviceBinding.PSFourOwnUncutLaw
+import DeviceBinding.PSFourOwnWords

@@ -266,6 +266,14 @@ import Socket.Credential.TypedPluginSharp
 import Socket.Credential.TypedPluginSwap
 import Socket.Credential.TypedStatisticalFamily
 import Socket.Credential.TypedStatisticalSetup
+import Socket.Credential.Erasure
+import Socket.Credential.KnownBit
+import Socket.Credential.LabelledCommitment
+import Socket.Credential.OptionalRelease
+import Socket.Credential.SetupDependentCommitment
+import Socket.Credential.TypedPublicSampler
+import Socket.Credential.TypedRealPair
+import Socket.Credential.TypedRepresentatives
 
 /-!
 # The proofs

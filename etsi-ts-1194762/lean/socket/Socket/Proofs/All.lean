@@ -274,6 +274,13 @@ import Socket.Credential.SetupDependentCommitment
 import Socket.Credential.TypedPublicSampler
 import Socket.Credential.TypedRealPair
 import Socket.Credential.TypedRepresentatives
+import Socket.Credential.AverageVariation
+import Socket.Credential.LabelledLimit
+import Socket.Credential.RandomSelection
+import Socket.Credential.TypedCoreRestore
+import Socket.Credential.TypedPublicProjection
+import Socket.Credential.TypedRandomSelection
+import Socket.Credential.TypedSetupSelection
 
 /-!
 # The proofs

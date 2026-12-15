@@ -286,6 +286,15 @@ import Socket.Credential.TypedPrivacyReuse
 import Socket.Credential.TypedPrivacyTransfer
 import Socket.Credential.PluginExtension
 import Socket.Credential.PluginExtensionTest
+import Socket.Credential.PluginAppendRecovery
+import Socket.Credential.PluginCache
+import Socket.Credential.PluginPair
+import Socket.Credential.PluginPairAppend
+import Socket.Credential.PluginPairPrivacy
+import Socket.Credential.PluginPairPublic
+import Socket.Credential.PluginPairRecovery
+import Socket.Credential.PluginPairWallet
+import Socket.Credential.PluginProjection
 
 /-!
 # The proofs

@@ -256,6 +256,16 @@ import Socket.Credential.TypedStateBits
 import Socket.Credential.TypedStateExchange
 import Socket.Credential.TypedStateFamily
 import Socket.Credential.TypedStateRate
+import Socket.Credential.ApproximateBlinding
+import Socket.Credential.PublicCommitmentSimulation
+import Socket.Credential.RefreshedOpenings
+import Socket.Credential.StatisticalCommitment
+import Socket.Credential.StatisticalSetup
+import Socket.Credential.TypedPluginCost
+import Socket.Credential.TypedPluginSharp
+import Socket.Credential.TypedPluginSwap
+import Socket.Credential.TypedStatisticalFamily
+import Socket.Credential.TypedStatisticalSetup
 
 /-!
 # The proofs

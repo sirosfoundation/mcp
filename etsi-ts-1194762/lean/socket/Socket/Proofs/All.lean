@@ -216,6 +216,12 @@ import Socket.Credential.MarginalSeparation
 import Socket.Credential.TypedBitComposition
 import Socket.Credential.TypedBitFamily
 import Socket.Credential.TypedVisibleCommitment
+import Socket.Credential.ExpectedVisits
+import Socket.Credential.SuppressionDistance
+import Socket.Credential.TypedLinkGame
+import Socket.Credential.TypedLinkLocal
+import Socket.Credential.TypedLinkVisits
+import Socket.Credential.VisibleSuppression
 
 /-!
 # The proofs

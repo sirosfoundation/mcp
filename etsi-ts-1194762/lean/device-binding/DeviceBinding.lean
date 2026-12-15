@@ -1084,3 +1084,14 @@ import DeviceBinding.PSFourOwnAvailability
 import DeviceBinding.PSFourOwnLiveMixture
 import DeviceBinding.PSFourOwnMixture
 import DeviceBinding.PSFourOwnRejection
+import DeviceBinding.NativeRootCandidates
+import DeviceBinding.NativeRootExecution
+import DeviceBinding.NativeRootProgram
+import DeviceBinding.PSFourOwnBoth
+import DeviceBinding.PSFourOwnBothFrames
+import DeviceBinding.PSFourOwnCall
+import DeviceBinding.PSFourOwnCommonDigest
+import DeviceBinding.PSFourOwnDistance
+import DeviceBinding.PSFourOwnSuppress
+import DeviceBinding.RootClientLaw
+import DeviceBinding.RootClientTrace

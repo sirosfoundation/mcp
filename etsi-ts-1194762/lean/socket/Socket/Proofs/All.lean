@@ -284,6 +284,8 @@ import Socket.Credential.TypedSetupSelection
 import Socket.Credential.TypedCoveredExchange
 import Socket.Credential.TypedPrivacyReuse
 import Socket.Credential.TypedPrivacyTransfer
+import Socket.Credential.PluginExtension
+import Socket.Credential.PluginExtensionTest
 
 /-!
 # The proofs

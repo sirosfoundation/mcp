@@ -50,7 +50,7 @@ def issueAndPresent :
 
 local notation "A" => C.issueAndPresent e cyclic M pack digest tape
 
-theorem stopped (bad : C.keep tape.mask ≠ true) (w : Holder L Msg) (n : Nonce) :
+theorem stopped_phase2 (bad : C.keep tape.mask ≠ true) (w : Holder L Msg) (n : Nonce) :
     (A).phase2 w n = pure (C.answer w (pack n) digest tape cyclic (fun _ => 0)) := by
   simp only [issueAndPresent,ite_eq_right bad]
 

@@ -63,7 +63,7 @@ theorem stopped_not_accepted (ok : C.Ready M) (bad : C.keep tape.mask ≠ true) 
   simp only [mem_support_bind_iff,support_pure,Set.mem_singleton_iff,support_map] at hz
   obtain ⟨st,⟨sk,_,v,_,rfl⟩,n,_,a,ha,rfl⟩ := hz
   dsimp only at ha
-  rw [C.stopped e cyclic M pack digest tape bad] at ha
+  rw [C.stopped_phase2 e cyclic M pack digest tape bad] at ha
   simp only [game2,simulateQ_pure,StateT.run_pure,pure_bind,mem_support_bind_iff,support_pure,
     Set.mem_singleton_iff] at ha
   obtain ⟨t,_,rfl⟩ := ha

@@ -61,7 +61,7 @@ def Candidate (binds : ∀ i, Stmt i → Nonce → Prop) (test : Out → Prop)
 
 omit [SampleableType Nonce] in
 open Classical in
-private theorem phase2_le_candidate (X : Pair I G Msg S)
+theorem phase2_le_candidate (X : Pair I G Msg S)
     (binds : (i : Fin (P + 1)) → Stmt i → Nonce → Prop)
     {d ℓ : ℕ} (hd : HashMult S d) (hκ : ∀ i, (X.slots i).Bound ∧ (X.slots i).ell ≤ ℓ)
     (A : UnfAdv H Chal R₂ R₁ Msg Nonce Out I.Public L) (q₂ : ℕ)

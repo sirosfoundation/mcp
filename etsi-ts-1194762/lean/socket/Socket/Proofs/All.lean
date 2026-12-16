@@ -310,6 +310,11 @@ import Socket.Credential.TypedRelayAttribution
 import Socket.Credential.TypedRelayIssuance
 import Socket.Credential.TransferBit
 import Socket.Credential.TransferIssueBit
+import Socket.Credential.PairReplayRecord
+import Socket.Credential.PairReplayContract
+import Socket.Credential.TaggedAttempt
+import Socket.Credential.TaggedCoverage
+import Socket.Credential.TaggedAppend
 
 /-!
 # The proofs

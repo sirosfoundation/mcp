@@ -299,6 +299,17 @@ import Socket.Credential.OptionalTransfer
 import Socket.Credential.ProjectionParts
 import Socket.Credential.OpeningBit
 import Socket.Credential.HiddenFlag
+import Socket.Credential.TypedAcceptedProjection
+import Socket.Credential.TypedRelayGame
+import Socket.Credential.TypedRelayAnchor
+import Socket.Credential.TypedRelayCore
+import Socket.Credential.TypedRelayCoupling
+import Socket.Credential.TypedRelayKnowledge
+import Socket.Credential.TypedCompletenessTransfer
+import Socket.Credential.TypedRelayAttribution
+import Socket.Credential.TypedRelayIssuance
+import Socket.Credential.TransferBit
+import Socket.Credential.TransferIssueBit
 
 /-!
 # The proofs

@@ -315,6 +315,32 @@ import Socket.Credential.PairReplayContract
 import Socket.Credential.TaggedAttempt
 import Socket.Credential.TaggedCoverage
 import Socket.Credential.TaggedAppend
+import Socket.Credential.VerifierSchedule
+import Socket.Credential.LocalCache
+import Socket.Credential.LocalCacheCover
+import Socket.Credential.LocalCacheTag
+import Socket.Credential.TaggedFamilyTable
+import Socket.Credential.FiniteProbe
+import Socket.Credential.VerifierReplay
+import Socket.Credential.TaggedFamilyMarginal
+import Socket.Credential.TaggedFamilySchedule
+import Socket.Credential.TaggedFamilyVerifier
+import Socket.Credential.OrderedWallet
+import Socket.Credential.OrderedCalls
+import Socket.Credential.VerifierReads
+import Socket.Credential.OrderedIsolation
+import Socket.Credential.OrderedProbe
+import Socket.Credential.TaggedFamilyCompleteness
+import Socket.Credential.TaggedFamilyPrivacy
+import Socket.Credential.OrderedPrivacy
+import Socket.Credential.TaggedFamilyCoverage
+import Socket.Credential.TaggedFamilyJoint
+import Socket.Credential.TaggedFamilyPair
+import Socket.Credential.OrderedCompleteness
+import Socket.Credential.OrderedJoint
+import Socket.Credential.OrderedFixed
+import Socket.Credential.OrderedProbeJoint
+import Socket.Credential.OrderedTags
 
 /-!
 # The proofs

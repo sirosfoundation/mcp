@@ -8,12 +8,14 @@ This branch tests one hidden attribute, an existing DATE predicate and a keyed c
 | --- | --- | --- |
 | K1 Authentication | `BbsSharp.reader_sound` joins validity and holder forks into one keyed reader for any compatible one-slot frame. | Successful output contains the holder scalar and authenticator. The issuer secret stays in the test. |
 | K2 Selective disclosure | No disclosed attributes. | Outside this experiment. |
-| K3 Opening | `Keyed.framed_iff` equates delivery on an accepted packet to a certificate including `Frame.JointWitness` and `Frame.Explains` on the actual signed row. | The two native outputs use the same opening. `Sample.frame_recovery` carries the same loss and both cost bounds through this stronger statement. |
+| K3 Opening | `Keyed.framed_iff` includes `Frame.JointWitness` and `Frame.Explains` on the signed row. `ReaderReuse.three_native` equates the actual BBS, PS and keyed BBS# DATE readers at equal local inputs, including failures. | Same DATE configuration, generators, commitment, proof and sibling. Each scheme must justify its own replay. Equality of query addresses is unnecessary. |
 | K4 Knowledge | `Keyed.Sample.Setup.recovery` allows a sampled registration and issuer, one public strategy and same-run framed recovery. | Add four provider advantages to q₁/card(N) + (q₂ + 6)ℓ/2³⁸⁴. A stopped client adds (q₂ + 7)/(t + 1) once. `Replay.ell_exact` and `scalar_fee_tight` give the exact largest fibre. |
 | K5 Completeness | `Keyed.Live.one_show` gives a = (1 − 1/r)³ acceptance and (a − D)·onePass³ joint acceptance and exact credential return. The sampled online holder uses one signing call. | D is the real probability of release on any occupied query. Both stop paths leave the cache unchanged. From empty, four complete runs per release and zero per stop give expectation 4a. |
 | K6 Privacy | Two real choices give equal views on the same initial table. `Supplied.single` and `known_rows` give a common public simulation cap of (m + 1)³ k for TV ≤ 2⁻ᵏ. | One presentation with m distinct relevant stored words and public enumeration. The two-attempt game retains both actual signing calls. The previous suppressing simulator still costs D. |
 | K7 Request | `Sample.Setup.retained` preserves registration, issuer, log, nonce, packet and three answers. Each DATE query binds commitment, DATE context, nonce, digest and its announcement. | The DATE payload omits the blinded holder point. The prover can read q₂ times before three appended reads. |
 | K8 Attribution and cost | `Keyed.Delivered` checks a holder scalar, authenticator, precise DATE opening and a successful pre-nonce row for that same holder point and value. Each client uses ≤ s issuer calls. `Sample.budget_split` retains the combined-point collision charge. | ≤ q₂ + 7 expected complete phase-two runs or ≤ t + 1 stopped. A different valid tag for the same pair is covered. No signature-byte, enrollment-identity or total-time guarantee. |
+
+`Honest.Online.Branch.positive` gives a positive-probability, four-run recovery for every sampled issuer, non-refusing signing draw and 32-byte nonce in the test profile. The fixed-tape strategy uses one signature request, zero earlier oracle reads and three prover reads. Its fallback on refusal is arbitrary. Deliberately related test generators establish functional compatibility only.
 
 Here r is the scalar field order. The nonce, request and digest function are shared in the privacy comparison. The presentation-only observation excludes the signing log. Domain labels in the typed issuer log do not establish wire-domain separation.
 
@@ -104,14 +106,15 @@ For the sampled one-call issuer experiment, use an upper bound m valid at every 
 | Tenth · `fd22d598` | Sampled registration, address sharing, common full issuer log and exact mathematical simulation. | Strict checks and aggregate imports passed. Axiom audit covered 235 declarations in 12 modules, 86 named checks. |
 | Eleventh · `838715a6` | Finite public prior simulation, cutoff, holder-scoped encoding and concrete nonce. | Strict checks and aggregate imports passed. Axiom audit covered 347 declarations in 18 modules, 136 named checks. A separate dependency trace reached 1,950 first-party declarations in 185 modules. |
 | Twelfth · `46d4d690` | Identification of the actual logged raw value, exact one-call TV and a common trial cap for both issuer views. | Strict checks and aggregate imports passed. Axiom audit covered 173 declarations in 13 modules, 86 named checks. |
+| Thirteenth · `bd77cbb0` | Equal DATE readers, a signed four-run recovery with positive probability, and timeout at fixed public preparation. | Strict checks and aggregate imports passed. Axiom audit covered 269 declarations in 12 new modules, 67 named checks. |
 
 ## Parallel work
 
 | Lane | Next target |
 | --- | --- |
-| A | Combine the recovery and honest results under one public profile. |
-| B | Validate the same typed nonce and request in the three-address application. |
-| C | Check the example with real signing calls under that profile. |
-| D | Finish the one-preparation simulator and tighter expected trial count. |
+| A | Combine the recovery and honest results under one public profile. Price the fixed-preparation simulator. |
+| B | Compare the actual three DATE readers with separate honest replays and digests. |
+| C | Separate ambiguity of a delivered raw row from failures of framed delivery. |
+| D | Install a reachable one-cell prior in the two-holder application. |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

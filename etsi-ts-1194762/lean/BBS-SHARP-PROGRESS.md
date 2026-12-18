@@ -14,6 +14,7 @@ The keyed BBS# example can supply its own authentication and holder argument whi
 | What holds for the honest one-request wallet? | [`Bridge.exact_at`](device-binding/DeviceBinding/SharpBridgeSchedule.lean) and [`Bridge.equal_tallies`](device-binding/DeviceBinding/SharpBridgeTallyLaw.lean) | A public lookup history, explicit stops, a fixed cutoff and the returned-frame bit. |
 | What if either of two admitted credentials is shown? | [`Common.two_requests`](device-binding/DeviceBinding/SharpCommonTwoRequests.lean) | Arbitrary registered setup satisfying the stated conditions, empty initial table, two real signing attempts, one show. Includes public simulation after signing and the exact recovery event. |
 | What changes when earlier replies are present? | [`Common.Prior.two_requests`](device-binding/DeviceBinding/SharpPriorTwoRequests.lean) | The two real issuer views still agree. Actual contact with earlier replies reduces recovery by a measurable amount. |
+| Can the public presentation simulator include the run count and first-match bit? | [`Prior.covered_dyadic`](device-binding/DeviceBinding/SharpPriorCovered.lean) and [`ReadList.common_audit_dyadic`](device-binding/DeviceBinding/SharpPriorReadDistance.lean) | Yes. Both marker laws preserve the original distance, with genuine issuance, prior replies and a separate simulator timeout. |
 | Can the prior-contact charge be positive? | [`Prior.one_read`](device-binding/DeviceBinding/SharpPriorWitness.lean) | A single reachable DATE cell gives two real choices with identical issuer views and a strictly positive recovery charge. |
 | What if one holder has two signed values? | [`SameHolder.second_test`](device-binding/DeviceBinding/SharpSameHolderSecond.lean) | A completed audit of the second wallet selects the second row, even when both holder points coincide. |
 | What if two holders have the same date? | [`SameDate.joint`](device-binding/DeviceBinding/SharpSameDateJoint.lean) | One show, two real signing requests, a sampled issuer, an initially empty table and a private record check. |
@@ -28,7 +29,7 @@ The keyed BBS# example can supply its own authentication and holder argument whi
 | K3 Opening | `Keyed.framed_iff` includes `Frame.JointWitness` and `Frame.Explains` on the signed row. `ReaderReuse.three_native` equates the actual BBS, PS and keyed BBS# DATE readers at equal local inputs, including failures. | Same DATE configuration, generators, commitment, proof and sibling. Each scheme must justify its own replay. Equality of query addresses is unnecessary. |
 | K4 Knowledge | `Bridge.exact_at` gives the full scored law at every cap. `flag_frame` identifies a returned sibling set with acceptance and framed recovery on the admitted wallet. | For arbitrary clients keep H + (q₂ + 6)ℓ/2³⁸⁴ + the four provider advantages. Stopping adds (q₂ + 7)/(t + 1) once. A unique raw claim also accounts for aliases. |
 | K5 Completeness | An admitted single request gives acceptance (1 − 1/r)³. `Prior.rates` gives μ(1 − 1/r)⁴ for two signing attempts and one show on any common fixed prior. | Both requests must meet the wallet assumptions whenever they are both signable. μ is the probability of such keys. |
-| K6 Privacy | `Common.Prior.two_requests` gives exact equality for two real choices including both attempts, actual cache, count and recovery bit. `Common.two_requests` gives public presentation simulation from empty. | Only count and bit are publicly added to a real view under arbitrary prior. One showing, no simulation of issuance, private readout or timing. |
+| K6 Privacy | `Common.Prior.two_requests` gives exact real-choice equality including the actual cache, count and recovery bit. `Prior.covered_dyadic` and `ReadList.common_audit_dyadic` retain the public simulator bound. `suppress_exact` gives TV = H₂ for suppression. | Public simulation is for one presentation after real issuance. The capped bounds require a sound filter and public coverage. No issuance, private-witness, timing or history simulation claim. |
 | K7 Request | `Bridge.one_original` joins the honest wallet to the actual recorded security client through the post-nonce result. `Bridge.hit_distance` gives H = D. | One fixed registration, sampled issuer and one lookup list. The scoring transcript includes dummy verifier calls. Wallet observations retain the true cache on a stop. |
 | K8 Attribution and cost | `Prior.FirstMatch` recovers the actual chosen credential on successful honest replay. The scan selects the first matching signed pair. Completion probability is (acceptance − H₂) · `hitRate` in the two-request audit. | For the separate general replay each reduction uses ≤ s issuer calls. Expected runs ≤ q₂ + 7 or ≤ t + 1 stopped. Provider terms remain. No signature-byte or total-time guarantee. |
 
@@ -304,6 +305,21 @@ The audit uses zero runs on a refusal or wallet stop, one to four runs on releas
 
 Here 0 < D ≤ 1/(2²⁵⁶ r³), so the contact term in this example is small. The [issuer-choice law](device-binding/DeviceBinding/SharpPriorTwoRequests.lean) gives exactly zero distinguishing distance between the two real choices. The two distances answer different questions. This functional test uses related generators. It does not estimate deployed security or model a second showing.
 
+## Public presentation simulation with two real requests and earlier replies
+
+The issuer processes both requests before any presentation simulation. The presentation stage receives the public installation, request, nonce, digest rule, prior table, required public coverage inputs and permission to proceed. It receives neither the issuer scalar nor the selected holder, signing history or credential. The surrounding issuer experiment retains the actual signer, attempts, coins, responses, records and cache. The cap below counts simulation trials separately from honest replay executions.
+
+[Prior.distance](device-binding/DeviceBinding/SharpPriorSimulation.lean) and [ReadList.common_audit_distance](device-binding/DeviceBinding/SharpPriorReadDistance.lean) give exact preservation of statistical distance when appending the run count and first-match bit. The same randomized function adds both to the real and simulated views. It retains the whole previous view, so projecting back proves the reverse inequality. [Prior.record_matches](device-binding/DeviceBinding/SharpPriorSimulation.lean) and [ReadList.readAt_matches](device-binding/DeviceBinding/SharpPriorReadMatch.lean) interpret the real bit using the original credential, actual nonce, replies and first matching signed pair. The annotation contains only a count and a Boolean.
+
+| Comparison after appending the count and bit | Guarantee | Required public inputs and scope |
+| --- | --- | --- |
+| Two real choices | Identical distributions | One showing on a common table, with both requests admitted whenever both can be signed. |
+| [Covered simulator](device-binding/DeviceBinding/SharpPriorCovered.lean) | TV ≤ (1 − 1/(m+1)³)ᵗ for t attempts, hence ≤ 2⁻ᵏ for (m+1)³k attempts | Sound metadata and a public listing covering the relevant cells at each installed key and supported nonce. Here m bounds the number of distinct stored words after filtering. |
+| [Public lookup list](device-binding/DeviceBinding/SharpPriorReadDistance.lean) | Same bound, retaining the actual list of replies and final table | Draw registration and issuer, execute the public list and retain repeats. Both input plans satisfy admission. Here m bounds the number of distinct addresses in the list. |
+| [Suppressing simulator](device-binding/DeviceBinding/SharpPriorSuppressExact.lean) | TV = H₂ exactly | No public cover needed. H₂ counts actual released packets contacting an earlier cell, in this same two-request law. [The list version](device-binding/DeviceBinding/SharpPriorReadSuppress.lean) measures the contact event after the actual earlier lookups. |
+
+[Prior.append_support](device-binding/DeviceBinding/SharpPriorFill.lean) distinguishes three outcomes. Signing refusal leaves the nonce absent, and a wallet stop retains the nonce and preparation. Both give (0, false). Only a simulator timeout gives no count or bit, with the nonce and issuance evidence retained. These statements supply no total-time or adaptive-history claim.
+
 ## Milestones
 
 | Checkpoint | Scope | Validation |
@@ -342,14 +358,15 @@ Here 0 < D ≤ 1/(2²⁵⁶ r³), so the contact term in this example is small. 
 | Thirty-first · `73084ed2` | Key-dependent signability, first-match support, issuer view and original-policy regression | Aggregate imports and delta audit passed for 93 declarations, 10 modules and 33 named checks. Five dependency walks. Cumulative 452 modules and 2,675 named checks. |
 | Thirty-second · `c9e8a0b7` | Two real issuer views on any common fixed prior, including first-match bit and exact contact charge | Aggregate imports and delta audit passed for 300 declarations, 19 modules and 81 named checks. Eleven dependency walks. Cumulative 471 modules and 2,756 named checks. |
 | Thirty-third · `41f85bda` | Exact second-call factor and a reachable DATE cell with positive contact and recovery | Aggregate imports and delta audit passed for 77 declarations, 6 modules and 13 named checks. Six dependency walks. Cumulative 477 modules and 2,769 named checks. |
+| Thirty-fourth · `a45e06cc` | Public simulation after two requests with prior replies, first-match bit, run count and separate timeout | Aggregate imports and delta audit passed for 140 declarations, 11 modules and 59 named checks. Eighteen dependency walks. Cumulative 488 modules and 2,828 named checks. |
 
 ## Parallel work
 
 | Lane | Latest verified result |
 | --- | --- |
-| A | Price the second call in the actual experiment and show both outcomes in support |
-| B | Strict bounds for one stored DATE reply |
-| C | Exact extra signing factor for public tests excluding refusal |
-| D | Match prior contact in the issuer and public projections |
+| A | Exact distance preservation, covered bounds and first-match interpretation |
+| B | Exact contact price for the suppressing simulator |
+| C | Joint count and bit with refusal, guard and timeout distinguished |
+| D | Public lookup-list law with repeated replies and unchanged error |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

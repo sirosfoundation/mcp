@@ -378,6 +378,9 @@ import Socket.Credential.BbsSharpReader
 import Socket.Credential.SharpVecTypes
 import Socket.Credential.SharpVecRepresentation
 import Socket.Credential.SharpVecHolder
+import Socket.Credential.SharpVecAuthentication
+import Socket.Credential.SharpVecReader
+import Socket.Credential.SharpVecAttribution
 
 /-!
 # The proofs

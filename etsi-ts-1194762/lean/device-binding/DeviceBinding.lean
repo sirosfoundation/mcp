@@ -1795,3 +1795,13 @@ import DeviceBinding.SharpVecSign
 import DeviceBinding.SharpVecGuard
 import DeviceBinding.SharpVecMasks
 import DeviceBinding.SharpVecBlinding
+import DeviceBinding.SharpVecFrame
+import DeviceBinding.SharpVecWallet
+import DeviceBinding.SharpVecComplete
+import DeviceBinding.SharpVecIssue
+import DeviceBinding.SharpVecReplaySetting
+import DeviceBinding.SharpVecReplayTrial
+import DeviceBinding.SharpVecReplayLoss
+import DeviceBinding.SharpVecReplayPrefix
+import DeviceBinding.SharpVecPoints
+import DeviceBinding.SharpVecPublicPoints

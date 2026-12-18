@@ -1469,3 +1469,15 @@ import DeviceBinding.SharpPrivacyFixedSampled
 import DeviceBinding.SharpHonestCommon
 import DeviceBinding.SharpHonestCommonClient
 import DeviceBinding.SharpHonestCommonPrivacy
+import DeviceBinding.SharpSetupGames
+import DeviceBinding.SharpSetupLaw
+import DeviceBinding.SharpSetupRecovery
+import DeviceBinding.SharpReplayPayload
+import DeviceBinding.SharpReplayAddresses
+import DeviceBinding.SharpReplaySharedDate
+import DeviceBinding.SharpHonestCommonSampled
+import DeviceBinding.SharpHonestCommonRelease
+import DeviceBinding.SharpHonestCommonExample
+import DeviceBinding.SharpPrivacyNormalization
+import DeviceBinding.SharpPrivacyNormalized
+import DeviceBinding.SharpPrivacyRejection

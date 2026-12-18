@@ -13,8 +13,8 @@ The vector proof uses the same keyed issuer model. One credential validity proof
 | V4 Attribution | Verified | [Actual vector log](device-binding/DeviceBinding/SharpVecLog.lean), [common frame](device-binding/DeviceBinding/SharpVecExplains.lean) and [raw disclosures](device-binding/DeviceBinding/SharpVecRaw.lean). |
 | V5 Quantitative recovery | Verified | [Sampled-key recovery](device-binding/DeviceBinding/SharpVecSampleRecovery.lean), [four scores](device-binding/DeviceBinding/SharpVecScores.lean) and [run and query budgets](device-binding/DeviceBinding/SharpVecReplayBudget.lean). |
 | V6 Privacy | Verified | [One ready credential](device-binding/DeviceBinding/SharpVecObservation.lean) and [two eligible choices](device-binding/DeviceBinding/SharpVecPrior.lean) at identical ordered disclosures. |
-| V7 Prior replies | In progress | Fixed-key observation checked including both signing attempts, the run count and first-match bit. Integrating the sampled issuer. |
-| V8 Applications and regression | In progress | Exercising reordered five-attribute credentials and comparing native DATE inputs. |
+| V7 Prior replies | Verified | [Two real signing calls and one show](device-binding/DeviceBinding/SharpVecRegisteredShow.lean), [public simulation](device-binding/DeviceBinding/SharpVecRegisteredPrivacy.lean), [retained attribution and exact timeout cost](device-binding/DeviceBinding/SharpVecRegisteredMarkers.lean). |
+| V8 Applications and regression | In progress | The five-attribute example and reordered layout have passed their individual checks. Comparing the DATE reader across three cores. |
 
 The frame contract checks each disclosed scalar at its signed position. It checks all commitments in their supplied order. Two compatible credential pairs and the DATE pair concern the same accepted original. The result is a joint witness or a checked alternative. The two credential exceptions are a scalar for the issuer key and a zero numerator with its holder scalar and complete vector. Disclosures are encoded field values on this typed packet. Raw equality needs a separate encoding guarantee.
 
@@ -24,6 +24,10 @@ For two ready credentials the preparation, digest, optional packet, final cache 
 
 At the sampled issuer the retained original has the exact unfiltered law. Failure to deliver an explanation on that accepted original costs at most q₁/|Nonce| + (q₂+6)·scalarFee plus the four provider scores. This also covers acceptance with no supporting record. The four tests are authentication of an unlogged holder point and entire encoded vector with the holder scalar, a scalar for the issuer key, a zero numerator, and a nontrivial Pedersen relation. No bound on those advantages is presumed. Expected complete phase-two runs are at most q₂+7. Stopping at t+1 runs costs one tail, with stopped clients. Each client forwards at most s signing calls. These counts do not measure total runtime.
 
+Two real signing attempts precede one presentation. Both must succeed. The exact show rate is (1 − 1/r)² and the pass rate is (1 − 1/r)^(N+3). At matching disclosures the two choices give identical issuer observations on any common fixed cache, even when it depends on the public registration. This includes the signing history, nonce when reached, preparation, result, cache, run count and first-match bit. The replay siblings stay private. A returned set of siblings explains the original using the first matching successful row. On an earlier hit at any of the three wallet addresses, the verifier can still pass but this capped audit returns no siblings.
+
+The direct empty-cache presentation simulator is exact. With a cover of m prior reply words and t attempts, the total variation distance including both markers is exactly (1 − 1/r)²·(1 − (m+1)⁻³)^t. The first factor accounts for both signing attempts. The extra timeout can be distinguished from actual refusal or guard failure. When the cover size depends on the issuer, take the expectation at the sampled key. This is a one-show result.
+
 ### Vector milestones
 
 | Stage | Lean pin | Verification |
@@ -32,6 +36,7 @@ At the sampled issuer the retained original has the exact unfiltered law. Failur
 | V1–V2 | `2a3c4d7b84df7dca788fccd46c2a51bd0409fb66` | 13 modules, 401 declarations including 149 internal, 144 named checks and 10 dependency walks. |
 | V3, V4, V6 | `48ad7861986d4d626a81e9bac857d55fc5be4f6f` | 22 modules, 627 declarations including 238 internal, 192 named checks and 14 dependency walks. |
 | V5 | `a7858fdfefec26d692153caaf33f9814115a7c5a` | 6 modules, 165 declarations including 45 internal, 55 named checks and 10 dependency walks. |
+| V7 | `55c006f3fc84e1eba47bb3bcfe4dc93cd2ee4bb7` | 33 modules, 748 declarations including 417 internal, 210 named checks and 17 dependency walks. |
 
 ## Baseline with one hidden attribute
 

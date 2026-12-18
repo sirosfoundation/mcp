@@ -1611,3 +1611,15 @@ import DeviceBinding.SharpPrefixMatch
 import DeviceBinding.SharpPrefixRepeat
 import DeviceBinding.SharpPrefixContract
 import DeviceBinding.SharpPrefixTwice
+import DeviceBinding.SharpCacheTrial
+import DeviceBinding.SharpReplayCharge
+import DeviceBinding.SharpHonestCacheProjection
+import DeviceBinding.SharpCachePrice
+import DeviceBinding.SharpCacheJoint
+import DeviceBinding.SharpCacheRecovery
+import DeviceBinding.SharpReplayNamedReads
+import DeviceBinding.SharpHonestListPrice
+import DeviceBinding.SharpPrefixCharge
+import DeviceBinding.SharpPrefixNamed
+import DeviceBinding.SharpPrivacyReadNonce
+import DeviceBinding.SharpPrivacyReadTwice

@@ -1790,3 +1790,8 @@ import DeviceBinding.SharpPriorSuppressExact
 import DeviceBinding.SharpPriorCovered
 import DeviceBinding.SharpPriorReadMatch
 import DeviceBinding.SharpPriorReadSuppress
+import DeviceBinding.SharpVecProtocol
+import DeviceBinding.SharpVecSign
+import DeviceBinding.SharpVecGuard
+import DeviceBinding.SharpVecMasks
+import DeviceBinding.SharpVecBlinding

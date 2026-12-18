@@ -375,6 +375,9 @@ import Socket.Credential.HolderScan
 import Socket.Credential.HolderScanCases
 import Socket.Credential.HolderFrame
 import Socket.Credential.BbsSharpReader
+import Socket.Credential.SharpVecTypes
+import Socket.Credential.SharpVecRepresentation
+import Socket.Credential.SharpVecHolder
 
 /-!
 # The proofs

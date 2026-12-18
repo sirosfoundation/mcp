@@ -9,7 +9,7 @@ This branch tests one hidden attribute, an existing DATE predicate and a keyed c
 | K1 Authentication | `BbsSharp.reader_sound` joins validity and holder forks into one keyed reader for any compatible one-slot frame. | Successful output contains the holder scalar and authenticator. The issuer secret stays in the test. |
 | K2 Selective disclosure | No disclosed attributes. | Outside this experiment. |
 | K3 Opening | `Keyed.framed_iff` includes `Frame.JointWitness` and `Frame.Explains` on the signed row. `ReaderReuse.three_native` equates the actual BBS, PS and keyed BBS# DATE readers at equal local inputs, including failures. | Same DATE configuration, generators, commitment, proof and sibling. Each scheme must justify its own replay. Equality of query addresses is unnecessary. |
-| K4 Knowledge | `Bridge.exact_at` prices the installed client at every execution cap. Four executions suffice to preserve the saved result, and fewer cannot yield a triple for this extractor. | For arbitrary clients keep H + (q₂ + 6)ℓ/2³⁸⁴ + the four provider advantages. Stopping adds (q₂ + 7)/(t + 1) once. A unique raw claim also accounts for aliases. |
+| K4 Knowledge | `Bridge.exact_at` gives the full scored law at every cap. `flag_frame` identifies a returned sibling set with acceptance and framed recovery on the admitted wallet. | For arbitrary clients keep H + (q₂ + 6)ℓ/2³⁸⁴ + the four provider advantages. Stopping adds (q₂ + 7)/(t + 1) once. A unique raw claim also accounts for aliases. |
 | K5 Completeness | Acceptance a = (1 − 1/r)³. `Bridge.mean_all` bounds the actual honest uncapped replay mean by 4, including stops. `over_four` bounds its tail beyond 4 by H / 2³⁸⁴. | The ordinary wallet records no active proof runs at a stop. A scored stop costs one execution and three verifier lookups. |
 | K6 Privacy | `Bridge.equal_counts` gives identical verifier observations for two eligible real holders even with the actual replay count, uncapped or at any common limit. `counted_distance` and `counted_bounded` preserve the simulator costs. | Single presentation and public list of prior reads. No signing log, replays or private tape shown. The count is for proof search alone. |
 | K7 Request | `Bridge.one_original` joins the honest wallet to the actual recorded security client through the post-nonce result. `Bridge.hit_distance` gives H = D. | One fixed registration, sampled issuer and one lookup list. The scoring transcript includes dummy verifier calls. Wallet observations retain the true cache on a stop. |
@@ -212,6 +212,12 @@ The projection in `Bridge.original_count` preserves the full original draw joint
 * `Bridge.count_transfer` preserves the exact distance to any comparison law when the same sampler augments that law. `counted_distance` gives H for the suppressing simulator. `counted_bounded` retains the 2⁻ᵏ bound with visible timeout.
 * For a fixed eligible draw with h > 0 occupied roles, `Replay.HonestRun.Pad.tail` gives probability (2³⁸⁴)⁻ʰ of more than four executions. `Bridge.over_four` and `mean_all` give the exact averages on the whole issued experiment, upper bounds H / 2³⁸⁴ on the tail and 4 on the mean. These are counts of complete executions in this proof experiment. Generic adversaries retain the earlier budget.
 
+## Sharpness on one stored DATE address
+
+* `Bridge.bit_law` constructs the count jointly with the full designated-verifier view, using only the public occupancy bits. `trial_mean` and `trial_tail` use the counter of the actual sampled-issuer trial. In contrast, `Setup.charge` denotes the sum of provider advantages.
+* `Bridge.one_trial_tail` attains H / 2³⁸⁴ when there is at most one distinct prior cell at each installed key. `twice_sharp` has two repeated reads of a single DATE address. Both eligible holders attain the same positive D / 2³⁸⁴ and have identical counted observations at every common cutoff.
+* `Bridge.flag_frame` proves that a returned sibling set on this honest client is equivalent on support to acceptance with an actual returned frame. `visibleWords_cells` proves public readback of all three original replies on release. On a fresh eligible draw, `Replay.HonestRun.fresh_joint` retains the count, the original and the return bit. Its success probability depends on the replies.
+
 ## Milestones
 
 | Checkpoint | Scope | Validation |
@@ -242,14 +248,15 @@ The projection in `Bridge.original_count` preserves the full original draw joint
 | Twenty-third · `13be5aa8` | Exact scored recovery and reporting events, two actual holders and the four-execution threshold. | Strict checks and aggregate imports passed. Axiom audit covered 325 declarations in 10 new modules, 39 named checks. |
 | Twenty-fourth · `88e36485` | Recorded mean, prior-contact counts and simulation including the count. | Strict checks and aggregate imports passed. The audit covered 225 declarations in 8 modules, 30 named checks. Hash inventory covers 373 modules and 2,320 checked names. Traced 16 endpoints. |
 | Twenty-fifth · `990ef35e` | Exact public sampling, two real counted views and all cutoffs. | Strict checks and aggregate imports passed. The audit covered 423 declarations in 15 modules, 94 named checks. |
+| Twenty-sixth · `b51f3388` | Exact one-cell tail, return-flag interpretation and fresh word law. | 297 declarations in 10 modules with 44 named checks passed. Cumulative hash inventory covers 398 modules and 2,458 checked names. Traced 17 endpoints. |
 
 ## Parallel work
 
 | Lane | Next target |
 | --- | --- |
-| A | Connect the quantitative results to the two earlier DATE reads. |
-| B | Match the score experiment and observed counter metric. |
-| C | Check sharpness for a single previously occupied cell. |
-| D | Keep the no-packet marker and ordered occupancy in the combined statement. |
+| A | Join the original public observation to the return bit and run count. |
+| B | Check the word-dependent error and the actual row scan. |
+| C | Use one DATE value with two different holders and both real signing calls. |
+| D | Preserve the full designated-verifier observation and both refusal paths. |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

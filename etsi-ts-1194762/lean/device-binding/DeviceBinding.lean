@@ -1539,3 +1539,14 @@ import DeviceBinding.SharpPrivacyRowScope
 import DeviceBinding.SharpPrivacyRowLive
 import DeviceBinding.SharpPrivacyAnchoredCost
 import DeviceBinding.SharpPrivacyAnchoredCostLive
+import DeviceBinding.SharpHonestPairEncoding
+import DeviceBinding.SharpHonestSameDate
+import DeviceBinding.SharpHonestSameDateLive
+import DeviceBinding.SharpPrivacyRowIndex
+import DeviceBinding.SharpPrivacyRowCost
+import DeviceBinding.SharpPrivacyPublicInput
+import DeviceBinding.SharpPrivacyPublicObserver
+import DeviceBinding.SharpProfileLive
+import DeviceBinding.SharpProfileView
+import DeviceBinding.SharpProfileSecurity
+import DeviceBinding.SharpProfileComposition

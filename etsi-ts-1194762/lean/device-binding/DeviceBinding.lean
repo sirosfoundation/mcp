@@ -1567,3 +1567,17 @@ import DeviceBinding.SharpPrivacyRowPrefixView
 import DeviceBinding.SharpProfileExample
 import DeviceBinding.SharpProfileApplication
 import DeviceBinding.SharpProfileEvents
+import DeviceBinding.SharpReplayPriorCap
+import DeviceBinding.SharpReplayThreshold
+import DeviceBinding.SharpHonestCapClient
+import DeviceBinding.SharpHonestCapLaw
+import DeviceBinding.SharpHonestCapSupport
+import DeviceBinding.SharpHonestCapSampled
+import DeviceBinding.SharpLiveFraming
+import DeviceBinding.SharpLiveLedger
+import DeviceBinding.SharpProfileLedger
+import DeviceBinding.SharpProfileGap
+import DeviceBinding.SharpProfileCap
+import DeviceBinding.SharpPrivacyRowNonce
+import DeviceBinding.SharpPrivacyRowNonceLive
+import DeviceBinding.SharpPrivacyRowNoncePrefix

@@ -12,6 +12,8 @@ The keyed BBS# example can supply its own authentication and holder argument whi
 | Is the DATE code the same? | [`ReaderReuse.three_native`](device-binding/DeviceBinding/SharpDateNativeReaders.lean) | The BBS, PS and keyed BBS# readers agree for common native inputs. Their challenge addresses can differ. |
 | What holds for an arbitrary bounded prover? | [`Keyed.Sample.frame_recovery`](device-binding/DeviceBinding/SharpSampleFrame.lean) and [`Keyed.Sample.Recorded.recovery`](device-binding/DeviceBinding/SharpCacheRecovery.lean) | Same-original recovery and no-record bounds, each retaining the four provider terms. |
 | What holds for the honest one-request wallet? | [`Bridge.exact_at`](device-binding/DeviceBinding/SharpBridgeSchedule.lean) and [`Bridge.equal_tallies`](device-binding/DeviceBinding/SharpBridgeTallyLaw.lean) | A public lookup history, explicit stops, a fixed cutoff and the returned-frame bit. |
+| What if either of two admitted credentials is shown? | [`Common.two_requests`](device-binding/DeviceBinding/SharpCommonTwoRequests.lean) | Arbitrary registered setup satisfying the stated conditions, empty initial table, two real signing attempts, one show. Includes public simulation after signing and the exact recovery event. |
+| What if one holder has two signed values? | [`SameHolder.second_test`](device-binding/DeviceBinding/SharpSameHolderSecond.lean) | A completed audit of the second wallet selects the second row, even when both holder points coincide. |
 | What if two holders have the same date? | [`SameDate.joint`](device-binding/DeviceBinding/SharpSameDateJoint.lean) | One show, two real signing requests, a sampled issuer, an initially empty table and a private record check. |
 | What if the same pair is signed twice? | [`Common.duplicate_record`](device-binding/DeviceBinding/SharpCommonDuplicateRecord.lean) | A supported honest run separates exact credential recovery from first-match attribution. |
 
@@ -23,10 +25,10 @@ The keyed BBS# example can supply its own authentication and holder argument whi
 | K2 Selective disclosure | No disclosed attributes. | Outside this experiment. |
 | K3 Opening | `Keyed.framed_iff` includes `Frame.JointWitness` and `Frame.Explains` on the signed row. `ReaderReuse.three_native` equates the actual BBS, PS and keyed BBS# DATE readers at equal local inputs, including failures. | Same DATE configuration, generators, commitment, proof and sibling. Each scheme must justify its own replay. Equality of query addresses is unnecessary. |
 | K4 Knowledge | `Bridge.exact_at` gives the full scored law at every cap. `flag_frame` identifies a returned sibling set with acceptance and framed recovery on the admitted wallet. | For arbitrary clients keep H + (q₂ + 6)ℓ/2³⁸⁴ + the four provider advantages. Stopping adds (q₂ + 7)/(t + 1) once. A unique raw claim also accounts for aliases. |
-| K5 Completeness | Acceptance a = (1 − 1/r)³. `Bridge.mean_all` bounds the actual honest uncapped replay mean by 4, including stops. `over_four` bounds its tail beyond 4 by H / 2³⁸⁴. | The ordinary wallet records no active proof runs at a stop. A scored stop costs one execution and three verifier lookups. |
-| K6 Privacy | `Bridge.equal_tallies` retains equality of the two real verifier views with the count and return bit. `SameDate.joint` includes both real signing attempts and the private recovery test. | One presentation. The first experiment allows public earlier lookups. The two-request replay starts empty. Neither observer gets the extracted credential. |
+| K5 Completeness | One signing call gives acceptance (1 − 1/r)³. With two required successes before one show, acceptance is (1 − 1/r)⁴. | These are unconditional honest rates. Issuance refusals and wallet stops remain visible. Each request must satisfy the installed admission conditions. |
+| K6 Privacy | `Common.two_requests` gives exact simulation after signing for either choice, retaining both signing attempts, complete cache, count and recovery bit. `Bridge.equal_tallies` covers public earlier lookups in the single-request client. | Two-request replay starts empty. No simulation of issuance itself, timing or the private readout. |
 | K7 Request | `Bridge.one_original` joins the honest wallet to the actual recorded security client through the post-nonce result. `Bridge.hit_distance` gives H = D. | One fixed registration, sampled issuer and one lookup list. The scoring transcript includes dummy verifier calls. Wallet observations retain the true cache on a stop. |
-| K8 Attribution and cost | `Keyed.Delivered` checks a holder scalar, authenticator, precise DATE opening and a successful row for the holder point and value. `Common.duplicate_record` distinguishes that pair from a particular signing event. | Each reduction uses ≤ s issuer calls. General replay has ≤ q₂ + 7 expected runs or ≤ t + 1 stopped. Combined-point collisions remain charged. No signature-byte or total-time guarantee. |
+| K8 Attribution and cost | `Common.FirstMatch` recovers the actual chosen credential on successful honest replay. The scan selects the first matching signed pair. General `Keyed.Delivered` requires a valid credential and a logged pair. | Each reduction uses ≤ s issuer calls. General replay has ≤ q₂ + 7 expected runs or ≤ t + 1 stopped. Combined-point collisions remain charged. No signature-byte or total-time guarantee. |
 
 `Honest.Online.Branch.positive` gives a positive-probability, four-run recovery for every sampled issuer, non-refusing signing draw and 32-byte nonce in the test profile. The fixed-tape strategy uses one signature request, zero earlier oracle reads and three prover reads. Its fallback on refusal is arbitrary. Deliberately related test generators establish functional compatibility only.
 
@@ -255,6 +257,22 @@ The separate `Honest.Online.SameDate` test uses one issuer and two real requests
 
 For a duplicate pair, [SharpCommonDuplicateRecord.lean](device-binding/DeviceBinding/SharpCommonDuplicateRecord.lean) gives a supported run with two different replies for the same holder point and value. The wallet uses the second reply. The honest reader recovers that second credential, including its tag and exponent. The scan selects the first matching row and cannot select the second in this run. General attribution promises a successful issuance of the pair. It need not identify a unique signing event.
 
+## A general rule for two requests
+
+[`Common.two_requests`](device-binding/DeviceBinding/SharpCommonTwoRequests.lean) applies to any registration satisfying the installed setup and admission conditions, with one common request and initially empty logical table. The holder points and encoded messages may each be equal or different. The choices of request and holder data may depend on the sampled public installation. This is a fixed pair of signing programs, followed by one showing.
+
+The rates in the two-request table above apply unchanged. A complete return coincides on support with [`FirstMatch`](device-binding/DeviceBinding/SharpCommonFirstMatch.lean), which checks the exact credential and blinding, the original packet and verifier words, and the first matching successful entry for the holder point and encoded value. The mean is 4(1 − 1/r)⁴ complete proof executions, excluding issuance. This experiment performs zero executions at a stop. The mandatory-packet scoring experiment described earlier has a different stop convention.
+
+| When the second credential is presented | Which logged response matches? | Regression |
+| --- | --- | --- |
+| Different holder, same value | Second | `SameDate.joint` |
+| Same holder, different value | Second | `SameHolder.second_test` |
+| Same holder and value, different responses | First | `Common.duplicate_record` |
+
+Both choices have exactly the same issuer-visible law, including refusals, the public preparation on a wallet stop, the keyed decision, final cache, count and one recovery bit. [The presentation simulator](device-binding/DeviceBinding/SharpCommonSimulated.lean) uses the public installation, request, digest rule, nonce program and one permission bit from the two actual signing attempts. The original signer and log remain in place. [The sampler for the count and recovery bit](device-binding/DeviceBinding/SharpPrivacyAuditPublic.lean) uses public parameters, request, digest rule and the optional nonce, packet and table. It receives no issuer secret or private credential. No extraction from a public transcript alone follows.
+
+At `7301d452`, tracing the type and proof of `Common.two_requests` reached 1,531 first-party declarations in 156 modules. No fixture declarations occurred. Shared scalar, cache and DATE utilities in earlier scheme files remain dependencies. The example bases used in the three regressions carry no hardness claim.
+
 ## Milestones
 
 | Checkpoint | Scope | Validation |
@@ -289,14 +307,15 @@ For a duplicate pair, [SharpCommonDuplicateRecord.lean](device-binding/DeviceBin
 | Twenty-seventh · `962ef8cc` | Joint framed-return test and two genuine same-value requests. | Strict checks and aggregate imports passed. The audit covered 291 declarations in 12 modules, 60 named checks. |
 | Twenty-eighth · `d286cd9b` | Two calls, actual replay and equality of issuer observations. | Strict checks and aggregate imports passed. Axiom audit covered 214 declarations in 12 new modules, 53 named checks. The accumulated receipts match 422 modules and 2,571 named checks. Dependency traces cover 17 additional endpoints. |
 | Twenty-ninth · `c06dc7ab` | Exact signed credential, selected row, duplicate test and issuer view including the private recovery test bit. | Strict checks and aggregate imports passed. Axiom audit covered 148 declarations in 11 modules, 36 named checks. Fourteen dependency walks passed. Cumulative receipts match 433 modules, 10,611 declarations including 6,349 internal, and 2,607 named checks. |
+| Thirtieth · `7301d452` | Any two admitted requests, one public presentation simulator and the same-holder test. | Strict checks and aggregate imports passed. Axiom audit covered 108 declarations in 9 modules with 35 named checks. Twelve dependency walks passed. Cumulative receipts match 442 modules, 10,719 declarations including 6,411 internal, and 2,642 named checks. |
 
 ## Parallel work
 
-| Lane | Latest verified result |
+| Lane | Next target |
 | --- | --- |
-| A | Joined the actual credential, selected row, accepted original and both signing calls. |
-| B | Checked that the scan chooses the first row for a duplicate pair. |
-| C | Exhibited a supported run presenting the second of two different replies. |
-| D | Proved equality of issuer views with the actual run count and a single return bit. |
+| A | Proved the joint rule without an inequality assumption on either field. |
+| B | Proved the pointwise execution count and unconditional mean. |
+| C | Simulated the presentation after both real attempts and checked unequal dates on one holder. |
+| D | Simulated the count and result bit from public inputs. |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

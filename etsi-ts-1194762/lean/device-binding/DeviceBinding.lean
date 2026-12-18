@@ -1512,3 +1512,15 @@ import DeviceBinding.SharpPrivacyLivePrice
 import DeviceBinding.SharpPrivacyIssued
 import DeviceBinding.SharpPrivacySparse
 import DeviceBinding.SharpPrivacyPreparedWork
+import DeviceBinding.SharpReplayReachable
+import DeviceBinding.SharpReplayDelivered
+import DeviceBinding.SharpReplayFramed
+import DeviceBinding.SharpHonestBranch
+import DeviceBinding.SharpHonestStrategy
+import DeviceBinding.SharpHonestReachable
+import DeviceBinding.SharpPrivacyAnchored
+import DeviceBinding.SharpPrivacyAnchoredRead
+import DeviceBinding.SharpPrivacyAnchoredCap
+import DeviceBinding.SharpPrivacyAnchoredTV
+import DeviceBinding.SharpDateReaderReuse
+import DeviceBinding.SharpDateNativeReaders

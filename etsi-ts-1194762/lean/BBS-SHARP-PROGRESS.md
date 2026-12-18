@@ -1,3 +1,21 @@
+# Credential replacement and reuse · 18 December 2026
+
+This work is local on 9950-proof on `codex/rq-strengthening-dec18`. The branch starts at the table commit `7391282c`. The baseline proof sources are at `1c2fc40c96e7cf13801bb1e5dbec12d12aea2353`. The new local proof pin is `0ee52c098ccfd117db717400ea5eb8f9a13d7adb`. The comparison concerns typed presentations. The public choice of core remains visible.
+
+| Item | Lane | Status | Result |
+| --- | --- | --- | --- |
+| S1 · common DATE obligation | A | Verified | `Native.at_signed_position` connects the actual DATE reader to a signed position in draft-15 BBS, PS and keyed BBS#. Each application retains its own authentication proof and tested alternatives. |
+| S2 · one six-message layout | C | Verified | `Six.Sharp.three` exhibits three successful paths for every nonce. `Six.Comparison.native_checks` permits different digests. Equality of DATE projections requires matched calls and replies, with BBS success. |
+| S3 · issuance and eligibility | B | Verified | Both records can be issued. Values 1 and 2 qualify separately for [0,1] and [2,3]. An ineligible record cannot explain the presentation. The no-eligible-record bound retains replay costs and four alternatives. |
+| D1 · dependency review | D | Verified | 68 earlier endpoints, 1,142 dependency tests and 17 new endpoint walks. The privacy transfers reuse the earlier BBS proof and local PS simulation. The six-message example separately reaches direct PS privacy. |
+| E1 · evidence index | I | Verified | [K1–K8 and evidence guide](RQ-EVIDENCE.md) with 108 declaration anchors and 21 earlier paper references. The integrated audit covers 17 new modules, 419 declarations and 106 named entries. |
+
+The tmux sessions used `proofs.slice`. Memory limits were 24 GiB each for A–C, 16 GiB for D and 10 GiB for integration. Existing checks are reused by digest. This local revision leaves the manuscript, Annex, Forge and public branches unchanged. S4–S6 remain outside scope.
+
+[Common reader](device-binding/DeviceBinding/SharpSharedInstall.lean) · [One layout](device-binding/DeviceBinding/SharpSixJoint.lean) · [DATE call comparison](device-binding/DeviceBinding/SharpSixCompare.lean) · [Eligibility bound](device-binding/DeviceBinding/SharpEligibilityBound.lean)
+
+---
+
 # BBS# with DATE — progress on 18 December 2026
 
 ## Multi-attribute extension

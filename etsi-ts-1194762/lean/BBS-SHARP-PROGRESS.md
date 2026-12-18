@@ -11,16 +11,18 @@ The vector proof uses the same keyed issuer model. One credential validity proof
 | V2 Selective disclosure | Verified for encoded values | [Installation and joint reading](device-binding/DeviceBinding/SharpVecFrame.lean) bind all disclosed values and all ordered openings in the same vector, including the DATE selection. |
 | V3 Honest wallet | Verified | [Client and signer](device-binding/DeviceBinding/SharpVecClient.lean), [exact rates](device-binding/DeviceBinding/SharpVecExact.lean) and [cache support](device-binding/DeviceBinding/SharpVecSupport.lean) for an admitted credential. |
 | V4 Attribution | Verified | [Actual vector log](device-binding/DeviceBinding/SharpVecLog.lean), [common frame](device-binding/DeviceBinding/SharpVecExplains.lean) and [raw disclosures](device-binding/DeviceBinding/SharpVecRaw.lean). |
-| V5 Quantitative recovery | In progress | [Prefix forwarding](device-binding/DeviceBinding/SharpVecReplayOnline.lean) and [explicit clients](device-binding/DeviceBinding/SharpVecReplayClients.lean) checked. Completing the sampled issuer bound. |
+| V5 Quantitative recovery | Verified | [Sampled-key recovery](device-binding/DeviceBinding/SharpVecSampleRecovery.lean), [four scores](device-binding/DeviceBinding/SharpVecScores.lean) and [run and query budgets](device-binding/DeviceBinding/SharpVecReplayBudget.lean). |
 | V6 Privacy | Verified | [One ready credential](device-binding/DeviceBinding/SharpVecObservation.lean) and [two eligible choices](device-binding/DeviceBinding/SharpVecPrior.lean) at identical ordered disclosures. |
-| V7 Prior replies | In progress | Any common prior is allowed for ready credentials. Adding both actual signing attempts and the two public replay markers. |
-| V8 Applications and regression | Planned | Exercise nontrivial layouts and compare the native DATE reader. |
+| V7 Prior replies | In progress | Fixed-key observation checked including both signing attempts, the run count and first-match bit. Integrating the sampled issuer. |
+| V8 Applications and regression | In progress | Exercising reordered five-attribute credentials and comparing native DATE inputs. |
 
 The frame contract checks each disclosed scalar at its signed position. It checks all commitments in their supplied order. Two compatible credential pairs and the DATE pair concern the same accepted original. The result is a joint witness or a checked alternative. The two credential exceptions are a scalar for the issuer key and a zero numerator with its holder scalar and complete vector. Disclosures are encoded field values on this typed packet. Raw equality needs a separate encoding guarantee.
 
 At N commitments with independent uniform blinding, successful issuance and presentation have probability (1 − 1/r)^(N+2) under setup and admission. The width-dependent guard is explicit. On acceptance a delivered report supplies both the actual joint witness and an explanation by the first logged holder and full encoded vector. A claimed raw display matching the packet either agrees with that row or exhibits a specific encoding collision.
 
 For two ready credentials the preparation, digest, optional packet, final cache and keyed outcome have identical distributions at matching disclosures, even with earlier occupied cells. The direct exact simulation starts from empty. Given a covering set of m prior reply words, the public trial sampler has expected cost (m+1)³ trials and a visible timeout at cutoff t with probability (1 − (m+1)⁻³)^t. The proof using the whole word space for equality makes no efficiency claim.
+
+At the sampled issuer the retained original has the exact unfiltered law. Failure to deliver an explanation on that accepted original costs at most q₁/|Nonce| + (q₂+6)·scalarFee plus the four provider scores. This also covers acceptance with no supporting record. The four tests are authentication of an unlogged holder point and entire encoded vector with the holder scalar, a scalar for the issuer key, a zero numerator, and a nontrivial Pedersen relation. No bound on those advantages is presumed. Expected complete phase-two runs are at most q₂+7. Stopping at t+1 runs costs one tail, with stopped clients. Each client forwards at most s signing calls. These counts do not measure total runtime.
 
 ### Vector milestones
 
@@ -29,6 +31,7 @@ For two ready credentials the preparation, digest, optional packet, final cache 
 | V0 | `b99ecb356a6e8161f36bed72ebb92b4db3668770` | 8 modules, 344 declarations including 60 internal, 68 named checks and 8 dependency walks. |
 | V1–V2 | `2a3c4d7b84df7dca788fccd46c2a51bd0409fb66` | 13 modules, 401 declarations including 149 internal, 144 named checks and 10 dependency walks. |
 | V3, V4, V6 | `48ad7861986d4d626a81e9bac857d55fc5be4f6f` | 22 modules, 627 declarations including 238 internal, 192 named checks and 14 dependency walks. |
+| V5 | `a7858fdfefec26d692153caaf33f9814115a7c5a` | 6 modules, 165 declarations including 45 internal, 55 named checks and 10 dependency walks. |
 
 ## Baseline with one hidden attribute
 

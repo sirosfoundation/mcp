@@ -299,6 +299,9 @@ import Socket.Credential.OptionalTransfer
 import Socket.Credential.ProjectionParts
 import Socket.Credential.OpeningBit
 import Socket.Credential.HiddenFlag
+import Socket.Credential.BbsSharpOne
+import Socket.Credential.BbsSharpFrame
+import Socket.Credential.BbsSharpHolder
 import Socket.Credential.TypedAcceptedProjection
 import Socket.Credential.TypedRelayGame
 import Socket.Credential.TypedRelayAnchor

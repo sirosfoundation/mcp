@@ -1724,3 +1724,14 @@ import DeviceBinding.SharpCommonRates
 import DeviceBinding.SharpCommonSampleRates
 import DeviceBinding.SharpPrivacyAuditShow
 import DeviceBinding.SharpCommonPair
+import DeviceBinding.SharpCommonDuplicate
+import DeviceBinding.SharpCommonDuplicateSupport
+import DeviceBinding.SharpCommonAuditSource
+import DeviceBinding.SharpCommonDuplicateRecord
+import DeviceBinding.SharpCommonAuditRecord
+import DeviceBinding.SharpCommonSelected
+import DeviceBinding.SharpSameDateRecovered
+import DeviceBinding.SharpPrivacyAuditKernel
+import DeviceBinding.SharpPrivacyAuditBit
+import DeviceBinding.SharpSameDateObservation
+import DeviceBinding.SharpSameDateJoint

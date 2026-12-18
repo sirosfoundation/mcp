@@ -1462,3 +1462,10 @@ import DeviceBinding.SharpLiveDecomposition
 import DeviceBinding.SharpLiveDistance
 import DeviceBinding.SharpLiveApplication
 import DeviceBinding.SharpLiveEndpoint
+import DeviceBinding.SharpPrivacyScreen
+import DeviceBinding.SharpPrivacyFixedReads
+import DeviceBinding.SharpPrivacyFixedPrior
+import DeviceBinding.SharpPrivacyFixedSampled
+import DeviceBinding.SharpHonestCommon
+import DeviceBinding.SharpHonestCommonClient
+import DeviceBinding.SharpHonestCommonPrivacy

@@ -1700,3 +1700,15 @@ import DeviceBinding.SharpReplayReturnBit
 import DeviceBinding.SharpReplayFreshBit
 import DeviceBinding.SharpBridgeVisibleWords
 import DeviceBinding.SharpBridgeReportLift
+import DeviceBinding.SharpBridgeTallyStep
+import DeviceBinding.SharpReplayBitBound
+import DeviceBinding.SharpBridgeTally
+import DeviceBinding.SharpBridgeRandomTally
+import DeviceBinding.SharpBridgePublicTally
+import DeviceBinding.SharpBridgeTallyIssue
+import DeviceBinding.SharpBridgeTallyLaw
+import DeviceBinding.SharpBridgeTallyFrame
+import DeviceBinding.SharpHonestSameDateShow
+import DeviceBinding.SharpHonestSameDateRows
+import DeviceBinding.SharpPrivacySameDate
+import DeviceBinding.SharpKeyedSelection

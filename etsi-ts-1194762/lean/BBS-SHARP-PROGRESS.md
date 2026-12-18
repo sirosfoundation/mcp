@@ -14,6 +14,7 @@ The keyed BBS# example can supply its own authentication and holder argument whi
 | What holds for the honest one-request wallet? | [`Bridge.exact_at`](device-binding/DeviceBinding/SharpBridgeSchedule.lean) and [`Bridge.equal_tallies`](device-binding/DeviceBinding/SharpBridgeTallyLaw.lean) | A public lookup history, explicit stops, a fixed cutoff and the returned-frame bit. |
 | What if either of two admitted credentials is shown? | [`Common.two_requests`](device-binding/DeviceBinding/SharpCommonTwoRequests.lean) | Arbitrary registered setup satisfying the stated conditions, empty initial table, two real signing attempts, one show. Includes public simulation after signing and the exact recovery event. |
 | What changes when earlier replies are present? | [`Common.Prior.two_requests`](device-binding/DeviceBinding/SharpPriorTwoRequests.lean) | The two real issuer views still agree. Actual contact with earlier replies reduces recovery by a measurable amount. |
+| Can the prior-contact charge be positive? | [`Prior.one_read`](device-binding/DeviceBinding/SharpPriorWitness.lean) | A single reachable DATE cell gives two real choices with identical issuer views and a strictly positive recovery charge. |
 | What if one holder has two signed values? | [`SameHolder.second_test`](device-binding/DeviceBinding/SharpSameHolderSecond.lean) | A completed audit of the second wallet selects the second row, even when both holder points coincide. |
 | What if two holders have the same date? | [`SameDate.joint`](device-binding/DeviceBinding/SharpSameDateJoint.lean) | One show, two real signing requests, a sampled issuer, an initially empty table and a private record check. |
 | What if the same pair is signed twice? | [`Common.duplicate_record`](device-binding/DeviceBinding/SharpCommonDuplicateRecord.lean) | A supported honest run separates exact credential recovery from first-match attribution. |
@@ -292,6 +293,17 @@ Write A = μ(1 − 1/r)⁴ and let H₂ be the probability that a released packe
 
 The audit uses zero runs on a refusal or wallet stop, one to four runs on release, and exactly four on successful recovery. Even on completion the scan chooses the first row matching the signed pair. It need not select the row with the same signature bytes. All statements concern one show and logical tagged replies. They give no adaptive-session result.
 
+## A reachable test of the two-request charge
+
+[Prior.extra_contact](device-binding/DeviceBinding/SharpPriorTransfer.lean) connects H₂ to the earlier single-request measure when both requests meet all wallet conditions at every sampled key. Let D be the distance from the one-request real presentation to the specific simulator that suppresses occupied releases. Then H₂ = D · (1 − 1/r). The second signing attempt explains this factor. [Prior.extra](device-binding/DeviceBinding/SharpPriorExtra.lean) proves it for any test of the projected public trial that is false on signing refusal. This projection forgets issuer history. The separate issuer-choice theorem above retains it.
+
+[Prior.one_read](device-binding/DeviceBinding/SharpPriorWitness.lean) uses two different holders and values, the sampled issuer and the actual uniform 32-byte nonce. A [single earlier DATE lookup](device-binding/DeviceBinding/SharpPrivacyRow.lean) from empty can produce the stated table. For every fixed stored reply, either choice has both of the following outcomes with positive probability.
+
+* Both signing calls succeed and the packet verifies. A prior contact prevents the audit from returning all siblings. The mass of such contacts is H₂.
+* Both signing calls succeed and the audit recovers the actual credential with a first matching record. Its probability is ((1 − 1/r)⁴ − H₂) · `hitRate`.
+
+Here 0 < D ≤ 1/(2²⁵⁶ r³), so the contact term in this example is small. The [issuer-choice law](device-binding/DeviceBinding/SharpPriorTwoRequests.lean) gives exactly zero distinguishing distance between the two real choices. The two distances answer different questions. This functional test uses related generators. It does not estimate deployed security or model a second showing.
+
 ## Milestones
 
 | Checkpoint | Scope | Validation |
@@ -329,14 +341,15 @@ The audit uses zero runs on a refusal or wallet stop, one to four runs on releas
 | Thirtieth · `7301d452` | Any two admitted requests, one public presentation simulator and the same-holder test. | Strict checks and aggregate imports passed. Axiom audit covered 108 declarations in 9 modules with 35 named checks. Twelve dependency walks passed. Cumulative receipts match 442 modules, 10,719 declarations including 6,411 internal, and 2,642 named checks. |
 | Thirty-first · `73084ed2` | Key-dependent signability, first-match support, issuer view and original-policy regression | Aggregate imports and delta audit passed for 93 declarations, 10 modules and 33 named checks. Five dependency walks. Cumulative 452 modules and 2,675 named checks. |
 | Thirty-second · `c9e8a0b7` | Two real issuer views on any common fixed prior, including first-match bit and exact contact charge | Aggregate imports and delta audit passed for 300 declarations, 19 modules and 81 named checks. Eleven dependency walks. Cumulative 471 modules and 2,756 named checks. |
+| Thirty-third · `41f85bda` | Exact second-call factor and a reachable DATE cell with positive contact and recovery | Aggregate imports and delta audit passed for 77 declarations, 6 modules and 13 named checks. Six dependency walks. Cumulative 477 modules and 2,769 named checks. |
 
 ## Parallel work
 
 | Lane | Latest verified result |
 | --- | --- |
-| A | Sampled issuer law, actual contact charge and first matching signed pair |
-| B | Prior-aware capped replay and run-count support |
-| C | Release and completion probabilities at sampled keys, including refusals |
-| D | Issuer views and public postprocessing for any common initial table |
+| A | Price the second call in the actual experiment and show both outcomes in support |
+| B | Strict bounds for one stored DATE reply |
+| C | Exact extra signing factor for public tests excluding refusal |
+| D | Match prior contact in the issuer and public projections |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

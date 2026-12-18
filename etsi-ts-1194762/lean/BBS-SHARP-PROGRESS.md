@@ -10,7 +10,7 @@ This branch tests one hidden attribute, an existing DATE predicate and a keyed c
 | K2 Selective disclosure | No disclosed attributes. | Outside this experiment. |
 | K3 Opening | `Keyed.framed_iff` includes `Frame.JointWitness` and `Frame.Explains` on the signed row. `ReaderReuse.three_native` equates the actual BBS, PS and keyed BBS# DATE readers at equal local inputs, including failures. | Same DATE configuration, generators, commitment, proof and sibling. Each scheme must justify its own replay. Equality of query addresses is unnecessary. |
 | K4 Knowledge | `Profile.AfterKey.combine` joins sampled framed recovery, honest acceptance and privacy at the same registration law, request, nonce and digest rules. The honest lookup sees the installed public issuer. | Four provider advantages plus q₁/2²⁵⁶ + (q₂ + 6)ℓ/2³⁸⁴. Stopping adds (q₂ + 7)/(t + 1) once. A unique raw claim additionally accounts for the alias event. |
-| K5 Completeness | `Profile.AfterKey.one_show` gives a = (1 − 1/r)³ acceptance and (a − D)·onePass³ accepted framed return after a randomized public lookup. | One signing call, at most four complete runs for this admitted honest program. D charges release contacting a stored cell. Both stops preserve the cache. |
+| K5 Completeness | `Bridge.four_law` preserves the full monitored replay under a four-execution cap. The dedicated wallet accepts with a = (1 − 1/r)³. | A scored stop costs one execution and three verifier lookups. The wallet records no active proof runs at a stop. A live attempt retains its real count. |
 | K6 Privacy | `Profile.Lookups.contract` derives the prior table, reply list and simulator from actual issuer-dependent reads. Two eligible real views coincide. At most (m + 1)³ k trials suffice for TV ≤ 2⁻ᵏ for m distinct cells. | One fixed presentation. The issuer comparison uses both real signing attempts. The lookup list is fixed at public setup. |
 | K7 Request | `Bridge.one_original` joins the honest wallet to the actual recorded security client through the post-nonce result. `Bridge.hit_distance` gives H = D. | One fixed registration, sampled issuer and one lookup list. The scoring transcript includes dummy verifier calls. Wallet observations retain the true cache on a stop. |
 | K8 Attribution and cost | `Keyed.Delivered` checks a holder scalar, authenticator, precise DATE opening and a successful pre-nonce row for that same holder point and value. Each client uses ≤ s issuer calls. `Sample.budget_split` retains the combined-point collision charge. | ≤ q₂ + 7 expected complete phase-two runs or ≤ t + 1 stopped. A different valid tag for the same pair is covered. No signature-byte, enrollment-identity or total-time guarantee. |
@@ -171,6 +171,16 @@ At `77067691` the cumulative receipts cover 321 modules and 7,970 declarations i
 
 For this client H = D. The accepted-contact term equals both the honest release-contact mass and the distance to the simulator which suppresses prior hits. `Bridge.privacy` also compares two real views with potentially different fallback packets. `Bridge.no_row_zero` gives zero probability of accepted originals without a supporting record for this admitted wallet. This is separate from finding the record by replay. The general recovery bound still carries its four provider terms. Equality of the original laws gives no identity of the replay continuations. The dedicated honest run limit is four. The generic bound at q₂ = 3 is ten expected complete runs.
 
+## One private draw throughout the scored replay
+
+[SharpBridgeReplay.lean](device-binding/DeviceBinding/SharpBridgeReplay.lean) moves the holder's private draw outside replay without changing the saved original, verifier replies, siblings or execution count. The continuation makes no further private draws. Both wallet guards and arbitrary starting caches remain in the law.
+
+[SharpBridgeFour.lean](device-binding/DeviceBinding/SharpBridgeFour.lean) proves `Bridge.four_law`. At three extra executions the scored program projects to the entire monitored honest program, including the actual sibling results. On a refusal or wallet stop the scored program charges one execution and issues three verifier reads. The wallet projects to zero executions and exposes its earlier table. On a release the scored counter is retained and the verifier rereads the same three cells. This comparison concerns the installed client.
+
+[SharpBridgeTwice.lean](device-binding/DeviceBinding/SharpBridgeTwice.lean) tests both holders with a concrete rejecting marker and two earlier DATE lookups at one cell. The two projected views agree at every cutoff, the alias term vanishes under the fixture policy and the contact charge is strictly positive. For the two-tag example digest the capped simulation bound is 2⁻²⁵⁶(7/8)ᵗ⁺¹.
+
+`32a0cc85` includes 355 checked BBS# modules across the base and subsequent batches. The cumulative inventory reconciles 2,251 named checks. The new dependency trace follows 18 roots through 2,914 first-party declarations in 337 modules. The ACL2 tree is unchanged.
+
 ## Milestones
 
 | Checkpoint | Scope | Validation |
@@ -197,14 +207,15 @@ For this client H = D. The accepted-contact term equals both the honest release-
 | Nineteenth · `1bd9ec51` | Bounded lookup lists, common signing prefix, public simulators and a two-read DATE test. | Strict checks and aggregate imports passed. Axiom audit covered 353 declarations in 15 new modules, 75 named checks. |
 | Twentieth · `77067691` | Actual accepted contact, covered nonce bounds, retained state and cache, indexed comparison with two DATE calls. | Strict checks and aggregate imports passed. Axiom audit covered 318 declarations in 12 new modules, 67 named checks. |
 | Twenty-first · `87acb810` | Joined the unfiltered randomized wallet, recorded acceptance, prior contact, exact observer comparison and successful issuance support. | Strict checks and aggregate imports passed. Axiom audit covered 347 declarations in 19 new modules, 79 named checks. |
+| Twenty-second · `32a0cc85` | Fixed the private draw throughout replay and matched the four-run saved record. Two holders use the same installable blank marker. | Strict checks and aggregate imports passed. Axiom audit covered 371 declarations in 15 new modules, 54 named checks. |
 
 ## Parallel work
 
 | Lane | Next target |
 | --- | --- |
-| A | Specialize the comparison at a real earlier DATE read and track recovery costs. |
-| B | Check whether replay preserves the same sampled wallet draw and its distribution. |
-| C | Test the stopped branch and its actual charged calls. |
-| D | Account for repeated replies and the exact simulation charge in the installed example. |
+| A | Price exact framed recovery for the scored client and compare charged counters. |
+| B | Determine which execution caps preserve or preclude a triple. |
+| C | Compare the four actual public reports with the honest ledger. |
+| D | Check that the reported frame uses the returned original and the same three replies. |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

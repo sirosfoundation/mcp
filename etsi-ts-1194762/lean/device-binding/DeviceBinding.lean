@@ -1712,3 +1712,15 @@ import DeviceBinding.SharpHonestSameDateShow
 import DeviceBinding.SharpHonestSameDateRows
 import DeviceBinding.SharpPrivacySameDate
 import DeviceBinding.SharpKeyedSelection
+import DeviceBinding.SharpCommonReplay
+import DeviceBinding.SharpCommonReplayFacts
+import DeviceBinding.SharpCommonReplayRate
+import DeviceBinding.SharpCommonReplayPass
+import DeviceBinding.SharpCommonSigningRate
+import DeviceBinding.SharpCommonAuditClient
+import DeviceBinding.SharpCommonSampleAudit
+import DeviceBinding.SharpCommonAuditProjection
+import DeviceBinding.SharpCommonRates
+import DeviceBinding.SharpCommonSampleRates
+import DeviceBinding.SharpPrivacyAuditShow
+import DeviceBinding.SharpCommonPair

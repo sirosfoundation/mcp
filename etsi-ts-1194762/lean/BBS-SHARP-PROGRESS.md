@@ -1,6 +1,30 @@
 # BBS# with DATE — progress on 18 December 2026
 
-This branch tests one hidden attribute, an existing DATE predicate and a keyed credential with a holder proof. It uses three tagged logical challenges. It is a typed extension of BBS#. No wire-format, public verification, signing-security or deployment claim follows from these tests.
+## Multi-attribute extension
+
+The vector proof uses the same keyed issuer model. One credential validity proof covers every signed value, including any value left hidden without a commitment. The holder and DATE proofs each retain a separate challenge. All three are logical queries. The application requires an admissible DATE slot. The core itself allows empty selections.
+
+| Package | Status | Checked result or outstanding test |
+| --- | --- | --- |
+| V0 Public statement | Verified | [Layout and vectors](socket/Socket/Credential/SharpVecTypes.lean), [one validity challenge](socket/Socket/Credential/SharpVecRepresentation.lean), [projection equations](socket/Socket/Credential/SharpVecHolder.lean) and [keyed verifier](device-binding/DeviceBinding/SharpVecProtocol.lean). |
+| V1 Vector authentication | In progress | Recover the complete vector and holder, including tested exceptions. |
+| V2 Selective disclosure | In progress | Connect the disclosed projection and ordered openings to the common frame. |
+| V3 Honest wallet | In progress | [Signing](device-binding/DeviceBinding/SharpVecSign.lean) and [independent guard probabilities](device-binding/DeviceBinding/SharpVecGuard.lean) checked. Connect the actual wallet and verifier. |
+| V4 Attribution | In progress | Match one successful row on holder point and complete vector. |
+| V5 Quantitative recovery | In progress | Check the actual replay, cost and provider events. |
+| V6 Privacy | In progress | [Joint hiding](device-binding/DeviceBinding/SharpVecBlinding.lean) and [mask laws](device-binding/DeviceBinding/SharpVecMasks.lean) checked. Compare actual released views under identical disclosures. |
+| V7 Prior replies | Planned | Include earlier cells, failures, signing history and observer outputs. |
+| V8 Applications and regression | Planned | Exercise nontrivial layouts and compare the native DATE reader. |
+
+### Vector milestones
+
+| Stage | Lean pin | Verification |
+| --- | --- | --- |
+| V0 | `b99ecb356a6e8161f36bed72ebb92b4db3668770` | 8 modules, 344 declarations including 60 internal, 68 named checks and 8 dependency walks. |
+
+## Baseline with one hidden attribute
+
+The original experiment tests one hidden attribute, an existing DATE predicate and a keyed credential with a holder proof. It uses three tagged logical challenges. It is a typed extension of BBS#. No wire-format, public verification, signing-security or deployment claim follows from these tests.
 
 ## Where to start
 
@@ -20,7 +44,7 @@ The keyed BBS# example can supply its own authentication and holder argument whi
 | What if two holders have the same date? | [`SameDate.joint`](device-binding/DeviceBinding/SharpSameDateJoint.lean) | One show, two real signing requests, a sampled issuer, an initially empty table and a private record check. |
 | What if the same pair is signed twice? | [`Common.duplicate_record`](device-binding/DeviceBinding/SharpCommonDuplicateRecord.lean) | A supported honest run separates exact credential recovery from first-match attribution. |
 
-## Contract status
+## Contract status for the single-attribute baseline
 
 | Item | Integrated result | Next check or limit |
 | --- | --- | --- |
@@ -360,7 +384,7 @@ The issuer processes both requests before any presentation simulation. The prese
 | Thirty-third · `41f85bda` | Exact second-call factor and a reachable DATE cell with positive contact and recovery | Aggregate imports and delta audit passed for 77 declarations, 6 modules and 13 named checks. Six dependency walks. Cumulative 477 modules and 2,769 named checks. |
 | Thirty-fourth · `a45e06cc` | Public simulation after two requests with prior replies, first-match bit, run count and separate timeout | Aggregate imports and delta audit passed for 140 declarations, 11 modules and 59 named checks. Eighteen dependency walks. Cumulative 488 modules and 2,828 named checks. |
 
-## Parallel work
+## Parallel work at the end of the single-attribute baseline
 
 | Lane | Latest verified result |
 | --- | --- |

@@ -9,7 +9,7 @@ This branch tests one hidden attribute, an existing DATE predicate and a keyed c
 | K1 Authentication | `BbsSharp.reader_sound` joins validity and holder forks into one keyed reader for any compatible one-slot frame. | Successful output contains the holder scalar and authenticator. The issuer secret stays in the test. |
 | K2 Selective disclosure | No disclosed attributes. | Outside this experiment. |
 | K3 Opening | `Keyed.framed_iff` includes `Frame.JointWitness` and `Frame.Explains` on the signed row. `ReaderReuse.three_native` equates the actual BBS, PS and keyed BBS# DATE readers at equal local inputs, including failures. | Same DATE configuration, generators, commitment, proof and sibling. Each scheme must justify its own replay. Equality of query addresses is unnecessary. |
-| K4 Knowledge | `Profile.AfterKey.combine` joins sampled framed recovery, honest acceptance and privacy at the same registration law, request, nonce and digest rules. The honest lookup sees the installed public issuer. | Four provider advantages plus q₁/2²⁵⁶ + (q₂ + 6)ℓ/2³⁸⁴. Stopping adds (q₂ + 7)/(t + 1) once. A unique raw claim additionally accounts for the alias event. |
+| K4 Knowledge | `Bridge.exact_at` prices the installed client at every execution cap. Four executions suffice to preserve the saved result, and fewer cannot yield a triple for this extractor. | For arbitrary clients keep H + (q₂ + 6)ℓ/2³⁸⁴ + the four provider advantages. Stopping adds (q₂ + 7)/(t + 1) once. A unique raw claim also accounts for aliases. |
 | K5 Completeness | `Bridge.four_law` preserves the full monitored replay under a four-execution cap. The dedicated wallet accepts with a = (1 − 1/r)³. | A scored stop costs one execution and three verifier lookups. The wallet records no active proof runs at a stop. A live attempt retains its real count. |
 | K6 Privacy | `Profile.Lookups.contract` derives the prior table, reply list and simulator from actual issuer-dependent reads. Two eligible real views coincide. At most (m + 1)³ k trials suffice for TV ≤ 2⁻ᵏ for m distinct cells. | One fixed presentation. The issuer comparison uses both real signing attempts. The lookup list is fixed at public setup. |
 | K7 Request | `Bridge.one_original` joins the honest wallet to the actual recorded security client through the post-nonce result. `Bridge.hit_distance` gives H = D. | One fixed registration, sampled issuer and one lookup list. The scoring transcript includes dummy verifier calls. Wallet observations retain the true cache on a stop. |
@@ -181,6 +181,21 @@ For this client H = D. The accepted-contact term equals both the honest release-
 
 `32a0cc85` includes 355 checked BBS# modules across the base and subsequent batches. The cumulative inventory reconciles 2,251 named checks. The new dependency trace follows 18 roots through 2,914 first-party declarations in 337 modules. The ACL2 tree is unchanged.
 
+## Actual recovery at each cutoff
+
+[SharpBridgeSchedule.lean](device-binding/DeviceBinding/SharpBridgeSchedule.lean) gives `Bridge.exact_at` on the actual scored trial. The input must be admitted at every installed issuer key. The public list of prior reads has a finite length bound. Let c = t + 1 be the operational cap including the original execution. Let a = (1 − 1/r)³ and let D denote the unfiltered joint contact mass for this client.
+
+| Scored event | c < 4 | c ≥ 4 or uncapped |
+| --- | --- | --- |
+| Original accepted | a | a |
+| Accepted with a returned frame | 0 | (a − D)·onePass³ |
+| Accepted with no returned frame | a | a − (a − D)·onePass³ |
+| Accepted with no supporting issuance | 0 | 0 |
+
+`Bridge.sibling_floor` requires at least four complete executions for a triple returned by this extractor. On the admitted wallet, every cap of at least four preserves the saved output and clips the charged count at the cap. This gives no hard upper bound for the uncapped run. The four public report tests never win on this particular honest installation. The arbitrary-client theorem still has four separate provider terms.
+
+[SharpBridgeWitness.lean](device-binding/DeviceBinding/SharpBridgeWitness.lean) gives `Bridge.witnessed` for two holders, both with a raw record, one real signing attempt and two earlier DATE lookups at a single cell. Both have positive joint recovery probability exactly at c ≥ 4. At every cap the projected observer laws agree, the alias term vanishes, and the raw miss probability equals the frame miss probability. Signing refusal has probability 1/r. A wallet stop after signing has joint probability 1 − a − 1/r. The related test generators only support the functional example.
+
 ## Milestones
 
 | Checkpoint | Scope | Validation |
@@ -208,14 +223,15 @@ For this client H = D. The accepted-contact term equals both the honest release-
 | Twentieth · `77067691` | Actual accepted contact, covered nonce bounds, retained state and cache, indexed comparison with two DATE calls. | Strict checks and aggregate imports passed. Axiom audit covered 318 declarations in 12 new modules, 67 named checks. |
 | Twenty-first · `87acb810` | Joined the unfiltered randomized wallet, recorded acceptance, prior contact, exact observer comparison and successful issuance support. | Strict checks and aggregate imports passed. Axiom audit covered 347 declarations in 19 new modules, 79 named checks. |
 | Twenty-second · `32a0cc85` | Fixed the private draw throughout replay and matched the four-run saved record. Two holders use the same installable blank marker. | Strict checks and aggregate imports passed. Axiom audit covered 371 declarations in 15 new modules, 54 named checks. |
+| Twenty-third · `13be5aa8` | Exact scored recovery and reporting events, two actual holders and the four-execution threshold. | Strict checks and aggregate imports passed. Axiom audit covered 325 declarations in 10 new modules, 39 named checks. |
 
 ## Parallel work
 
 | Lane | Next target |
 | --- | --- |
-| A | Price exact framed recovery for the scored client and compare charged counters. |
-| B | Determine which execution caps preserve or preclude a triple. |
-| C | Compare the four actual public reports with the honest ledger. |
-| D | Check that the reported frame uses the returned original and the same three replies. |
+| A | Check what a counted observation reveals beyond the ordinary verifier view. |
+| B | Classify the uncapped count on an occupied slot for the actual wallet. |
+| C | Bound the expected charged count at the four-execution cap. |
+| D | Determine which count information is fixed by the public observation. |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

@@ -11,7 +11,7 @@ This branch tests one hidden attribute, an existing DATE predicate and a keyed c
 | K3 Opening | `Keyed.framed_iff` equates delivery on an accepted packet to a certificate including `Frame.JointWitness` and `Frame.Explains` on the actual signed row. | The two native outputs use the same opening. `Sample.frame_recovery` carries the same loss and both cost bounds through this stronger statement. |
 | K4 Knowledge | `Keyed.Sample.recovery` fixes the client before drawing a nonzero issuer key. It bounds accepted originals without an actual matching recovery. | Add four provider advantages to q₁/card(N) + (q₂ + 6)ℓ/2³⁸⁴. A stopped client adds (q₂ + 7)/(t + 1) once. `Replay.ell_exact` and `scalar_fee_tight` give the exact largest fibre. |
 | K5 Completeness | `Keyed.Live.one_show` gives a = (1 − 1/r)³ acceptance and (a − D)·onePass³ joint acceptance and exact credential return. The sampled online holder uses one signing call. | D is the real probability of release on any occupied query. Both stop paths leave the cache unchanged. From empty, four complete runs per release and zero per stop give expectation 4a. |
-| K6 Privacy | `Live.price_eq` gives TV to this public simulator exactly D, including the actual issuer key scalar and signing coin in the joint law. A cover of m relevant cells gives D ≤ m/r³. | Inputs must be covered. The view omits signing request, unblinded holder point, tag and log. Recovery outputs, replay data and cost are private. `coin_two` bounds the two-real distance separately. |
+| K6 Privacy | `Privacy.FixedPrior.coin_two` gives exactly equal real views at every common starting cache. `Live.price_eq` still gives TV to the specific suppressing public simulator exactly D. | One show, admissibility at every installed key. Both worlds retain the issuer scalar and signing coin. They omit the differing issuance inputs, unblinded response, log and private replay. |
 | K7 Request | `Keyed.Sample.original_law` preserves the challenger’s issuer draw, unfiltered log, nonce, packet and three answers. | One uniform independent nonce with injective encoding following a prefix with ≤ q₁ reads. The prover can read q₂ times before three appended reads. |
 | K8 Attribution and cost | `Keyed.Delivered` checks a holder scalar, authenticator, precise DATE opening and a successful pre-nonce row for that same holder point and value. Each client uses ≤ s issuer calls. `Sample.budget_split` retains the combined-point collision charge. | ≤ q₂ + 7 expected complete phase-two runs or ≤ t + 1 stopped. A different valid tag for the same pair is covered. No signature-byte, enrollment-identity or total-time guarantee. |
 
@@ -51,6 +51,12 @@ The probability uses a new signing draw, independent wallet randomness, a nonce 
 
 [SharpLiveApplication.lean](device-binding/DeviceBinding/SharpLiveApplication.lean) checks positive recovery for both inputs. In a separate single-digit DATE example with fixed nonce and one specified earlier address, D = (1 − 1/r)²/r³. This is a lower bound for this simulator on that example. It does not lower-bound the distance between two real holders.
 
+## Two real wallets
+
+[SharpPrivacyFixedPrior.lean](device-binding/DeviceBinding/SharpPrivacyFixedPrior.lean) gives exact equality for two eligible wallets at one common issuer, request, digest rule, nonce and arbitrary prior table. It retains the public preparation, including on guard failure, and the keyed decision. Reweighting the empty observation uses a common positive factor of 2⁻¹¹⁵². Cancellation proves equality without giving an efficient simulation algorithm.
+
+[SharpPrivacyFixedSampled.lean](device-binding/DeviceBinding/SharpPrivacyFixedSampled.lean) lifts this to the sampled issuer with its signing draw and the presentation observation. [SharpHonestCommonPrivacy.lean](device-binding/DeviceBinding/SharpHonestCommonPrivacy.lean) separately runs both signing requests before choosing the presenter. Both attempts remain visible in either experiment. Either refusal prevents presentation. The fixed-key result covers an empty table directly and accepts a local equality for a common prior.
+
 ## Milestones
 
 | Checkpoint | Scope | Validation |
@@ -64,14 +70,15 @@ The probability uses a new signing draw, independent wallet randomness, a nonce 
 | Sixth · `4d350f7b` | Scored one-call law with retained credential and aborts, direct row analysis, two-holder test and one-show simulation retaining issuer coins. | Strict checks and aggregate imports passed. Axiom audit covered 405 declarations in 23 new modules, 146 named checks. |
 | Seventh · `b2a75e07` | Same-row frame theorem, exact four-run count from empty, fixed-query prior behavior and public contact. | Strict checks and aggregate imports passed. Axiom audit covered 364 declarations in 16 new modules, 86 named checks. |
 | Eighth · `4ef94217` | Exact simultaneous online law, closed replay probability, two-holder and occupied-row applications. | Strict checks and aggregate imports passed. Axiom audit covered 209 declarations in 10 new modules, 40 named checks. A dependency trace reached 2,068 first-party declarations in 201 modules. |
+| Ninth · `0d025806` | Arbitrary fixed prior equality, sampled key and common two-call experiment. | Strict checks and aggregate imports passed. Axiom audit covered 217 declarations in 7 modules, 66 named checks. |
 
 ## Parallel work
 
 | Lane | Next target |
 | --- | --- |
-| A | Review the registered application, common frame and remaining conditions. |
-| B | Establish the finite-word reweighting identity for a fixed prior. |
-| C | Retain common evidence of both issuances while keeping the selected row private. |
-| D | Test exact equality of the two real presentation laws with earlier entries. |
+| A | Sample public registrations before generating issuer keys. Keep provider games explicit. |
+| B | Check the limits of typed request and digest binding. |
+| C | Apply the prior equality to both calls and count refusals and releases. |
+| D | Check whether the common reweighting defines a normalized public law. |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

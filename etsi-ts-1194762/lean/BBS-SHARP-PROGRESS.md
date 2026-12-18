@@ -10,8 +10,8 @@ This branch tests one hidden attribute, an existing DATE predicate and a keyed c
 | K2 Selective disclosure | No disclosed attributes. | Outside this experiment. |
 | K3 Opening | `Keyed.framed_iff` equates delivery on an accepted packet to a certificate including `Frame.JointWitness` and `Frame.Explains` on the actual signed row. | The two native outputs use the same opening. `Sample.frame_recovery` carries the same loss and both cost bounds through this stronger statement. |
 | K4 Knowledge | `Keyed.Sample.recovery` fixes the client before drawing a nonzero issuer key. It bounds accepted originals without an actual matching recovery. | Add four provider advantages to q₁/card(N) + (q₂ + 6)ℓ/2³⁸⁴. A stopped client adds (q₂ + 7)/(t + 1) once. `Replay.ell_exact` and `scalar_fee_tight` give the exact largest fibre. |
-| K5 Completeness | `Keyed.Live.availability` uses a sampled key and one actual signing call. Honest acceptance is a = (1 − 1/r)³. `Registration.sampled_four_exact` gives exactly 4a expected complete phase-two runs from empty. | Four runs on each release including a replay miss. Zero on both stops. With an arbitrary prior the general bound is 10a. All statements require eligible inputs. |
-| K6 Privacy | `Privacy.Exact.exact_sampled` gives TV to this public simulator exactly equal to the probability of release on an occupied query. `Sampled.coin_privacy` and `coin_two` give ≤ m/r³ even retaining issuer and signing exponents. | Inputs must be covered, including a common per-nonce cap for the cubic bound. The view omits signing request, unblinded holder point, tag and log. Recovery outputs, replay data and cost are private. |
+| K5 Completeness | `Keyed.Live.one_show` gives a = (1 − 1/r)³ acceptance and (a − D)·onePass³ joint acceptance and exact credential return. The sampled online holder uses one signing call. | D is the real probability of release on any occupied query. Both stop paths leave the cache unchanged. From empty, four complete runs per release and zero per stop give expectation 4a. |
+| K6 Privacy | `Live.price_eq` gives TV to this public simulator exactly D, including the actual issuer key scalar and signing coin in the joint law. A cover of m relevant cells gives D ≤ m/r³. | Inputs must be covered. The view omits signing request, unblinded holder point, tag and log. Recovery outputs, replay data and cost are private. `coin_two` bounds the two-real distance separately. |
 | K7 Request | `Keyed.Sample.original_law` preserves the challenger’s issuer draw, unfiltered log, nonce, packet and three answers. | One uniform independent nonce with injective encoding following a prefix with ≤ q₁ reads. The prover can read q₂ times before three appended reads. |
 | K8 Attribution and cost | `Keyed.Delivered` checks a holder scalar, authenticator, precise DATE opening and a successful pre-nonce row for that same holder point and value. Each client uses ≤ s issuer calls. `Sample.budget_split` retains the combined-point collision charge. | ≤ q₂ + 7 expected complete phase-two runs or ≤ t + 1 stopped. A different valid tag for the same pair is covered. No signature-byte, enrollment-identity or total-time guarantee. |
 
@@ -33,6 +33,24 @@ The covered-prior privacy estimate uses the specified independent draws and thre
 
 [SharpSampleFrame.lean](device-binding/DeviceBinding/SharpSampleFrame.lean) gives the concrete logged interpretation of the common contract. [SharpReplayExact.lean](device-binding/DeviceBinding/SharpReplayExact.lean) and [SharpReplayCube.lean](device-binding/DeviceBinding/SharpReplayCube.lean) give `hitRate = onePass³` for an eligible fixed tape from empty. On that run the miss is at most 3(ℓ − 1)/(2³⁸⁴ − 1). A previously filled cell at any one of the three actual addresses prevents this particular replay from producing all pairs. The wallet still uses that reply and can accept. An untouched prior preserves the replay law, with all earlier cells retained in the wallet observation.
 
+## Exact one-call law
+
+[SharpLiveEndpoint.lean](device-binding/DeviceBinding/SharpLiveEndpoint.lean) gives `Keyed.Live.one_show` and `fresh_show`. Both use the same sampled online client. Assume raw admissibility for each installed key. Let a = (1 − 1/r)³, let D be the unconditional probability of release on at least one previously occupied query, and write N = 2³⁸⁴ = qr + t with 0 ≤ t < r. From [SharpReplayRational.lean](device-binding/DeviceBinding/SharpReplayRational.lean),
+
+`onePass = [t(q+1)(N−q−1) + (r−t)q(N−q)] / [N(N−1)]`.
+
+| Event or quantity | Value |
+| --- | --- |
+| Honest acceptance | a |
+| TV distance to the stated simulator | D |
+| Acceptance and return of the actual credential from that call | (a − D)·onePass³ |
+| Expected complete runs from empty | 4a |
+| Expected complete runs for arbitrary prior | ≤ 10a |
+
+The probability uses a new signing draw, independent wallet randomness, a nonce after successful signing and the prescribed logical oracle. No probability is conditioned on a particular released transcript. The verifier observation retains the sampled issuer scalar and signing exponent. The simulator samples its own signing coin and uses the public issuer point to decide refusal. Replayed proofs and the private credential are outside the observation.
+
+[SharpLiveApplication.lean](device-binding/DeviceBinding/SharpLiveApplication.lean) checks positive recovery for both inputs. In a separate single-digit DATE example with fixed nonce and one specified earlier address, D = (1 − 1/r)²/r³. This is a lower bound for this simulator on that example. It does not lower-bound the distance between two real holders.
+
 ## Milestones
 
 | Checkpoint | Scope | Validation |
@@ -45,14 +63,15 @@ The covered-prior privacy estimate uses the specified independent draws and thre
 | Fifth · `192376c6` | Exact honest output, sampled cache privacy, signing-point alternatives and replay cost. | Strict checks and aggregate imports passed. Axiom audit covered 332 declarations in 19 new modules, 94 named checks. |
 | Sixth · `4d350f7b` | Scored one-call law with retained credential and aborts, direct row analysis, two-holder test and one-show simulation retaining issuer coins. | Strict checks and aggregate imports passed. Axiom audit covered 405 declarations in 23 new modules, 146 named checks. |
 | Seventh · `b2a75e07` | Same-row frame theorem, exact four-run count from empty, fixed-query prior behavior and public contact. | Strict checks and aggregate imports passed. Axiom audit covered 364 declarations in 16 new modules, 86 named checks. |
+| Eighth · `4ef94217` | Exact simultaneous online law, closed replay probability, two-holder and occupied-row applications. | Strict checks and aggregate imports passed. Axiom audit covered 209 declarations in 10 new modules, 40 named checks. A dependency trace reached 2,068 first-party declarations in 201 modules. |
 
 ## Parallel work
 
 | Lane | Next target |
 | --- | --- |
-| A | Combine replay and public-contact probabilities on the same live run. |
-| B | Derive the closed form of the exact one-word probability. |
-| C | Project the checked contact and four-run laws through the online client. |
-| D | Apply the exact prior charge at a single occupied DATE cell. |
+| A | Review the registered application, common frame and remaining conditions. |
+| B | Establish the finite-word reweighting identity for a fixed prior. |
+| C | Retain common evidence of both issuances while keeping the selected row private. |
+| D | Test exact equality of the two real presentation laws with earlier entries. |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

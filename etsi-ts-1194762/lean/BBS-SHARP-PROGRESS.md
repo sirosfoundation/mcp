@@ -7,20 +7,23 @@ The vector proof uses the same keyed issuer model. One credential validity proof
 | Package | Status | Checked result or outstanding test |
 | --- | --- | --- |
 | V0 Public statement | Verified | [Layout and vectors](socket/Socket/Credential/SharpVecTypes.lean), [one validity challenge](socket/Socket/Credential/SharpVecRepresentation.lean), [projection equations](socket/Socket/Credential/SharpVecHolder.lean) and [keyed verifier](device-binding/DeviceBinding/SharpVecProtocol.lean). |
-| V1 Vector authentication | In progress | Recover the complete vector and holder, including tested exceptions. |
-| V2 Selective disclosure | In progress | Connect the disclosed projection and ordered openings to the common frame. |
-| V3 Honest wallet | In progress | [Signing](device-binding/DeviceBinding/SharpVecSign.lean) and [independent guard probabilities](device-binding/DeviceBinding/SharpVecGuard.lean) checked. Connect the actual wallet and verifier. |
-| V4 Attribution | In progress | Match one successful row on holder point and complete vector. |
-| V5 Quantitative recovery | In progress | Check the actual replay, cost and provider events. |
+| V1 Vector authentication | Verified | [Authentication](socket/Socket/Credential/SharpVecAuthentication.lean) and [reader soundness](socket/Socket/Credential/SharpVecReader.lean) for the full vector, with two tested exceptional outputs. |
+| V2 Selective disclosure | Verified for encoded values | [Installation and joint reading](device-binding/DeviceBinding/SharpVecFrame.lean) bind all disclosed values and all ordered openings in the same vector, including the DATE selection. |
+| V3 Honest wallet | In progress | [Wallet correctness](device-binding/DeviceBinding/SharpVecComplete.lean) and [issuance](device-binding/DeviceBinding/SharpVecIssue.lean) checked. Connecting guard probabilities to the live experiment. |
+| V4 Attribution | In progress | [First matching holder and vector](socket/Socket/Credential/SharpVecAttribution.lean) with explicit raw collision output. Applying it to actual successful calls. |
+| V5 Quantitative recovery | In progress | [Three roles](device-binding/DeviceBinding/SharpVecReplaySetting.lean) and [prefix bounds](device-binding/DeviceBinding/SharpVecReplayPrefix.lean) give the replay estimate. Provider clients remain separate. |
 | V6 Privacy | In progress | [Joint hiding](device-binding/DeviceBinding/SharpVecBlinding.lean) and [mask laws](device-binding/DeviceBinding/SharpVecMasks.lean) checked. Compare actual released views under identical disclosures. |
 | V7 Prior replies | Planned | Include earlier cells, failures, signing history and observer outputs. |
 | V8 Applications and regression | Planned | Exercise nontrivial layouts and compare the native DATE reader. |
+
+The frame contract checks each disclosed scalar at its signed position. It checks all commitments in their supplied order. Two compatible credential pairs and the DATE pair concern the same accepted original. The result is a joint witness or a checked alternative. The two credential exceptions are a scalar for the issuer key and a zero numerator with its holder scalar and complete vector. Disclosures are encoded field values on this typed packet. Raw equality needs a separate encoding guarantee.
 
 ### Vector milestones
 
 | Stage | Lean pin | Verification |
 | --- | --- | --- |
 | V0 | `b99ecb356a6e8161f36bed72ebb92b4db3668770` | 8 modules, 344 declarations including 60 internal, 68 named checks and 8 dependency walks. |
+| V1–V2 | `2a3c4d7b84df7dca788fccd46c2a51bd0409fb66` | 13 modules, 401 declarations including 149 internal, 144 named checks and 10 dependency walks. |
 
 ## Baseline with one hidden attribute
 

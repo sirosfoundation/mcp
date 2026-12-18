@@ -11,7 +11,7 @@ This branch tests one hidden attribute, an existing DATE predicate and a keyed c
 | K3 Opening | `Keyed.framed_iff` includes `Frame.JointWitness` and `Frame.Explains` on the signed row. `ReaderReuse.three_native` equates the actual BBS, PS and keyed BBS# DATE readers at equal local inputs, including failures. | Same DATE configuration, generators, commitment, proof and sibling. Each scheme must justify its own replay. Equality of query addresses is unnecessary. |
 | K4 Knowledge | `Bridge.exact_at` prices the installed client at every execution cap. Four executions suffice to preserve the saved result, and fewer cannot yield a triple for this extractor. | For arbitrary clients keep H + (q₂ + 6)ℓ/2³⁸⁴ + the four provider advantages. Stopping adds (q₂ + 7)/(t + 1) once. A unique raw claim also accounts for aliases. |
 | K5 Completeness | `Bridge.four_law` preserves the full monitored replay under a four-execution cap. The dedicated wallet accepts with a = (1 − 1/r)³. | A scored stop costs one execution and three verifier lookups. The wallet records no active proof runs at a stop. A live attempt retains its real count. |
-| K6 Privacy | `Profile.Lookups.contract` derives the prior table, reply list and simulator from actual issuer-dependent reads. Two eligible real views coincide. At most (m + 1)³ k trials suffice for TV ≤ 2⁻ᵏ for m distinct cells. | One fixed presentation. The issuer comparison uses both real signing attempts. The lookup list is fixed at public setup. |
+| K6 Privacy | `Bridge.counted_sim` gives the same exact TV distance H to the suppressing simulator when the verifier also sees the capped trial count. The two ordinary real views still coincide. | One fixed presentation. `counted_pair` currently gives ≤ H with the count. The charge records complete extraction trials. |
 | K7 Request | `Bridge.one_original` joins the honest wallet to the actual recorded security client through the post-nonce result. `Bridge.hit_distance` gives H = D. | One fixed registration, sampled issuer and one lookup list. The scoring transcript includes dummy verifier calls. Wallet observations retain the true cache on a stop. |
 | K8 Attribution and cost | `Keyed.Delivered` checks a holder scalar, authenticator, precise DATE opening and a successful pre-nonce row for that same holder point and value. Each client uses ≤ s issuer calls. `Sample.budget_split` retains the combined-point collision charge. | ≤ q₂ + 7 expected complete phase-two runs or ≤ t + 1 stopped. A different valid tag for the same pair is covered. No signature-byte, enrollment-identity or total-time guarantee. |
 
@@ -196,6 +196,14 @@ For this client H = D. The accepted-contact term equals both the honest release-
 
 [SharpBridgeWitness.lean](device-binding/DeviceBinding/SharpBridgeWitness.lean) gives `Bridge.witnessed` for two holders, both with a raw record, one real signing attempt and two earlier DATE lookups at a single cell. Both have positive joint recovery probability exactly at c ≥ 4. At every cap the projected observer laws agree, the alias term vanishes, and the raw miss probability equals the frame miss probability. Signing refusal has probability 1/r. A wallet stop after signing has joint probability 1 − a − 1/r. The related test generators only support the functional example.
 
+## Including the capped replay count
+
+`Bridge.countedView` gives the designated verifier the ordinary observation plus the recorded count for the extractor capped at four executions. It keeps refusals and wallet stops. It excludes siblings, the private tape and the signing log. This is a count in an analysis experiment, with no inference about device timings.
+
+* `Bridge.recorded_interval` and `recorded_mean` give one to four runs on every supported trace and 1 + 3(a − H) ≤ E[runs] ≤ 1 + 3a for the admitted client.
+* `Bridge.counted_sim` gives exactly H in total variation for the suppressing simulator with the public prediction of four on release and one on stop. At an empty prior the distributions agree. `counted_pair` gives an upper bound H for the two real counted views.
+* `Replay.HonestRun.occupied_support` explains why the cap matters. On a fixed eligible tape with a prior hit the uncapped count has support {1, 2³⁸⁴ + j}, with j the zero-based first occupied role. To take the long branch the independent positional checks must all agree with the occupied raw words. This is an existence statement about support, without a lower bound of practical significance on that probability.
+
 ## Milestones
 
 | Checkpoint | Scope | Validation |
@@ -224,14 +232,15 @@ For this client H = D. The accepted-contact term equals both the honest release-
 | Twenty-first · `87acb810` | Joined the unfiltered randomized wallet, recorded acceptance, prior contact, exact observer comparison and successful issuance support. | Strict checks and aggregate imports passed. Axiom audit covered 347 declarations in 19 new modules, 79 named checks. |
 | Twenty-second · `32a0cc85` | Fixed the private draw throughout replay and matched the four-run saved record. Two holders use the same installable blank marker. | Strict checks and aggregate imports passed. Axiom audit covered 371 declarations in 15 new modules, 54 named checks. |
 | Twenty-third · `13be5aa8` | Exact scored recovery and reporting events, two actual holders and the four-execution threshold. | Strict checks and aggregate imports passed. Axiom audit covered 325 declarations in 10 new modules, 39 named checks. |
+| Twenty-fourth · `88e36485` | Recorded mean, prior-contact counts and simulation including the count. | Strict checks and aggregate imports passed. The audit covered 225 declarations in 8 modules, 30 named checks. Hash inventory covers 373 modules and 2,320 checked names. Traced 16 endpoints. |
 
 ## Parallel work
 
 | Lane | Next target |
 | --- | --- |
-| A | Check what a counted observation reveals beyond the ordinary verifier view. |
-| B | Classify the uncapped count on an occupied slot for the actual wallet. |
-| C | Bound the expected charged count at the four-execution cap. |
-| D | Determine which count information is fixed by the public observation. |
+| A | Lift the fixed-tape law to the public recorded view. |
+| B | Keep the packet and count together for occupied positions. |
+| C | Quantify the probability of the long branch on eligible tapes. |
+| D | Check exactly which public fields suffice to sample the count. |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

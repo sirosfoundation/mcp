@@ -8,13 +8,13 @@ The vector proof uses the same keyed issuer model. One credential validity proof
 | --- | --- | --- |
 | V0 Public statement | Verified | [Layout and vectors](socket/Socket/Credential/SharpVecTypes.lean), [one validity challenge](socket/Socket/Credential/SharpVecRepresentation.lean), [projection equations](socket/Socket/Credential/SharpVecHolder.lean) and [keyed verifier](device-binding/DeviceBinding/SharpVecProtocol.lean). |
 | V1 Vector authentication | Verified | [Authentication](socket/Socket/Credential/SharpVecAuthentication.lean) and [reader soundness](socket/Socket/Credential/SharpVecReader.lean) for the full vector, with two tested exceptional outputs. |
-| V2 Selective disclosure | Verified for encoded values | [Installation and joint reading](device-binding/DeviceBinding/SharpVecFrame.lean) bind all disclosed values and all ordered openings in the same vector, including the DATE selection. |
+| V2 Selective disclosure | Verified | [Installation and joint reading](device-binding/DeviceBinding/SharpVecFrame.lean) bind all ordered disclosures and openings to one vector. [Raw equality](device-binding/DeviceBinding/SharpVecDisclosure.lean) is conditional on uniqueness or charged explicitly. |
 | V3 Honest wallet | Verified | [Client and signer](device-binding/DeviceBinding/SharpVecClient.lean), [exact rates](device-binding/DeviceBinding/SharpVecExact.lean) and [cache support](device-binding/DeviceBinding/SharpVecSupport.lean) for an admitted credential. |
 | V4 Attribution | Verified | [Actual vector log](device-binding/DeviceBinding/SharpVecLog.lean), [common frame](device-binding/DeviceBinding/SharpVecExplains.lean) and [raw disclosures](device-binding/DeviceBinding/SharpVecRaw.lean). |
 | V5 Quantitative recovery | Verified | [Sampled-key recovery](device-binding/DeviceBinding/SharpVecSampleRecovery.lean), [four scores](device-binding/DeviceBinding/SharpVecScores.lean) and [run and query budgets](device-binding/DeviceBinding/SharpVecReplayBudget.lean). |
 | V6 Privacy | Verified | [One ready credential](device-binding/DeviceBinding/SharpVecObservation.lean) and [two eligible choices](device-binding/DeviceBinding/SharpVecPrior.lean) at identical ordered disclosures. |
 | V7 Prior replies | Verified | [Two real signing calls and one show](device-binding/DeviceBinding/SharpVecRegisteredShow.lean), [public simulation](device-binding/DeviceBinding/SharpVecRegisteredPrivacy.lean), [retained attribution and exact timeout cost](device-binding/DeviceBinding/SharpVecRegisteredMarkers.lean). |
-| V8 Applications and regression | In progress | The five-attribute example and reordered layout have passed their individual checks. Comparing the DATE reader across three cores. |
+| V8 Applications and regression | Verified | [Five attributes](device-binding/DeviceBinding/SharpVecExample.lean), [positive recovery](device-binding/DeviceBinding/SharpVecReplayPositive.lean), [native DATE across three cores](device-binding/DeviceBinding/SharpVecNativeDate.lean) and [overlap](device-binding/DeviceBinding/SharpVecExampleOverlap.lean). |
 
 The frame contract checks each disclosed scalar at its signed position. It checks all commitments in their supplied order. Two compatible credential pairs and the DATE pair concern the same accepted original. The result is a joint witness or a checked alternative. The two credential exceptions are a scalar for the issuer key and a zero numerator with its holder scalar and complete vector. Disclosures are encoded field values on this typed packet. Raw equality needs a separate encoding guarantee.
 
@@ -28,6 +28,30 @@ Two real signing attempts precede one presentation. Both must succeed. The exact
 
 The direct empty-cache presentation simulator is exact. With a cover of m prior reply words and t attempts, the total variation distance including both markers is exactly (1 − 1/r)²·(1 − (m+1)⁻³)^t. The first factor accounts for both signing attempts. The extra timeout can be distinguished from actual refusal or guard failure. When the cover size depends on the issuer, take the expectation at the sampled key. This is a one-show result.
 
+### What the vector result establishes
+
+The typed keyed extension satisfies the following parts of the credential contract under the stated setup, admission and game assumptions. Each installation fixes its own ordered selection. No conclusion requires a publicly evaluable BBS# verifier.
+
+| Contract | Evidence and scope |
+| --- | --- |
+| K1 Authentication | The credential reader returns the holder scalar and the entire signed vector, including values unused by any predicate, or a tested exceptional result. |
+| K2 Selective disclosure | [Position checks](device-binding/DeviceBinding/SharpVecPositionChecks.lean) require duplicate-free, disjoint ordered selections. [Disclosure bounds](device-binding/DeviceBinding/SharpVecDisclosure.lean) cover a display disagreeing with every row. Raw uniqueness adds an ambiguity term, which vanishes for injective encoding on admitted vectors for each holder. |
+| K3 Commitment linkage | All openings are checked at their signed coordinates. An opening to a different value gives the explicit Pedersen test. Equal values alone cannot identify a position. |
+| K4 Knowledge | The sampled-key theorem retains the original presentation, issuer, nonce and log. The three logical challenge roles and q₂+7 expected complete runs apply to one DATE predicate. |
+| K5 Completeness | The wallet includes refusal and all commitment guards. N counts commitments, including ones DATE does not use. |
+| K6 Privacy | Two eligible choices with matching public data and ordered disclosures have identical one-show laws. Simulation with a bounded sampler on prior replies has the separate timeout above. |
+| K7 Request binding | Both credential addresses bind the typed configuration, ordered selections, public display and commitments. DATE keeps its own digest and nonce. This makes no claim about a byte encoding or physical hash. |
+| K8 Attribution | The first matching successful row must have the holder point and entire encoded vector. Authentication on a fresh pair is its own provider obligation, even when the combined signed point is old. |
+
+### Regression evidence
+
+* The [five-attribute instance](device-binding/DeviceBinding/SharpVecExample.lean) discloses 0 and 1, commits 2 and 3, uses 3 for DATE and keeps 4 hidden without a commitment. [Reordering both lists](device-binding/DeviceBinding/SharpVecReordered.lean) preserves the issued credential and the selected value when the request and proofs are rebuilt. [Reversing just the display](device-binding/DeviceBinding/SharpVecExampleReject.lean) under the original request has no supporting row in the example.
+* [Issuance selection](device-binding/DeviceBinding/SharpVecExampleSelection.lean) distinguishes a change only to the fifth attribute from a change only to the holder. [Four-run recovery](device-binding/DeviceBinding/SharpVecReplayPositive.lean) has strictly positive probability from empty. [Repeating the identical tape](device-binding/DeviceBinding/SharpVecOccupied.lean) on the resulting occupied cache can reproduce an accepted packet with no returned siblings.
+* [BBS, PS and keyed BBS#](device-binding/DeviceBinding/SharpVecNativeDate.lean) agree on the native DATE reader at equal local inputs. The verifier comparison uses the same supplied challenge word. [Prover comparison](device-binding/DeviceBinding/SharpVecDriver.lean) also requires the same DATE call and reply, and a successful BBS presentation. Distinct digests can lead to different queries.
+* [Two DATE ranges](device-binding/DeviceBinding/SharpVecExampleOverlap.lean) on signed position 3 recover the same value and blinding. The second local pair is constructed after a supported recovery. The [conditional join](device-binding/DeviceBinding/SharpVecOverlap.lean) does not give a new two-predicate probability or cost bound.
+
+The example uses deliberately related generators to test functionality. The provider security assumptions remain open. The earlier one-hidden-attribute development is preserved below. The vector extension adds 101 Lean modules, 2,717 declarations and 785 named checks across six increments, using the earlier hash-matched receipts for unchanged sources.
+
 ### Vector milestones
 
 | Stage | Lean pin | Verification |
@@ -37,6 +61,7 @@ The direct empty-cache presentation simulator is exact. With a cover of m prior 
 | V3, V4, V6 | `48ad7861986d4d626a81e9bac857d55fc5be4f6f` | 22 modules, 627 declarations including 238 internal, 192 named checks and 14 dependency walks. |
 | V5 | `a7858fdfefec26d692153caaf33f9814115a7c5a` | 6 modules, 165 declarations including 45 internal, 55 named checks and 10 dependency walks. |
 | V7 | `55c006f3fc84e1eba47bb3bcfe4dc93cd2ee4bb7` | 33 modules, 748 declarations including 417 internal, 210 named checks and 17 dependency walks. |
+| V8 | `1c2fc40c96e7cf13801bb1e5dbec12d12aea2353` | 19 modules, 432 declarations including 291 internal, 116 named checks and 20 dependency walks. |
 
 ## Baseline with one hidden attribute
 

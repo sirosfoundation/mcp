@@ -11,7 +11,7 @@ This branch tests one hidden attribute, an existing DATE predicate and a keyed c
 | K3 Opening | `Keyed.framed_iff` includes `Frame.JointWitness` and `Frame.Explains` on the signed row. `ReaderReuse.three_native` equates the actual BBS, PS and keyed BBS# DATE readers at equal local inputs, including failures. | Same DATE configuration, generators, commitment, proof and sibling. Each scheme must justify its own replay. Equality of query addresses is unnecessary. |
 | K4 Knowledge | `Bridge.exact_at` gives the full scored law at every cap. `flag_frame` identifies a returned sibling set with acceptance and framed recovery on the admitted wallet. | For arbitrary clients keep H + (q₂ + 6)ℓ/2³⁸⁴ + the four provider advantages. Stopping adds (q₂ + 7)/(t + 1) once. A unique raw claim also accounts for aliases. |
 | K5 Completeness | Acceptance a = (1 − 1/r)³. `Bridge.mean_all` bounds the actual honest uncapped replay mean by 4, including stops. `over_four` bounds its tail beyond 4 by H / 2³⁸⁴. | The ordinary wallet records no active proof runs at a stop. A scored stop costs one execution and three verifier lookups. |
-| K6 Privacy | `Bridge.equal_counts` gives identical verifier observations for two eligible real holders even with the actual replay count, uncapped or at any common limit. `counted_distance` and `counted_bounded` preserve the simulator costs. | Single presentation and public list of prior reads. No signing log, replays or private tape shown. The count is for proof search alone. |
+| K6 Privacy | `Bridge.equal_tallies` retains the exact two-real-view equality with the run count and a single return bit. `tally_sim` and `tally_bounded` preserve the simulator costs. | Single recorded signing client with public earlier reads. The second test uses one common two-signing history. Neither exposes the credential, private draw or sibling outputs to the observer. |
 | K7 Request | `Bridge.one_original` joins the honest wallet to the actual recorded security client through the post-nonce result. `Bridge.hit_distance` gives H = D. | One fixed registration, sampled issuer and one lookup list. The scoring transcript includes dummy verifier calls. Wallet observations retain the true cache on a stop. |
 | K8 Attribution and cost | `Keyed.Delivered` checks a holder scalar, authenticator, precise DATE opening and a successful pre-nonce row for that same holder point and value. Each client uses ≤ s issuer calls. `Sample.budget_split` retains the combined-point collision charge. | ≤ q₂ + 7 expected complete phase-two runs or ≤ t + 1 stopped. A different valid tag for the same pair is covered. No signature-byte, enrollment-identity or total-time guarantee. |
 
@@ -218,6 +218,12 @@ The projection in `Bridge.original_count` preserves the full original draw joint
 * `Bridge.one_trial_tail` attains H / 2³⁸⁴ when there is at most one distinct prior cell at each installed key. `twice_sharp` has two repeated reads of a single DATE address. Both eligible holders attain the same positive D / 2³⁸⁴ and have identical counted observations at every common cutoff.
 * `Bridge.flag_frame` proves that a returned sibling set on this honest client is equivalent on support to acceptance with an actual returned frame. `visibleWords_cells` proves public readback of all three original replies on release. On a fresh eligible draw, `Replay.HonestRun.fresh_joint` retains the count, the original and the return bit. Its success probability depends on the replies.
 
+## Testing the returned frame and two same-date enrollments
+
+`Bridge.recovered_test` permits any common test of the designated-verifier view and the execution count together with actual verified frame recovery. `equal_tallies` gives equality for two eligible real choices with this bit included, at any fixed cutoff or uncapped. `tally_fields` uses the occupancy marker and the three original words from the final table. Its bit is false on stops, prior contact or fewer than four allowed runs. Fresh trials with enough budget use the actual word-dependent return probability, with pointwise error at most 3(ℓ − 1)/(2³⁸⁴ − 1). The sampler reveals neither a witness nor a sibling. The existing protocol observation is unchanged.
+
+The separate `Honest.Online.SameDate` test uses one issuer and two real requests with the same encoded value 1 but different holder points. `actual_rows` and `release_probability` retain the ordered history, both attempts and acceptance probability (1 − 1/r)⁴. `Privacy.SameDateShow.sampled` gives exact equality when either holder presents, including refusal paths and the visible front. `Keyed.Selection.pair` preserves an actual singleton framed return on extending the log to those two distinct holders. The next step is to prove that return on the joint run. These related generators test functionality only.
+
 ## Milestones
 
 | Checkpoint | Scope | Validation |
@@ -249,14 +255,15 @@ The projection in `Bridge.original_count` preserves the full original draw joint
 | Twenty-fourth · `88e36485` | Recorded mean, prior-contact counts and simulation including the count. | Strict checks and aggregate imports passed. The audit covered 225 declarations in 8 modules, 30 named checks. Hash inventory covers 373 modules and 2,320 checked names. Traced 16 endpoints. |
 | Twenty-fifth · `990ef35e` | Exact public sampling, two real counted views and all cutoffs. | Strict checks and aggregate imports passed. The audit covered 423 declarations in 15 modules, 94 named checks. |
 | Twenty-sixth · `b51f3388` | Exact one-cell tail, return-flag interpretation and fresh word law. | 297 declarations in 10 modules with 44 named checks passed. Cumulative hash inventory covers 398 modules and 2,458 checked names. Traced 17 endpoints. |
+| Twenty-seventh · `962ef8cc` | Joint framed-return test and two genuine same-value requests. | Strict checks and aggregate imports passed. The audit covered 291 declarations in 12 modules, 60 named checks. |
 
 ## Parallel work
 
 | Lane | Next target |
 | --- | --- |
-| A | Join the original public observation to the return bit and run count. |
-| B | Check the word-dependent error and the actual row scan. |
-| C | Use one DATE value with two different holders and both real signing calls. |
-| D | Preserve the full designated-verifier observation and both refusal paths. |
+| A | Run the actual replay after two signing calls and prove which row it explains. |
+| B | Retain the same wallet front and private draw in the four-run application. |
+| C | Price the full two-request event including refusals and wallet stops. |
+| D | Check issuer-visible equality for that same replay experiment. |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

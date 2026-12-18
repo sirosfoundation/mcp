@@ -9,10 +9,10 @@ This branch tests one hidden attribute, an existing DATE predicate and a keyed c
 | K1 Authentication | `BbsSharp.reader_sound` joins validity and holder forks into one keyed reader for any compatible one-slot frame. | Successful output contains the holder scalar and authenticator. The issuer secret stays in the test. |
 | K2 Selective disclosure | No disclosed attributes. | Outside this experiment. |
 | K3 Opening | `Keyed.framed_iff` equates delivery on an accepted packet to a certificate including `Frame.JointWitness` and `Frame.Explains` on the actual signed row. | The two native outputs use the same opening. `Sample.frame_recovery` carries the same loss and both cost bounds through this stronger statement. |
-| K4 Knowledge | `Keyed.Sample.recovery` fixes the client before drawing a nonzero issuer key. It bounds accepted originals without an actual matching recovery. | Add four provider advantages to q₁/card(N) + (q₂ + 6)ℓ/2³⁸⁴. A stopped client adds (q₂ + 7)/(t + 1) once. `Replay.ell_exact` and `scalar_fee_tight` give the exact largest fibre. |
+| K4 Knowledge | `Keyed.Sample.Setup.recovery` allows a sampled registration and issuer, one public strategy and same-run framed recovery. | Add four provider advantages to q₁/card(N) + (q₂ + 6)ℓ/2³⁸⁴. A stopped client adds (q₂ + 7)/(t + 1) once. `Replay.ell_exact` and `scalar_fee_tight` give the exact largest fibre. |
 | K5 Completeness | `Keyed.Live.one_show` gives a = (1 − 1/r)³ acceptance and (a − D)·onePass³ joint acceptance and exact credential return. The sampled online holder uses one signing call. | D is the real probability of release on any occupied query. Both stop paths leave the cache unchanged. From empty, four complete runs per release and zero per stop give expectation 4a. |
-| K6 Privacy | `Privacy.FixedPrior.coin_two` gives exactly equal real views at every common starting cache. `Live.price_eq` still gives TV to the specific suppressing public simulator exactly D. | One show, admissibility at every installed key. Both worlds retain the issuer scalar and signing coin. They omit the differing issuance inputs, unblinded response, log and private replay. |
-| K7 Request | `Keyed.Sample.original_law` preserves the challenger’s issuer draw, unfiltered log, nonce, packet and three answers. | One uniform independent nonce with injective encoding following a prefix with ≤ q₁ reads. The prover can read q₂ times before three appended reads. |
+| K6 Privacy | `FixedPrior.coin_two` gives exact real-view equality. `Common.sampled_privacy` also permits both signing attempts and the log in a separate common-history experiment. | One presentation at one common prior. `Live.price_eq` charges D for the suppressing simulator. The exact arbitrary-prior simulator has a prohibitive expected cost. |
+| K7 Request | `Sample.Setup.retained` preserves registration, issuer, log, nonce, packet and three answers. `Replay.key_separation` separates all three addresses on a change of request, nonce, actual digest or commitment. | The DATE payload omits the blinded holder point. The prover can read q₂ times before three appended reads. |
 | K8 Attribution and cost | `Keyed.Delivered` checks a holder scalar, authenticator, precise DATE opening and a successful pre-nonce row for that same holder point and value. Each client uses ≤ s issuer calls. `Sample.budget_split` retains the combined-point collision charge. | ≤ q₂ + 7 expected complete phase-two runs or ≤ t + 1 stopped. A different valid tag for the same pair is covered. No signature-byte, enrollment-identity or total-time guarantee. |
 
 Here r is the scalar field order. The nonce, request and digest function are shared in the privacy comparison. The presentation-only observation excludes the signing log. Domain labels in the typed issuer log do not establish wire-domain separation.
@@ -57,6 +57,16 @@ The probability uses a new signing draw, independent wallet randomness, a nonce 
 
 [SharpPrivacyFixedSampled.lean](device-binding/DeviceBinding/SharpPrivacyFixedSampled.lean) lifts this to the sampled issuer with its signing draw and the presentation observation. [SharpHonestCommonPrivacy.lean](device-binding/DeviceBinding/SharpHonestCommonPrivacy.lean) separately runs both signing requests before choosing the presenter. Both attempts remain visible in either experiment. Either refusal prevents presentation. The fixed-key result covers an empty table directly and accepts a local equality for a common prior.
 
+[SharpHonestCommonSampled.lean](device-binding/DeviceBinding/SharpHonestCommonSampled.lean) gives exact equality for the two presenter choices under the sampled issuer with any initial table selected from public parameters. Its shared evidence includes both attempts, replies, actual successful log and issuer scalar. Under admission at every installed key the wallet is reached with probability (1 − 1/r)² and both signing calls succeed and a verified packet is released with probability (1 − 1/r)⁴. [SharpHonestCommonExample.lean](device-binding/DeviceBinding/SharpHonestCommonExample.lean) witnesses this with distinct rows under the extended test policy.
+
+[SharpPrivacyRejection.lean](device-binding/DeviceBinding/SharpPrivacyRejection.lean) gives an exact one-show simulator on any prior for a ready credential. Its direct rejection method needs 2¹¹⁵² independent attempts in expectation. At cutoff t the extra visible timeout costs exactly (1 − 2⁻¹¹⁵²)ᵗ in TV. Genuine wallet failures are kept. This method has no practical efficiency guarantee.
+
+## Scope of setup and request binding
+
+[SharpSetupRecovery.lean](device-binding/DeviceBinding/SharpSetupRecovery.lean) samples a registration before drawing the issuer key. The same public strategy must meet the budgets at every permitted installation. All four provider programs use the same setup distribution. The installation index stays with the challenger. The registration law must be justified separately.
+
+[SharpReplaySharedDate.lean](device-binding/DeviceBinding/SharpReplaySharedDate.lean) checks a genuine limit of typed request binding. The credential addresses include the complete public front. The DATE address can stay unchanged when the blinded holder point changes. Its digest function takes parameters, request, nonce and commitment. Two eligible draws with different shifts can therefore verify and share just the DATE cell. No hash collision or wire claim is involved.
+
 ## Milestones
 
 | Checkpoint | Scope | Validation |
@@ -71,14 +81,15 @@ The probability uses a new signing draw, independent wallet randomness, a nonce 
 | Seventh · `b2a75e07` | Same-row frame theorem, exact four-run count from empty, fixed-query prior behavior and public contact. | Strict checks and aggregate imports passed. Axiom audit covered 364 declarations in 16 new modules, 86 named checks. |
 | Eighth · `4ef94217` | Exact simultaneous online law, closed replay probability, two-holder and occupied-row applications. | Strict checks and aggregate imports passed. Axiom audit covered 209 declarations in 10 new modules, 40 named checks. A dependency trace reached 2,068 first-party declarations in 201 modules. |
 | Ninth · `0d025806` | Arbitrary fixed prior equality, sampled key and common two-call experiment. | Strict checks and aggregate imports passed. Axiom audit covered 217 declarations in 7 modules, 66 named checks. |
+| Tenth · `fd22d598` | Sampled registration, address sharing, common full issuer log and exact mathematical simulation. | Strict checks and aggregate imports passed. Axiom audit covered 235 declarations in 12 modules, 86 named checks. |
 
 ## Parallel work
 
 | Lane | Next target |
 | --- | --- |
-| A | Sample public registrations before generating issuer keys. Keep provider games explicit. |
-| B | Check the limits of typed request and digest binding. |
-| C | Apply the prior equality to both calls and count refusals and releases. |
-| D | Check whether the common reweighting defines a normalized public law. |
+| A | Specialize budget to the typed 32-byte nonce. Count finite-cover simulator attempts. |
+| B | Prove the price of guessing stored replies from a public finite cover. |
+| C | Establish when an admitted encoding uniquely identifies the raw record. |
+| D | Check simulation with supplied words and the actual DATE reader. |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

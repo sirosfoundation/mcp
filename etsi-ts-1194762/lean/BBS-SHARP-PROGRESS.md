@@ -12,7 +12,7 @@ This branch tests one hidden attribute, an existing DATE predicate and a keyed c
 | K4 Knowledge | `Profile.AfterKey.combine` joins sampled framed recovery, honest acceptance and privacy at the same registration law, request, nonce and digest rules. The honest lookup sees the installed public issuer. | Four provider advantages plus q₁/2²⁵⁶ + (q₂ + 6)ℓ/2³⁸⁴. Stopping adds (q₂ + 7)/(t + 1) once. A unique raw claim additionally accounts for the alias event. |
 | K5 Completeness | `Profile.AfterKey.one_show` gives a = (1 − 1/r)³ acceptance and (a − D)·onePass³ accepted framed return after a randomized public lookup. | One signing call, at most four complete runs for this admitted honest program. D charges release contacting a stored cell. Both stops preserve the cache. |
 | K6 Privacy | `Profile.Lookups.contract` derives the prior table, reply list and simulator from actual issuer-dependent reads. Two eligible real views coincide. At most (m + 1)³ k trials suffice for TV ≤ 2⁻ᵏ for m distinct cells. | One fixed presentation. The issuer comparison uses both real signing attempts. The lookup list is fixed at public setup. |
-| K7 Request | `Sample.Setup.retained` preserves registration, issuer, log, nonce, packet and three answers. Each DATE query binds commitment, DATE context, nonce, digest and its announcement. | The DATE payload omits the blinded holder point. The prover can read q₂ times before three appended reads. |
+| K7 Request | `Keyed.Sample.Recorded.recovery` preserves the earlier cache and client state in the scoring law along with registration, issuer, log, nonce, packet and original answers. | For the nonce term, count covered earlier nonces or occupied cells. The distinct query and signing caps still apply. The DATE address omits the blinded holder point. |
 | K8 Attribution and cost | `Keyed.Delivered` checks a holder scalar, authenticator, precise DATE opening and a successful pre-nonce row for that same holder point and value. Each client uses ≤ s issuer calls. `Sample.budget_split` retains the combined-point collision charge. | ≤ q₂ + 7 expected complete phase-two runs or ≤ t + 1 stopped. A different valid tag for the same pair is covered. No signature-byte, enrollment-identity or total-time guarantee. |
 
 `Honest.Online.Branch.positive` gives a positive-probability, four-run recovery for every sampled issuer, non-refusing signing draw and 32-byte nonce in the test profile. The fixed-tape strategy uses one signature request, zero earlier oracle reads and three prover reads. Its fallback on refusal is arbitrary. Deliberately related test generators establish functional compatibility only.
@@ -147,9 +147,21 @@ At `54b2321e` the cumulative receipts cover 294 modules, 7,299 declarations incl
 
 [SharpPrefixContract.lean](device-binding/DeviceBinding/SharpPrefixContract.lean) gives `Profile.Lookups.contract`. A bounded list of prior addresses may depend on the sampled public parameters. Its entries are fixed before reading replies. Each lookup uses the same lazy table. The construction provides the independent tape representation, coverage of occupied cells and public enumeration used by the earlier bounds. The security client and the first honest wallet have exactly the same pre-nonce distribution through one signing attempt. This preserves the ordered replies, cache, optional signature and successful log. The client can use any separately budgeted continuation.
 
-The pre-nonce client makes at most q lookups and one signing request. The present general recovery bound charges q/2²⁵⁶. The honest contact bound charges m/(2²⁵⁶·r³) for m distinct addresses. Two real wallets have the same verifier view. A single public simulator for this view costs at most 2⁻ᵏ in statistical distance with (m + 1)³ k trials. The separate issuer comparison includes two real signing attempts and the ledger. It has a common simulator with the same bound. These count simulation trials, excluding the cost of a trial.
+The pre-nonce client makes at most q lookups and one signing request. The general query-count bound charges q/2²⁵⁶. The refinement below prices actual accepted contact. The honest contact bound charges m/(2²⁵⁶·r³) for m distinct addresses. Two real wallets have the same verifier view. A single public simulator for this view costs at most 2⁻ᵏ in statistical distance with (m + 1)³ k trials. The separate issuer comparison includes two real signing attempts and the ledger. It has a common simulator with the same bound. These count simulation trials, excluding the cost of a trial.
 
 [SharpPrefixTwice.lean](device-binding/DeviceBinding/SharpPrefixTwice.lean) applies this to two earlier reads of the same DATE cell at the installed issuer. The second answer is the first answer. One cell is occupied. Removing the duplicate reply from the history recovers the complete one-read honest law. The contact price stays positive and unchanged. The bounded simulator uses 8k trials. The security test uses two earlier reads, one signing attempt and three prover reads.
+
+## Charging actual contact in recovery
+
+[SharpCacheRecovery.lean](device-binding/DeviceBinding/SharpCacheRecovery.lean) gives `Keyed.Sample.Recorded.recovery`. Keep the actual client state and cache with the issuer, log, nonce, packet and three original answers in the scoring experiment. The public report and provider programs have their existing inputs. Let H be the joint probability that the original is accepted and at least one of its three verifier addresses already occurs in that pre-nonce cache. H is measured before selecting any successful record or presentation.
+
+Both an accepted framed miss and an accepted original with no supporting issuance are bounded by H + (q₂ + 6)ℓ/2³⁸⁴ + the four provider advantages. A stopped trial adds (q₂ + 7)/(t + 1) once, with its own stopped programs. This changes neither the signing nor the execution budget. H belongs to the arbitrary client, while D above belongs to the honest wallet.
+
+[SharpPrefixCharge.lean](device-binding/DeviceBinding/SharpPrefixCharge.lean) gives H ≤ m/2²⁵⁶ from m occupied addresses or H ≤ b/2²⁵⁶ from b possible earlier nonce values for this request. [SharpPrefixNamed.lean](device-binding/DeviceBinding/SharpPrefixNamed.lean) checks a three-address packet with one old nonce and the repeated DATE fixture with two lookups of one address. Each pays at most 2⁻²⁵⁶ for this term. The first client still makes three calls and the second two. The earlier packet need not have been accepted.
+
+[SharpPrivacyReadTwice.lean](device-binding/DeviceBinding/SharpPrivacyReadTwice.lean) checks a fixed two-payload public index for the test digest that varies across issuer points. In this example the public simulator pays at most 2⁻²⁵⁶·(7/8)^(t+1) for t + 1 trials. The two-signing comparison keeps its own 8k trial cap and 2⁻ᵏ bound.
+
+At `77067691` the cumulative receipts cover 321 modules and 7,970 declarations including 4,369 internal declarations and 2,118 named checks. The new dependency walk reaches 2,773 first-party declarations in 306 modules across 17 roots. The generic `Recorded.recovery` and `Trio.installed` proofs use no fixture modules. The 190-entry ACL2 digest manifest remains unchanged.
 
 ## Milestones
 
@@ -175,14 +187,15 @@ The pre-nonce client makes at most q lookups and one signing request. The presen
 | Seventeenth · `49e6419e` | Hard honest cutoff, common frame, strict miss gap and indexed prior cost. | Strict checks and aggregate imports passed. Axiom audit covered 306 declarations in 14 new modules, 63 named checks. |
 | Eighteenth · `54b2321e` | Installed issuer-dependent prior, exact privacy and honest return, signing prefix and indexed simulator on the actual lookup. | Strict checks and aggregate imports passed. Axiom audit covered 473 declarations in 15 new modules, 81 named checks. |
 | Nineteenth · `1bd9ec51` | Bounded lookup lists, common signing prefix, public simulators and a two-read DATE test. | Strict checks and aggregate imports passed. Axiom audit covered 353 declarations in 15 new modules, 75 named checks. |
+| Twentieth · `77067691` | Actual accepted contact, covered nonce bounds, retained state and cache, indexed comparison with two DATE calls. | Strict checks and aggregate imports passed. Axiom audit covered 318 declarations in 12 new modules, 67 named checks. |
 
 ## Parallel work
 
 | Lane | Next target |
 | --- | --- |
-| A | Price recovery using actual prior contact while keeping every original outcome. |
-| B | Separate earlier calls, occupied addresses and covered nonces in the replay charge. |
-| C | Check the earlier history and cache against the actual sampled trial and reference. |
-| D | Test which earlier cells the public simulator must consider for a given nonce. |
+| A | Check whether the honest post-nonce distribution can be projected from the security experiment. |
+| B | Match the original decorated reads on a random honest draw. |
+| C | Retain refusal, guard failure and the pre-verifier cache at stops. |
+| D | Compare the resulting accepted-contact and verifier observation laws. |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

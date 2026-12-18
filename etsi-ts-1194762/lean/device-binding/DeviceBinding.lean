@@ -1690,3 +1690,13 @@ import DeviceBinding.SharpBridgeWordIssue
 import DeviceBinding.SharpBridgeWordLaw
 import DeviceBinding.SharpBridgeWordBounds
 import DeviceBinding.SharpBridgeOccupancy
+import DeviceBinding.SharpReplayMetric
+import DeviceBinding.SharpBridgeOnePrice
+import DeviceBinding.SharpBridgeOneTail
+import DeviceBinding.SharpBridgeBitLaw
+import DeviceBinding.SharpBridgeTwiceCount
+import DeviceBinding.SharpBridgeSiblingFlag
+import DeviceBinding.SharpReplayReturnBit
+import DeviceBinding.SharpReplayFreshBit
+import DeviceBinding.SharpBridgeVisibleWords
+import DeviceBinding.SharpBridgeReportLift

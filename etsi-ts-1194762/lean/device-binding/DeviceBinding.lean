@@ -1773,3 +1773,9 @@ import DeviceBinding.SharpPriorPassed
 import DeviceBinding.SharpPriorEvents
 import DeviceBinding.SharpPriorContact
 import DeviceBinding.SharpPriorTwoRequests
+import DeviceBinding.SharpPriorOnTouch
+import DeviceBinding.SharpPriorOneCell
+import DeviceBinding.SharpPriorExtra
+import DeviceBinding.SharpPriorDetect
+import DeviceBinding.SharpPriorTransfer
+import DeviceBinding.SharpPriorWitness

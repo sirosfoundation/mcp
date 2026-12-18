@@ -6723,3 +6723,16 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.count
 #print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.ordinary
 #print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.two_requests
+#print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.FirstMatch.fresh
+#print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.on_touch
+#print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.contact_projection
+#print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.one_cell
+#print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.one_cell_scaled
+#print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.projection
+#print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.extra
+#print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.detects
+#print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.at_key
+#print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.single_contact
+#print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.extra_contact
+#print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.extra_rate
+#print axioms DeviceBinding.SharpDate.Honest.Online.Common.Prior.one_read

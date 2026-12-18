@@ -1744,3 +1744,13 @@ import DeviceBinding.SharpCommonFirstLaw
 import DeviceBinding.SharpCommonTwoRequests
 import DeviceBinding.SharpCommonSameHolder
 import DeviceBinding.SharpSameHolderSecond
+import DeviceBinding.SharpEligibilityKeys
+import DeviceBinding.SharpCommonForcedStop
+import DeviceBinding.SharpCommonGatedRate
+import DeviceBinding.SharpPrivacyAuditRefusal
+import DeviceBinding.SharpEligibilitySupport
+import DeviceBinding.SharpEligibilityRates
+import DeviceBinding.SharpEligibilityScope
+import DeviceBinding.SharpEligibilityExample
+import DeviceBinding.SharpEligibilityJoint
+import DeviceBinding.SharpEligibilityOriginal

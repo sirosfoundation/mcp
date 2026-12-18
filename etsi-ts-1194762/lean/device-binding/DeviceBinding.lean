@@ -1827,3 +1827,9 @@ import DeviceBinding.SharpVecAttempts
 import DeviceBinding.SharpVecAttemptLaw
 import DeviceBinding.SharpVecPrior
 import DeviceBinding.SharpVecRaw
+import DeviceBinding.SharpVecRegistration
+import DeviceBinding.SharpVecReplayRecovery
+import DeviceBinding.SharpVecSample
+import DeviceBinding.SharpVecSampleLaw
+import DeviceBinding.SharpVecSampleRecovery
+import DeviceBinding.SharpVecScores

@@ -371,6 +371,10 @@ import Socket.Credential.MixedReplayContract
 import Socket.Credential.MixedDecision
 import Socket.Credential.MixedOrdered
 import Socket.Credential.MixedInstallation
+import Socket.Credential.HolderScan
+import Socket.Credential.HolderScanCases
+import Socket.Credential.HolderFrame
+import Socket.Credential.BbsSharpReader
 
 /-!
 # The proofs

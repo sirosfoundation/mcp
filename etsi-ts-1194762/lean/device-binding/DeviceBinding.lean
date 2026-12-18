@@ -1667,3 +1667,11 @@ import DeviceBinding.SharpBridgePriced
 import DeviceBinding.SharpBridgeExact
 import DeviceBinding.SharpBridgeSchedule
 import DeviceBinding.SharpBridgeWitness
+import DeviceBinding.SharpReplayOccupiedRows
+import DeviceBinding.SharpReplayOccupiedRounds
+import DeviceBinding.SharpReplayOccupiedCount
+import DeviceBinding.SharpReplayOccupiedLaw
+import DeviceBinding.SharpBridgeMean
+import DeviceBinding.SharpBridgeVisible
+import DeviceBinding.SharpBridgeCounted
+import DeviceBinding.SharpBridgeCountSim

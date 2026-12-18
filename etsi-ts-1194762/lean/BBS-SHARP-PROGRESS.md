@@ -222,7 +222,19 @@ The projection in `Bridge.original_count` preserves the full original draw joint
 
 `Bridge.recovered_test` permits any common test of the designated-verifier view and the execution count together with actual verified frame recovery. `equal_tallies` gives equality for two eligible real choices with this bit included, at any fixed cutoff or uncapped. `tally_fields` uses the occupancy marker and the three original words from the final table. Its bit is false on stops, prior contact or fewer than four allowed runs. Fresh trials with enough budget use the actual word-dependent return probability, with pointwise error at most 3(ℓ − 1)/(2³⁸⁴ − 1). The sampler reveals neither a witness nor a sibling. The existing protocol observation is unchanged.
 
-The separate `Honest.Online.SameDate` test uses one issuer and two real requests with the same encoded value 1 but different holder points. `actual_rows` and `release_probability` retain the ordered history, both attempts and acceptance probability (1 − 1/r)⁴. `Privacy.SameDateShow.sampled` gives exact equality when either holder presents, including refusal paths and the visible front. `Keyed.Selection.pair` preserves an actual singleton framed return on extending the log to those two distinct holders. The next step is to prove that return on the joint run. These related generators test functionality only.
+The separate `Honest.Online.SameDate` test uses one issuer and two real requests with the same encoded value 1 but different holder points. `actual_rows` and `release_probability` retain the ordered history, both attempts and acceptance probability (1 − 1/r)⁴. `Privacy.SameDateShow.sampled` gives exact equality when either holder presents, including refusal paths and the visible front. `Keyed.Selection.pair` preserves an actual singleton framed return on extending the log to those two distinct holders. These related generators test functionality only.
+
+## Two requests and one replayed presentation
+
+[SharpCommonSampleAudit.lean](device-binding/DeviceBinding/SharpCommonSampleAudit.lean) fixes the two requests before sampling the issuer. The signer handles both, even if the first is refused. The wallet receives the replies. It proceeds only after two successes. This test begins with an empty logical table. `Common.sampleAudit_project` recovers the unfiltered ordinary view after forgetting the private replay data and count. `Privacy.SameDateShow.audit_sampled` and `audit_fixed` give exact equality of issuer observations under the two choices, including the attempt history, wallet front, decision and final table.
+
+| Event in this test | Unconditional probability |
+| --- | --- |
+| Both requests succeed | (1 − 1/r)² |
+| The keyed verifier accepts | (1 − 1/r)⁴ |
+| All three replay siblings are returned | (1 − 1/r)⁴ · `Replay.HonestRun.hitRate` |
+
+`SameDate.audit_positive` proves that the last event has positive probability for either choice. The replay counts zero runs at either kind of stop and four on release. This count excludes the two signing calls. On a completed replay for aligned distinct holders, `Common.audit_pair` identifies the selected signing record and the chosen credential. The issuer does not see the recovered credential or the siblings.
 
 ## Milestones
 
@@ -256,14 +268,15 @@ The separate `Honest.Online.SameDate` test uses one issuer and two real requests
 | Twenty-fifth · `990ef35e` | Exact public sampling, two real counted views and all cutoffs. | Strict checks and aggregate imports passed. The audit covered 423 declarations in 15 modules, 94 named checks. |
 | Twenty-sixth · `b51f3388` | Exact one-cell tail, return-flag interpretation and fresh word law. | 297 declarations in 10 modules with 44 named checks passed. Cumulative hash inventory covers 398 modules and 2,458 checked names. Traced 17 endpoints. |
 | Twenty-seventh · `962ef8cc` | Joint framed-return test and two genuine same-value requests. | Strict checks and aggregate imports passed. The audit covered 291 declarations in 12 modules, 60 named checks. |
+| Twenty-eighth · `d286cd9b` | Two calls, actual replay and equality of issuer observations. | Strict checks and aggregate imports passed. Axiom audit covered 214 declarations in 12 new modules, 53 named checks. The accumulated receipts match 422 modules and 2,571 named checks. Dependency traces cover 17 additional endpoints. |
 
 ## Parallel work
 
 | Lane | Next target |
 | --- | --- |
-| A | Run the actual replay after two signing calls and prove which row it explains. |
-| B | Retain the same wallet front and private draw in the four-run application. |
-| C | Price the full two-request event including refusals and wallet stops. |
-| D | Check issuer-visible equality for that same replay experiment. |
+| A | Join the selected record, the actual two-call program and its recovery probability. |
+| B | Compare first-match attribution with the selected credential on a duplicate pair. |
+| C | Check a supported run with two distinct replies for the same pair. |
+| D | Test whether equality survives showing the count and one return bit. |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

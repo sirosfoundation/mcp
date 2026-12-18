@@ -1779,3 +1779,14 @@ import DeviceBinding.SharpPriorExtra
 import DeviceBinding.SharpPriorDetect
 import DeviceBinding.SharpPriorTransfer
 import DeviceBinding.SharpPriorWitness
+import DeviceBinding.SharpPriorDistance
+import DeviceBinding.SharpPriorFill
+import DeviceBinding.SharpPriorSuppress
+import DeviceBinding.SharpPriorRead
+import DeviceBinding.SharpPriorReadDistance
+import DeviceBinding.SharpPriorScreen
+import DeviceBinding.SharpPriorSimulation
+import DeviceBinding.SharpPriorSuppressExact
+import DeviceBinding.SharpPriorCovered
+import DeviceBinding.SharpPriorReadMatch
+import DeviceBinding.SharpPriorReadSuppress

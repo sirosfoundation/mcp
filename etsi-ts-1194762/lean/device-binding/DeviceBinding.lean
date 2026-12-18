@@ -1735,3 +1735,12 @@ import DeviceBinding.SharpPrivacyAuditKernel
 import DeviceBinding.SharpPrivacyAuditBit
 import DeviceBinding.SharpSameDateObservation
 import DeviceBinding.SharpSameDateJoint
+import DeviceBinding.SharpCommonFirstRow
+import DeviceBinding.SharpCommonAuditCost
+import DeviceBinding.SharpCommonSimulated
+import DeviceBinding.SharpPrivacyAuditPublic
+import DeviceBinding.SharpCommonFirstMatch
+import DeviceBinding.SharpCommonFirstLaw
+import DeviceBinding.SharpCommonTwoRequests
+import DeviceBinding.SharpCommonSameHolder
+import DeviceBinding.SharpSameHolderSecond

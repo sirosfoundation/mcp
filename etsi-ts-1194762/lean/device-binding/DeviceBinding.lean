@@ -1344,3 +1344,17 @@ import DeviceBinding.SharpPrivacyFresh
 import DeviceBinding.SharpPrivacyTable
 import DeviceBinding.SharpPrivacyWallet
 import DeviceBinding.SharpPrivacyDecision
+import DeviceBinding.SharpKeyedFrame
+import DeviceBinding.SharpKeyedReport
+import DeviceBinding.SharpReplayLoss
+import DeviceBinding.SharpReplaySupport
+import DeviceBinding.SharpReplayPrior
+import DeviceBinding.SharpReplayPrefix
+import DeviceBinding.SharpReplayEndpoint
+import DeviceBinding.SharpHonestFixture
+import DeviceBinding.SharpHonestExact
+import DeviceBinding.SharpHonestOnline
+import DeviceBinding.SharpPrivacyHits
+import DeviceBinding.SharpPrivacyContact
+import DeviceBinding.SharpPrivacyPrior
+import DeviceBinding.SharpPrivacyObservation

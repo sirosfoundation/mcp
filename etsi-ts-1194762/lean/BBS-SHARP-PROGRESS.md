@@ -9,7 +9,7 @@ This branch tests one hidden attribute, an existing DATE predicate and a keyed c
 | K1 Authentication | `BbsSharp.reader_sound` joins validity and holder forks into one keyed reader for any compatible one-slot frame. | Successful output contains the holder scalar and authenticator. The issuer secret stays in the test. |
 | K2 Selective disclosure | No disclosed attributes. | Outside this experiment. |
 | K3 Opening | `Keyed.framed_iff` includes `Frame.JointWitness` and `Frame.Explains` on the signed row. `ReaderReuse.three_native` equates the actual BBS, PS and keyed BBS# DATE readers at equal local inputs, including failures. | Same DATE configuration, generators, commitment, proof and sibling. Each scheme must justify its own replay. Equality of query addresses is unnecessary. |
-| K4 Knowledge | `Keyed.Sample.Setup.recovery` allows a sampled registration and issuer, one public strategy and same-run framed recovery. | Add four provider advantages to q₁/card(N) + (q₂ + 6)ℓ/2³⁸⁴. A stopped client adds (q₂ + 7)/(t + 1) once. `Replay.ell_exact` and `scalar_fee_tight` give the exact largest fibre. |
+| K4 Knowledge | `Profile.combine` joins sampled framed recovery, honest acceptance and two forms of privacy with the same registration law, request, nonce and digest rules. | Four provider advantages plus q₁/2²⁵⁶ + (q₂ + 6)ℓ/2³⁸⁴. Stopping adds (q₂ + 7)/(t + 1) once. A unique raw claim additionally accounts for the alias event. |
 | K5 Completeness | `Keyed.Live.one_show` gives a = (1 − 1/r)³ acceptance and (a − D)·onePass³ joint acceptance and exact credential return. The sampled online holder uses one signing call. | D is the real probability of release on any occupied query. Both stop paths leave the cache unchanged. `sampled_prior_budget` gives ≤ 4a expected replay runs even with a prior table. |
 | K6 Privacy | Two real choices give equal views on the same initial table. `Supplied.single` and `known_rows` give a common public simulation cap of (m + 1)³ k for TV ≤ 2⁻ᵏ. | One presentation with m distinct relevant stored words and public enumeration. The two-attempt game retains both actual signing calls. The previous suppressing simulator still costs D. |
 | K7 Request | `Sample.Setup.retained` preserves registration, issuer, log, nonce, packet and three answers. Each DATE query binds commitment, DATE context, nonce, digest and its announcement. | The DATE payload omits the blinded holder point. The prover can read q₂ times before three appended reads. |
@@ -99,6 +99,16 @@ For the sampled one-call issuer experiment, use an upper bound m valid at every 
 
 [SharpHonestRawAliasBound.lean](device-binding/DeviceBinding/SharpHonestRawAliasBound.lean) gives an exact disjoint decomposition. Raw identification failure is framed recovery failure plus the probability of a delivered record with another admitted raw encoding for its recovered value at that holder. This second input need never have been signed. The successful row remains available in either case of raw uniqueness.
 
+## One installation for all three guarantees
+
+[SharpProfileComposition.lean](device-binding/DeviceBinding/SharpProfileComposition.lean) gives `Profile.combine` at one registration distribution, request function, digest rule and uniform 32-byte nonce. It retains the registration in the joint laws. [SharpProfileSecurity.lean](device-binding/DeviceBinding/SharpProfileSecurity.lean) defines the security claim and its four provider charges. The adversarial strategy runs its own pre-nonce signing and oracle client. Both honest choices use a common prior, receive their own signer replies and satisfy the same raw admissibility premises. The resulting equalities cover both the single-request view and the separate two-request game. They do not equate the adversarial and honest programs.
+
+[SharpPrivacyPublicObserver.lean](device-binding/DeviceBinding/SharpPrivacyPublicObserver.lean) isolates what the simulation uses. The public installation, request, digest rule, nonce program and table suffice for the built-in simulator. The capped version also takes a fixed kernel, with a specific public index and listing in the anchored case. The signing coin is drawn inside the simulation. The challenger retains the issuer scalar. In the two-call comparison the original signer is real and only the subsequent presentation is simulated.
+
+The three sizes are distinct. The finite guesser counts distinct relevant stored **words**. The anchored bound uses the length of a covering **address list**. The contact bound uses the total number of occupied **pre-nonce cells**. [SharpPrivacyRowCost.lean](device-binding/DeviceBinding/SharpPrivacyRowCost.lean) realizes sound public metadata on one DATE cell, giving at most 1+7/r expected trials for a held credential and live TV at most (7/8)ᵗ⁺¹/r at t+1 attempts.
+
+[SharpHonestSameDateLive.lean](device-binding/DeviceBinding/SharpHonestSameDateLive.lean) tests raw value 1 for two different holder points. The probability of both issue successes and correct row matching is (1−1/r)². [SharpHonestPairEncoding.lean](device-binding/DeviceBinding/SharpHonestPairEncoding.lean) eliminates the raw alias term on the two-holder test policy.
+
 ## Milestones
 
 | Checkpoint | Scope | Validation |
@@ -118,14 +128,15 @@ For the sampled one-call issuer experiment, use an upper bound m valid at every 
 | Twelfth · `46d4d690` | Identification of the actual logged raw value, exact one-call TV and a common trial cap for both issuer views. | Strict checks and aggregate imports passed. Axiom audit covered 173 declarations in 13 modules, 86 named checks. |
 | Thirteenth · `bd77cbb0` | Equal DATE readers, a signed four-run recovery with positive probability, and timeout at fixed public preparation. | Strict checks and aggregate imports passed. Axiom audit covered 269 declarations in 12 new modules, 67 named checks. |
 | Fourteenth · `65c4fcf0` | Three honest DATE readers, raw alias partition, prior contact, one-row simulation and improved costs. | Strict checks and aggregate imports passed. Axiom audit covered 340 declarations in 15 new modules, 91 named checks. |
+| Fifteenth · `d48f754a` | One sampled profile, simulator inputs, sound prior metadata and equal-date holder selection. | Strict checks and aggregate imports passed. Axiom audit covered 393 declarations in 11 new modules, 83 named checks. |
 
 ## Parallel work
 
 | Lane | Next target |
 | --- | --- |
-| A | Average the one-show laws over the public registration and link recovery to the same profile. |
-| B | Check the nonce and address assumptions in that application. |
-| C | Distinguish the raw identification fee from ordinary issuance support. |
-| D | Check feasibility of using the public commitment index on the actual one-row test. |
+| A | Run the common profile with a genuine public DATE prefix and preserve the returned history. |
+| B | Confirm positive contact for each holder after the earlier DATE read. |
+| C | Combine the actual saved lookup and the signer in one prefix, including refusals. |
+| D | Review public inputs of the capped and uncapped simulation in the combined profile. |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

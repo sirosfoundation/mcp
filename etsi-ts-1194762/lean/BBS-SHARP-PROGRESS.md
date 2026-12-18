@@ -6,28 +6,31 @@ This branch tests one hidden attribute, an existing DATE predicate and a keyed c
 
 | Item | Integrated result | Next check or limit |
 | --- | --- | --- |
-| K1 Authentication | Two compatible proof pairs yield a keyed credential and holder link under nonzero conditions. | Package the validity proof and holder proof as one reader. |
+| K1 Authentication | `BbsSharp.reader_sound` joins validity and holder forks into one keyed reader for any compatible one-slot frame. | Successful output contains the holder scalar and authenticator. The issuer secret stays in the test. |
 | K2 Selective disclosure | No disclosed attributes. | Outside this experiment. |
-| K3 Opening | Actual DATE extraction and core recovery share a commitment. The theorem preserves generator and conflicting-opening alternatives. | Preserve both the value and the blinding in the joined result. |
-| K4 Knowledge | Conditional extraction on compatible pairs. | Obtain the three pairs on the same original, retaining zero cases. |
-| K5 Completeness | Eligible credentials and tapes verify. | Include signing refusals and wallet aborts. |
-| K6 Privacy | Open. | One presentation, full view, initially empty logical cache. |
-| K7 Request | Typed digest and nonce in the proof addresses. | Match the original verifier experiment, including repeated reads. |
-| K8 Attribution and cost | Open. | Match the holder and value in one successful pre-nonce row. Count issuer calls and replay runs separately. |
+| K3 Opening | Actual DATE extraction and core recovery share a commitment. The theorem preserves generator and conflicting-opening alternatives. | Connect the new reader directly to DATE. |
+| K4 Knowledge | `BbsSharp.tested` accounts for a zero first factor by a scalar matching the issuer key and a zero third factor by a zero signed numerator. | Bound missing forks. The probabilities of both tested outcomes remain provider obligations. |
+| K5 Completeness | `Honest.completeness` gives failure ≤ 3/r for one eligible raw request, including signing refusals and wallet aborts. | Requires valid setup, policy, nonzero holder and numerator, range membership, cyclic blinding base and the specified sampler. |
+| K6 Privacy | `Privacy.full_privacy` and `full_two` give exact one-show laws from an empty table for eligible issued credentials. | Public simulation includes the front on abort, packet if released, full cache and actual keyed decision when invoked. No issuer exponent in the simulator. |
+| K7 Request | `Replay.decision` separates the public predicates from keyed scoring. `Replay.original_law` preserves the packet and three answers. | Price any pre-nonce reads. |
+| K8 Attribution and cost | `Frame.holder_attribution` scans for holder and encoded vector in the same row. `Replay.cost` gives ≤ q₂ + 7 expected complete runs with three final reads outside q₂. | Instantiate with an actual issuing client. No authentication security assumption has been discharged. |
+
+Here r is the scalar field order. The nonce, request and digest function are shared in the privacy comparison. The observation excludes the signing log. Domain labels in the typed issuer log do not establish wire-domain separation.
 
 ## Milestones
 
 | Checkpoint | Scope | Validation |
 | --- | --- | --- |
 | Base · `4cd05c94` | Integrated 23 archived BBS# modules from `fc6053c1` on `bfb3cf23`. | Both aggregate imports passed. Axiom audit covered 829 declarations in these modules, 144 named queries and 3 additional definition checks. |
+| First · `0b94f835` | Reusable reader, joint scan, verifier decomposition and cost, raw honest trial, public one-show simulation. | Strict checks and aggregate imports passed. Axiom audit covered 530 declarations in 19 new modules, 180 named checks. |
 
 ## Parallel work
 
-| Lane | Individually checked ahead of integration | In progress |
-| --- | --- | --- |
-| A | Holder-aware scan, duplicate and wrong-holder cases, generic frame attribution | Keyed reader and explicit exceptions |
-| B | Acceptance equals public validity, holder and DATE checks with a separate keyed test | Unfiltered three-pair replay |
-| C | Issuer algebra and wallet guard | One live signing request through verification |
-| D | Public randomized points and fresh proof response law | Visible abort and complete table |
+| Lane | Next target |
+| --- | --- |
+| A | Connect the reader and public alternatives to DATE and one successful record. |
+| B | Preserve three native forks under prior queries and quantify misses. |
+| C | Check concrete admissibility, exact failure and stateful successful logging. |
+| D | Price collisions on one covered prior table. |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

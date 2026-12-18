@@ -1657,3 +1657,13 @@ import DeviceBinding.SharpBridgeActive
 import DeviceBinding.SharpBridgeFour
 import DeviceBinding.SharpBridgeClipping
 import DeviceBinding.SharpBridgeCharged
+import DeviceBinding.SharpBridgeLimits
+import DeviceBinding.SharpBridgeThreshold
+import DeviceBinding.SharpBridgeWins
+import DeviceBinding.SharpBridgeFourCost
+import DeviceBinding.SharpBridgeFramed
+import DeviceBinding.SharpBridgeStopMass
+import DeviceBinding.SharpBridgePriced
+import DeviceBinding.SharpBridgeExact
+import DeviceBinding.SharpBridgeSchedule
+import DeviceBinding.SharpBridgeWitness

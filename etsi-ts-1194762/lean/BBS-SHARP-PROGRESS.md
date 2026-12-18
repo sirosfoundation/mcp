@@ -11,7 +11,7 @@ This branch tests one hidden attribute, an existing DATE predicate and a keyed c
 | K3 Opening | `Keyed.framed_iff` equates delivery on an accepted packet to a certificate including `Frame.JointWitness` and `Frame.Explains` on the actual signed row. | The two native outputs use the same opening. `Sample.frame_recovery` carries the same loss and both cost bounds through this stronger statement. |
 | K4 Knowledge | `Keyed.Sample.Setup.recovery` allows a sampled registration and issuer, one public strategy and same-run framed recovery. | Add four provider advantages to q₁/card(N) + (q₂ + 6)ℓ/2³⁸⁴. A stopped client adds (q₂ + 7)/(t + 1) once. `Replay.ell_exact` and `scalar_fee_tight` give the exact largest fibre. |
 | K5 Completeness | `Keyed.Live.one_show` gives a = (1 − 1/r)³ acceptance and (a − D)·onePass³ joint acceptance and exact credential return. The sampled online holder uses one signing call. | D is the real probability of release on any occupied query. Both stop paths leave the cache unchanged. From empty, four complete runs per release and zero per stop give expectation 4a. |
-| K6 Privacy | `FixedPrior.coin_two` gives exact real-view equality. `Common.sampled_privacy` also permits both signing attempts and the log in a separate common-history experiment. | One presentation at one common prior. `Live.price_eq` charges D for the suppressing simulator. The exact arbitrary-prior simulator has a prohibitive expected cost. |
+| K6 Privacy | Two real choices give equal views on the same initial table. `Supplied.one_show` gives public simulation with a list of relevant replies and explicit timeout. | Expected (m + 1)³ ready-wallet trials with m distinct listed words. The previous suppressing simulator still costs D. One presentation only. |
 | K7 Request | `Sample.Setup.retained` preserves registration, issuer, log, nonce, packet and three answers. `Replay.key_separation` separates all three addresses on a change of request, nonce, actual digest or commitment. | The DATE payload omits the blinded holder point. The prover can read q₂ times before three appended reads. |
 | K8 Attribution and cost | `Keyed.Delivered` checks a holder scalar, authenticator, precise DATE opening and a successful pre-nonce row for that same holder point and value. Each client uses ≤ s issuer calls. `Sample.budget_split` retains the combined-point collision charge. | ≤ q₂ + 7 expected complete phase-two runs or ≤ t + 1 stopped. A different valid tag for the same pair is covered. No signature-byte, enrollment-identity or total-time guarantee. |
 
@@ -67,6 +67,18 @@ The probability uses a new signing draw, independent wallet randomness, a nonce 
 
 [SharpReplaySharedDate.lean](device-binding/DeviceBinding/SharpReplaySharedDate.lean) checks a genuine limit of typed request binding. The credential addresses include the complete public front. The DATE address can stay unchanged when the blinded holder point changes. Its digest function takes parameters, request, nonce and commitment. Two eligible draws with different shifts can therefore verify and share just the DATE cell. No hash collision or wire claim is involved.
 
+## Public simulation with a finite reply list
+
+[SharpPrivacyList.lean](device-binding/DeviceBinding/SharpPrivacyList.lean) gives `Supplied.one_show`. A public listing supplies the relevant occupied addresses at the current request and nonce. A sound index may classify DATE payloads. The default retains every unclassified DATE address. Lookup and installation use the original table. A cardinality bound by itself supplies no enumeration algorithm.
+
+Let m be the number of distinct reply words in the filtered list. Each of three guesses has m stored choices and one fresh choice. [SharpPrivacySuppliedLaw.lean](device-binding/DeviceBinding/SharpPrivacySuppliedLaw.lean) proves exact normalized simulation of the ready wallet. [SharpPrivacyCost.lean](device-binding/DeviceBinding/SharpPrivacyCost.lean) proves an expected (m + 1)³ trials to the first successful guess. The cutoff cost for that wallet is exactly (1 − (m + 1)⁻³)ᵗ in TV, with an explicit outer timeout. A genuine wallet abort is retained. An unsuccessful guess has no effect on the public cache.
+
+For the sampled one-call issuer experiment, use an upper bound m valid at every installed issuer and supported nonce. The same formula upper-bounds TV including the issuer and signing draws, genuine signing refusals, the keyed decision, and the final table on every simulated wallet result. No issuer or holder secret is passed to the public simulator. The calculation charges simulation trials. It gives no total runtime, multiple-show or physical-hash result.
+
+## Raw records
+
+[SharpHonestRawAt.lean](device-binding/DeviceBinding/SharpHonestRawAt.lean) requires encoding injectivity only among admitted inputs at the particular holder point to identify the raw value. A second successful signing can give a different response for the same pair. [SharpHonestRawExample.lean](device-binding/DeviceBinding/SharpHonestRawExample.lean) also checks a separate non-injective policy admitting two raw inputs with identical signed pair and reply. [SharpSetupNonce.lean](device-binding/DeviceBinding/SharpSetupNonce.lean) expands the recovery bound for a uniform 32-byte nonce.
+
 ## Milestones
 
 | Checkpoint | Scope | Validation |
@@ -82,14 +94,15 @@ The probability uses a new signing draw, independent wallet randomness, a nonce 
 | Eighth · `4ef94217` | Exact simultaneous online law, closed replay probability, two-holder and occupied-row applications. | Strict checks and aggregate imports passed. Axiom audit covered 209 declarations in 10 new modules, 40 named checks. A dependency trace reached 2,068 first-party declarations in 201 modules. |
 | Ninth · `0d025806` | Arbitrary fixed prior equality, sampled key and common two-call experiment. | Strict checks and aggregate imports passed. Axiom audit covered 217 declarations in 7 modules, 66 named checks. |
 | Tenth · `fd22d598` | Sampled registration, address sharing, common full issuer log and exact mathematical simulation. | Strict checks and aggregate imports passed. Axiom audit covered 235 declarations in 12 modules, 86 named checks. |
+| Eleventh · `838715a6` | Finite public prior simulation, cutoff, holder-scoped encoding and concrete nonce. | Strict checks and aggregate imports passed. Axiom audit covered 347 declarations in 18 modules, 136 named checks. A separate dependency trace reached 1,950 first-party declarations in 185 modules. |
 
 ## Parallel work
 
 | Lane | Next target |
 | --- | --- |
-| A | Specialize budget to the typed 32-byte nonce. Count finite-cover simulator attempts. |
-| B | Prove the price of guessing stored replies from a public finite cover. |
-| C | Establish when an admitted encoding uniquely identifies the raw record. |
-| D | Check simulation with supplied words and the actual DATE reader. |
+| A | Connect holder-scoped raw attribution to actual framed recovery. |
+| B | Review typed binding and invocation costs. |
+| C | Review signing and observed failure conditions at the live endpoint. |
+| D | Check tighter caps against the one-show simulator. |
 
 Lean 4.36.0. Validation reuses unchanged imports by digest. Each new module receives a strict check. Each integrated batch checks affected aggregate imports and transitive axiom dependencies of its declarations. Allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The branch leaves ACL2 unchanged.

@@ -437,6 +437,12 @@ import Socket.Credential.TypedConditionalFailure
 import Socket.Credential.FamilySchedule
 import Socket.Credential.FamilyBlocks
 import Socket.Credential.FamilyQualification
+import Socket.Credential.FamilyAssurance
+import Socket.Credential.FamilyObservation
+import Socket.Credential.FamilyNative
+import Socket.Credential.FamilyAttachOnce
+import Socket.Credential.FamilyExtend
+import Socket.Credential.FamilyProject
 
 /-!
 # The proofs

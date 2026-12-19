@@ -9,11 +9,11 @@ The goal is to qualify a collection of predicate proofs independently of credent
 | Package | Deliverable | Status |
 |---|---|---|
 | U0 | Check compatible interfaces, especially the two credential challenges in the keyed case | Feasible, scoped checks passed |
-| U1 | Qualify a family before attachment, test incremental changes and one binding allowance | In progress |
-| U2 | Core contract for public and keyed verification | In progress |
-| U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | In progress |
+| U1 | Qualify a family before attachment, test incremental changes and one binding allowance | Joint extension and one binding charge checked |
+| U2 | Core contract for public and keyed verification | Adapters checked, applications in progress |
+| U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Conditional family composition checked |
 | U4 | Derive applications and audit authentication dependencies | Planned |
-| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Planned |
+| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Four-slot setting and evidence projection checked |
 | U6 | Compare the four properties across five operations and record residual obligations | Planned |
 
 Four tmux lanes on 9950-proof use separate Lean outputs and CPU sets. A handles families (14 GiB), B handles credentials and applications (18 GiB), C handles replay and issuer access (18 GiB) and D handles honest observations and privacy (14 GiB). The starting point is the previously checked Lean 4.36.0 baseline. Preflight verified prior source and compiled object hashes. Each proof milestone will record its own checks.
@@ -25,3 +25,11 @@ The first application milestone covers draft-15 BBS and PS. The second covers th
 [SharpBlockReplay.firstTwo](device-binding/DeviceBinding/SharpBlockReplay.lean) consumes the two credential challenges without DATE. The factorization preserves the actual credential return and DATE pair on the existing three-entry submission. The four-entry keyed game remains open. [FamilyBlocks](socket/Socket/Credential/FamilyBlocks.lean) separates the readers and applies the same alignment rule to knowledge and a successful-log scan. [FamilyQualification](socket/Socket/Credential/FamilyQualification.lean) extends a library of local contracts before any binding comparison. Extension of a directly qualified joint reader is a separate question. [FamilySchedule](socket/Socket/Credential/FamilySchedule.lean) appends a private block at an admitted prefix, preserving the writes on failure. Its privacy premise concerns the block starting from an individual state. Concrete instantiation must still check that premise.
 
 Delta audit PASS. 4 modules, 56 declarations including 11 internal, 16 named. Only propext, Classical.choice, Quot.sound allowed.
+
+### U1 · Extend a joint family before attachment and separate public and keyed cores
+
+[Batch.extend](socket/Socket/Credential/FamilyExtend.lean) uses the old joint game and one new individual game. [Both projected experiments](socket/Socket/Credential/FamilyProject.lean) retain the original prover tape and the public parameters of the other side. There is no factorization premise on the old reader. [Batch.attachOnce](socket/Socket/Credential/FamilyAttachOnce.lean) gives knowledge and logged recovery at α + ((η + δ) + β), for credential error α, joint family error η, added error δ and one final binding allowance β. Issuance retains the actual forger and its cap. The saved comparison is conditional on the final client qualifying at the stated price. No unconditional projection to a subset is claimed.
+
+[Native](socket/Socket/Credential/FamilyNative.lean) checks a predicate family independently of any credential scheme. [The DATE and PM certificate](device-binding/DeviceBinding/DatePmFamily.lean) uses the two native readers. [SharpBlockCore](device-binding/DeviceBinding/SharpBlockCore.lean) keeps the keyed test with the challenger. [SharpPmSetting](device-binding/DeviceBinding/SharpPmSetting.lean) extends the three-slot oracle setting with an independent PM tag and proves address multiplicity one and exact projection. [Ordered.presentation](socket/Socket/Credential/FamilyAssurance.lean) applies separate honest and privacy block contracts on the actual prefix, including the wallet and verifier tables. The required per-entry support conditions must be established for each application.
+
+Delta audit PASS. 9 modules, 162 declarations including 39 internal, 70 named. Only propext, Classical.choice, Quot.sound allowed.

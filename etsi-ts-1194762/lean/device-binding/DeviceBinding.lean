@@ -1903,3 +1903,6 @@ import DeviceBinding.SharpEligibilityShows
 import DeviceBinding.SharpEligibilityExcluded
 import DeviceBinding.SharpEligibilityBound
 import DeviceBinding.SharpBlockReplay
+import DeviceBinding.SharpPmSetting
+import DeviceBinding.SharpBlockCore
+import DeviceBinding.DatePmFamily

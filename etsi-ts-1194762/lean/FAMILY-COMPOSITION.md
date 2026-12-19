@@ -13,7 +13,7 @@ The goal is to qualify a collection of predicate proofs independently of credent
 | U2 | Core contract for public and keyed verification | Checked for single and multi-challenge core readers |
 | U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Recovery and logged bounds checked for public and keyed cores |
 | U4 | Derive applications and audit authentication dependencies | All three authentication dependency checks passed |
-| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Full keyed wallet comparison checked. Completing release and acceptance accounting |
+| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Full keyed report, prior tables and exact held-credential acceptance checked. Comparing the same six values |
 | U6 | Compare the four properties across five operations and record residual obligations | Selection and cost comparison in progress |
 
 Four tmux lanes on 9950-proof use separate Lean outputs and CPU sets. A handles families (14 GiB), B handles credentials and applications (18 GiB), C handles replay and issuer access (18 GiB) and D handles honest observations and privacy (14 GiB). The starting point is the previously checked Lean 4.36.0 baseline. Preflight verified prior source and compiled object hashes. Each proof milestone will record its own checks.
@@ -83,3 +83,9 @@ Delta audit PASS. 3 modules, 52 declarations including 27 internal, 21 named. On
 [SharpPmDisplay](device-binding/DeviceBinding/SharpPmDisplay.lean) runs the old three lookups followed by the PM step on the same tagged logical cache. Its observation retains even the prefix on a late abort. [Show.equal](device-binding/DeviceBinding/SharpPmViews.lean) gives exact equality for two valid credentials at one issuer, common ordered disclosures and pseudonym, at arbitrary common initial tables. The auxiliary choice of openings proves this equality only. [Show.clear](device-binding/DeviceBinding/SharpPmViews.lean) gives a public simulator with no such choice on fresh scopes. [Show.on_release](device-binding/DeviceBinding/SharpPmReadback.lean) checks that the four entries are present and the actual keyed verifier accepts. [Show.mask_exact](device-binding/DeviceBinding/SharpPmGuard.lean) prices the uniform PM mask rejection at exactly one inverse field order.
 
 Delta audit PASS. 5 modules, 101 declarations including 75 internal, 21 named. Only propext, Classical.choice, Quot.sound allowed.
+
+### U5e · Prove the scored release probability and public simulation for the keyed family
+
+[SharpPmSupport](device-binding/DeviceBinding/SharpPmSupport.lean) preserves every earlier answer. The first rejection has no writes and the final one preserves the three preceding lookups. [SharpPmReport](device-binding/DeviceBinding/SharpPmReport.lean) includes the keyed decision, packet, front, pseudonym and full table. For a valid held credential with N commitments, acceptance is (1 − 1/r)^(N+2) at every prior table, for scalar field order r. This excludes acquisition of that credential. The two-real equality holds at any common prior. Exact public simulation is proved for clear scopes, including empty tables. The public simulator needs the disclosed vector and pseudonym but no keyed check.
+
+Delta audit PASS. 3 modules, 79 declarations including 59 internal, 13 named. Only propext, Classical.choice, Quot.sound allowed.

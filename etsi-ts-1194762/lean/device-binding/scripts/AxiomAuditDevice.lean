@@ -7804,3 +7804,16 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharpVec.WithPm.Show.equal
 #print axioms DeviceBinding.SharpVec.WithPm.Show.simulator
 #print axioms DeviceBinding.SharpVec.WithPm.Show.clear
+#print axioms DeviceBinding.SharpVec.WithPm.Show.last_rate
+#print axioms DeviceBinding.SharpVec.WithPm.Show.release_exact
+#print axioms DeviceBinding.SharpVec.WithPm.Show.display_support
+#print axioms DeviceBinding.SharpVec.WithPm.Show.Full
+#print axioms DeviceBinding.SharpVec.WithPm.Show.checked
+#print axioms DeviceBinding.SharpVec.WithPm.Show.report
+#print axioms DeviceBinding.SharpVec.WithPm.Show.visible
+#print axioms DeviceBinding.SharpVec.WithPm.Show.observed
+#print axioms DeviceBinding.SharpVec.WithPm.Show.publicView
+#print axioms DeviceBinding.SharpVec.WithPm.Show.score_law
+#print axioms DeviceBinding.SharpVec.WithPm.Show.public_exact
+#print axioms DeviceBinding.SharpVec.WithPm.Show.two
+#print axioms DeviceBinding.SharpVec.WithPm.Show.acceptance

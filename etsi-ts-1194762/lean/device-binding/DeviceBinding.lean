@@ -1926,3 +1926,6 @@ import DeviceBinding.SharpPmReadback
 import DeviceBinding.SharpPmDisplay
 import DeviceBinding.SharpPmGuard
 import DeviceBinding.PmLastSupport
+import DeviceBinding.SharpPmReport
+import DeviceBinding.SharpPmSupport
+import DeviceBinding.SharpPmRate

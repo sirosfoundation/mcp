@@ -1934,3 +1934,6 @@ import DeviceBinding.ThreeInputs
 import DeviceBinding.SharpPmOne
 import DeviceBinding.PmLastPrior
 import DeviceBinding.FamilyRetry
+import DeviceBinding.SharpPmPrior
+import DeviceBinding.SharpPmSuffixView
+import DeviceBinding.SharpPmPrefixView

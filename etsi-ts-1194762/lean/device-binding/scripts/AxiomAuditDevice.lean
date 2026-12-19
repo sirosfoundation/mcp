@@ -7838,3 +7838,12 @@ open Lean Elab Command
 #print axioms DeviceBinding.DatePm.Last.attempt
 #print axioms DeviceBinding.DatePm.Last.label
 #print axioms DeviceBinding.DatePm.Last.attempt_law
+#print axioms DeviceBinding.SharpVec.WithPm.Show.prefixTry
+#print axioms DeviceBinding.SharpVec.WithPm.Show.prefix_exact
+#print axioms DeviceBinding.SharpVec.WithPm.Show.suffixTry
+#print axioms DeviceBinding.SharpVec.WithPm.Show.suffix_exact
+#print axioms DeviceBinding.SharpVec.WithPm.Show.tryOnce
+#print axioms DeviceBinding.SharpVec.WithPm.Show.payment
+#print axioms DeviceBinding.SharpVec.WithPm.Show.prior_law
+#print axioms DeviceBinding.SharpVec.WithPm.Show.budget
+#print axioms DeviceBinding.SharpVec.WithPm.Show.prior_cost

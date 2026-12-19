@@ -1921,3 +1921,8 @@ import DeviceBinding.ThreeLayouts
 import DeviceBinding.ThreeFamily
 import DeviceBinding.PmLastPrivacy
 import DeviceBinding.PmLastStep
+import DeviceBinding.SharpPmViews
+import DeviceBinding.SharpPmReadback
+import DeviceBinding.SharpPmDisplay
+import DeviceBinding.SharpPmGuard
+import DeviceBinding.PmLastSupport

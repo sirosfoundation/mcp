@@ -13,8 +13,8 @@ The goal is to qualify a collection of predicate proofs independently of credent
 | U2 | Core contract for public and keyed verification | Checked for single and multi-challenge core readers |
 | U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Recovery and logged bounds checked for public and keyed cores |
 | U4 | Derive applications and audit authentication dependencies | All three authentication dependency checks passed |
-| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Three installations and PM on prior tables checked. Integrating full keyed views |
-| U6 | Compare the four properties across five operations and record residual obligations | Planned |
+| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Full keyed wallet comparison checked. Completing release and acceptance accounting |
+| U6 | Compare the four properties across five operations and record residual obligations | Selection and cost comparison in progress |
 
 Four tmux lanes on 9950-proof use separate Lean outputs and CPU sets. A handles families (14 GiB), B handles credentials and applications (18 GiB), C handles replay and issuer access (18 GiB) and D handles honest observations and privacy (14 GiB). The starting point is the previously checked Lean 4.36.0 baseline. Preflight verified prior source and compiled object hashes. Each proof milestone will record its own checks.
 
@@ -77,3 +77,9 @@ Delta audit PASS. 6 modules, 158 declarations including 87 internal, 43 named. O
 [Last.two](device-binding/DeviceBinding/PmLastPrivacy.lean) gives exact equality of the two real PM outputs including the unchanged table on abort, for any prior cache at the same public statement. [Response.two](socket/Socket/Credential/FamilyResponse.lean) keeps the first message and the actual challenge rule. A separate public simulator needs the PM addresses clear. [Dependency audit](device-binding/scripts/CheckFamilyDependencies.lean) now includes the keyed root, with 37,389 reachable declarations. All three applications depend on the same DATE and polynomial pseudonym soundness lemmas. The keyed result uses its own credential reader and successful-holder check.
 
 Delta audit PASS. 3 modules, 52 declarations including 27 internal, 21 named. Only propext, Classical.choice, Quot.sound allowed.
+
+### U5d · Keep the four actual replies and prove equality for matched keyed credentials
+
+[SharpPmDisplay](device-binding/DeviceBinding/SharpPmDisplay.lean) runs the old three lookups followed by the PM step on the same tagged logical cache. Its observation retains even the prefix on a late abort. [Show.equal](device-binding/DeviceBinding/SharpPmViews.lean) gives exact equality for two valid credentials at one issuer, common ordered disclosures and pseudonym, at arbitrary common initial tables. The auxiliary choice of openings proves this equality only. [Show.clear](device-binding/DeviceBinding/SharpPmViews.lean) gives a public simulator with no such choice on fresh scopes. [Show.on_release](device-binding/DeviceBinding/SharpPmReadback.lean) checks that the four entries are present and the actual keyed verifier accepts. [Show.mask_exact](device-binding/DeviceBinding/SharpPmGuard.lean) prices the uniform PM mask rejection at exactly one inverse field order.
+
+Delta audit PASS. 5 modules, 101 declarations including 75 internal, 21 named. Only propext, Classical.choice, Quot.sound allowed.

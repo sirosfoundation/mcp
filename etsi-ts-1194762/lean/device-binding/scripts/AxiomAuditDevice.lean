@@ -7817,3 +7817,14 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharpVec.WithPm.Show.public_exact
 #print axioms DeviceBinding.SharpVec.WithPm.Show.two
 #print axioms DeviceBinding.SharpVec.WithPm.Show.acceptance
+#print axioms DeviceBinding.SharpVec.WithPm.Show.polynomial
+#print axioms DeviceBinding.SharpVec.WithPm.Show.Extra
+#print axioms DeviceBinding.SharpVec.WithPm.Show.Attempt
+#print axioms DeviceBinding.SharpVec.WithPm.Show.one
+#print axioms DeviceBinding.SharpVec.WithPm.Show.delivered
+#print axioms DeviceBinding.SharpVec.WithPm.Show.one_exact
+#print axioms DeviceBinding.DatePm.Three.holder
+#print axioms DeviceBinding.DatePm.Three.policySix
+#print axioms DeviceBinding.DatePm.Three.policy_all
+#print axioms DeviceBinding.DatePm.Three.usable
+#print axioms DeviceBinding.DatePm.Three.shared_vector

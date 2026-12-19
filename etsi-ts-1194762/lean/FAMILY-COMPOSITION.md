@@ -13,7 +13,7 @@ The goal is to qualify a collection of predicate proofs independently of credent
 | U2 | Core contract for public and keyed verification | Checked for single and multi-challenge core readers |
 | U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Recovery and logged bounds checked for public and keyed cores |
 | U4 | Derive applications and audit authentication dependencies | All three authentication dependency checks passed |
-| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Full keyed report, prior tables and exact held-credential acceptance checked. Comparing the same six values |
+| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Common six-attribute signing result checked. Testing public simulation with occupied cells |
 | U6 | Compare the four properties across five operations and record residual obligations | Selection and cost comparison in progress |
 
 Four tmux lanes on 9950-proof use separate Lean outputs and CPU sets. A handles families (14 GiB), B handles credentials and applications (18 GiB), C handles replay and issuer access (18 GiB) and D handles honest observations and privacy (14 GiB). The starting point is the previously checked Lean 4.36.0 baseline. Preflight verified prior source and compiled object hashes. Each proof milestone will record its own checks.
@@ -89,3 +89,11 @@ Delta audit PASS. 5 modules, 101 declarations including 75 internal, 21 named. O
 [SharpPmSupport](device-binding/DeviceBinding/SharpPmSupport.lean) preserves every earlier answer. The first rejection has no writes and the final one preserves the three preceding lookups. [SharpPmReport](device-binding/DeviceBinding/SharpPmReport.lean) includes the keyed decision, packet, front, pseudonym and full table. For a valid held credential with N commitments, acceptance is (1 − 1/r)^(N+2) at every prior table, for scalar field order r. This excludes acquisition of that credential. The two-real equality holds at any common prior. Exact public simulation is proved for clear scopes, including empty tables. The public simulator needs the disclosed vector and pseudonym but no keyed check.
 
 Delta audit PASS. 3 modules, 79 declarations including 59 internal, 13 named. Only propext, Classical.choice, Quot.sound allowed.
+
+### U5f1 · Compare three live signing experiments for the same six credential attributes
+
+[Three.shared_vector](device-binding/DeviceBinding/ThreeLive.lean) supplies a common message vector with a DATE value of 7 and two distinct nonzero polynomial coefficients. Each scheme has its own signing and showing experiment. The ordinary BBS failure bound is 2⁻²⁵⁰, PS at most 1/r, and keyed success exactly (1 − 1/r)⁶. These are honest correctness results under the typed setup hypotheses. The hash inputs, issuer laws and observations may differ.
+
+[Show.one_exact](device-binding/DeviceBinding/SharpPmOne.lean) gives (1 − 1/r)^(N+3) for the actual keyed signing draw and the four reads, including a refusal and a late stop in the experiment. A successful record contains the original input, issuer and domain. [ThreeInputs](device-binding/DeviceBinding/ThreeInputs.lean) shows existence of an eligible holder for the same vector, with no assumption that all holder choices are valid.
+
+Delta audit PASS. 3 modules, 50 declarations including 27 internal, 11 named. Only propext, Classical.choice, Quot.sound allowed.

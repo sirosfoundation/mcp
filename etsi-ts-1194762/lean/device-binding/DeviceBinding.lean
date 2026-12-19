@@ -1929,3 +1929,6 @@ import DeviceBinding.PmLastSupport
 import DeviceBinding.SharpPmReport
 import DeviceBinding.SharpPmSupport
 import DeviceBinding.SharpPmRate
+import DeviceBinding.ThreeLive
+import DeviceBinding.ThreeInputs
+import DeviceBinding.SharpPmOne

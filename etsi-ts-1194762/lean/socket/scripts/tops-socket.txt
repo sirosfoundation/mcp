@@ -2184,3 +2184,10 @@ Socket.Credential.Blocks.prefix_law
 Socket.Credential.Blocks.prefix_cost
 Socket.Credential.Blocks.prefix_missing
 Socket.Credential.Blocks.issuedForHolder
+Socket.Credential.Response.Consistent
+Socket.Credential.Response.change
+Socket.Credential.Response.same
+Socket.Credential.Response.reverse
+Socket.Credential.Response.play
+Socket.Credential.Response.two
+Socket.Credential.Response.fresh

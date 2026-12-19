@@ -1,6 +1,8 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 
+import DeviceBinding.SharpPmRecovery
+import DeviceBinding.ThreeLayouts
 import DeviceBinding.BbsFamilyRecovery
 import DeviceBinding.PSFamilyRecovery
 
@@ -8,7 +10,7 @@ import DeviceBinding.PSFamilyRecovery
 This regression checks proof dependencies rather than import graphs. -/
 
 open Lean Elab Command
-open DeviceBinding
+open DeviceBinding DeviceBinding.AcceptedTranscript
 
 private partial def walk (env : Environment) (n : Name) : StateM NameSet Unit := do
   if (← get).contains n then return
@@ -61,7 +63,8 @@ private def shared : List String := [
     let used ← transitiveConstants env [root]
     logInfo m!"root {root}, {used.toList.length} constants"
     requireReach used [``DatePm.member, ``Socket.Credential.Blocks.online, own]
-    forbid used [other, ``BbsDatePm.Config.recovery, ``PSDatePm.Config.recovery,
+    requireReach used [``DateRangePortConfig.sound, ``PolynomialPseudonymPortConfig.sound]
+    forbid used [other, ``Socket.Credential.SharpVec.reader_sound, ``BbsDatePm.Config.recovery, ``PSDatePm.Config.recovery,
       ``BbsDatePm.Config.sound, ``PSDatePm.Config.sound]
     let mut matched : NameSet := {}
     for n in used do
@@ -79,4 +82,26 @@ private def shared : List String := [
     for s in expected do
       unless (matched.toList.map Name.toString).contains s do
         throwError "shared dependency changed {s}"
-  logInfo "PASS family authentication dependency walk"
+  let sharp ← transitiveConstants env [``SharpVec.WithPm.qualifiedRecovery]
+  logInfo m!"keyed root, {sharp.toList.length} constants"
+  requireReach sharp [``DatePm.certificate, ``Socket.Credential.Blocks.issuedForHolder,
+    ``Socket.Credential.SharpVec.reader_sound, ``SharpVec.Tagged.report_law,
+    ``DateRangePortConfig.sound, ``PolynomialPseudonymPortConfig.sound]
+  forbid sharp [``Socket.Credential.Bbs.coreOnly, ``PSDatePm.Family.core_sound,
+    ``BbsDatePm.Config.qualifiedRecovery, ``PSDatePm.Config.qualifiedRecovery]
+  let mut seen : NameSet := {}
+  for n in sharp do
+    let md := origin env n
+    if md.toString.startsWith "DeviceBinding.PS" ||
+        md.toString.startsWith "Socket.Credential.PS" ||
+        (md.toString.toLower.contains "bbs" && !md.toString.contains "BbsSharp" &&
+          !shared.contains n.toString) then
+      seen := seen.insert n
+  -- The holder proof uses this scheme-independent linear map lemma.
+  let algebra := ["Socket.Credential.PS.reconstruct", "Socket.Credential.PS.reconstruct_pair",
+    "Socket.Credential.PS.reconstruct_pair._abel_1_1"]
+  for n in seen do
+    unless algebra.contains n.toString do
+      throwError "unexpected authentication dependency {origin env n} {n}"
+    logInfo m!"shared algebra {origin env n} {n}"
+  logInfo "PASS three-core dependency walk"

@@ -7769,3 +7769,17 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharpVec.WithPm.Show.run
 #print axioms DeviceBinding.SharpVec.WithPm.Show.readback
 #print axioms DeviceBinding.SharpVec.WithPm.Show.accepted
+#print axioms DeviceBinding.DatePm.Last.Table
+#print axioms DeviceBinding.DatePm.Last.Result
+#print axioms DeviceBinding.DatePm.Last.shift
+#print axioms DeviceBinding.DatePm.Last.rebuild
+#print axioms DeviceBinding.DatePm.Last.step
+#print axioms DeviceBinding.DatePm.Last.real
+#print axioms DeviceBinding.DatePm.Last.reply
+#print axioms DeviceBinding.DatePm.Last.finish
+#print axioms DeviceBinding.DatePm.Last.step_law
+#print axioms DeviceBinding.DatePm.Last.consistent
+#print axioms DeviceBinding.DatePm.Last.reorder
+#print axioms DeviceBinding.DatePm.Last.two
+#print axioms DeviceBinding.DatePm.Last.simulate
+#print axioms DeviceBinding.DatePm.Last.clear

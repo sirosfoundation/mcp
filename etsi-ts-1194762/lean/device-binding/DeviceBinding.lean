@@ -1919,3 +1919,5 @@ import DeviceBinding.SharpPmPrefix
 import DeviceBinding.SharpPmBinder
 import DeviceBinding.ThreeLayouts
 import DeviceBinding.ThreeFamily
+import DeviceBinding.PmLastPrivacy
+import DeviceBinding.PmLastStep

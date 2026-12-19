@@ -1848,3 +1848,17 @@ Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Increment.poin
 Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Increment.privacy
 Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Increment.standard_agrees
 Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Increment.standard_private
+
+# Reusing honest completeness and privacy under core replacement
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.selectedDistance
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Reliability.bySelected
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.reuseComparison
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.reuseSelected
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Reliability.additional
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Reliability.whole_split
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Reliability.oneSided
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Reliability.oneSidedAt
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Reliability.additional_le
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Reliability.conditionalBound
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Reliability.replaceConditional
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Reliability.replaceAdditive

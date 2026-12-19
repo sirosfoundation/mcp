@@ -393,6 +393,9 @@ import Socket.Credential.IncrementSimulation
 import Socket.Credential.IncrementStandard
 import Socket.Credential.IncrementPrivacy
 import Socket.Credential.IncrementProtocol
+import Socket.Credential.TypedCommitmentComparison
+import Socket.Credential.TypedRetainedRejection
+import Socket.Credential.TypedConditionalFailure
 
 /-!
 # The proofs

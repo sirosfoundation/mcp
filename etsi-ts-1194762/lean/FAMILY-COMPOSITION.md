@@ -11,9 +11,9 @@ The goal is to qualify a collection of predicate proofs independently of credent
 | U0 | Check compatible interfaces, especially the two credential challenges in the keyed case | Feasible, scoped checks passed |
 | U1 | Qualify a family before attachment, test incremental changes and one binding allowance | Joint extension and one binding charge checked |
 | U2 | Core contract for public and keyed verification | Checked for single and multi-challenge core readers |
-| U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Checked the original marginal and general replay cost. Quantitative applications in progress |
-| U4 | Derive applications and audit authentication dependencies | Public installations in progress |
-| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Keyed four-slot frame wired to the same native readers |
+| U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Public quantitative milestone checked. General keyed replay loss checked |
+| U4 | Derive applications and audit authentication dependencies | Verifying dependency separation |
+| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Both public applications checked. Four-slot keyed application in progress |
 | U6 | Compare the four properties across five operations and record residual obligations | Planned |
 
 Four tmux lanes on 9950-proof use separate Lean outputs and CPU sets. A handles families (14 GiB), B handles credentials and applications (18 GiB), C handles replay and issuer access (18 GiB) and D handles honest observations and privacy (14 GiB). The starting point is the previously checked Lean 4.36.0 baseline. Preflight verified prior source and compiled object hashes. Each proof milestone will record its own checks.
@@ -39,3 +39,11 @@ Delta audit PASS. 9 modules, 162 declarations including 39 internal, 70 named. O
 [FamilyOnline](socket/Socket/Credential/FamilyOnline.lean) separates issuer authentication, member guarantees and installation wiring in the fresh-signer experiment. [BbsFamilyCore](socket/Socket/Credential/BbsFamilyCore.lean) retains both exceptional outcomes. [DatePmMembers](device-binding/DeviceBinding/DatePmMembers.lean) connects the two per-slot obligations to the same joint readers. [SharpPmFrame](device-binding/DeviceBinding/SharpPmFrame.lean) uses the keyed holder and validity evidence for one credential. It requires the nonzero PM seed policy at the actual signed indices. [FamilyTrial](socket/Socket/Credential/FamilyTrial.lean) retains every original outcome, with expected replay cost at most 1 + d(q + 2m) for m externally appended reads and multiplicity d. This counts complete runs of the second phase.
 
 Delta audit PASS. 5 modules, 58 declarations including 23 internal, 25 named. Only propext, Classical.choice, Quot.sound allowed.
+
+### U3 · Apply a shared DATE and pseudonym certificate to live BBS and PS issuance
+
+[BBS](device-binding/DeviceBinding/BbsFamilyRecovery.lean) and [PS](device-binding/DeviceBinding/PSFamilyRecovery.lean) each prove `qualifiedRecovery` through the same family theorem and [installation rule](socket/Socket/Credential/FamilyOnline.lean). Both use the unfiltered original joint law and a fresh signing draw per forwarded request, with at most s signing calls per derived issuer client. The error is at most 3q₁/|Nonce| + (q₂+3)ℓ/|FieldWord| + onlineScans, with q₂+4 expected complete second-phase runs. Here q₂ includes the prover’s challenge reads. The schemes retain their own reduction terms. In particular, BBS keeps its exceptional branches and PS needs its own authentication argument. This is a reuse of the recovery argument, with no improvement claimed over the existing numerical bounds.
+
+The [multi-challenge bound](socket/Socket/Credential/FamilyTrialBound.lean) charges accepted contact with a previous cell on the original output plus d(q + 2m)ℓ/|Chal| when m readbacks are appended externally. The replay procedure has no keyed scoring input.
+
+Delta audit PASS. 3 modules, 66 declarations including 50 internal, 12 named. Only propext, Classical.choice, Quot.sound allowed.

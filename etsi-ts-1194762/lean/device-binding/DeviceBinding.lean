@@ -1908,3 +1908,5 @@ import DeviceBinding.SharpBlockCore
 import DeviceBinding.DatePmFamily
 import DeviceBinding.DatePmMembers
 import DeviceBinding.SharpPmFrame
+import DeviceBinding.PSFamilyRecovery
+import DeviceBinding.BbsFamilyRecovery

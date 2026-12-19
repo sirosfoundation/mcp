@@ -446,6 +446,7 @@ import Socket.Credential.FamilyProject
 import Socket.Credential.BbsFamilyCore
 import Socket.Credential.FamilyOnline
 import Socket.Credential.FamilyTrial
+import Socket.Credential.FamilyTrialBound
 
 /-!
 # The proofs

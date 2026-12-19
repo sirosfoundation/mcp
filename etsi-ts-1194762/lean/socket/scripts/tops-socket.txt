@@ -2170,3 +2170,7 @@ Socket.Credential.Blocks.Wiring
 Socket.Credential.Blocks.install
 Socket.Credential.Blocks.online
 Socket.Credential.Bbs.coreOnly
+Socket.Credential.Blocks.Clear
+Socket.Credential.Blocks.fee
+Socket.Credential.Blocks.clear_missing
+Socket.Credential.Blocks.missing

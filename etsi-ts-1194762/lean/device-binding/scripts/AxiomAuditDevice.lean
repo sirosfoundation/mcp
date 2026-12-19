@@ -7694,3 +7694,11 @@ open Lean Elab Command
 #print axioms DeviceBinding.DatePm.method
 #print axioms DeviceBinding.DatePm.readOne
 #print axioms DeviceBinding.DatePm.member
+#print axioms DeviceBinding.BbsDatePm.Config.credentialPart
+#print axioms DeviceBinding.BbsDatePm.Config.familyPart
+#print axioms DeviceBinding.BbsDatePm.Config.wiringPart
+#print axioms DeviceBinding.BbsDatePm.Config.qualifiedRecovery
+#print axioms DeviceBinding.PSDatePm.Config.credentialPart
+#print axioms DeviceBinding.PSDatePm.Config.familyPart
+#print axioms DeviceBinding.PSDatePm.Config.wiringPart
+#print axioms DeviceBinding.PSDatePm.Config.qualifiedRecovery

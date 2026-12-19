@@ -12,7 +12,7 @@ The goal is to qualify a collection of predicate proofs independently of credent
 | U1 | Qualify a family before attachment, test incremental changes and one binding allowance | Joint extension and one binding charge checked |
 | U2 | Core contract for public and keyed verification | Checked for single and multi-challenge core readers |
 | U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Public quantitative milestone checked. General keyed replay loss checked |
-| U4 | Derive applications and audit authentication dependencies | Verifying dependency separation |
+| U4 | Derive applications and audit authentication dependencies | Public dependency checks passed. Keyed extension remains |
 | U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Both public applications checked. Four-slot keyed application in progress |
 | U6 | Compare the four properties across five operations and record residual obligations | Planned |
 
@@ -47,3 +47,9 @@ Delta audit PASS. 5 modules, 58 declarations including 23 internal, 25 named. On
 The [multi-challenge bound](socket/Socket/Credential/FamilyTrialBound.lean) charges accepted contact with a previous cell on the original output plus d(q + 2m)ℓ/|Chal| when m readbacks are appended externally. The replay procedure has no keyed scoring input.
 
 Delta audit PASS. 3 modules, 66 declarations including 50 internal, 12 named. Only propext, Classical.choice, Quot.sound allowed.
+
+### U4 · Check direct proof dependencies for both public credentials
+
+[Standalone dependency check](device-binding/scripts/CheckFamilyDependencies.lean) walks the types and proof terms of each quantitative result. Both reach `DatePm.member`, `Blocks.online` and their own credential proof. Neither reaches the earlier combined `sound` or `recovery` theorems. The PS root reaches nine BBS-labelled constants, including the shared field interpretation, slot bound with its generated helpers, and common framing. The script checks this list and excludes BBS authentication. The reverse root has no PS module dependency. This check is tied to the checked versions and their declaration names.
+
+Dependency audit PASS. DeviceBinding.PSDatePm.Config.qualifiedRecovery, 37649 constants and DeviceBinding.BbsDatePm.Config.qualifiedRecovery, 38000 constants.

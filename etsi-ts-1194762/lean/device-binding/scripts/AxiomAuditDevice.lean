@@ -7680,3 +7680,17 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharpVec.WithPm.charges
 #print axioms DeviceBinding.SharpVec.WithPm.prev
 #print axioms DeviceBinding.SharpVec.WithPm.project
+#print axioms DeviceBinding.SharpVec.WithPm.admits
+#print axioms DeviceBinding.SharpVec.WithPm.frame
+#print axioms DeviceBinding.SharpVec.WithPm.credential
+#print axioms DeviceBinding.SharpVec.WithPm.family
+#print axioms DeviceBinding.SharpVec.WithPm.wired
+#print axioms DeviceBinding.SharpVec.WithPm.policy
+#print axioms DeviceBinding.SharpVec.WithPm.auth
+#print axioms DeviceBinding.SharpVec.WithPm.siblings
+#print axioms DeviceBinding.SharpVec.WithPm.credentials
+#print axioms DeviceBinding.DatePm.LocalProof
+#print axioms DeviceBinding.DatePm.LocalFirst
+#print axioms DeviceBinding.DatePm.method
+#print axioms DeviceBinding.DatePm.readOne
+#print axioms DeviceBinding.DatePm.member

@@ -2160,3 +2160,13 @@ Socket.Credential.Ordered.honest_append
 Socket.Credential.Ordered.honest_report
 Socket.Credential.Ordered.honest_members
 Socket.Credential.Ordered.presentation
+Socket.Credential.Blocks.appendBound
+Socket.Credential.Blocks.attempts
+Socket.Credential.Blocks.marginal
+Socket.Credential.Blocks.budget
+Socket.Credential.Blocks.collected
+Socket.Credential.Blocks.MemberChecks
+Socket.Credential.Blocks.Wiring
+Socket.Credential.Blocks.install
+Socket.Credential.Blocks.online
+Socket.Credential.Bbs.coreOnly

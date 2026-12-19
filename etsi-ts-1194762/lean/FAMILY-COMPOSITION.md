@@ -10,10 +10,10 @@ The goal is to qualify a collection of predicate proofs independently of credent
 |---|---|---|
 | U0 | Check compatible interfaces, especially the two credential challenges in the keyed case | Feasible, scoped checks passed |
 | U1 | Qualify a family before attachment, test incremental changes and one binding allowance | Joint extension and one binding charge checked |
-| U2 | Core contract for public and keyed verification | Adapters checked, applications in progress |
-| U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Conditional family composition checked |
-| U4 | Derive applications and audit authentication dependencies | Planned |
-| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Four-slot setting and evidence projection checked |
+| U2 | Core contract for public and keyed verification | Checked for single and multi-challenge core readers |
+| U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Checked the original marginal and general replay cost. Quantitative applications in progress |
+| U4 | Derive applications and audit authentication dependencies | Public installations in progress |
+| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Keyed four-slot frame wired to the same native readers |
 | U6 | Compare the four properties across five operations and record residual obligations | Planned |
 
 Four tmux lanes on 9950-proof use separate Lean outputs and CPU sets. A handles families (14 GiB), B handles credentials and applications (18 GiB), C handles replay and issuer access (18 GiB) and D handles honest observations and privacy (14 GiB). The starting point is the previously checked Lean 4.36.0 baseline. Preflight verified prior source and compiled object hashes. Each proof milestone will record its own checks.
@@ -33,3 +33,9 @@ Delta audit PASS. 4 modules, 56 declarations including 11 internal, 16 named. On
 [Native](socket/Socket/Credential/FamilyNative.lean) checks a predicate family independently of any credential scheme. [The DATE and PM certificate](device-binding/DeviceBinding/DatePmFamily.lean) uses the two native readers. [SharpBlockCore](device-binding/DeviceBinding/SharpBlockCore.lean) keeps the keyed test with the challenger. [SharpPmSetting](device-binding/DeviceBinding/SharpPmSetting.lean) extends the three-slot oracle setting with an independent PM tag and proves address multiplicity one and exact projection. [Ordered.presentation](socket/Socket/Credential/FamilyAssurance.lean) applies separate honest and privacy block contracts on the actual prefix, including the wallet and verifier tables. The required per-entry support conditions must be established for each application.
 
 Delta audit PASS. 9 modules, 162 declarations including 39 internal, 70 named. Only propext, Classical.choice, Quot.sound allowed.
+
+### U2 · Separate authentication from family evidence in online and keyed installations
+
+[FamilyOnline](socket/Socket/Credential/FamilyOnline.lean) separates issuer authentication, member guarantees and installation wiring in the fresh-signer experiment. [BbsFamilyCore](socket/Socket/Credential/BbsFamilyCore.lean) retains both exceptional outcomes. [DatePmMembers](device-binding/DeviceBinding/DatePmMembers.lean) connects the two per-slot obligations to the same joint readers. [SharpPmFrame](device-binding/DeviceBinding/SharpPmFrame.lean) uses the keyed holder and validity evidence for one credential. It requires the nonzero PM seed policy at the actual signed indices. [FamilyTrial](socket/Socket/Credential/FamilyTrial.lean) retains every original outcome, with expected replay cost at most 1 + d(q + 2m) for m externally appended reads and multiplicity d. This counts complete runs of the second phase.
+
+Delta audit PASS. 5 modules, 58 declarations including 23 internal, 25 named. Only propext, Classical.choice, Quot.sound allowed.

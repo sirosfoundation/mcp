@@ -443,6 +443,9 @@ import Socket.Credential.FamilyNative
 import Socket.Credential.FamilyAttachOnce
 import Socket.Credential.FamilyExtend
 import Socket.Credential.FamilyProject
+import Socket.Credential.BbsFamilyCore
+import Socket.Credential.FamilyOnline
+import Socket.Credential.FamilyTrial
 
 /-!
 # The proofs

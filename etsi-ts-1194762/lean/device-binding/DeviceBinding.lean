@@ -1906,3 +1906,5 @@ import DeviceBinding.SharpBlockReplay
 import DeviceBinding.SharpPmSetting
 import DeviceBinding.SharpBlockCore
 import DeviceBinding.DatePmFamily
+import DeviceBinding.DatePmMembers
+import DeviceBinding.SharpPmFrame

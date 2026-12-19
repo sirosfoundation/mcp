@@ -1902,3 +1902,4 @@ import DeviceBinding.SharpEligibilityRanges
 import DeviceBinding.SharpEligibilityShows
 import DeviceBinding.SharpEligibilityExcluded
 import DeviceBinding.SharpEligibilityBound
+import DeviceBinding.SharpBlockReplay

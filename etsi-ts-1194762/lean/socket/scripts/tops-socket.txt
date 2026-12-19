@@ -2113,3 +2113,14 @@ Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Famil
 Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Family.selected
 Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Family.selectedIssued
 Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Family.replaceKnowledge
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Increment.retainedRules
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Increment.library_iff
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Increment.qualifyMore
+Socket.Credential.Blocks.Core
+Socket.Credential.Blocks.Family
+Socket.Credential.Blocks.knowledge
+Socket.Credential.Blocks.issued
+Socket.Credential.Ordered.process_append
+Socket.Credential.Ordered.visible_append
+Socket.Credential.Ordered.PrivateBlock
+Socket.Credential.Ordered.private_append

@@ -7641,3 +7641,8 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharpVec.Honest.Example.Ranges.allowance
 #print axioms DeviceBinding.SharpVec.Honest.Example.Ranges.no_eligible_bound
 #print axioms DeviceBinding.SharpVec.Honest.Example.Ranges.singleton_bound
+#print axioms DeviceBinding.SharpVec.Replay.CredentialEvidence
+#print axioms DeviceBinding.SharpVec.Replay.credentialRead
+#print axioms DeviceBinding.SharpVec.Replay.credentialPair
+#print axioms DeviceBinding.SharpVec.Replay.firstTwo
+#print axioms DeviceBinding.SharpVec.Replay.factor

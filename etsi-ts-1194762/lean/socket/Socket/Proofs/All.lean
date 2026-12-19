@@ -434,6 +434,9 @@ import Socket.Credential.MatrixTarget
 import Socket.Credential.TypedCommitmentComparison
 import Socket.Credential.TypedRetainedRejection
 import Socket.Credential.TypedConditionalFailure
+import Socket.Credential.FamilySchedule
+import Socket.Credential.FamilyBlocks
+import Socket.Credential.FamilyQualification
 
 /-!
 # The proofs

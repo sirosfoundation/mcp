@@ -12,13 +12,19 @@ The goal is to qualify a collection of predicate proofs independently of credent
 | U1 | Qualify a family before attachment, test incremental changes and one binding allowance | Joint extension and one binding charge checked |
 | U2 | Core contract for public and keyed verification | Checked for single and multi-challenge core readers |
 | U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Recovery and logged bounds checked for public and keyed cores |
-| U4 | Derive applications and audit authentication dependencies | All three authentication dependency checks passed |
+| U4 | Derive applications and audit authentication dependencies | Common family dependency required for all three recovery proofs |
 | U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Three live installations, shared readers, exact keyed report and covered prior simulation checked |
-| U6 | Compare the four properties across five operations and record residual obligations | Selected family, installation, equal additive allowances and matrix checked. Final integration in progress |
+| U6 | Compare the four properties across five operations and record residual obligations | Selected family, installation, equal additive allowances and matrix checked |
 
 Four tmux lanes on 9950-proof use separate Lean outputs and CPU sets. A handles families (14 GiB), B handles credentials and applications (18 GiB), C handles replay and issuer access (18 GiB) and D handles honest observations and privacy (14 GiB). The starting point is the previously checked Lean 4.36.0 baseline. Preflight verified prior source and compiled object hashes. Each milestone records targeted checks against those cached inputs.
 
 The first application milestone covers draft-15 BBS and PS. The second covers the typed, keyed BBS# extension. The oracle scope is one presentation with a shared logical table. The separate independent-setup results remain available. No deployed hash, wire interoperability, time complexity or unrestricted session claim is intended.
+
+## Short reading guide
+
+Start with [the common DATE and pseudonym rule](device-binding/DeviceBinding/DatePmFamily.lean#L47). The family provider proves what the two native readers return when given compatible evidence for the original submission. Each installation must supply that evidence and connect it to the correct signed coordinates. The [dependency check](device-binding/scripts/CheckFamilyDependencies.lean) requires all three recovery proofs to use that same rule.
+
+For new systems in the independent-setup model, start with [Selection.assemble](socket/Socket/Credential/FamilyAssembly.lean) or [Selection.attach](socket/Socket/Credential/FamilySelected.lean) if only knowledge and issuance are needed. For a directly certified joint family, see [Family.substitute](socket/Socket/Credential/MatrixFamilyRecovery.lean). The table below distinguishes these routes from reusing a previous presentation.
 
 ## What can be reused
 
@@ -146,3 +152,9 @@ Delta audit PASS. 3 modules, 86 declarations including 74 internal, 9 named. Onl
 [Selection.assemble](socket/Socket/Credential/FamilyAssembly.lean) needs local laws only for rules in the image of the final selector. [Selection.attach](socket/Socket/Credential/FamilySelected.lean) derives knowledge and issuance from a single selected family with separate closure checks. Omission, repeated use, permutation and replacement can all be expressed by selections. This is a result about the final design under the specified hypotheses.
 
 Delta audit PASS. 3 modules, 37 declarations including 26 internal, 11 named. Only propext, Classical.choice, Quot.sound allowed.
+
+### U6b · Route all three recovery results through one predicate family theorem
+
+[DatePm.qualified](device-binding/DeviceBinding/DatePmFamily.lean#L47) now supplies both the individual member and joint reader paths. [CheckFamilyDependencies](device-binding/scripts/CheckFamilyDependencies.lean) requires that theorem from all three quantitative roots. The family theorem has 24,154 reachable constants. The final PS, BBS and BBS# walks reach 37,650, 38,001 and 37,394 respectively. They exclude the other schemes’ named credential proofs. The keyed path shares generic linear algebra with PS. The five direct importers of the reorganized modules produced byte-identical Lean objects.
+
+Delta audit PASS. 2 modules, 19 declarations including 1 internal, 18 named. Only propext, Classical.choice, Quot.sound allowed.

@@ -7847,3 +7847,4 @@ open Lean Elab Command
 #print axioms DeviceBinding.SharpVec.WithPm.Show.prior_law
 #print axioms DeviceBinding.SharpVec.WithPm.Show.budget
 #print axioms DeviceBinding.SharpVec.WithPm.Show.prior_cost
+#print axioms DeviceBinding.DatePm.qualified

@@ -7,7 +7,7 @@ import DeviceBinding.BbsFamilyRecovery
 import DeviceBinding.PSFamilyRecovery
 
 /-! Inspect transitive references in types and bodies, including proof terms.
-This regression checks proof dependencies rather than import graphs. -/
+Each recovery path must use the same family qualification theorem. -/
 
 open Lean Elab Command
 open DeviceBinding DeviceBinding.AcceptedTranscript
@@ -57,12 +57,18 @@ private def shared : List String := [
 
 #eval show CommandElabM Unit from do
   let env ← getEnv
+  let family ← transitiveConstants env [``DatePm.qualified]
+  logInfo m!"family root, {family.toList.length} constants"
+  requireReach family [``DateRangePortConfig.sound, ``PolynomialPseudonymPortConfig.sound]
+  forbid family [``Socket.Credential.Bbs.coreOnly, ``PSDatePm.Family.core_sound,
+    ``Socket.Credential.SharpVec.reader_sound, ``BbsDatePm.Config.qualifiedRecovery,
+    ``PSDatePm.Config.qualifiedRecovery, ``SharpVec.WithPm.qualifiedRecovery]
   for (root, own, other) in [
       (``PSDatePm.Config.qualifiedRecovery,``PSDatePm.Family.core_sound,``Socket.Credential.Bbs.coreOnly),
       (``BbsDatePm.Config.qualifiedRecovery,``Socket.Credential.Bbs.coreOnly,``PSDatePm.Family.core_sound)] do
     let used ← transitiveConstants env [root]
     logInfo m!"root {root}, {used.toList.length} constants"
-    requireReach used [``DatePm.member, ``Socket.Credential.Blocks.online, own]
+    requireReach used [``DatePm.qualified, ``DatePm.member, ``Socket.Credential.Blocks.online, own]
     requireReach used [``DateRangePortConfig.sound, ``PolynomialPseudonymPortConfig.sound]
     forbid used [other, ``Socket.Credential.SharpVec.reader_sound, ``BbsDatePm.Config.recovery, ``PSDatePm.Config.recovery,
       ``BbsDatePm.Config.sound, ``PSDatePm.Config.sound]
@@ -84,7 +90,7 @@ private def shared : List String := [
         throwError "shared dependency changed {s}"
   let sharp ← transitiveConstants env [``SharpVec.WithPm.qualifiedRecovery]
   logInfo m!"keyed root, {sharp.toList.length} constants"
-  requireReach sharp [``DatePm.certificate, ``Socket.Credential.Blocks.issuedForHolder,
+  requireReach sharp [``DatePm.qualified, ``DatePm.certificate, ``Socket.Credential.Blocks.issuedForHolder,
     ``Socket.Credential.SharpVec.reader_sound, ``SharpVec.Tagged.report_law,
     ``DateRangePortConfig.sound, ``PolynomialPseudonymPortConfig.sound]
   forbid sharp [``Socket.Credential.Bbs.coreOnly, ``PSDatePm.Family.core_sound,

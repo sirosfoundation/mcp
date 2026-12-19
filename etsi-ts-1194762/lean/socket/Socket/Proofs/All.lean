@@ -453,6 +453,9 @@ import Socket.Credential.FamilyResponse
 import Socket.Credential.FamilyPaidView
 import Socket.Credential.FamilyPaid
 import Socket.Credential.FamilyScreen
+import Socket.Credential.FamilySelected
+import Socket.Credential.FamilyAssembly
+import Socket.Credential.FamilySelection
 
 /-!
 # The proofs

@@ -14,15 +14,46 @@ The goal is to qualify a collection of predicate proofs independently of credent
 | U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Recovery and logged bounds checked for public and keyed cores |
 | U4 | Derive applications and audit authentication dependencies | All three authentication dependency checks passed |
 | U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Three live installations, shared readers, exact keyed report and covered prior simulation checked |
-| U6 | Compare the four properties across five operations and record residual obligations | Final family selection proof and consolidated evidence review |
+| U6 | Compare the four properties across five operations and record residual obligations | Selected family, installation, equal additive allowances and matrix checked. Final integration in progress |
 
-Four tmux lanes on 9950-proof use separate Lean outputs and CPU sets. A handles families (14 GiB), B handles credentials and applications (18 GiB), C handles replay and issuer access (18 GiB) and D handles honest observations and privacy (14 GiB). The starting point is the previously checked Lean 4.36.0 baseline. Preflight verified prior source and compiled object hashes. Each proof milestone will record its own checks.
+Four tmux lanes on 9950-proof use separate Lean outputs and CPU sets. A handles families (14 GiB), B handles credentials and applications (18 GiB), C handles replay and issuer access (18 GiB) and D handles honest observations and privacy (14 GiB). The starting point is the previously checked Lean 4.36.0 baseline. Preflight verified prior source and compiled object hashes. Each milestone records targeted checks against those cached inputs.
 
 The first application milestone covers draft-15 BBS and PS. The second covers the typed, keyed BBS# extension. The oracle scope is one presentation with a shared logical table. The separate independent-setup results remain available. No deployed hash, wire interoperability, time complexity or unrestricted session claim is intended.
 
+## What can be reused
+
+This is a map of sufficient routes. The model and the inputs to each route matter. A design operation selects a final collection of predicates. It does not execute the old and new systems in sequence.
+
+| Guarantee | Initial composition | Add a predicate | Replace the core | Replace a predicate | Remove a predicate |
+|---|---|---|---|---|---|
+| Completeness | Qualify honest core and family | Reuse the old failure bound with the new conditional failure | Reuse under coverage and an honest replacement | Project a covered old input and prove the new local bound | Project a covered input or qualify the retained selection |
+| Knowledge soundness | Align one core and one family | Extend the family reader first | Retain the family game and qualify the new core | Select retained rules and the new rule | Qualify the retained selection |
+| Issuance attribution | Match one successful row | Use the enlarged family on that row | Use the new issuer game with the retained family | Check final admissions and the same record | Use the retained reader on the actual issuer prefix |
+| Privacy | Simulate the installed view | Charge the new simulation on reachable inputs | Use whole-view coverage or qualify the new core independently | Covered projection plus the new local simulation | Covered projection or direct simulation of the retained selection |
+
+### What each party establishes
+
+* **Family provider.** Specify the predicates, ordered views, supported inputs, local assumptions and eligible classes of provers and readers. Supply a [joint predicate game](socket/Socket/Credential/MatrixFamilyGame.lean) or [derive one from the members](socket/Socket/Credential/MatrixFamilyUnion.lean). A singleton works in the same way. Removing a member from a joint-only guarantee needs an argument about the retained family.
+* **Core provider.** Establish authentication of the ordered vector and openings at signed positions, the public or keyed acceptance test, issuer and holder conditions, and any exceptional outcomes. Supply honest and simulation laws only for the properties claimed. An independently installed PS core has no need for the earlier BBS authentication guarantee.
+* **Installation.** Check the actual position maps, commitment parameters, admissions, disclosed values and all caller and reader restrictions. Recompute the context and digest when required. For shared logical oracles, account for prior and repeated queries, challenge compatibility, failures, replay cost and the full observation. Equality of a verifier decision alone does not establish equality of its output distribution.
+
+### Choosing a bound
+
+**Independent setup.** [Selection.assemble](socket/Socket/Credential/FamilyAssembly.lean) proves all four properties from the new core and the library entries actually used. This route uses perfect local completeness, public hiding, independent setup, two program-closure obligations and issuance before access to the proof setup. [Selection.attach](socket/Socket/Credential/FamilySelected.lean) instead takes an explicit allowed prefix exposure and requires no privacy or completeness assumptions. Each chosen occurrence contributes its local knowledge error. The total is core error + family error + one binding allowance. Actual attribution adds the final issuer-forger advantage and preserves its call cap. Direct privacy costs the core simulation error plus the selected predicate simulation errors.
+
+[Batch.extend](socket/Socket/Credential/FamilyExtend.lean) can keep the earlier family reader intact and add one native rule. [Attaching once](socket/Socket/Credential/FamilyAttachOnce.lean) avoids charging an earlier comparison again when the final binding client qualifies. [Selection.subset](socket/Socket/Credential/FamilySelection.lean) bounds the retained sum under an injective selection. [Selection.equalAllowances](socket/Socket/Credential/FamilySelected.lean) compares additive prices for matching occurrences. This requires identical nonmember allowances, including the forger price. Reordering actual oracle calls, changing the client or replacing the issuer can change the experiment.
+
+**Earlier whole presentation.** For an addition on existing slots, [addOne](socket/Socket/Credential/MatrixAdd.lean) gives failure at most F + (1 − F)γ and privacy at most ε + σ under its local conditions. Here F and ε are previous bounds and γ and σ are the incoming conditional failure and simulation bounds. [replaceOne and removeOne](socket/Socket/Credential/MatrixChange.lean) require coverage for projecting the earlier honest view. With that coverage removal retains F and ε. [reuseFamily](socket/Socket/Credential/MatrixCore.lean) budgets the change in honest and simulated views for a new core. These are additional ways to reuse evidence. They do not prove that an old whole-presentation knowledge or issuance guarantee alone authenticates a changed installation. New commitment slots require a new layout, core support, hiding and binding accounting.
+
+**Shared tagged logical oracle.** [Blocks](socket/Socket/Credential/FamilyBlocks.lean) aligns actual returns on the same original, [Ordered.presentation](socket/Socket/Credential/FamilyAssurance.lean) composes honest and private block bounds, and the recovery theorems below supply scheme-specific probabilities. The independent-setup selection theorem does not automatically transport these probabilities. The concrete reuse across three cores is the native DATE and PM argument. [BBS and PS privacy](device-binding/DeviceBinding/TriplePrivacy.lean) still have different simulator inputs, including the issuer-linked sample for BBS. [The earlier BBS-to-PS transfer](device-binding/DeviceBinding/TripleSwapTransfer.lean) has its own layout and compatibility assumptions. [Keyed report simulation](device-binding/DeviceBinding/SharpPmPrior.lean) uses a separate public program. No equality of the three full credential formats or of their complete transcript laws is claimed.
+
+## Checked milestones in order
+
+These entries describe what was known at each step. The status table above includes later closures.
+
 ### U0 · Separate credential evidence and predicate families at the shared oracle
 
-[SharpBlockReplay.firstTwo](device-binding/DeviceBinding/SharpBlockReplay.lean) consumes the two credential challenges without DATE. The factorization preserves the actual credential return and DATE pair on the existing three-entry submission. The four-entry keyed game remains open. [FamilyBlocks](socket/Socket/Credential/FamilyBlocks.lean) separates the readers and applies the same alignment rule to knowledge and a successful-log scan. [FamilyQualification](socket/Socket/Credential/FamilyQualification.lean) extends a library of local contracts before any binding comparison. Extension of a directly qualified joint reader is a separate question. [FamilySchedule](socket/Socket/Credential/FamilySchedule.lean) appends a private block at an admitted prefix, preserving the writes on failure. Its privacy premise concerns the block starting from an individual state. Concrete instantiation must still check that premise.
+[SharpBlockReplay.firstTwo](device-binding/DeviceBinding/SharpBlockReplay.lean) consumes the two credential challenges without DATE. The factorization preserves the actual credential return and DATE pair on the existing three-entry submission. The four-entry keyed game was subsequently checked in U5b. [FamilyBlocks](socket/Socket/Credential/FamilyBlocks.lean) separates the readers and applies the same alignment rule to knowledge and a successful-log scan. [FamilyQualification](socket/Socket/Credential/FamilyQualification.lean) extends a library of local contracts before any binding comparison. Extension of a directly qualified joint reader is a separate question. [FamilySchedule](socket/Socket/Credential/FamilySchedule.lean) appends a private block at an admitted prefix, preserving the writes on failure. Its privacy premise concerns the block starting from an individual state. Concrete instantiation must still check that premise.
 
 Delta audit PASS. 4 modules, 56 declarations including 11 internal, 16 named. Only propext, Classical.choice, Quot.sound allowed.
 
@@ -106,6 +137,12 @@ Delta audit PASS. 5 modules, 58 declarations including 26 internal, 24 named. On
 
 ### U5h · Simulate the complete keyed report with bounded retries on covered prior tables
 
-[Show.prior_cost](device-binding/DeviceBinding/SharpPmPrior.lean) handles occupied cells for one keyed presentation. Supply public sets containing all cached reply values in the two parts of the table. With b and a distinct values in those sets, the simulator needs (b+1)³(a+1) attempts in expectation. At t attempts the exact distance to the real report embedded as a successful simulation equals the timeout probability (1 − 1/((b+1)³(a+1)))^t. A real failure is a retained report. An outer timeout is separate. This does not bound work within each attempt. On empty tables the public simulator succeeds on the first attempt.
+[Show.prior_cost](device-binding/DeviceBinding/SharpPmPrior.lean) handles occupied cells for one keyed presentation. Supply public sets containing all cached reply values in the two parts of the table. With b and a distinct values in those sets, the simulator needs (b+1)³(a+1) attempts in expectation. At t attempts the exact distance to the real report embedded as a successful simulation equals the timeout probability (1 − 1/((b+1)³(a+1)))^t. A real failure is a retained report. An outer timeout is separate. This does not bound work within each attempt. Empty tables with empty covering sets give a successful simulation on the first attempt.
 
 Delta audit PASS. 3 modules, 86 declarations including 74 internal, 9 named. Only propext, Classical.choice, Quot.sound allowed.
+
+### U6 · Select qualifying family members and consolidate the four-property reuse matrix
+
+[Selection.assemble](socket/Socket/Credential/FamilyAssembly.lean) needs local laws only for rules in the image of the final selector. [Selection.attach](socket/Socket/Credential/FamilySelected.lean) derives knowledge and issuance from a single selected family with separate closure checks. Omission, repeated use, permutation and replacement can all be expressed by selections. This is a result about the final design under the specified hypotheses.
+
+Delta audit PASS. 3 modules, 37 declarations including 26 internal, 11 named. Only propext, Classical.choice, Quot.sound allowed.

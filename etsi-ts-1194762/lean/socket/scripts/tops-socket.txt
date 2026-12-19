@@ -2205,3 +2205,14 @@ Socket.Credential.Screen.chain
 Socket.Credential.Screen.map
 Socket.Credential.Screen.transport
 Socket.Credential.Screen.priced_exact
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Selection.select
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Selection.rules
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Selection.members
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Selection.family
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Selection.subset
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Selection.permutation
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Selection.sameCost
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Selection.assemble
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Selection.selectedOnly
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Selection.attach
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Selection.equalAllowances

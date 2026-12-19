@@ -2191,3 +2191,17 @@ Socket.Credential.Response.reverse
 Socket.Credential.Response.play
 Socket.Credential.Response.two
 Socket.Credential.Response.fresh
+Socket.Credential.Screen.Item
+Socket.Credential.Screen.word
+Socket.Credential.Screen.draw
+Socket.Credential.Screen.priced
+Socket.Credential.Screen.price
+Socket.Credential.Screen.single
+Socket.Credential.Screen.selected
+Socket.Credential.Screen.Paid
+Socket.Credential.Screen.forward
+Socket.Credential.Screen.pass
+Socket.Credential.Screen.chain
+Socket.Credential.Screen.map
+Socket.Credential.Screen.transport
+Socket.Credential.Screen.priced_exact

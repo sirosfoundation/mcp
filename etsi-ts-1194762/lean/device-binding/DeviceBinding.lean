@@ -1932,3 +1932,5 @@ import DeviceBinding.SharpPmRate
 import DeviceBinding.ThreeLive
 import DeviceBinding.ThreeInputs
 import DeviceBinding.SharpPmOne
+import DeviceBinding.PmLastPrior
+import DeviceBinding.FamilyRetry

@@ -7828,3 +7828,13 @@ open Lean Elab Command
 #print axioms DeviceBinding.DatePm.Three.policy_all
 #print axioms DeviceBinding.DatePm.Three.usable
 #print axioms DeviceBinding.DatePm.Three.shared_vector
+#print axioms DeviceBinding.FamilyRetry.rejected
+#print axioms DeviceBinding.FamilyRetry.timeout
+#print axioms DeviceBinding.FamilyRetry.expected
+#print axioms DeviceBinding.FamilyRetry.first_success
+#print axioms DeviceBinding.FamilyRetry.capped_tv
+#print axioms DeviceBinding.DatePm.Last.Covers
+#print axioms DeviceBinding.DatePm.Last.test
+#print axioms DeviceBinding.DatePm.Last.attempt
+#print axioms DeviceBinding.DatePm.Last.label
+#print axioms DeviceBinding.DatePm.Last.attempt_law

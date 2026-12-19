@@ -13,7 +13,7 @@ The goal is to qualify a collection of predicate proofs independently of credent
 | U2 | Core contract for public and keyed verification | Checked for single and multi-challenge core readers |
 | U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Recovery and logged bounds checked for public and keyed cores |
 | U4 | Derive applications and audit authentication dependencies | All three authentication dependency checks passed |
-| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Common six-attribute signing result checked. Testing public simulation with occupied cells |
+| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Signing comparison, response pricing and simulator composition checked. Finalizing full public prior bound |
 | U6 | Compare the four properties across five operations and record residual obligations | Selection and cost comparison in progress |
 
 Four tmux lanes on 9950-proof use separate Lean outputs and CPU sets. A handles families (14 GiB), B handles credentials and applications (18 GiB), C handles replay and issuer access (18 GiB) and D handles honest observations and privacy (14 GiB). The starting point is the previously checked Lean 4.36.0 baseline. Preflight verified prior source and compiled object hashes. Each proof milestone will record its own checks.
@@ -97,3 +97,9 @@ Delta audit PASS. 3 modules, 79 declarations including 59 internal, 13 named. On
 [Show.one_exact](device-binding/DeviceBinding/SharpPmOne.lean) gives (1 − 1/r)^(N+3) for the actual keyed signing draw and the four reads, including a refusal and a late stop in the experiment. A successful record contains the original input, issuer and domain. [ThreeInputs](device-binding/DeviceBinding/ThreeInputs.lean) shows existence of an eligible holder for the same vector, with no assumption that all holder choices are valid.
 
 Delta audit PASS. 3 modules, 50 declarations including 27 internal, 11 named. Only propext, Classical.choice, Quot.sound allowed.
+
+### U5g · Compose public simulation attempts across a prefix and one cached lookup
+
+[Screen.chain](socket/Socket/Credential/FamilyPaid.lean) multiplies the success factors of exact partial simulators. Only reachable real inputs need a valid suffix law. [Last.attempt_law](device-binding/DeviceBinding/PmLastPrior.lean) instantiates the public choice for the PM reply at price 1/(b+1) where b counts possible earlier replies from a supplied set. [FamilyRetry](device-binding/DeviceBinding/FamilyRetry.lean) separates simulator timeout from an actual participant abort.
+
+Delta audit PASS. 5 modules, 58 declarations including 26 internal, 24 named. Only propext, Classical.choice, Quot.sound allowed.

@@ -450,6 +450,9 @@ import Socket.Credential.FamilyTrialBound
 import Socket.Credential.FamilyHolder
 import Socket.Credential.FamilyPrefix
 import Socket.Credential.FamilyResponse
+import Socket.Credential.FamilyPaidView
+import Socket.Credential.FamilyPaid
+import Socket.Credential.FamilyScreen
 
 /-!
 # The proofs

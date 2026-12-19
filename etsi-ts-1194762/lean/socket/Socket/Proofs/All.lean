@@ -381,6 +381,18 @@ import Socket.Credential.SharpVecHolder
 import Socket.Credential.SharpVecAuthentication
 import Socket.Credential.SharpVecReader
 import Socket.Credential.SharpVecAttribution
+import Socket.Credential.IncrementBound
+import Socket.Credential.IncrementExample
+import Socket.Credential.IncrementRefusal
+import Socket.Credential.IncrementFamily
+import Socket.Credential.IncrementReal
+import Socket.Credential.IncrementRegression
+import Socket.Credential.IncrementSlots
+import Socket.Credential.IncrementSetup
+import Socket.Credential.IncrementSimulation
+import Socket.Credential.IncrementStandard
+import Socket.Credential.IncrementPrivacy
+import Socket.Credential.IncrementProtocol
 
 /-!
 # The proofs

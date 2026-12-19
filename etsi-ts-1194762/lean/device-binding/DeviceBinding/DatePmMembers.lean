@@ -38,7 +38,7 @@ theorem member (i : Fin 2) (s : Statements k i)
 
 /-- The per-member endpoint and the joint endpoint return the same
 objects at the two original local statements. -/
-theorem readers (q : Input N) (a b : PairProof k) :
+theorem member_readers (q : Input N) (a b : PairProof k) :
     readOne d pm pg 0 (q.date d) a.1 b.1 = recover d pm pg q a b 0 ∧
     readOne d pm pg 1 (q.pm pm) a.2 b.2 = recover d pm pg q a b 1 :=
   ⟨rfl,rfl⟩

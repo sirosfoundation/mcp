@@ -11,9 +11,9 @@ The goal is to qualify a collection of predicate proofs independently of credent
 | U0 | Check compatible interfaces, especially the two credential challenges in the keyed case | Feasible, scoped checks passed |
 | U1 | Qualify a family before attachment, test incremental changes and one binding allowance | Joint extension and one binding charge checked |
 | U2 | Core contract for public and keyed verification | Checked for single and multi-challenge core readers |
-| U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Public quantitative milestone checked. General keyed replay loss checked |
-| U4 | Derive applications and audit authentication dependencies | Public dependency checks passed. Keyed extension remains |
-| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Both public applications checked. Four-slot keyed application in progress |
+| U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Generic nonce, contact and replay costs checked for a sampled prefix |
+| U4 | Derive applications and audit authentication dependencies | Public walk and cross-import regression passed |
+| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Four checks, issuer forwarding and holder-aware composition verified. Joining the keyed application |
 | U6 | Compare the four properties across five operations and record residual obligations | Planned |
 
 Four tmux lanes on 9950-proof use separate Lean outputs and CPU sets. A handles families (14 GiB), B handles credentials and applications (18 GiB), C handles replay and issuer access (18 GiB) and D handles honest observations and privacy (14 GiB). The starting point is the previously checked Lean 4.36.0 baseline. Preflight verified prior source and compiled object hashes. Each proof milestone will record its own checks.
@@ -53,3 +53,11 @@ Delta audit PASS. 3 modules, 66 declarations including 50 internal, 12 named. On
 [Standalone dependency check](device-binding/scripts/CheckFamilyDependencies.lean) walks the types and proof terms of each quantitative result. Both reach `DatePm.member`, `Blocks.online` and their own credential proof. Neither reaches the earlier combined `sound` or `recovery` theorems. The PS root reaches nine BBS-labelled constants, including the shared field interpretation, slot bound with its generated helpers, and common framing. The script checks this list and excludes BBS authentication. The reverse root has no PS module dependency. This check is tied to the checked versions and their declaration names.
 
 Dependency audit PASS. DeviceBinding.PSDatePm.Config.qualifiedRecovery, 37649 constants and DeviceBinding.BbsDatePm.Config.qualifiedRecovery, 38000 constants.
+
+### U5a · Bind replay to the holder and carry the full issuance prefix
+
+[FamilyPrefix](socket/Socket/Credential/FamilyPrefix.lean) retains the successful log, nonce, original packet and challenge replies on every run. When any occupied address determines at most one nonce across all roles, the charge for all q₁ earlier cells is at most q₁/|Nonce|. [FamilyHolder](socket/Socket/Credential/FamilyHolder.lean) compares the holder and the entire vector before discharging the two domain promises. [SharpPmIssuer](device-binding/DeviceBinding/SharpPmIssuer.lean) and [SharpPmForward](device-binding/DeviceBinding/SharpPmForward.lean) retain the actual keyed signing process and its call cap, including refusals. [SharpPmVerifier](device-binding/DeviceBinding/SharpPmVerifier.lean) checks that the original keyed decision and native PM condition agree with the four-challenge score. The PM and DATE tags remain separate.
+
+Integration correction. The per-member reader equality is named `DatePm.member_readers` so it can be imported with the existing `DatePm.readers`. The two affected recovery checks produced identical object hashes after the rename. Both were imported with the comparison and checked again for cross-credential dependencies.
+
+Delta audit PASS. 6 modules, 88 declarations including 32 internal, 39 named. Only propext, Classical.choice, Quot.sound allowed.

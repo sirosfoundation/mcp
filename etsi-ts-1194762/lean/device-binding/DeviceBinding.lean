@@ -1910,3 +1910,6 @@ import DeviceBinding.DatePmMembers
 import DeviceBinding.SharpPmFrame
 import DeviceBinding.PSFamilyRecovery
 import DeviceBinding.BbsFamilyRecovery
+import DeviceBinding.SharpPmForward
+import DeviceBinding.SharpPmIssuer
+import DeviceBinding.SharpPmVerifier

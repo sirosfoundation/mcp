@@ -2174,3 +2174,13 @@ Socket.Credential.Blocks.Clear
 Socket.Credential.Blocks.fee
 Socket.Credential.Blocks.clear_missing
 Socket.Credential.Blocks.missing
+Socket.Credential.Blocks.Occupied
+Socket.Credential.Blocks.untouched
+Socket.Credential.Blocks.prior
+Socket.Credential.Blocks.original
+Socket.Credential.Blocks.trial
+Socket.Credential.Blocks.project
+Socket.Credential.Blocks.prefix_law
+Socket.Credential.Blocks.prefix_cost
+Socket.Credential.Blocks.prefix_missing
+Socket.Credential.Blocks.issuedForHolder

@@ -11,9 +11,9 @@ The goal is to qualify a collection of predicate proofs independently of credent
 | U0 | Check compatible interfaces, especially the two credential challenges in the keyed case | Feasible, scoped checks passed |
 | U1 | Qualify a family before attachment, test incremental changes and one binding allowance | Joint extension and one binding charge checked |
 | U2 | Core contract for public and keyed verification | Checked for single and multi-challenge core readers |
-| U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Generic nonce, contact and replay costs checked for a sampled prefix |
-| U4 | Derive applications and audit authentication dependencies | Public walk and cross-import regression passed |
-| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Four checks, issuer forwarding and holder-aware composition verified. Joining the keyed application |
+| U3 | Recover one original submission and one successful record. Retain the full observed execution in the honest and privacy results. | Recovery and logged bounds checked for public and keyed cores |
+| U4 | Derive applications and audit authentication dependencies | Public walk passed. All three native readers compared |
+| U5 | Install DATE and polynomial pseudonym on distinct inputs, with overlap and order as separate tests | Three-core layouts, keyed replay and pointwise honest application checked. Working on full observations |
 | U6 | Compare the four properties across five operations and record residual obligations | Planned |
 
 Four tmux lanes on 9950-proof use separate Lean outputs and CPU sets. A handles families (14 GiB), B handles credentials and applications (18 GiB), C handles replay and issuer access (18 GiB) and D handles honest observations and privacy (14 GiB). The starting point is the previously checked Lean 4.36.0 baseline. Preflight verified prior source and compiled object hashes. Each proof milestone will record its own checks.
@@ -61,3 +61,13 @@ Dependency audit PASS. DeviceBinding.PSDatePm.Config.qualifiedRecovery, 37649 co
 Integration correction. The per-member reader equality is named `DatePm.member_readers` so it can be imported with the existing `DatePm.readers`. The two affected recovery checks produced identical object hashes after the rename. Both were imported with the comparison and checked again for cross-credential dependencies.
 
 Delta audit PASS. 6 modules, 88 declarations including 32 internal, 39 named. Only propext, Classical.choice, Quot.sound allowed.
+
+### U5b · Install the same DATE and PM readers with the keyed vector credential
+
+[ThreeFamily](device-binding/DeviceBinding/ThreeFamily.lean) equates the actual native reader outputs when the predicates receive the same inputs. A key-dependent digest must be computed for the particular issuer. [ThreeLayouts](device-binding/DeviceBinding/ThreeLayouts.lean) takes signed DATE position 1 and PM coefficients [2,3] as the principal six-position layout. Separate overlap and permutation tests use [2,1] with DATE at 1, and [1,2] with DATE at 2. All indices are zero-based. Shared coordinates refer to the same commitment and opening.
+
+[SharpPmRecovery](device-binding/DeviceBinding/SharpPmRecovery.lean) proves `qualifiedRecovery` for the typed keyed BBS# extension. Four external reads give q₂+9 expected second-stage runs and a bound of q₁/|Nonce| + (q₂+8)ℓ/|FieldWord| + allowance. The first fee uses cross-role nonce uniqueness. At most s forwarded signing calls include refusals. The PM guard is enforced by issuer admission. [SharpPmBinder](device-binding/DeviceBinding/SharpPmBinder.lean) matches the holder and encoded vector at the first successful row. The reporter exposes its original and replay data to the challenger. Its residual event includes a valid authentication on an unlogged pair, tested local exceptions or conflicting openings. No smallness assumption on this term has been proved. Raw-message injectivity, signature-byte identity and public BBS# verification are outside this result.
+
+[SharpPmHonest](device-binding/DeviceBinding/SharpPmHonest.lean) checks both the key readback and admission on every kept preparation with a valid credential and PM witness. The two rejection checks remain explicit.
+
+Delta audit PASS. 6 modules, 158 declarations including 87 internal, 43 named. Only propext, Classical.choice, Quot.sound allowed.

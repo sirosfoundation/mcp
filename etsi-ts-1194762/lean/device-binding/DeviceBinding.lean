@@ -1913,3 +1913,9 @@ import DeviceBinding.BbsFamilyRecovery
 import DeviceBinding.SharpPmForward
 import DeviceBinding.SharpPmIssuer
 import DeviceBinding.SharpPmVerifier
+import DeviceBinding.SharpPmHonest
+import DeviceBinding.SharpPmRecovery
+import DeviceBinding.SharpPmPrefix
+import DeviceBinding.SharpPmBinder
+import DeviceBinding.ThreeLayouts
+import DeviceBinding.ThreeFamily

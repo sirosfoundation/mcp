@@ -1,7 +1,7 @@
 -- Copyright (c) 2026 The SIROS Foundation
 -- SPDX-License-Identifier: Apache-2.0
 
-import DeviceBinding.BbsMixInstall
+import Attribution.BbsScore
 import Attribution.KeyedSix
 import DeviceBinding.PSMultiUnfiltered
 import DeviceBinding.PSMultiRecording
@@ -101,10 +101,10 @@ private def checkAxioms (env : Environment) : CommandElabM Unit := do
   forbid pub [``MultiUser.pending, ``BbsDraw.signer, ``DeviceBinding.SharpVec.Honest.issue,
     ``DeviceBinding.AcceptedTranscript.FourWallet.Parameters.x,
     ``DeviceBinding.AcceptedTranscript.FourWallet.Parameters.signingKey]
-  let bbs ← transitiveConstants env [``BbsShows.Mixed.Installation.program]
+  let bbs ← transitiveConstants env [``BbsShows.Mixed.Installation.sampledProgram]
   logInfo m!"checked bbs {bbs.toList.length} constants"
-  requireReach bbs [``BbsShows.Mixed.Installation.eligible, ``BbsShows.Mixed.Installation.packet, ``BbsShows.Mixed.reporter, ``BbsShows.simulate, ``MultiUser.Tree.client]
-  forbid bbs [``DeviceBinding.AcceptedTranscript.FourWallet.Parameters.x, ``DeviceBinding.AcceptedTranscript.FourWallet.Parameters.signingKey, ``BbsDraw.signer, ``DeviceBinding.SharpVec.Honest.issue, ``DeviceBinding.SharpVec.Honest.Online.signer, ``MultiUser.Tree.play, ``MultiUser.pending, ``MultiUser.entitled, ``BbsShows.Mixed.data, ``BbsShows.Mixed.front, ``BbsShows.Mixed.good, ``BbsShows.Mixed.world, ``BbsShows.Mixed.sign]
+  requireReach bbs [``BbsShows.Mixed.Installation.program, ``BbsShows.Mixed.Installation.rekey, ``BbsShows.Mixed.Installation.eligible, ``BbsShows.Mixed.Installation.packet, ``BbsShows.Mixed.reporter, ``BbsShows.simulate, ``MultiUser.Tree.client]
+  forbid bbs [``PS.sign, ``PSDate.Config.signer, ``Pair.onlineTrial, ``MultiUser.Tree.reply, ``DeviceBinding.AcceptedTranscript.FourWallet.Parameters.x, ``DeviceBinding.AcceptedTranscript.FourWallet.Parameters.signingKey, ``BbsDraw.signer, ``DeviceBinding.SharpVec.Honest.issue, ``DeviceBinding.SharpVec.Honest.Online.signer, ``MultiUser.Tree.play, ``MultiUser.pending, ``MultiUser.entitled, ``BbsShows.Mixed.data, ``BbsShows.Mixed.front, ``BbsShows.Mixed.good, ``BbsShows.Mixed.world, ``BbsShows.Mixed.sign]
   let sharp ← transitiveConstants env [``DateComparison.Six.Sharp.fromPublic]
   logInfo m!"checked sharp {sharp.toList.length} constants"
   requireReach sharp [``DateComparison.Six.Sharp.publicHash, ``DeviceBinding.SharpVec.WithPm.Mixed.reporter, ``DeviceBinding.SharpVec.WithPm.Mixed.prepare, ``DeviceBinding.SharpVec.WithPm.OnePass.simulate]
@@ -115,3 +115,30 @@ private def checkAxioms (env : Environment) : CommandElabM Unit := do
 #check DeviceBinding.SharpVec.WithPm.Mixed.afterInterleavedSplit
 #check DateComparison.Six.Sharp.afterInterleavedSixSplit
 #check DateComparison.Six.Sharp.split_feasible
+
+open DeviceBinding.BbsShows.Mixed
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let bbs ← transitiveConstants env [``DeviceBinding.BbsShows.Mixed.afterInterleavedSampled]
+  logInfo m!"checking BBS afterInterleavedSampled over {bbs.toList.length} declarations"
+  requireReach bbs [``DatePm.qualified, ``MultiUser.Port.checked, ``MultiUser.Port.World.resources, ``MultiUser.Port.World.publicComparison, ``MultiUser.Tree.deferred, ``MultiUser.Tree.exposure, ``MultiUser.Tree.history, ``MultiUser.Port.act, ``MultiUser.Tree.play, ``MultiUser.entitled, ``BbsDraw.signer, ``BbsShows.Mixed.comparison, ``BbsShows.Mixed.transfer, ``BbsDatePm.Config.familyPart, ``BbsDatePm.Config.credentialPart]
+  forbid bbs [``HonestShows.Multi.afterInterleaved256, ``DateComparison.Six.Sharp.afterInterleavedSix, ``PSDate.Config.signer, ``DeviceBinding.SharpVec.Honest.issue]
+  requireReach bbs [``DeviceBinding.BbsShows.Mixed.afterInterleaved, ``afterInterleavedDraw,
+    ``Installation.sampledProgram, ``Installation.program, ``Installation.rekey,
+    ``AcceptedTranscript.FourWallet.Parameters.replaceIssuer,
+    ``AcceptedTranscript.G9.Sampled.uniformIssuer, ``AcceptedTranscript.G9.Sampled.uniform_scalar,
+    ``BbsShows.Mixed.price, ``correction, ``BbsShows.Mixed.reportTrial, ``Pair.onlineTrial,
+    ``IssuerDraw.original, ``IssuerDraw.runs, ``IssuerDraw.observed_le, ``IssuerDraw.retained_le]
+  let score ← transitiveConstants env [``sampledCost_eq, ``one_public_trial]
+  requireReach score [``IssuerDraw.scored, ``providerScore, ``BbsShows.Mixed.reportTrial,
+    ``Installation.sampledProgram, ``Pair.onlineTrial, ``BbsShows.Mixed.dateCost, ``BbsShows.Mixed.openingCost]
+  let test ← transitiveConstants env [``sampled_live]
+  requireReach test [``BbsShows.Mixed.liveDraw, ``BbsShows.Mixed.sign]
+  logInfo "PASS BBS sampled issuer, client score and live draw"
+
+#check DeviceBinding.BbsShows.Mixed.afterInterleavedSampled
+#check BbsShows.Mixed.rebuild
+#check BbsShows.Mixed.sampled_live
+#check BbsShows.Mixed.example_domain
+#check BbsShows.Mixed.sampledCost_eq
+#check BbsShows.Mixed.one_public_trial

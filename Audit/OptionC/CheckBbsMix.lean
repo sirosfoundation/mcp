@@ -1,0 +1,61 @@
+-- Copyright (c) 2026 The SIROS Foundation
+-- SPDX-License-Identifier: Apache-2.0
+
+import DeviceBinding.BbsMixPrice
+import DeviceBinding.BbsMixExample
+
+#print axioms DeviceBinding.BbsShows.Mixed.Reply
+#print axioms DeviceBinding.BbsShows.Mixed.good
+#print axioms DeviceBinding.BbsShows.Mixed.interface
+#print axioms DeviceBinding.BbsShows.Mixed.response
+#print axioms DeviceBinding.BbsShows.Mixed.sign
+#print axioms DeviceBinding.BbsShows.Mixed.showAt
+#print axioms DeviceBinding.BbsShows.Mixed.publicShow
+#print axioms DeviceBinding.BbsShows.Mixed.front
+#print axioms DeviceBinding.BbsShows.Mixed.issued
+#print axioms DeviceBinding.BbsShows.Mixed.coin
+#print axioms DeviceBinding.BbsShows.Mixed.refuse
+#print axioms DeviceBinding.BbsShows.Mixed.grant
+#print axioms DeviceBinding.BbsShows.Mixed.flag
+#print axioms DeviceBinding.BbsShows.Mixed.splitLaw
+#print axioms DeviceBinding.BbsShows.Mixed.refusal
+#print axioms DeviceBinding.BbsShows.Mixed.world
+#print axioms DeviceBinding.BbsShows.Mixed.Schedule
+#print axioms DeviceBinding.BbsShows.Mixed.game
+#print axioms DeviceBinding.BbsShows.Mixed.plan
+#print axioms DeviceBinding.BbsShows.Mixed.execute
+#print axioms DeviceBinding.BbsShows.Mixed.before
+#print axioms DeviceBinding.BbsShows.Mixed.space
+#print axioms DeviceBinding.BbsShows.Mixed.maximum
+#print axioms DeviceBinding.BbsShows.Mixed.resources
+#print axioms DeviceBinding.BbsShows.Mixed.finish
+#print axioms DeviceBinding.BbsShows.Mixed.proceed
+#print axioms DeviceBinding.BbsShows.Mixed.reporter
+#print axioms DeviceBinding.BbsShows.Mixed.calls
+#print axioms DeviceBinding.BbsShows.Mixed.suffix
+#print axioms DeviceBinding.BbsShows.Mixed.scored
+#print axioms DeviceBinding.BbsShows.Mixed.fee
+#print axioms DeviceBinding.BbsShows.Mixed.comparison
+#print axioms DeviceBinding.BbsShows.Mixed.risk
+#print axioms DeviceBinding.BbsShows.Mixed.charge
+#print axioms DeviceBinding.BbsShows.Mixed.transfer
+#print axioms DeviceBinding.BbsShows.Mixed.Audit
+#print axioms DeviceBinding.BbsShows.Mixed.resume
+#print axioms DeviceBinding.BbsShows.Mixed.submitted
+#print axioms DeviceBinding.BbsShows.Mixed.retained
+#print axioms DeviceBinding.BbsShows.Mixed.valid
+#print axioms DeviceBinding.BbsShows.Mixed.risk_eq
+#print axioms DeviceBinding.BbsShows.Mixed.recover
+#print axioms DeviceBinding.BbsShows.Mixed.openingCost
+#print axioms DeviceBinding.BbsShows.Mixed.dateCost
+#print axioms DeviceBinding.BbsShows.Mixed.reports_eq
+#print axioms DeviceBinding.BbsShows.Mixed.terminal
+#print axioms DeviceBinding.BbsShows.Mixed.bound
+#print axioms DeviceBinding.BbsShows.Mixed.explained
+#print axioms DeviceBinding.BbsShows.Mixed.fresh
+#print axioms DeviceBinding.BbsShows.Mixed.separate
+#print axioms DeviceBinding.BbsShows.Mixed.unsupported
+#print axioms DeviceBinding.BbsShows.Mixed.afterInterleaved
+#print axioms DeviceBinding.BbsShows.Mixed.liveDraw
+#print axioms DeviceBinding.BbsShows.Mixed.price
+#print axioms DeviceBinding.BbsShows.Mixed.ceiling

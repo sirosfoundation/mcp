@@ -1,0 +1,14 @@
+paper_module	topic	count
+Paper.Contracts	IV · The boundary between a credential and its predicates	2
+Paper.Composition	V · Assemble the guarantees	6
+Paper.Models.Independent	VI.A · Independent proof parameters	3
+Paper.Models.OrderedOracle	VI.B · Execution on a shared table	3
+Paper.Models.Replay	VI.C · Recovering an accepted original	3
+Paper.Models.Adaptive	VI.D · Repeated observations	3
+Paper.Reuse.Core	VII · Replace the credential provider	5
+Paper.Reuse.Predicates	VII · Change an installed family	6
+Paper.Reuse.Limits	VII.D · Boundaries of reuse	4
+Paper.Applications.ThreeCores	VIII.B and VIII.D · Reuse the native readers	6
+Paper.Applications.HeldPrivacy	VIII.B · Transfer to a held PS credential	4
+Paper.Applications.Attribution	VIII.C–D · Earlier honest presentations	6
+Paper.Applications.Device	VIII.A and Appendix E · Additional applications	8

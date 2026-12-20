@@ -1,0 +1,47 @@
+name = "credentialProofs"
+version = "0.1.0"
+defaultTargets = ["Paper"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "VCVio"
+git = "https://github.com/Verified-zkEVM/VCVio"
+rev = "1527575657c5805f3cbe75c5ebd9e177825f90bb"
+
+[[lean_lib]]
+name = "Star"
+srcDir = "Lib"
+
+[[lean_lib]]
+name = "StarSharp"
+srcDir = "Lib"
+
+[[lean_lib]]
+name = "Agm"
+srcDir = "Lib"
+
+[[lean_lib]]
+name = "Socket"
+srcDir = "Lib"
+
+[[lean_lib]]
+name = "Pseudonym"
+srcDir = "Lib"
+leanOptions = {warningAsError = true}
+
+[[lean_lib]]
+name = "DeviceBinding"
+srcDir = "Lib"
+leanOptions = {warningAsError = true}
+
+[[lean_lib]]
+name = "Paper"
+leanOptions = {warningAsError = true}
+
+[[lean_exe]]
+name = "audit"
+root = "RunAudit"
+leanOptions = {warningAsError = true}

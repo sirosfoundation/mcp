@@ -1,0 +1,63 @@
+A1 producer check, 20 December 2026 UTC
+MCP 20fd94251ffa9ac9361bc273da7a7e28d602b9f1
+Manuscript a2f52645636ef8c394b4b9905e137416c7162019
+
+PASS revision and source integrity
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+PASS isolated path 15
+Build completed successfully (10788 jobs).
+PASS shared library
+
+lake exe audit
+Checking Audit/Frozen/CheckFamilyDependencies.lean
+PASS three-core dependency walk
+Matched 43 controls in Audit/Frozen/CheckFamilyDependencies.lean
+Checking Audit/Frozen/CheckPSDateDependencies.lean
+PASS direct and W4 dependency controls
+Matched 48 controls in Audit/Frozen/CheckPSDateDependencies.lean
+Checking Audit/Frozen/CheckHeldDependencies.lean
+PASS transfer dependencies and public session controls
+Matched 75 controls in Audit/Frozen/CheckHeldDependencies.lean
+Checking Audit/Frozen/CheckPSShowGate.lean
+PASS one-show comparison and public client controls
+Matched 37 controls in Audit/Frozen/CheckPSShowGate.lean
+Checking Audit/Frozen/CheckPSAfterShows.lean
+PASS C1 held history, entitled scoring, shared family and public client
+Matched 129 controls in Audit/Frozen/CheckPSAfterShows.lean
+Checking Audit/Frozen/CheckEntitledFamilies.lean
+PASS C2 dependency walk and public programs
+Matched 123 controls in Audit/Frozen/CheckEntitledFamilies.lean
+Checking Audit/Frozen/CheckSharpOnePass.lean
+PASS single-attempt keyed comparison, original game and public program
+Matched 202 controls in Audit/Frozen/CheckSharpOnePass.lean
+PASS all seven dependency checks
+Checking Audit/Inventory.lean
+PASS 629 index entries and 23 supplemental locations resolve in their original modules
+PASS 59 theorem references preserve universe parameters, types and direct proof references
+PASS 20 distinct matrix cells, route labels, theorem aliases and claim identifiers
+PASS all 260 distinct positive or negative control names exist
+PASS 1879 library modules and 22 paper modules
+PASS 48325 library and 163 paper declarations, including 22135 internal names
+Allowed axioms [propext, Classical.choice, Quot.sound]
+PASS inventory
+PASS all shared object hashes
+
+Historical environment comparison
+48325 declarations, 46635 values, 1690 without expression value
+0 missing, 0 different
+PASS structural comparison of library types and available values
+
+SHA-256 of validation inputs
+582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
+4f8b5adf6f84272cffc5724031fa01831457ec8b3a1e66c5a1c6deeffff03c95  lakefile.toml
+0a1617a470df4820fb44eeea3012ecb968d5eebf2caf5719c7073108463664b8  lake-manifest.json
+20ab460b7c22ca4bb9b40bdcfa217930fde39c2339f36bb49c580604ffa1373a  RunAudit.lean
+3734610340314bab6e95b880993cb5d69ba184bf9f4f601734ff869cad505622  Audit/Inventory.lean
+3f5c735e89c1be66dcb4da02f4ff91f61b6047355a9822c524dfccb37497029f  Review/Compare.lean
+10719c8e38d4bc29ffb5a74bbbd26e6c8d59ca10594296f2c6c8fc2109c776b7  Review/Prepare.lean
+e1d201222f5a11a7f73c6e7a2fa074bc3d1e6ac44d5ce8585d227c2cd21798a0  Evidence/Source.sha256
+50638e5d76fe29862cb674c0497b74973823cdb469622b7595ad8ef27a6f67ca  Evidence/Claims.tsv
+1b81fff8fdb2b39c080576fce62a7e53a004b511e29f461d640cc7ea602fd84b  Evidence/Controls.tsv
+fd514ed51df01ca96b3fe547a25e50736ad4461b3986cd20c2b880934939f565  Evidence/Matrix.tsv
+ca9b7cd2b8ab4843b3356c36620c957c2468090e8c90374697b0466b4f6162ae  Evidence/EntryPoints.tsv

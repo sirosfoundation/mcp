@@ -2,6 +2,8 @@
 
 20 December 2026 • Gates 1–2 • Local follow-up to the frozen paper evidence
 
+> [Gate 3](GATE3.md) adds the BBS and typed keyed BBS# applications and checks reuse across all three cores.
+
 **Result.** In the six-field PS example an observer can interleave its own issuance requests, enrollments, honest presentations, logical oracle reads and selective disclosures before the final verifier challenge. The approved rows for the final presentation consist of successful direct requests and credentials already disclosed to the observer. Seeing a presentation by itself adds no row. The theorem bounds the probability that the verifier accepts and the reader fails to recover evidence for an approved row on that same submission.
 
 Start with [afterInterleaved](../../Lib/DeviceBinding/PSMultiClaims.lean#L51) in `DeviceBinding.HonestShows.Multi`. [afterInterleaved256](../../Lib/DeviceBinding/PSMultiFixedNonce.lean#L44) uses the existing 32-byte encoding. These live outside the frozen paper imports. The previous paper proof pin is `20fd94251ffa9ac9361bc273da7a7e28d602b9f1`. The Lean artifact used as the parent is `cc0139a134a6e5086a8ebe2322fa91afacd90d66`.

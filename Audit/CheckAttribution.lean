@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 import Attribution.BbsScore
-import Attribution.KeyedSix
+import Attribution.KeyedSixSampled
 import DeviceBinding.PSMultiUnfiltered
 import DeviceBinding.PSMultiRecording
 import DeviceBinding.BbsShowResources
@@ -142,3 +142,65 @@ open DeviceBinding.BbsShows.Mixed
 #check BbsShows.Mixed.example_domain
 #check BbsShows.Mixed.sampledCost_eq
 #check BbsShows.Mixed.one_public_trial
+
+open DeviceBinding.SharpVec.WithPm.Mixed.Drawn
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let ps ← transitiveConstants env [``HonestShows.Multi.afterInterleaved256]
+  logInfo m!"checking PS afterInterleaved256 over {ps.toList.length} declarations"
+  requireReach ps [``DatePm.qualified, ``MultiUser.Port.checked, ``MultiUser.Port.World.resources, ``MultiUser.Port.World.publicComparison, ``MultiUser.Tree.deferred, ``MultiUser.Tree.exposure, ``MultiUser.Tree.history, ``MultiUser.Port.act, ``MultiUser.Tree.play, ``MultiUser.entitled, ``PSDate.Config.signer, ``HonestShows.Multi.conditional, ``HonestShows.Multi.draw_law, ``HonestShows.Multi.terminal, ``PSDatePm.Config.familyPart, ``PSDatePm.Config.credentialPart]
+  forbid ps [``BbsShows.Mixed.afterInterleaved, ``DateComparison.Six.Sharp.afterInterleavedSix, ``BbsDraw.signer, ``DeviceBinding.SharpVec.Honest.issue]
+  for root in [``Drawn.afterInterleavedSampled, ``Drawn.afterInterleavedSampledSplit,
+       ``DateComparison.Six.Sharp.afterInterleavedSixSampled,
+       ``DateComparison.Six.Sharp.afterInterleavedSixSampledSplit] do
+    let keyed ← transitiveConstants env [root]
+    logInfo m!"checking {root} over {keyed.toList.length} declarations"
+    requireReach keyed [``DatePm.qualified, ``MultiUser.Port.checked, ``MultiUser.Port.World.resources, ``MultiUser.Port.World.publicComparison, ``MultiUser.Tree.deferred, ``MultiUser.Tree.exposure, ``MultiUser.Tree.history, ``MultiUser.Port.act, ``MultiUser.Tree.play, ``MultiUser.entitled, ``DeviceBinding.SharpVec.Honest.issue, ``DeviceBinding.SharpVec.WithPm.Mixed.comparison, ``DeviceBinding.SharpVec.WithPm.Mixed.transfer, ``DeviceBinding.SharpVec.WithPm.credential, ``DeviceBinding.SharpVec.WithPm.family]
+    forbid keyed [``BbsShows.Mixed.afterInterleaved, ``HonestShows.Multi.afterInterleaved256, ``PSDate.Config.signer, ``BbsDraw.signer]
+    requireReach keyed [``DeviceBinding.SharpVec.WithPm.Mixed.afterInterleaved,
+      ``DeviceBinding.SharpVec.Honest.Online.Registration.sampled,
+      ``DeviceBinding.SharpVec.Honest.Online.keys, ``Drawn.program, ``Drawn.same_trial,
+      ``Drawn.bundled_law, ``Drawn.average_bound, ``IssuerDraw.original, ``IssuerDraw.timed_le,
+      ``IssuerDraw.observed_le, ``IssuerDraw.runs]
+    if root == ``DateComparison.Six.Sharp.afterInterleavedSixSampledSplit ||
+       root == ``Drawn.afterInterleavedSampledSplit then
+      requireReach keyed [``Drawn.provider_le, ``Drawn.separate_law, ``provider_iff, ``five_tests,
+        ``PairForgery, ``OpeningConflict, ``DateException, ``IssuerException, ``NumeratorException]
+    if root == ``DateComparison.Six.Sharp.afterInterleavedSixSampledSplit ||
+       root == ``DateComparison.Six.Sharp.afterInterleavedSixSampled then
+      requireReach keyed [``DateComparison.Six.Sharp.fromPublic, ``DateComparison.Six.Sharp.registration,
+        ``DeviceBinding.SharpVec.Honest.Online.Registration.setup, ``DateComparison.Six.Sharp.seeds,
+        ``DateComparison.Six.Sharp.same_reporter]
+  let live ← transitiveConstants env [``DateComparison.Six.Sharp.sampled_feasible]
+  requireReach live [``DateComparison.Six.Sharp.split_feasible, ``DeviceBinding.SharpVec.Honest.Online.keys,
+    ``DateComparison.Six.Sharp.key_context, ``DeviceBinding.SharpVec.WithPm.Mixed.prepare]
+  logInfo "PASS keyed sampled scores, budgets and supported registration"
+  for root in [``HonestShows.Multi.issuerClient, ``BbsShows.Mixed.Installation.program,
+        ``BbsShows.Mixed.Installation.sampledProgram, ``DateComparison.Six.Sharp.fromPublic,
+        ``Drawn.program, ``DateComparison.Six.Sharp.sampleReporter] do
+    let actual ← transitiveConstants env [root]
+    logInfo m!"checking public {root} over {actual.toList.length} declarations"
+    if root == ``DateComparison.Six.Sharp.fromPublic || root == ``Drawn.program ||
+       root == ``DateComparison.Six.Sharp.sampleReporter then
+      requireReach actual [``DeviceBinding.SharpVec.WithPm.Mixed.client,
+        ``DeviceBinding.SharpVec.WithPm.Mixed.reporter, ``DeviceBinding.SharpVec.WithPm.Mixed.prepare]
+    else
+      requireReach actual [``MultiUser.Tree.client]
+    forbid actual [``MultiUser.Vault, ``MultiUser.latent, ``MultiUser.pending, ``MultiUser.entitled,
+      ``MultiUser.Tree.reply, ``MultiUser.Tree.play, ``Pair.onlineTrial, ``PSDate.Config.signer,
+      ``PS.sign, ``BbsDraw.signer, ``DeviceBinding.SharpVec.Honest.issue,
+      ``DeviceBinding.SharpVec.Honest.Online.signer, ``DeviceBinding.SharpVec.Honest.Online.challenge,
+      ``DeviceBinding.SharpVec.Honest.Online.keys, ``DeviceBinding.SharpVec.Honest.Online.Registration.sampled,
+      ``DeviceBinding.AcceptedTranscript.FourWallet.Parameters.x,
+      ``DeviceBinding.AcceptedTranscript.FourWallet.Parameters.signingKey,
+      ``DeviceBinding.AcceptedTranscript.ConfiguredBbsSigningKey.scalar,
+      ``BbsShows.Mixed.install, ``DateComparison.Six.Sharp.install,
+      ``DeviceBinding.SharpVec.WithPm.Mixed.sign, ``BbsShows.Mixed.sign]
+  logInfo "PASS public interfaces for all three installations"
+
+#check Drawn.afterInterleavedSampled
+#check Drawn.afterInterleavedSampledSplit
+#check DateComparison.Six.Sharp.afterInterleavedSixSampled
+#check DateComparison.Six.Sharp.afterInterleavedSixSampledSplit
+#check DateComparison.Six.Sharp.same_sampled
+#check DateComparison.Six.Sharp.sampled_feasible

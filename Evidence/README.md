@@ -2,7 +2,7 @@
 
 ## Snapshot
 
-The mathematical sources are from [MCP 20fd9425](https://github.com/sirosfoundation/mcp/tree/20fd94251ffa9ac9361bc273da7a7e28d602b9f1/etsi-ts-1194762/lean). The navigation index corresponds to manuscript snapshot `a2f52645636ef8c394b4b9905e137416c7162019`. Source links in this repository are relative to its root. The identified artifact is separate from the manuscript and the earlier MCP history.
+The original library comes from [MCP 20fd9425](https://github.com/sirosfoundation/mcp/tree/20fd94251ffa9ac9361bc273da7a7e28d602b9f1/etsi-ts-1194762/lean). The 100 additional library modules and 16 focused tests come from [Option C](https://github.com/sirosfoundation/mcp/tree/4965dc1bc22de8162daad35fabd3540abf41288d). [Verification.lean](../Verification.lean) imports the original paper layer and eight extension roots. The navigation index corresponds to manuscript snapshot `a2f52645636ef8c394b4b9905e137416c7162019`. Source links in this repository are relative to its root. The identified artifact is separate from the manuscript and the earlier MCP history.
 
 | File | Meaning |
 |---|---|
@@ -11,18 +11,21 @@ The mathematical sources are from [MCP 20fd9425](https://github.com/sirosfoundat
 | [Topics.tsv](Topics.tsv) | Reading order and number of checked references for each topic. |
 | [Matrix.tsv](Matrix.tsv) | One row per change and property. The Lean index checks all 20 reference and route assignments. Cost mnemonics and short conditions are explained in the [paper map](../PAPER-MAP.md). |
 | [Controls.tsv](Controls.tsv) | Each dependency script, direction, declaration and occurrence count. A declaration can be required by one route and excluded from another. Inspect the script for the corresponding roots. |
+| [OptionC.tsv](OptionC.tsv) | All 285 distinct declaration names in the eight named extension scripts. |
+| [PaperModules.txt](PaperModules.txt) | The paper modules used by the compiled-environment comparison. |
 | [Modules.txt](Modules.txt) | Complete first-party library set. [TheoryModules.txt](TheoryModules.txt) and [IndexedModules.txt](IndexedModules.txt) give the smaller import closures. |
-| [Source.sha256](Source.sha256) | SHA-256 for the 1,879 original library files and seven original Lean checks. |
+| [Source.sha256](Source.sha256) | SHA-256 for 1,979 unchanged library files and 23 focused Lean checks. |
 | [Build record](Build.md) | Producer run, methods and scope. No machine paths or raw logs are needed to check the artifact. |
 
 The historical classes of the indexed entries are 615 named, 11 dependency traces, two aggregate and one source. The 218 distinct visible Lean file and line references in the manuscript snapshot have corresponding indexed entries. The historical classification is retained independently of the new checks. The upstream revision fields refer to prior evidence and are not inputs to a build.
 
 ## What the commands check
 
-1. `lake build` elaborates the library and the [paper entry points](../Paper). The [Lake configuration](../lakefile.toml) disables automatic implicit parameters throughout the package. It also treats warnings as errors for Pseudonym, DeviceBinding, Paper and the audit executable. Module identities are preserved across the six source roots.
-2. `lake exe audit dependencies` runs the seven original scripts in isolated Lean processes with strict implicit and warning settings. It checks each script's exit status, completion marker and the exact multiset of required and excluded names in [Controls.tsv](Controls.tsv). Its reachability tests traverse declared dependencies. A file import alone is not evidence that a specific authentication argument was used.
-3. `lake exe audit inventory` imports the complete paper artifact. It resolves every indexed declaration in its recorded module and every control name. It checks the referenced theorem's universe parameters, type and direct use of the original constant, and compares the matrix with the checked Lean index. It then uses `Lean.collectAxioms` on every imported declaration of the six retained roots and `Paper`, including internal names. Any dependency outside `propext`, `Classical.choice` and `Quot.sound` fails the audit. This also rejects `sorryAx`. Validation utilities are outside the mathematical declaration count.
-4. `lake exe audit` runs both parts. From the repository root, an optional file integrity check is `sha256sum -c Evidence/Source.sha256` or `shasum -a 256 -c Evidence/Source.sha256`. File integrity, dependency reachability and proof checking answer different questions.
+1. `lake build` elaborates the library and the [paper entry points](../Paper). The [Lake configuration](../lakefile.toml) disables automatic implicit parameters throughout the package. It also treats warnings as errors for Pseudonym, DeviceBinding, Paper, Verification and the audit executable. Module identities are preserved across the six source roots.
+2. `lake exe audit inventory` checks source module membership, the declaration index, reference types and direct proof terms, 20 matrix routes, 409 control names and 285 additional names. [Inventory](../Audit/Inventory.lean) uses `Lean.collectAxioms` on every declaration from the six library roots, the paper layer and the verification root, including internal names. Any dependency outside `propext`, `Classical.choice` and `Quot.sound` fails the audit, including `sorryAx`. Producer tooling and test scripts are outside the mathematical declaration count.
+3. `lake exe audit dependencies` runs the seven original scripts and eight extension scripts in separate Lean processes with strict implicit and warning settings. The command checks each exit status, completion marker and exact multiset of required and excluded names. There are 842 required and 414 excluded occurrences.
+4. `lake exe audit named` checks the other eight scripts and compares the reported names with the list for each file. The programmatic axiom check in the inventory covers these declarations as members of the complete library.
+5. `lake exe audit` runs all three parts. The separate file integrity check is `sha256sum --check --quiet Evidence/Source.sha256` or `shasum -a 256 -c Evidence/Source.sha256`.
 
 ## Focused checks
 
@@ -35,5 +38,7 @@ The historical classes of the indexed entries are 615 named, 11 dependency trace
 | [PS attribution](../Audit/Frozen/CheckPSAfterShows.lean) | Are the earlier honest presentations, entitlement rule and derived client carried through? |
 | [BBS and keyed comparisons](../Audit/Frozen/CheckEntitledFamilies.lean) | Which family, issuer and public program dependencies remain? |
 | [One pass](../Audit/Frozen/CheckSharpOnePass.lean) | Is the keyed comparison tied to the revised reporter and independent of the earlier retry procedure in the tested roots? |
+
+The [Option C tests](../Audit/OptionC) cover the interleaved service, public clients, selective disclosure and same-record recovery. Start with [the common family dependency check](../Audit/OptionC/CheckThreeMix.lean) and [the public reporter check](../Audit/OptionC/CheckMixReporters.lean). The stage files in that directory record the original targeted checks. The current [source manifest](Source.sha256) and [validation record](Validation.txt) describe the unified verification.
 
 These tests are deliberately scoped. No assertion about an arbitrary plugin, implementation, physical hash or higher-level prose follows from the absence of a particular declaration. The [matrix](../Paper/Reuse/Matrix.lean) is a checked reference index. The mathematical conclusions and hypotheses remain in the cited theorems. Neither the matrix classification nor the prose is a separate formal security theorem.

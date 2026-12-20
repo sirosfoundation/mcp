@@ -1,33 +1,40 @@
-# A1 producer build
+# Unified verification on 20 December 2026
 
-**20 December 2026 UTC · Linux x86-64 · Lean 4.36.0**
+The [validation record](Validation.txt) lists the inputs, timings, checks and declaration counts. To reproduce the main checks, start from this directory's parent with the pinned Lean environment and run `lake build` followed by `lake exe audit`. The [evidence guide](README.md) describes the checks.
 
-[Validation output and input digests](Validation.txt) · [Library import edges](Imports.tsv) · [Upstream source digests](Source.sha256)
+## Builds from first-party source
 
-This is the producing team's check with cached dependencies. No claim of independent third-party reproduction or of compiling all external libraries from source is made.
+The identified build and a separate extraction of the review archive both started without any first-party Lean objects or build directories. Each used its own copy of the third-party cache. All 13 dependency checkouts matched the locked revisions and had clean tracked sources. All 15 Lean search paths resolved within the respective work area or the pinned toolchain. Neither build required access to an earlier first-party checkout.
 
-## Procedure
+| Linux x86-64, Lean 4.36.0 | Default build | Full audit |
+|---|---:|---:|
+| Identified | 6m26.307s | 1m19.878s |
+| Extracted review source | 6m29.159s | 1m19.335s |
 
-1. Select the manuscript declarations, supplementary witnesses and focused checks. Follow the first-party import graph. Copy 1,879 Lean modules and seven test scripts byte for byte from the pinned source. Keep all six original namespaces. Check source hashes, the toolchain and the 13 Git revisions in the dependency lock.
-2. Start in a separate workspace with no first-party build outputs. Use a private copy of the third-party package cache, with matching Git revisions and clean tracked sources. Clear custom Lean paths. Confirm that every search path resolves within the new workspace or the pinned toolchain.
-3. Build the common library once with `lake build +Paper.Library`. Record the SHA-256 of every first-party library object. The initial library build took about 6 minutes 15 seconds with 12 worker threads and a 44 GiB cap. This timing excludes external downloads.
-4. Work on the theory, applications and audit in separate capped sessions. Run `lake build +Paper.Theory` and `lake build +Paper.Applications`, then integrate with `lake build`. Retain the completed checks under one command, `lake exe audit`. The final audit took about 45 seconds. Recheck all 1,879 object digests.
-5. Separately compare the library with the producer's historical compiled environments. This historical comparison is outside the build and audit paths. It needs the archived compiled inputs. The optional [comparator](../Review/Compare.lean) reads two text files containing the old and new Lean search paths, then loads each set of library roots. It checks declaration kind, home module, universes, expression types, safety, partiality and available expression bodies. Neither path file is distributed.
+Builds used 12 Lean worker threads and a 44 GiB cap. Audits used six threads and a 26 GiB cap. The timings exclude downloads and dependency preparation. Both builds reported the same upstream module-system warnings and three unused section-variable warnings. The original source and warning policy were retained. VCVio reported that optional native backends for hashing, ML-KEM, ML-DSA and Falcon were disabled. This audit checks Lean declarations. It does not exercise those native implementations.
 
 ## Results
 
-| Check | Result |
+| Check | Result in both builds |
 |---|---|
-| Original sources | 1,886 digests matched |
-| First-party library | 1,879 modules and 48,325 declarations |
-| Paper layer | 22 modules and 163 declarations |
-| Allowed axioms | 48,488 declarations checked including 22,135 internal names. Only `propext`, `Classical.choice` and `Quot.sound` permitted |
-| Historical library comparison | Zero missing or changed declarations. All 48,325 types and 46,635 available expression values matched. The remaining 1,690 declarations have no such expression value |
-| Provenance | 629 index entries and 23 supplemental theorem locations resolved in the expected modules |
-| Entry references | All 59 types and direct theorem references checked |
-| Reuse index | 20 distinct change and property pairs checked |
-| Focused dependencies | Seven scripts passed. 419 required and 238 excluded occurrences. All 260 distinct control names resolved |
-| Shared library | All 1,879 object digests unchanged after integration |
-| Anonymous review | Held for notice and attribution review. See [review preparation](../Review/README.md) |
+| Source inventory | 2,002 proof and focused test inputs matched their edition's hashes |
+| Library and paper | 1,979 library modules with 51,293 declarations and 22 paper modules with 163 declarations |
+| Allowed axioms | 51,456 declarations checked, including 24,125 internal names. Only `propext`, `Classical.choice` and `Quot.sound` permitted |
+| References | 629 index entries and 23 supplemental locations, 59 direct references, 20 change and property pairs |
+| Scoped dependency and interface tests | 15 scripts, 409 distinct control names, 842 required and 414 excluded occurrences |
+| Additional named checks | Eight scripts, 285 names for the interleaved service |
+| Object stability | All 1,979 library object hashes unchanged within each tree during the audit |
 
-The frozen library emitted module-system migration notices and three unused-section-variable warnings under its original settings. The audit executable linked without optional native VCVio cryptographic backends. These proofs use the mathematical definitions. No claim about those backends is made. Neither the prepopulated build nor the historical comparison certifies external binaries or manuscript wording.
+## Separate comparisons
+
+The producer checked historical object digests before comparing the identified library with the earlier 1,879 modules and 100 additional modules. All 51,293 declarations matched in both directions. The comparison covered 49,505 available expression values. The remaining 1,788 had no such value.
+
+The [full comparison](../Review/Compare.lean) also loads the paper modules, verification root and audit runner. It found zero missing and zero different declarations between the identified and review builds. It checked 51,470 declarations, including the runner, with 49,664 expression values and 1,806 declarations without one. These checks cover module membership, names, origin, kind, universes, expression types, partiality, safety and available bodies. The private historical search paths and compiled objects are unnecessary for the default audit.
+
+## Review copy
+
+An earlier draft changed the length of the first-party header by two bytes. Lean retained the shifted source positions in the generated equation proof for `Socket.collectCost._unary.eq_def`. The comparison detected the difference and the draft was set aside. The final exporter preserves the exact width of each edited header and checks byte counts. The strict comparison remained unchanged.
+
+Two [separate exports](../Review/README.md) produced byte-identical source archives. The tested review archive's SHA-256 is `22033710f1131f395d02f0330bf3159f0dede688d7a4a547d445d7eecbef54a4`. The extraction matched all 2,051 expected files. All 652 claim rows point to the distributed source digests. The only changes to Lean sources were first-party attribution edits. The third-party credits, license terms and modification descriptions were retained.
+
+The review checks found no configured identifying markers. They cannot exclude recognition of previously public material. This record covers the tested archive only. It leaves the original manuscript index and paper-facing entries unchanged.

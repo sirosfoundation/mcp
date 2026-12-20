@@ -1,10 +1,10 @@
-import Paper
+import Verification
 import Lean
 
 /-! Validate the local evidence tables in the elaborated environment. This check
 also inspects internal declarations of the retained first-party modules. It does
 not classify uses of a theorem from the spelling of its name. For dependency
-direction and allowed exceptions see the seven checks in Audit/Frozen. -/
+direction and allowed exceptions see the focused checks in Audit/Frozen and Audit/OptionC. -/
 
 open Lean Elab Command
 open Paper.Reuse.Matrix
@@ -75,7 +75,7 @@ private def checkEvidence (env : Environment) : CommandElabM Unit := do
   let mut controls : NameSet := {}
   let mut positive : Nat := 0
   let mut negative : Nat := 0
-  for row in ← table "Controls" 4 364 do
+  for row in ← table "Controls" 4 736 do
     let n := row[2]!.toName
     let _ ← requireEntry env n
     controls := controls.insert n
@@ -84,11 +84,17 @@ private def checkEvidence (env : Environment) : CommandElabM Unit := do
     | "required" => positive := positive + occurrences
     | "excluded" => negative := negative + occurrences
     | _ => throwError "Unknown control"
-  unless controls.toList.length == 260 && positive == 419 && negative == 238 do
+  unless controls.toList.length == 409 && positive == 842 && negative == 414 do
     throwError "Unexpected control inventory"
-  logInfo "PASS all 260 distinct positive or negative control names exist"
+  logInfo "PASS all 409 distinct control names resolve, 842 required and 414 excluded occurrences"
 
 private def checkLibrary (env : Environment) : CommandElabM Unit := do
+  let mut checkedNames : NameSet := {}
+  for row in ← table "OptionC" 2 285 do
+    let n := row[1]!.toName
+    if checkedNames.contains n then throwError "Duplicate Option C declaration {n}"
+    let _ ← requireEntry env n
+    checkedNames := checkedNames.insert n
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let roots : List Name := [`Star, `StarSharp, `Socket, `Agm, `Pseudonym, `DeviceBinding]
   let manifest := (← lines "Evidence/Modules.txt").map String.toName
@@ -96,7 +102,11 @@ private def checkLibrary (env : Environment) : CommandElabM Unit := do
   for m in manifest do
     if expected.contains m then throwError "Duplicate module {m}"
     expected := expected.insert m
-  unless manifest.length == 1879 do throwError "Library manifest length changed"
+  unless manifest.length == 1979 do throwError "Library manifest length changed"
+  for n in checkedNames do
+    let md ← homeModule env n
+    unless expected.contains md do throwError "Untracked home module {md} of {n}"
+  logInfo "PASS 285 distinct Option C names in the audited library"
   let mut count : Nat := 0
   let mut paper : Nat := 0
   for m in env.header.moduleNames do
@@ -110,11 +120,13 @@ private def checkLibrary (env : Environment) : CommandElabM Unit := do
   let mut paperDecls : Nat := 0
   let mut internal : Nat := 0
   let mut denied : Nat := 0
+  let mut entryDecls : Nat := 0
   for (name, _) in env.constants.toList do
     let some idx := env.getModuleIdxFor? name | continue
     let md := env.header.moduleNames[idx.toNat]!
     if expected.contains md then libraryDecls := libraryDecls + 1
     else if (`Paper).isPrefixOf md then paperDecls := paperDecls + 1
+    else if md == `Verification then entryDecls := entryDecls + 1
     else continue
     if name.isInternal then internal := internal + 1
     for ax in ← collectAxioms name do
@@ -124,6 +136,7 @@ private def checkLibrary (env : Environment) : CommandElabM Unit := do
   if denied != 0 then throwError "Found {denied} disallowed dependencies"
   logInfo m!"PASS {count} library modules and {paper} paper modules"
   logInfo m!"PASS {libraryDecls} library and {paperDecls} paper declarations, including {internal} internal names"
+  logInfo m!"PASS {entryDecls} verification declarations and {libraryDecls+paperDecls+entryDecls} total"
   logInfo m!"Allowed axioms {allowed}"
 
 #eval show CommandElabM Unit from do

@@ -1,6 +1,6 @@
 name = "credentialProofs"
 version = "0.1.0"
-defaultTargets = ["Paper"]
+defaultTargets = ["Verification"]
 
 [leanOptions]
 autoImplicit = false
@@ -44,4 +44,8 @@ leanOptions = {warningAsError = true}
 [[lean_exe]]
 name = "audit"
 root = "RunAudit"
+leanOptions = {warningAsError = true}
+
+[[lean_lib]]
+name = "Verification"
 leanOptions = {warningAsError = true}

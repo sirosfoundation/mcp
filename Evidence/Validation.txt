@@ -1,15 +1,36 @@
-A1 producer check, 20 December 2026 UTC
-MCP 20fd94251ffa9ac9361bc273da7a7e28d602b9f1
-Manuscript a2f52645636ef8c394b4b9905e137416c7162019
+Track 1 · Unified verification · 20 December 2026 UTC
+Paper source 20fd94251ffa9ac9361bc273da7a7e28d602b9f1
+Standalone A1 cc0139a134a6e5086a8ebe2322fa91afacd90d66
+Option C 4965dc1bc22de8162daad35fabd3540abf41288d
+Linux x86_64, Lean 4.36.0, 13 pinned third-party package revisions
 
-PASS revision and source integrity
-Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
-Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
-PASS isolated path 15
-Build completed successfully (10788 jobs).
-PASS shared library
+Producer timings
 
-lake exe audit
+Identified
+PASS first-party build started empty, isolated search path
+lake build  6m26.307s
+PASS 1979 library output hashes recorded
+lake exe audit  1m19.878s
+
+Review extraction
+PASS first-party build started empty, isolated search path
+lake build  6m29.159s
+PASS 1979 library output hashes recorded
+lake exe audit  1m19.335s
+
+Audit transcript summary, identical in both builds
+PASS all 2002 proof and focused test inputs
+Checking Audit/Inventory.lean
+PASS 629 index entries and 23 supplemental locations resolve in their original modules
+PASS 59 theorem references preserve universe parameters, types and direct proof references
+PASS 20 distinct matrix cells, route labels, theorem aliases and claim identifiers
+PASS all 409 distinct control names resolve, 842 required and 414 excluded occurrences
+PASS 285 distinct Option C names in the audited library
+PASS 1979 library modules and 22 paper modules
+PASS 51293 library and 163 paper declarations, including 24125 internal names
+PASS 0 verification declarations and 51456 total
+Allowed axioms [propext, Classical.choice, Quot.sound]
+PASS inventory
 Checking Audit/Frozen/CheckFamilyDependencies.lean
 PASS three-core dependency walk
 Matched 43 controls in Audit/Frozen/CheckFamilyDependencies.lean
@@ -31,33 +52,90 @@ Matched 123 controls in Audit/Frozen/CheckEntitledFamilies.lean
 Checking Audit/Frozen/CheckSharpOnePass.lean
 PASS single-attempt keyed comparison, original game and public program
 Matched 202 controls in Audit/Frozen/CheckSharpOnePass.lean
-PASS all seven dependency checks
-Checking Audit/Inventory.lean
-PASS 629 index entries and 23 supplemental locations resolve in their original modules
-PASS 59 theorem references preserve universe parameters, types and direct proof references
-PASS 20 distinct matrix cells, route labels, theorem aliases and claim identifiers
-PASS all 260 distinct positive or negative control names exist
-PASS 1879 library modules and 22 paper modules
-PASS 48325 library and 163 paper declarations, including 22135 internal names
-Allowed axioms [propext, Classical.choice, Quot.sound]
-PASS inventory
-PASS all shared object hashes
+Checking Audit/OptionC/CheckBbsMixDependencies.lean
+PASS dependency audit
+Matched 58 controls in Audit/OptionC/CheckBbsMixDependencies.lean
+Checking Audit/OptionC/CheckBbsMixInterface.lean
+PASS dependency audit
+Matched 41 controls in Audit/OptionC/CheckBbsMixInterface.lean
+Checking Audit/OptionC/CheckMixReporters.lean
+PASS dependency audit
+Matched 34 controls in Audit/OptionC/CheckMixReporters.lean
+Checking Audit/OptionC/CheckPSMultiDependencies.lean
+PASS mixed PS recovery, reader, real trajectory and exact deferral
+Matched 241 controls in Audit/OptionC/CheckPSMultiDependencies.lean
+Checking Audit/OptionC/CheckPSMultiInterface.lean
+PASS separate client and unfiltered execution
+Matched 53 controls in Audit/OptionC/CheckPSMultiInterface.lean
+Checking Audit/OptionC/CheckSharpMixDependencies.lean
+PASS dependency audit
+Matched 74 controls in Audit/OptionC/CheckSharpMixDependencies.lean
+Checking Audit/OptionC/CheckSharpMixInterface.lean
+PASS dependency audit
+Matched 37 controls in Audit/OptionC/CheckSharpMixInterface.lean
+Checking Audit/OptionC/CheckThreeMix.lean
+PASS dependency audit
+Matched 61 controls in Audit/OptionC/CheckThreeMix.lean
+PASS all 15 dependency and interface checks
+Checking Audit/OptionC/CheckBbsMix.lean
+Matched 55 names in Audit/OptionC/CheckBbsMix.lean
+Checking Audit/OptionC/CheckMixInstallation.lean
+Matched 12 names in Audit/OptionC/CheckMixInstallation.lean
+Checking Audit/OptionC/CheckMultiLive.lean
+Matched 22 names in Audit/OptionC/CheckMultiLive.lean
+Checking Audit/OptionC/CheckMultiPilot.lean
+Matched 7 names in Audit/OptionC/CheckMultiPilot.lean
+Checking Audit/OptionC/CheckMultiService.lean
+Matched 45 names in Audit/OptionC/CheckMultiService.lean
+Checking Audit/OptionC/CheckPSMultiClaims.lean
+Matched 34 names in Audit/OptionC/CheckPSMultiClaims.lean
+Checking Audit/OptionC/CheckPSMultiService.lean
+Matched 35 names in Audit/OptionC/CheckPSMultiService.lean
+Checking Audit/OptionC/CheckSharpMix.lean
+Matched 75 names in Audit/OptionC/CheckSharpMix.lean
+PASS 285 named extension checks in 8 scripts
+PASS full artifact audit
+PASS unchanged shared object hashes
 
-Historical environment comparison
-48325 declarations, 46635 values, 1690 without expression value
+Historical library to identified library
+Checked module membership in both environments (1979 modules)
+51293 declarations, 49505 values, 1788 without expression value
 0 missing, 0 different
-PASS structural comparison of library types and available values
+PASS bidirectional module and declaration comparison including types and available values
 
-SHA-256 of validation inputs
+Identified to extracted review tree, including paper and audit runner
+Checked module membership in both environments (2003 modules)
+51470 declarations, 49664 values, 1806 without expression value
+0 missing, 0 different
+PASS bidirectional module and declaration comparison including types and available values
+
+Separate review checks
+First draft comparison detected position metadata changes in one generated equation proof.
+The final export preserves byte lengths. The original strict comparator is unchanged.
+SHA-256 of extracted archive input 22033710f1131f395d02f0330bf3159f0dede688d7a4a547d445d7eecbef54a4
+PASS two independent source exports and archives identical
+PASS 2051 regular files and zero configured identifying markers
+PASS source differences limited to authorized first-party attribution
+PASS third-party credits and modification description retained
+PASS all 652 claim digests refer to the distributed source
+PASS exact file inventory after extraction
+
+SHA-256 of identified verification inputs
 582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
-4f8b5adf6f84272cffc5724031fa01831457ec8b3a1e66c5a1c6deeffff03c95  lakefile.toml
+f849f58250ad9342c7d6c38ca3d3929484fffb320cad8d52c0e83b66901a88af  lakefile.toml
 0a1617a470df4820fb44eeea3012ecb968d5eebf2caf5719c7073108463664b8  lake-manifest.json
-20ab460b7c22ca4bb9b40bdcfa217930fde39c2339f36bb49c580604ffa1373a  RunAudit.lean
-3734610340314bab6e95b880993cb5d69ba184bf9f4f601734ff869cad505622  Audit/Inventory.lean
-3f5c735e89c1be66dcb4da02f4ff91f61b6047355a9822c524dfccb37497029f  Review/Compare.lean
-10719c8e38d4bc29ffb5a74bbbd26e6c8d59ca10594296f2c6c8fc2109c776b7  Review/Prepare.lean
-e1d201222f5a11a7f73c6e7a2fa074bc3d1e6ac44d5ce8585d227c2cd21798a0  Evidence/Source.sha256
+9b04795c60154d16a8e7532dfa696588d73a599079fc368fec5ac9098ec71c06  Verification.lean
+45f99a76685f287c1e6ec85319e0da9b6a1ae749bf7c1612c47426a773031cfe  RunAudit.lean
+ba3a42f9c9234accc0864dff75bfa5332e70e2ed8d4d14fd5240504f0b2e4e36  Audit/Inventory.lean
+3751ac83709d0f25d1a2da8bb4783528f159131725dc5a09da464b0dc4b5c385  Review/Compare.lean
+1a15924da4cff0daa0e0f0491660d855f695fc36be54d2747b23133c0be001e6  Review/Prepare.lean
+314daae1def623e396b47074173176d7e33002fd74d59ee23cc2f7298b209fe8  Review/Instructions.md
+6bdb00cec3f502f76fa6a00a9440e6d5d7f289785fbef1c05e46c4c237fdf135  Review/Inputs.txt
+e83365ac664ae05cb269fb415012c6507f6989d87ebdbb80d34001aecfb96923  Evidence/Source.sha256
 50638e5d76fe29862cb674c0497b74973823cdb469622b7595ad8ef27a6f67ca  Evidence/Claims.tsv
-1b81fff8fdb2b39c080576fce62a7e53a004b511e29f461d640cc7ea602fd84b  Evidence/Controls.tsv
+4a70c98be21147cf0666cd7a6a22bdd556666ff93c1ab1f5fd748bd09a516541  Evidence/Controls.tsv
 fd514ed51df01ca96b3fe547a25e50736ad4461b3986cd20c2b880934939f565  Evidence/Matrix.tsv
 ca9b7cd2b8ab4843b3356c36620c957c2468090e8c90374697b0466b4f6162ae  Evidence/EntryPoints.tsv
+7636a0a97cfcdf7dbfe6bb57111d0606e96883e93447d66da2a163387df6a41e  Evidence/OptionC.tsv
+a474eefd986348147ed996cb5c4585c3fb25a9f83c643eb11e5a5314f5cb7f64  Evidence/Modules.txt
+0ae992a1547af49c5f759ccb0cea1a84471307923d7b4da3e76f29509b1451fd  Evidence/PaperModules.txt

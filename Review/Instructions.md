@@ -1,7 +1,29 @@
-# Credential composition and reuse
+# Composing and reusing credential proofs
 
-Build from this directory with `lake build`, then run `lake exe audit`. The pinned dependencies require network access or a populated package cache. The smaller theory target is `lake build +Paper.Theory`.
+## Run the checks
 
-Start with [the contracts](Paper/Contracts.lean), [composition](Paper/Composition.lean), [the matrix](Paper/Reuse/Matrix.lean) and [the applications](Paper/Applications). The routes concern independent proof parameters for one fresh presentation. Separate experiments cover shared logical tables. The evidence tables under `Evidence` record the exact declaration names and source locations. No ACL2 environment is needed.
+Use Lean 4.36.0 through elan, Git, Lake and a native build toolchain on Linux. Start in the extracted directory with no custom Lean search paths. The 13 pinned dependencies in `lake-manifest.json` require network access or a matching third-party package cache. The archive contains source and evidence only.
 
-This staging copy must clear the attribution and independent review checks before any anonymous distribution.
+```sh
+sha256sum --check --quiet Evidence/Source.sha256
+lake build
+lake exe audit
+```
+
+The first command checks the 1,979 library files and 23 focused tests in this copy. The build imports the entire library through [Verification](Verification.lean). The audit checks internal declarations as well as named theorems, matches the evidence tables, and runs all 23 tests in separate Lean processes. A failed check gives a nonzero exit status. The three audit modes are `inventory`, `dependencies` and `named`. Omitting the mode runs all three.
+
+## Follow the argument
+
+| Question | Entry point |
+| --- | --- |
+| What does a predicate family guarantee? | [Contracts](Paper/Contracts.lean) |
+| What must the installation supply? | [Composition](Paper/Composition.lean) |
+| Which arguments survive a change? | [Reuse matrix](Paper/Reuse/Matrix.lean) and [20 checked routes](Evidence/Matrix.tsv) |
+| How do the three authentication methods use the family? | [Three cores](Paper/Applications/ThreeCores.lean) |
+| How do prior calls and holder disclosures affect attribution? | [Interleaved service](Audit/OptionC/README.md) and [three bounds](Audit/OptionC/GATE3.md) |
+
+The independent-setup matrix concerns one fresh presentation. The three shared logical oracle applications have their own issuer, replay and observation conditions. The extension adds a bounded interaction before one final challenge. The security statements are conditional on the explicit hypotheses in their types. The artifact does not establish wire interoperability, deployed hash behavior or total runtime.
+
+[Claims](Evidence/Claims.tsv) and [theorem references](Evidence/EntryPoints.tsv) identify the source declarations. [Dependencies](Evidence/Controls.tsv) records the positive and negative checks. [Additional names](Evidence/OptionC.tsv) lists all 285 focused extension queries. The local filenames and content digests refer to this review copy. External provenance fields have been withheld for review.
+
+First-party attribution is anonymized for review. Third-party credits and modification descriptions appear in the sources, [license](LICENSE), [notice](NOTICE) and [component notices](Licenses).

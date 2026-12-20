@@ -4,6 +4,8 @@ A standalone Lean 4 artifact for two questions. Under what conditions can a cred
 
 **Start with [the composition theorem](Paper/Composition.lean) and [the reuse table](PAPER-MAP.md#reuse-for-one-fresh-presentation).** The entries under [Paper](Paper) are checked references. Each has the same type as its source theorem, with a direct proof term pointing to the original. The full hypotheses are available in [Lib](Lib) and in Lean by hovering over the reference.
 
+The [interleaved issuance extension](Audit/OptionC/GATE3.md) covers the PS, BBS and typed keyed BBS# applications in the same standalone build. Its [verification root](Verification.lean) leaves the paper entry points and the paper map at their earlier revision. For this extension use the linked guide and the [additional check list](Evidence/OptionC.tsv).
+
 ## Check the artifact
 
 Use Git, a working Lean toolchain manager (elan) and a native toolchain for Lake. Run the following from the repository root in an environment without a custom `LEAN_PATH`.
@@ -19,9 +21,10 @@ Lean 4.36.0 and the external packages are pinned by [lean-toolchain](lean-toolch
 |---|---|---:|
 | The general argument, models and matrix | `lake build +Paper.Theory` | 402 |
 | The manuscript index and principal applications | `lake build +Paper.Core` | 1,739 |
-| All entry points, supplements and audit dependencies | `lake build` | 1,879 |
+| Earlier paper and original audit dependencies | `lake build +Paper` | 1,879 |
+| Complete library including all three interleaved applications | `lake build` | 1,979 |
 
-After the full build, `lake exe audit inventory` checks source-module membership, the declaration index, references, matrix and axiom dependencies. `lake exe audit dependencies` runs the seven scoped dependency tests. The default audit runs both. Failure of any check gives a nonzero exit status.
+After the full build, `lake exe audit inventory` checks source-module membership, the declaration index, references, matrix and axiom dependencies. `lake exe audit dependencies` runs 15 scoped dependency and interface tests. `lake exe audit named` matches the other eight scripts against the 285 recorded extension names. The default audit runs all three modes. Failure of any check gives a nonzero exit status.
 
 For a short reading exercise, import `Paper.Theory` in the Lean editor and inspect the following declarations.
 
@@ -45,8 +48,8 @@ The independent-setup table concerns a single fresh presentation. The [shared-or
 - [Paper map](PAPER-MAP.md) links the questions to the relevant statements, costs and limits.
 - [Evidence guide](Evidence/README.md) describes the source snapshot, checks, prior evidence and limits of the audit.
 - [Declaration index](Evidence/Claims.tsv) and [entry points](Evidence/EntryPoints.tsv) identify exact files and lines. [Source digests](Evidence/Source.sha256) cover the copied Lean sources.
-- [Review preparation](Review/README.md) describes what an anonymous distribution would still require.
+- [Review preparation](Review/README.md) explains how to create a separate review tree and compare its compiled contents with the identified edition.
 
-This branch is the **identified, standalone Lean edition**. It preserves the mathematical sources of [MCP 20fd9425](https://github.com/sirosfoundation/mcp/commit/20fd94251ffa9ac9361bc273da7a7e28d602b9f1). It does not change the paper's proof citation. The two ACL2 verifier results `four-record-iff` and `four-flat-public-evidence`, byte-fixture checks and any cross-prover correspondence are outside this edition. The examples establish conditional statements in their stated models. They do not prove physical-hash security, wire compatibility of the three cores, or total polynomial running time.
+This branch is the **identified, standalone Lean edition**. It preserves the mathematical sources of [MCP 20fd9425](https://github.com/sirosfoundation/mcp/commit/20fd94251ffa9ac9361bc273da7a7e28d602b9f1). The extension comes from [Option C 4965dc1b](https://github.com/sirosfoundation/mcp/commit/4965dc1bc22de8162daad35fabd3540abf41288d). The paper citation remains unchanged. The two ACL2 verifier results `four-record-iff` and `four-flat-public-evidence`, byte-fixture checks and any cross-prover correspondence are outside this edition. The examples establish conditional statements in their stated models. They do not prove physical-hash security, wire compatibility of the three cores, or total polynomial running time.
 
 See [LICENSE](LICENSE), [NOTICE](NOTICE) and the [retained package notices](Licenses).

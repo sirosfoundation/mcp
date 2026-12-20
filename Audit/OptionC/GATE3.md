@@ -1,6 +1,6 @@
 # Gate 3 • Interleaved issuance and selective disclosure across three cores
 
-20 December 2026 · Follow-up to [Gates 1–2](README.md) at `ed6148776b9f75f6bc2e95e8c6396bbce1942532`
+Companion to [the PS service and shared architecture](README.md).
 
 **Result.** The same DATE and polynomial pseudonym argument supports three separate attribution bounds. A prior honest presentation alone gives the observer no right to use that credential. An entitled row comes from a successful direct issuance or the first successful release of an enrolled credential following a corruption request. The proof bounds the probability that a final presentation is accepted without such an explanation.
 
@@ -20,13 +20,15 @@ Each result keeps the law of the original submission. The reader must recover ev
 
 ## Costs and residual assumptions
 
-Let s, c, u and k bound direct signing attempts, first disclosures, direct reads and display attempts, respectively. Let q bound final prover reads, r be the scalar order, N the size of the verifier nonce domain and κ the ratio of `BbsDate.ell` to the size of `FieldWord`. For each row set T = u + g k. C is the expected sum of relevant prior cell counts divided by r on real live attempts before each fresh draw. It is at most (k u + g choose(k, 2)) / r.
+Let s, c, u and k bound direct signing attempts, first disclosures, direct reads and display attempts, respectively. Let q bound final prover reads, r be the scalar order, N the size of the verifier nonce domain and κ the ratio of `BbsDate.ell` to the size of `FieldWord`. For each row set T = u + g k. For each real live attempt, count earlier cells before the fresh draw. [PS](../../Lib/DeviceBinding/PSShowGate.lean#L68) counts the cells relevant to its request. [BBS](../../Lib/DeviceBinding/BbsMixLive.lean#L40) and [keyed BBS#](../../Lib/DeviceBinding/SharpMixService.lean#L32) count the entire occupied table. In each row C is the expectation of the sum of those counts divided by r. The common ceiling is (k u + g choose(k, 2)) / r.
 
 | Core | g | Upper bound | Signing calls by the derived reporter | Expected final prover executions |
 | --- | ---: | --- | ---: | ---: |
 | PS | 3 | 3T/N + (q + 3)κ + R_PS + C + L | s + c | q + 4 |
 | [BBS](../../Lib/DeviceBinding/BbsMixPrice.lean#L47) | 3 | 3T/N + (q + 3)κ + R_BBS + C + L + (3 + 2c)/r | s + c + 1 | q + 4 |
 | [Typed keyed BBS#](../../Lib/DeviceBinding/SharpMixClaims.lean#L69) | 4 | T/N + (q + 8)κ + R_# + C + c/r | s + c | q + 9 |
+
+The [controller](../../Lib/Socket/Credential/MultiService.lean#L83) spends one of the s direct attempts on each in-budget request. PS and BBS check admission before calling the signer. [Keyed BBS#](../../Lib/DeviceBinding/SharpMixPort.lean#L25) forwards the request to the [signer](../../Lib/DeviceBinding/SharpVecIssue.lean#L35). A policy rejection there costs one signing call and adds no successful row. The [reporter](../../Lib/DeviceBinding/SharpMixClient.lean#L24) accounts for that call within s + c.
 
 The table gives upper limits for the derived clients and final replay. The real service also performs enrollment. These limits do not bound total running time.
 
@@ -42,9 +44,9 @@ The table gives upper limits for the derived clients and final replay. The real 
 
 | Stage | Library modules | Audit inputs | Named axiom checks |
 | --- | ---: | ---: | ---: |
-| [3a](gate3a/sources.sha256) | 24 | 3 | 77 |
-| [3b](gate3b/sources.sha256) | 20 | 2 | 75 |
-| [3c](gate3c/sources.sha256) | 3 | 5 | 12 |
+| 3a | 24 | 3 | 77 |
+| 3b | 20 | 2 | 75 |
+| 3c | 3 | 5 | 12 |
 | Total | 47 | 10 | 164 |
 
-Targeted checks used Lean 4.36.0, warnings as errors, and both forms of automatic implicit binders disabled. The run reused the verified library and the 53 Gates 1–2 modules. Each stage records source digests relative to the repository root, object digests relative to the worker overlay and exact named axiom output. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The paper build targets and both frozen pins remain unchanged.
+The combined artifact includes these scripts in `lake exe audit`. See the [complete source hashes](../../Evidence/Source.sha256), [required and excluded dependencies](../../Evidence/Controls.tsv) and [named checks](../../Evidence/OptionC.tsv). The aggregate check visits internal declarations as well as the named theorems.

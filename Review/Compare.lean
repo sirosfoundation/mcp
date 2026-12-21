@@ -32,17 +32,19 @@ private def expected (path : String) : IO NameSet := do
   if modules.isEmpty then throw <| IO.userError s!"Empty manifest {path}"
   return modules
 
-private def libraryRoots : IO (Array Import) := do
+private def libraryRoots (extensions : NameSet) : IO (Array Import) := do
   let mut imports : Array Import := #[]
   for file in ["Paper/Library.lean", "Verification.lean"] do
     for line in (← IO.FS.readFile file).splitOn "\n" do
       if line.startsWith "import " && line != "import Paper" then
-        imports := imports.push { module := (line.drop 7).toString.toName }
+        let md := (line.drop 7).toString.toName
+        -- Historical library builds predate the three additional proof directories.
+        unless extensions.contains md do imports := imports.push { module := md }
   return imports
 
 private def validateModules (env : Environment) (modules : NameSet) : IO Unit := do
   let roots : List Name := [`Star, `StarSharp, `Socket, `Agm, `Pseudonym, `DeviceBinding,
-    `Paper, `Verification, `RunAudit]
+    `Attribution, `Holders, `Verify, `Paper, `Verification, `RunAudit]
   let mut seen : NameSet := {}
   for m in env.header.moduleNames do
     if roots.any (·.isPrefixOf m) then
@@ -55,9 +57,11 @@ def main (args : List String) : IO UInt32 := do
   let [mode, oldPath, newPath] := args
     | throw <| IO.userError "Expected library|full and two search path lists"
   let mut modules ← expected "Evidence/Modules.txt"
+  let extensions ← expected "Evidence/ExtensionModules.txt"
   let imports ← match mode with
-    | "library" => libraryRoots
+    | "library" => libraryRoots extensions
     | "full" => do
+      for m in extensions do modules := modules.insert m
       for m in ← expected "Evidence/PaperModules.txt" do modules := modules.insert m
       modules := modules.insert `Verification |>.insert `RunAudit
       pure #[{module := `Verification : Import}, {module := `RunAudit : Import}]

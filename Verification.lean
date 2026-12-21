@@ -7,6 +7,10 @@ import DeviceBinding.PSMultiUnfiltered
 import DeviceBinding.SharpMixEligible
 import DeviceBinding.SharpMixInstall
 import Socket.Credential.MultiExercise
+import Attribution.BbsScore
+import Attribution.KeyedSixSampled
+import Verify.Example
 
-/-! Complete library for standalone verification. The paper entry points and
-the application extension are separate imports in the same environment. -/
+/-! The default build includes the paper, interleaved applications, sampled
+issuers and keyed verification. `Verify.Example` imports the multi-credential
+holder schedule through `Verify.Six`. The paper imports stay independent. -/

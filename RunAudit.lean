@@ -11,6 +11,8 @@ private def extension := ["CheckBbsMixDependencies", "CheckBbsMixInterface",
   "CheckMixReporters", "CheckPSMultiDependencies", "CheckPSMultiInterface",
   "CheckSharpMixDependencies", "CheckSharpMixInterface", "CheckThreeMix"]
 
+private def refinements := ["CheckAttribution", "CheckGrouped", "CheckVerificationStep", "CheckEager"]
+
 private def named := ["CheckBbsMix", "CheckMixInstallation", "CheckMultiLive",
   "CheckMultiPilot", "CheckMultiService", "CheckPSMultiClaims", "CheckPSMultiService",
   "CheckSharpMix"]
@@ -31,7 +33,8 @@ private def rows (name : String) : IO (List String) := do
 
 private def checkDependencies : IO Unit := do
   let files := frozen.map (fun n => "Audit/Frozen/" ++ n ++ ".lean") ++
-    extension.map (fun n => "Audit/OptionC/" ++ n ++ ".lean")
+    extension.map (fun n => "Audit/OptionC/" ++ n ++ ".lean") ++
+    refinements.map (fun n => "Audit/" ++ n ++ ".lean")
   let data ← rows "Controls"
   for line in data do
     let [script, _, _, _] := line.splitOn "\t" | throw <| IO.userError "Malformed dependency row"

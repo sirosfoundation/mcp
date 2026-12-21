@@ -4,7 +4,15 @@ A standalone Lean 4 artifact for two questions. Under what conditions can a cred
 
 **Start with [the composition theorem](Paper/Composition.lean) and [the reuse table](PAPER-MAP.md#reuse-for-one-fresh-presentation).** The entries under [Paper](Paper) are checked references. Each has the same type as its source theorem, with a direct proof term pointing to the original. The full hypotheses are available in [Lib](Lib) and in Lean by hovering over the reference.
 
-The [interleaved issuance extension](Audit/OptionC/GATE3.md) covers the PS, BBS and typed keyed BBS# applications in the same standalone build. Its [verification root](Verification.lean) leaves the paper entry points and the paper map at their earlier revision. For this extension use the linked guide and the [additional check list](Evidence/OptionC.tsv).
+The [default build](Verification.lean) includes the [interleaved issuance applications](Audit/OptionC/GATE3.md) for PS, BBS and typed keyed BBS#, plus three later proof directories. The paper entry points and paper map keep their earlier scope.
+
+| Directory | Where to start |
+|---|---|
+| [Attribution](Attribution) | Sampled issuer keys for [BBS](Attribution/BbsSampled.lean) and [keyed BBS#](Attribution/KeyedSixSampled.lean) |
+| [Holders](Holders) | [Atomic disclosure](Holders/Atomic.lean) of credentials sharing a registered holder key and [sampled-key attribution](Holders/Six.lean) |
+| [Verify](Verify) | [Pre-challenge verification](Verify/Interface.lean) on the persistent oracle table, [combined attribution](Verify/Six.lean) and a [two-credential example](Verify/Example.lean) |
+
+The combined keyed theorem charges the provider for a client with access to both signing and verification. The signing-only result uses a different client.
 
 ## Check the artifact
 
@@ -17,14 +25,14 @@ lake exe audit
 
 Lean 4.36.0 and the external packages are pinned by [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json). An initial build needs network access or the pinned dependency cache. A prepopulated `.lake/packages` can be used if the checkout revisions and toolchain agree with the manifest. Leave `.lake/build` empty for a first-party build from source. Updating dependency pins changes this check.
 
-| To inspect | Command | Frozen library modules |
+| To inspect | Command | Proof modules excluding paper wrappers |
 |---|---|---:|
 | The general argument, models and matrix | `lake build +Paper.Theory` | 402 |
 | The manuscript index and principal applications | `lake build +Paper.Core` | 1,739 |
 | Earlier paper and original audit dependencies | `lake build +Paper` | 1,879 |
-| Complete library including all three interleaved applications | `lake build` | 1,979 |
+| Complete library and all extensions | `lake build` | 2,014 |
 
-After the full build, `lake exe audit inventory` checks source-module membership, the declaration index, references, matrix and axiom dependencies. `lake exe audit dependencies` runs 15 scoped dependency and interface tests. `lake exe audit named` matches the other eight scripts against the 285 recorded extension names. The default audit runs all three modes. Failure of any check gives a nonzero exit status.
+After the full build, `lake exe audit inventory` checks the 1,979 base modules and 35 extensions, the declaration index, references, matrix and axiom dependencies. `lake exe audit dependencies` runs 19 scoped dependency and interface tests. `lake exe audit named` matches eight scripts against 285 recorded Option C names. The default audit runs all three modes. Failure of any check gives a nonzero exit status.
 
 For a short reading exercise, import `Paper.Theory` in the Lean editor and inspect the following declarations.
 

@@ -41,6 +41,21 @@ leanOptions = {warningAsError = true}
 name = "Paper"
 leanOptions = {warningAsError = true}
 
+[[lean_lib]]
+name = "Attribution"
+globs = ["Attribution.+"]
+leanOptions = {warningAsError = true}
+
+[[lean_lib]]
+name = "Holders"
+globs = ["Holders.+"]
+leanOptions = {warningAsError = true}
+
+[[lean_lib]]
+name = "Verify"
+globs = ["Verify.+"]
+leanOptions = {warningAsError = true}
+
 [[lean_exe]]
 name = "audit"
 root = "RunAudit"

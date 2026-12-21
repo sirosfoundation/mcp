@@ -13,8 +13,8 @@ lean --run Review/Prepare.lean ../credential-proofs
 
 [Prepare](Prepare.lean) copies only the [listed inputs](Inputs.txt). It refuses to overwrite a directory, rejects unexpected headers and checks every output path and body for the configured markers. A failed command leaves a partial directory unsuitable for use. Always choose a fresh target.
 
-* The copy has 2,051 files. It contains the locked dependencies' specifications, the mathematical sources and tests, the evidence tables, the guide and the notices. It excludes Git data, binaries, caches, producer tools, host receipts and identified provenance.
-* Only the authorized first-party attribution changes on 2,001 source and test headers, the modification credit in the adapted file and five notice documents. The adapted source retains the original author, copyright, license and description of changes. Each Lean edit preserves line numbers and byte offsets. Lean may retain source positions in generated proof terms, so the anonymous attribution must occupy exactly the same number of bytes. The Apache license is identical.
+* The copy has 2,091 files. It includes the three additional proof directories and their four checks, the locked dependencies' specifications, the evidence tables, the guide and the notices. It excludes Git data, binaries, caches, producer tools, host receipts and identified provenance.
+* Only the authorized first-party attribution changes on 2,040 source and test headers, the modification credit in the adapted file and five notice documents. The adapted source retains the original author, copyright, license and description of changes. Each Lean edit preserves line numbers and byte offsets. Lean may retain source positions in generated proof terms, so the anonymous attribution must occupy exactly the same number of bytes. The Apache license is identical.
 * The tool regenerates the source checksum list and the corresponding digests in the claim index. It masks upstream paths, external source references and prior revision IDs. The reviewer guide becomes `README.md`.
 
 ## Verify the distribution

@@ -4,7 +4,7 @@ import Lean
 /-! Validate the local evidence tables in the elaborated environment. This check
 also inspects internal declarations of the retained first-party modules. It does
 not classify uses of a theorem from the spelling of its name. For dependency
-direction and allowed exceptions see the focused checks in Audit/Frozen and Audit/OptionC. -/
+direction and allowed exceptions see the focused checks under Audit/. -/
 
 open Lean Elab Command
 open Paper.Reuse.Matrix
@@ -75,7 +75,7 @@ private def checkEvidence (env : Environment) : CommandElabM Unit := do
   let mut controls : NameSet := {}
   let mut positive : Nat := 0
   let mut negative : Nat := 0
-  for row in ← table "Controls" 4 736 do
+  for row in ← table "Controls" 4 1114 do
     let n := row[2]!.toName
     let _ ← requireEntry env n
     controls := controls.insert n
@@ -84,9 +84,9 @@ private def checkEvidence (env : Environment) : CommandElabM Unit := do
     | "required" => positive := positive + occurrences
     | "excluded" => negative := negative + occurrences
     | _ => throwError "Unknown control"
-  unless controls.toList.length == 409 && positive == 842 && negative == 414 do
+  unless controls.toList.length == 527 && positive == 1550 && negative == 971 do
     throwError "Unexpected control inventory"
-  logInfo "PASS all 409 distinct control names resolve, 842 required and 414 excluded occurrences"
+  logInfo "PASS all 527 distinct control names resolve, 1550 required and 971 excluded occurrences"
 
 private def checkLibrary (env : Environment) : CommandElabM Unit := do
   let mut checkedNames : NameSet := {}
@@ -97,7 +97,9 @@ private def checkLibrary (env : Environment) : CommandElabM Unit := do
     checkedNames := checkedNames.insert n
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let roots : List Name := [`Star, `StarSharp, `Socket, `Agm, `Pseudonym, `DeviceBinding]
+  let extraRoots : List Name := [`Attribution, `Holders, `Verify]
   let manifest := (← lines "Evidence/Modules.txt").map String.toName
+  let extensions := (← lines "Evidence/ExtensionModules.txt").map String.toName
   let mut expected : NameSet := {}
   for m in manifest do
     if expected.contains m then throwError "Duplicate module {m}"
@@ -107,15 +109,24 @@ private def checkLibrary (env : Environment) : CommandElabM Unit := do
     let md ← homeModule env n
     unless expected.contains md do throwError "Untracked home module {md} of {n}"
   logInfo "PASS 285 distinct Option C names in the audited library"
+  unless extensions.length == 35 do throwError "Extension manifest length changed"
+  for m in extensions do
+    unless extraRoots.any (·.isPrefixOf m) do throwError "Invalid extension module {m}"
+    if expected.contains m then throwError "Duplicate module {m}"
+    expected := expected.insert m
   let mut count : Nat := 0
+  let mut extra : Nat := 0
   let mut paper : Nat := 0
   for m in env.header.moduleNames do
     if roots.any (·.isPrefixOf m) then
       unless expected.contains m do throwError "Unexpected library module {m}"
       count := count + 1
+    if extraRoots.any (·.isPrefixOf m) then
+      unless expected.contains m do throwError "Unexpected extension module {m}"
+      extra := extra + 1
     if (`Paper).isPrefixOf m then paper := paper + 1
-  unless count == manifest.length && paper == 22 do
-    throwError "Loaded {count} library modules and {paper} paper modules"
+  unless count == manifest.length && extra == extensions.length && paper == 22 do
+    throwError "Loaded {count} library, {extra} extension and {paper} paper modules"
   let mut libraryDecls : Nat := 0
   let mut paperDecls : Nat := 0
   let mut internal : Nat := 0
@@ -134,8 +145,8 @@ private def checkLibrary (env : Environment) : CommandElabM Unit := do
         if denied < 12 then logError m!"{md} / {name} depends on {ax}"
         denied := denied + 1
   if denied != 0 then throwError "Found {denied} disallowed dependencies"
-  logInfo m!"PASS {count} library modules and {paper} paper modules"
-  logInfo m!"PASS {libraryDecls} library and {paperDecls} paper declarations, including {internal} internal names"
+  logInfo m!"PASS {count} library, {extra} extension and {paper} paper modules"
+  logInfo m!"PASS {libraryDecls} library and extension declarations, {paperDecls} paper declarations, including {internal} internal names"
   logInfo m!"PASS {entryDecls} verification declarations and {libraryDecls+paperDecls+entryDecls} total"
   logInfo m!"Allowed axioms {allowed}"
 

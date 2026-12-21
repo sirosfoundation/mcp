@@ -16,7 +16,8 @@ private def safe (path text : String) : IO Unit := do
 
 private def source (path : String) : Bool :=
   path.endsWith ".lean" && (path.startsWith "Lib/" || path.startsWith "Audit/Frozen/" ||
-    path.startsWith "Audit/OptionC/")
+    path.startsWith "Audit/OptionC/" || path.startsWith "Audit/Check" ||
+    path.startsWith "Attribution/" || path.startsWith "Holders/" || path.startsWith "Verify/")
 
 private def sanitize (path text : String) : IO String := do
   if path == "NOTICE" || path.startsWith "Licenses/" then
@@ -97,7 +98,7 @@ def main (args : List String) : IO UInt32 := do
     writeChecked dest name text
     if source path then sources := sources.push path
     copied := copied + 1
-  unless sources.size == 2002 && metadata == #["Evidence/Claims.tsv", "Evidence/Source.sha256"] do
+  unless sources.size == 2041 && metadata == #["Evidence/Claims.tsv", "Evidence/Source.sha256"] do
     throw <| IO.userError "Unexpected proof or evidence manifest"
   let table ← hashes dest sources
   writeChecked dest "Evidence/Claims.tsv" (← reviewRows table)

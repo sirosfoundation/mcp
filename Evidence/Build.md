@@ -1,6 +1,22 @@
-# Unified verification on 20 December 2026
+# Default build with the attribution and holder extensions
 
-The [validation record](Validation.txt) lists the inputs, timings, checks and declaration counts. To reproduce the main checks, start from this directory's parent with the pinned Lean environment and run `lake build` followed by `lake exe audit`. The [evidence guide](README.md) describes the checks.
+On 21 December 2026, `lake build` compiled the 35 modules from [the checked extension revision](https://github.com/sirosfoundation/mcp/tree/3ddf8318a4fcbfe00ee5e48b8600d9da179a5214) and the updated [Verification](../Verification.lean) entry point. The build used an isolated copy of the earlier library and paper cache. All 1,979 base library object hashes matched before and after the build. No extension outputs or previous verification root were present at the start. All 13 third-party revisions matched the manifest.
+
+The incremental build took 31.3 seconds on Linux x86-64 with Lean 4.36.0, ten worker threads and a 40 GiB cap. The full `lake exe audit` took 2 minutes 2.5 seconds under the same cap.
+
+| Check | Result |
+|---|---|
+| Loaded modules | 1,979 under `Lib/`, 35 extensions and 22 paper modules, plus the verification root |
+| Axiom inventory | 53,301 declarations passed, including 25,107 internal names. Only `propext`, `Classical.choice` and `Quot.sound` were allowed. |
+| Dependency and interface checks | 19 scripts matched 1,550 required and 971 excluded occurrences across 527 names. |
+| Named checks | Eight scripts matched 285 names. |
+| Review preparation | Staged 2,091 files and checked 2,041 source digests. Lean files differed only by the approved attribution substitutions. |
+
+This run tested the identified build and review staging. A new review archive still needs its own build and compiled comparison before release.
+
+# Earlier standalone verification on 20 December 2026
+
+The [validation record](Validation.txt) and remaining sections describe the earlier [standalone revision](https://github.com/sirosfoundation/mcp/tree/9eb5176600f9ff08523578ba9db107acdc37f48b). Its archive digest and comparison apply to that revision alone. The [evidence guide](README.md) describes the current checks.
 
 ## Builds from first-party source
 

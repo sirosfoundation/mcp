@@ -97,9 +97,8 @@ def changeIssuance : Prop :=
 def extendKnowledge : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
     {a : Authentication c.Message I L} (s : Installation f a) (key : I → a.Key)
-    (prior final : Nat) (bs : s.LocalScale key) (qs : Installation.Programs (s.trial key))
+    (final : Nat) (bs : s.LocalScale key) (qs : Installation.Programs (s.trial key))
     (parts : Selection.Blocks (f.game s.members) 2) (C F e B : Nat → Cost),
-    prior ≤ final →
     parts.qualifies (bs.get final).family ![F final,e final] →
     (s.coreTrial key).Knowledge (bs.get final).core (C final) →
     c.Binding (bs.get final).binding (B final) →
@@ -112,11 +111,11 @@ def extendKnowledge : Prop :=
 def extendIssuance : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
     {a : Authentication c.Message I L} {s : Installation f a} (g : Early s)
-    (T : Type) (cap : Nat) (w : g.Wallet T cap) (prior final : Nat) (bs : s.LocalScale g.key)
+    (T : Type) (cap : Nat) (w : g.Wallet T cap) (final : Nat) (bs : s.LocalScale g.key)
     (reader : Installation.Access (g.Extract T))
     (client : Installation.Access (Early.Forger (c := c) (a := a) T cap))
     (parts : Selection.Blocks (f.game s.members) 2) (C F ε B : Nat → Cost),
-    g.publicVectors → prior ≤ final →
+    g.publicVectors →
     parts.qualifies (bs.get final).family ![F final,ε final] →
     (s.coreTrial g.key).Knowledge (bs.get final).core (C final) →
     c.Binding (bs.get final).binding (B final) →

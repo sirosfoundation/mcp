@@ -109,12 +109,12 @@ theorem resolves (sh : (Fin (n+1)) → Law (List (Fin (n+1)))) : (r n).resolves 
     exact ⟨(),List.mem_singleton_self _,trivial⟩
 
 def b : Counts := ⟨1,0,0,0,0,0⟩
-def svc : Service (o n) :=
-  ⟨1,Unit,Unit,Unit,Unit,Unit,Unit,fun _ => pure ((),()),fun _ => true,
-   fun _ => pure (some ()),fun _ _ _ _ t => pure ((),t)⟩
 abbrev Binary := ZMod 2
-def reg : Provider Unit Unit Unit Unit :=
-  .ps (fun _ => ((1:Binaryˣ),fun _ => 1)) (1:Binary) (fun u v : Binary => u*v)
+def svc : Service (o n) :=
+  ⟨1,Unit,Unit,Unit,Binary × Binary,Unit,Unit,fun _ => pure ((),()),fun _ => true,
+   fun _ => pure none,fun _ _ _ _ t => pure ((),t)⟩
+def reg : Provider Unit Unit Unit Unit (Binary × Binary) Unit :=
+  .ps (fun _ => ((1:Binaryˣ),fun _ => 1)) (pure 1) (1:Binary) (1:Binary) (fun u v : Binary => u*v)
     (fun _ => ()) (fun _ _ => 0) (fun _ => ((),0,0))
 def before : Installation (r n) where
   Key := Unit
@@ -125,7 +125,6 @@ def before : Installation (r n) where
   registration := reg
   base := svc n
   admission _ _ := true
-  issue _ _ := pure (some ())
   showAt _ _ _ _ _ t := pure ((),t)
   row := id
   depth := 1
@@ -137,10 +136,7 @@ def before : Installation (r n) where
   nonce := id
   strip := id
   released := some
-  initial _ := pure ()
-  convert _ _ _ := ()
-  publicAux _ := ()
-  ready _ _ := pure true
+  request := id
   notice _ _ _ _ t := pure ((),t)
   count _ _ _ _ := 0
   report _ _ _ _ := none
@@ -149,19 +145,16 @@ def before : Installation (r n) where
 def x (sh : (Fin (n+1)) → Law (List (Fin (n+1)))) : Installation (r n) :=
   {before n with provider := (before n).switched Profile.ps b sh}
 
-instance (sh : (Fin (n+1)) → Law (List (Fin (n+1)))) : Fintype (x n sh).Key := inferInstanceAs (Fintype Unit)
-
 variable (sh : (Fin (n+1)) → Law (List (Fin (n+1))))
-theorem uniformKey : uniform (x n sh).keys := by
-  intro k
-  change probability (pure ()) (· = (k : Unit)) = ((Fintype.card Unit : Cost)⁻¹)
-  classical
+theorem unitCoin : uniform (pure (1 : Binaryˣ)) := by
+  intro a
+  have eq : a = 1 := (by decide : ∀ a : Binaryˣ, a = 1) a
+  rw [eq]
   simp
-  rfl
 
 theorem policy : (x n sh).policy Profile.ps b :=
   by
-    refine ⟨⟨rfl,?_,?_⟩,law _,?_,?_,fun _ _ _ _ _ _ => trivial⟩
+    refine ⟨⟨rfl,⟨?_,?_⟩,unitCoin,one_ne_zero,one_ne_zero⟩,law _,?_,?_,fun _ _ _ _ _ _ => trivial⟩
     · exact fun a b _ => Subsingleton.elim (α := Unit) a b
     · rintro ⟨u,v⟩
       have one : ∀ a : Binaryˣ, a = 1 := by decide
@@ -169,10 +162,10 @@ theorem policy : (x n sh).policy Profile.ps b :=
     · exact fun _ _ h => Bool.noConfusion h
     · intro h; cases h
 
-theorem supply : (x n sh).supply Profile.ps 3 :=
+theorem supply : (x n sh).supply Profile.ps 2 :=
   fun h => by cases h
 
-theorem shows : (x n sh).shows Profile.ps b 3 := by
+theorem shows : (x n sh).shows Profile.ps b 2 := by
   intro k _
   refine ⟨?_,fun _ _ _ _ _ _ => Nat.zero_le _,?_⟩
   · intro _ _ _ _ _ _ _ t _ out ho
@@ -182,7 +175,8 @@ theorem shows : (x n sh).shows Profile.ps b 3 := by
       rw [h] at hh
       contradiction⟩
   · intro _ a _
-    refine ⟨fun _ _ => ⟨pure (),law _,le_of_eq (dd _)⟩,?_⟩
+    refine ⟨fun _ _ => ⟨PS.issue (pure (1 : Binaryˣ)) (1:Binary)
+      (1,fun _ => 1) (fun _ => 0),law _,le_of_eq (dd _)⟩,?_⟩
     intro _ _ _ _ _ _ _ _ _
     exact (le_of_eq (dd _)).trans zero_le
 
@@ -199,8 +193,8 @@ example : premises% (fun h : Recovery.entries =>
 
 -- POS Prop.afterShows
 example : premises% (fun h : Prop.afterShows =>
-    h (r 1) Profile.ps b 3 1 PairTest.other (e 1) (x 1 PairTest.other)) :=
-  ⟨by decide,uniformKey 1 _,policy 1 _,supply 1 _,shows 1 _,rfl,rfl,
+    h (r 1) Profile.ps b 2 1 PairTest.other (e 1) (x 1 PairTest.other)) :=
+  ⟨by decide,rfl,policy 1 _,supply 1 _,shows 1 _,rfl,rfl,
     fun _ => layout 1,faithful 1,PairTest.order,resolves 1 _,survives 1 _,reporter 1 _,trivial⟩
 def empty (_ : Fin 4) : Law (List (Fin 4)) := pure []
 
@@ -291,8 +285,8 @@ example : drop% 1 (fun h : Th.replay =>
 -- occupancy. Empty search always misses. The claimed upper bound is 3/4.
 -- NEG Prop.afterShows
 example : drop% 10 (fun h : Prop.afterShows =>
-    h (r 3) Profile.ps b 3 1 empty (e 3) (x 3 empty)) := by
-  refine ⟨by decide,uniformKey 3 _,policy 3 _,supply 3 _,shows 3 _,rfl,rfl,
+    h (r 3) Profile.ps b 2 1 empty (e 3) (x 3 empty)) := by
+  refine ⟨by decide,rfl,policy 3 _,supply 3 _,shows 3 _,rfl,rfl,
     fun _ => layout 3,faithful 3,?_,resolves 3 _,survives 3 _,reporter 3 _,?_⟩
   · intro hh
     have hz := ((hh 0).1 []).mp (by simp [empty,possible])
@@ -308,10 +302,10 @@ example : drop% 10 (fun h : Prop.afterShows =>
         · exact hi.1.1 rfl
         all_goals exact hi),
           never _ (e 3).localEvent (fun _ hh => hh),add_zero]
-    have he : (x 3 empty).exposure Profile.ps b 3 = 0 := by
+    have he : (x 3 empty).exposure Profile.ps b 2 = 0 := by
       unfold Installation.exposure mean
-      have zero (k : (x 3 empty).Key) : (x 3 empty).price 3 k = fun _ _ _ => 0 :=
-        by funext a d t; change (↑(0:Nat) : Cost) / 3 = 0; simp
+      have zero (k : (x 3 empty).Key) : (x 3 empty).price 2 k = fun _ _ _ => 0 :=
+        by funext a d t; change (↑(0:Nat) : Cost) / 2 = 0; simp
       simp [zero]
     rw [emptyMiss,hr,he] at low
     change (1 : Cost) ≤ (0 : Cost) / (Fintype.card Unit : Cost) +

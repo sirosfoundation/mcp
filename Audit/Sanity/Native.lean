@@ -24,8 +24,9 @@ example : premises% (fun h : Native.dateAccepted =>
 
 -- POS Native.dateView
 example : premises% (fun h : Native.dateView =>
-    h () () () 0 1 1 (1:K) 1 0 (fun _ : Fin 0 => 0) 0 id (1:K) 1 true ()) :=
-  ⟨rfl,trivial⟩
+    h () () () 0 1 1 (1:K) 1 0 (fun _ : Fin 0 => 0) 0 id (1:K) 2 true false) :=
+  ⟨by decide,by decide,by decide,by decide,by decide,by decide,
+    by simp [Date.weights,Fin.snoc,Fin.last],trivial⟩
 
 def pm (c : K) : K × Pseudonym.Open K :=
   Pseudonym.respond ![(1,0),(0,0)] ![(1,0),(1,0)] c

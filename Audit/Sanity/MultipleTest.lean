@@ -51,11 +51,11 @@ example : roster 1 = pure ((.registered () : Answer),(.enrolled true : Answer),
 def values : Fin 6 → K := fun _ => 1
 def report : Residuals.Returned K K :=
   ⟨some (.inl ⟨1,0,1,values,fun _ => (1,0)⟩),[],none⟩
-def registration : Provider Kˣ K (K × (Fin 6 → K)) (Residuals.Returned K K) :=
-  .sharp id 2 1 0 (fun _ => 0) 1 1 id id id
+def registration : Provider Kˣ K (K × (Fin 6 → K)) (Residuals.Returned K K) (K × K) Unit :=
+  .sharp id Draw.fieldDraw 2 1 0 (fun _ => 0) 1 1 id id id
 
 example : registration.fits Profile.multiple :=
-  ⟨Or.inr rfl,Function.bijective_id,by decide,by decide,one_ne_zero,one_ne_zero,
+  ⟨Or.inr rfl,Function.bijective_id,Draw.equalAtoms,by decide,by decide,one_ne_zero,one_ne_zero,
     Function.injective_id⟩
 
 example : registration.tests 1 [(1,fun _ => 0),(2,values)] report 0 := by

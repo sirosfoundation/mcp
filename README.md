@@ -15,7 +15,7 @@
 ### Scope
 
 * [Source index](Evidence/Labels.tsv) records 97 labels on 96 lines, including both IV.B labels on one line. There are 79 in scope, including the optional Appendix A.C conversion. [Source changes](Evidence/LabelDelta.tsv) include the three removed nonmathematical labels and retain the earlier scope classifications for comparison.
-* [Statement map](Evidence/Statements.tsv) lists 17 named and 89 supporting propositions plus 21 interfaces. The [declaration index](Evidence/declarations.tsv) includes all 802 source declarations. [Reuse](Evidence/Matrix.tsv) selects 20 cases of one indexed definition. The 38 concrete statements are flagged for comparison against the [proposed appendix](Evidence/PaperProposals/concrete-algorithms.tex) as well as the paper.
+* [Statement map](Evidence/Statements.tsv) lists 17 named and 88 supporting propositions plus 21 interfaces. The [declaration index](Evidence/declarations.tsv) includes all 805 source declarations. [Reuse](Evidence/Matrix.tsv) selects 20 cases of one indexed definition. The 37 concrete statements are flagged for comparison against the [proposed appendix](Evidence/PaperProposals/concrete-algorithms.tex) as well as the paper.
 * [Interpretations](Evidence/GapDecisions.tsv) separate the text at this pin from the readings proposed for review. [Origins](Evidence/Provenance.tsv) record operations reconstructed from earlier definitions or citations. No earlier proof library is imported.
 * [Conditional attribution](CredProofs/Paper/Concrete/Attribution.lean) describes the recovery bound. [Remaining obligations](Evidence/Obligations.tsv) include concrete provider identities and the one-time sampler. A stated implication or a checked example does not establish those obligations.
 
@@ -34,4 +34,4 @@ bash Audit/Sanity/run.sh
 bash Audit/replay.sh
 ```
 
-[R3 review response](Evidence/R3/Response.md) covers the current checks, limitations and [declaration changes](Evidence/R3/DeclarationDelta.tsv). [Checkpoint A](Evidence/Checkpoint-A.md) describes the earlier revision. [Review protocol](Guide/Review.md) describes the next decision. There is no approved statement freeze in this edition.
+[G1–G8 recheck](Evidence/R3/Recheck/Response.md) describes the current checks, [statement changes](Evidence/R3/Recheck/DeclarationDelta.tsv) and remaining work. The [first R3 response](Evidence/R3/Response.md) records the preceding candidate. [Checkpoint A](Evidence/Checkpoint-A.md) describes the earlier revision. [Review protocol](Guide/Review.md) describes the next decision. There is no approved statement freeze in this edition.

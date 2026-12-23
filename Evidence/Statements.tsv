@@ -3,10 +3,9 @@ CredProofs.Paper.Layout.date	CredProofs.Paper.Concrete.AppendixB	9	support		S02 
 CredProofs.Paper.Layout.separate	CredProofs.Paper.Concrete.AppendixB	12	support		S04 S05	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Layout.shared	CredProofs.Paper.Concrete.AppendixB	18	support		S04 S10	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Layout.intervals	CredProofs.Paper.Concrete.AppendixB	25	support		S06	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Layout.eligible	CredProofs.Paper.Concrete.AppendixB	33	support		S06	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Prop.afterShows	CredProofs.Paper.Concrete.Attribution	13	named	prop:after-shows	S14 S15 S16 S17 S19 S20 S21	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Recovery.entries	CredProofs.Paper.Concrete.Attribution	39	support		S07 S08 S09	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Recovery.capped	CredProofs.Paper.Concrete.Attribution	62	support		S08	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Recovery.entries	CredProofs.Paper.Concrete.Attribution	38	support		S07 S08 S09	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Recovery.capped	CredProofs.Paper.Concrete.Attribution	61	support		S08	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Issuers.changeLaw	CredProofs.Paper.Concrete.Issuers	12	support		S16	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Issuers.auxiliary	CredProofs.Paper.Concrete.Issuers	21	support		S17	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Issuers.bbsRefusal	CredProofs.Paper.Concrete.Issuers	28	support		S01 S17 S03	unreviewed	paper + proposed concrete appendix
@@ -19,18 +18,18 @@ CredProofs.Paper.Native.date	CredProofs.Paper.Concrete.Native	14	support		S04 S0
 CredProofs.Paper.Native.pm	CredProofs.Paper.Concrete.Native	22	support		S04 S07 S09	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Native.dateAccepted	CredProofs.Paper.Concrete.Native	31	support		S02	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Native.dateView	CredProofs.Paper.Concrete.Native	44	support		S02	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Native.joint	CredProofs.Paper.Concrete.Native	61	support		S04 S10 S05 S09	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Native.psGuardRate	CredProofs.Paper.Concrete.Native	80	support		S03 S05	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Native.sharpGuardRate	CredProofs.Paper.Concrete.Native	92	support		S03 S05	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Native.bbsGuardRate	CredProofs.Paper.Concrete.Native	102	support		S03 S05	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Native.psRate	CredProofs.Paper.Concrete.Native	114	support		S03 S05	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Native.preparedRate	CredProofs.Paper.Concrete.Native	128	support		S03 S05	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Native.sharpRate	CredProofs.Paper.Concrete.Native	138	support		S03 S05	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Native.bbsRate	CredProofs.Paper.Concrete.Native	152	support		S03 S05	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Native.matched	CredProofs.Paper.Concrete.Native	169	support		S10 S13	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Native.keyedReturn	CredProofs.Paper.Concrete.Native	179	support		S19 S20 S08 S09	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Native.loggedHolder	CredProofs.Paper.Concrete.Native	194	support		S01 S19 S20 S21 S08 S09	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Native.collection	CredProofs.Paper.Concrete.Native	213	support		S21 S09	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Native.joint	CredProofs.Paper.Concrete.Native	65	support		S04 S10 S05 S09	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Native.psGuardRate	CredProofs.Paper.Concrete.Native	84	support		S03 S05	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Native.sharpGuardRate	CredProofs.Paper.Concrete.Native	96	support		S03 S05	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Native.bbsGuardRate	CredProofs.Paper.Concrete.Native	106	support		S03 S05	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Native.psRate	CredProofs.Paper.Concrete.Native	118	support		S03 S05	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Native.preparedRate	CredProofs.Paper.Concrete.Native	132	support		S03 S05	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Native.sharpRate	CredProofs.Paper.Concrete.Native	142	support		S03 S05	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Native.bbsRate	CredProofs.Paper.Concrete.Native	156	support		S03 S05	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Native.matched	CredProofs.Paper.Concrete.Native	173	support		S10 S13	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Native.keyedReturn	CredProofs.Paper.Concrete.Native	183	support		S19 S20 S08 S09	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Native.loggedHolder	CredProofs.Paper.Concrete.Native	198	support		S01 S19 S20 S21 S08 S09	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Native.collection	CredProofs.Paper.Concrete.Native	217	support		S21 S09	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Privacy.call	CredProofs.Paper.Concrete.Privacy	12	support		S10	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Privacy.held	CredProofs.Paper.Concrete.Privacy	23	support		S11	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Privacy.direct	CredProofs.Paper.Concrete.Privacy	33	support		S12	unreviewed	paper + proposed concrete appendix
@@ -75,8 +74,8 @@ CredProofs.Paper.EditRule.sameFamily	CredProofs.Paper.Generic.Edits	59	support		
 CredProofs.Paper.EditRule.changeKnowledge	CredProofs.Paper.Generic.Edits	65	support		E01	unreviewed	paper
 CredProofs.Paper.EditRule.changeIssuance	CredProofs.Paper.Generic.Edits	80	support		E01	unreviewed	paper
 CredProofs.Paper.EditRule.extendKnowledge	CredProofs.Paper.Generic.Edits	97	support		I16	unreviewed	paper
-CredProofs.Paper.EditRule.extendIssuance	CredProofs.Paper.Generic.Edits	112	support		I16	unreviewed	paper
-CredProofs.Paper.EditRule.prices	CredProofs.Paper.Generic.Edits	131	support		E02	unreviewed	paper
+CredProofs.Paper.EditRule.extendIssuance	CredProofs.Paper.Generic.Edits	111	support		I16	unreviewed	paper
+CredProofs.Paper.EditRule.prices	CredProofs.Paper.Generic.Edits	130	support		E02	unreviewed	paper
 CredProofs.Paper.Lem.completeProjection	CredProofs.Paper.Generic.Independent	11	support		I08 I09	unreviewed	paper
 CredProofs.Paper.Lem.tapeProjection	CredProofs.Paper.Generic.Independent	19	support		I09 I10	unreviewed	paper
 CredProofs.Paper.Lem.visibleProjection	CredProofs.Paper.Generic.Independent	42	support		I09 I10	unreviewed	paper

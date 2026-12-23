@@ -75,7 +75,7 @@ run_meta do
       throwError "missing label destination {fields[5]!}"
   unless entries.contains `CredProofs.Paper.Prop.afterShows do
     throwError "missing interleaved attribution statement"
-  unless entries.size == 106 do throwError "R3 closed proposition count"
+  unless entries.size == 105 do throwError "R3 closed proposition count"
   for line in ((← IO.FS.readFile "Evidence/Provenance.tsv").splitOn "\n").drop 1 do
     if line.isEmpty then continue
     let d := ((line.splitOn "\t").toArray[0]!).toName

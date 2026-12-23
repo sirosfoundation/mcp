@@ -73,7 +73,7 @@ for x in packages:
     d=Path(".lake/packages")/x["name"]
     check(subprocess.check_output(["git","-C",d,"rev-parse","HEAD"],text=True).strip()==x["rev"],x["name"])
     check(not subprocess.check_output(["git","-C",d,"status","--porcelain","--untracked-files=no"]),x["name"],"tracked changes")
-for reg,n in [('Labels',97),('Claims',76),('Matrix',20),('Bounds',4),('Provenance',284),('SurfaceLemmas',0)]:
+for reg,n in [('Labels',97),('Claims',76),('Matrix',20),('Bounds',4),('Provenance',288),('SurfaceLemmas',0)]:
     check(len(rows(reg))==n,reg,n)
 gapList=rows("PaperGaps")
 check(len(gapList)==28 and {r["id"] for r in gapList}==
@@ -83,8 +83,8 @@ check({r['id']:r['status'] for r in gapList if r['id'].startswith('G')}==
            G04='INTERPRETED-BY-REFERENCE',G05='INTERPRETED'),"source decisions")
 check(rows('GapDecisions')==[r for r in gapList if r['id'].startswith('S')],"decision export")
 origin = rows("Provenance")
-check(len({r['name'] for r in origin})==284,"source map overlap")
-pins = {"INTERPRETED-BY-REFERENCE":172,"BY-CITATION":13,"PAPER":99}
+check(len({r['name'] for r in origin})==288,"source map overlap")
+pins = {"INTERPRETED-BY-REFERENCE":172,"BY-CITATION":13,"PAPER":103}
 for kind,n in pins.items():
     check(sum(r['source']==kind for r in origin)==n,kind)
 for r in origin:
@@ -109,7 +109,7 @@ check({r["local_location"] for r in origin}==
        for i,line in enumerate(p.read_text().splitlines(),1)
        if line.removeprefix("noncomputable ").startswith(("def ","structure ","abbrev ","inductive "))
        and (m!="CredProofs.Paper.Generic.AppendixC" or line.startswith("def multiRound "))},"port coverage")
-print(f"SOURCE PASS {len(used)} modules, {len(packages)} package pins, 284 provenance rows")
+print(f"SOURCE PASS {len(used)} modules, {len(packages)} package pins, 288 provenance rows")
 
 labels=rows("Labels")
 all_rows=rows("Statements")
@@ -128,9 +128,9 @@ def scan():
             d=re.match(r"^(?:noncomputable )?(def|abbrev|structure|inductive) ([^\s(:{]+)",s)
             if d:
                 yield (m,i,'.'.join(stack+[d[2]]).replace("«","").replace("»",""),d[1])
-check(len(seen)==802 and len({r['name'] for r in seen})==802 and
+check(len(seen)==805 and len({r['name'] for r in seen})==805 and
       {rowkey(r)+(r['kind'],) for r in seen}==set(scan()),"full source declaration index")
-check(len(all_rows)==127 and len(interfaces)==21 and
+check(len(all_rows)==126 and len(interfaces)==21 and
       {rowkey(r) for r in all_rows}=={rowkey(r) for r in seen if r['module'].startswith("CredProofs.Paper.")},
       "incomplete paper declaration index")
 check(all(r['name'].startswith(("CredProofs.Paper.Def.","CredProofs.Paper.Reuse.")) and
@@ -141,14 +141,14 @@ targets=rows("Targets")
 gaps=rows("ProfileGaps")
 matrix=rows("Matrix")
 names={r['name'] for r in index}
-check(len(index)==len(names)==106,"missing or duplicate propositions")
+check(len(index)==len(names)==105,"missing or duplicate propositions")
 check(len(set(r['label'] for r in labels))==97,"duplicate label")
 check(not any(r['lean_proof'] for r in labels),"premature proof name")
 check(sum(r["status"]=="in scope" for r in labels)==79 and
       any(r['label']=='app:bridge' and r['status']=='in scope' and
           r['lean_statement']=='CredProofs.Paper.Lem.bridgeKnowledge' for r in labels),
       "scope count and R3 F14 bridge")
-check(sum(r["review_basis"]=="paper + proposed concrete appendix" for r in index)==38 and
+check(sum(r["review_basis"]=="paper + proposed concrete appendix" for r in index)==37 and
       all(r["review_basis"]==("paper + proposed concrete appendix" if ".Concrete." in r["module"]
           else "paper") for r in index),"concrete interpretation markers")
 check({r['label']:r['name'] for r in index if r['kind']=='named'}==
@@ -185,8 +185,15 @@ for kind,items in [('narrow',{'S08','S12','S13','S22'}),('defer',{'S06','S23'})]
     check({t['id'] for t in targets if t['status']==kind and t['id'].startswith("S")}==items,kind)
 check(all(r['draft'] for r in targets if r['status'] in {'draft','narrow','conditional'}),"unstated target")
 check(any(r['id']=='S06' and r['status']=='defer' and
-          r['draft']=='CredProofs.Paper.Layout.intervals CredProofs.Paper.Layout.eligible'
-          for r in targets),"conditional eligibility exercises, concrete deployment deferred")
+          r['draft']=='CredProofs.Paper.Layout.intervals'
+          for r in targets),"eligibility truth table only, all C.A presentation claims deferred")
+check("CredProofs.Paper.Layout.eligible" not in names,"C.A statement beyond the approved truth table")
+rowchecks = Path("Audit/Sanity/RowChecks.lean").read_text()
+check(re.findall(r"^-- ROW (\w+)\nexample : premises% \(fun h : Prop.afterShows =>",
+                 rowchecks,re.M)==["BBS","keyed","multiple"],"three further full premise checks")
+check("h (r 1) Profile.ps b 2 1" in Path("Audit/Sanity/Attribution.lean").read_text() and
+      all("Profile."+p+" budget" in rowchecks for p in ["bbs","keyed","multiple"]),
+      "distinct profiles")
 for r in plans:
     for side,tag in [('positive','POS'),('negative','NEG')]:
         if not r[side]: continue
@@ -217,7 +224,7 @@ for row in labels:
 check({r['label'] for r in rows("Environments")}==
       {r['label'] for r in index if r['kind']=='named'},"named inventory")
 check({r['claim'] for r in rows("Bounds")}=={'S16','S17','S20','S21'},"attribution row inventory")
-check({r['key'] for r in rows("Obligations")}=={f"U{i:02}" for i in range(1,29)},"role inventory")
+check({r['key'] for r in rows("Obligations")}=={f"U{i:02}" for i in range(1,34)},"role inventory")
 check(len(rows("Vectors"))==0,"R7 vectors are deferred")
 for m in files:
     if m.startswith("CredProofs.Paper."):

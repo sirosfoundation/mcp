@@ -20,14 +20,6 @@ example : Layout.shared := by
 example : instance% (fun h : Layout.intervals => h (fun _ => 1) (fun _ => 2)) := by
   unfold Schemes.meets
   decide
--- POS Layout.eligible
-example : premises% (fun h : Layout.eligible =>
-    h [(false,fun i => if i = 3 then 1 else 0),(true,fun i => if i = 3 then 2 else 0)]
-      (fun _ _ (_ : Unit) => pure ()) (fun _ _ _ => pure ()) (fun _ _ _ _ => True)
-      (fun x l u _ => Schemes.meets x.2 l u) (fun _ => True)
-      (false,fun i => if i = 3 then 1 else 0) (true,fun i => if i = 3 then 2 else 0)) := by
-  simp [possible]
-
 open Model.Examples in
 -- POS Ex.honestOnly
 example : Ex.honestOnly := by

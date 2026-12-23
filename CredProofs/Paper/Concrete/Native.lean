@@ -38,22 +38,26 @@ def dateAccepted : Prop :=
     Date.accepts lo hi ((m : F) • g + ρ • h) g decode w (play (decode w)) ∧
     Date.first g h (play (decode w)) = Date.first g h (play 0)
 
-/-- §B.A, two independently tagged installations. Query at challenge
-    zero and reconstruct from the final reply on each side. Compare the
-    native payloads and transcripts after erasing the outer tag. -/
+/-- §B.A, successful native DATE presentations on a common opening,
+    digest, nonce and tape. Distinct tagged addresses reconstruct from the
+    final transcripts. The native views agree on equal decoded replies. -/
 def dateView : Prop :=
   ∀ {F G : Type} [Field F] [AddCommGroup G] [Module F G]
-    {n : Nat} {C D N W T U : Type} (ctx : C) (d : D) (nonce : N)
+    {n : Nat} {C D N W T : Type} (ctx : C) (d : D) (nonce : N)
     (lo hi m : Nat) (g h : G) (ρ : F) (u : Fin n → F) (mask : Date.Responses F n)
-    (decode : W → F) (w v : W) (left : T) (right : U),
-    decode w = decode v →
+    (decode : W → F) (w v : W) (left right : T),
+    left ≠ right → lo < hi → hi < 2^32 → lo ≤ m → m ≤ hi →
+    n+1 = Nat.size (hi-lo) → (Date.weights n (hi-lo) (Fin.last n) : F) ≠ 0 →
     let point := (m : F) • g + ρ • h
     let play := Date.make g h lo hi m ρ u mask
     let payload := fun c => Date.payload ctx d nonce lo hi point g h (play c)
     let ask₁ := (left,payload 0)
     let ask₂ := (right,payload 0)
-    ask₁.2 = payload (decode w) ∧ ask₂.2 = payload (decode v) ∧
-    (payload (decode w),play (decode w)) = (payload (decode v),play (decode v))
+    ask₁ ≠ ask₂ ∧ ask₁ = (left,payload (decode w)) ∧ ask₂ = (right,payload (decode v)) ∧
+    Date.accepts lo hi point g decode w (play (decode w)) ∧
+    Date.accepts lo hi point g decode v (play (decode v)) ∧
+    (decode w = decode v →
+      (payload (decode w),play (decode w)) = (payload (decode v),play (decode v)))
 
 /-- §VII.B and §C.B, both actual readers use the original commitments.
     At a shared slot the openings agree or their difference is a tested

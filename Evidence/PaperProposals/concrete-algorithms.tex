@@ -6,6 +6,9 @@ $E$. Write $F=\mathbb Z_r$, where $r$ is the BLS scalar order.
 Unless restricted, fresh scalars are independent uniform elements of $F$.
 The registered public context fixes all bases, maps, encoding, and the
 digest rule. A signing request contains six encoded scalars $m$.
+Fix the public strategy before drawing the issuer key. The bounds apply
+to any law supported on the specified nonzero keys, including a point
+mass. In the sampled experiments use the indicated uniform laws.
 A presentation discloses $d=m_0$ and contains the ordered points
 $C_i=m_{J_i}g+\rho_i h$ with fresh $\rho_i$ and nonzero $g,h$.
 The public input binds the issuer context, verifier nonce, digest, $d$
@@ -61,25 +64,31 @@ key. For witness $(e,-a,-b^{-1},m_{>0},\rho)$ reconstruct
     T_C&=K(z_m,z_\rho)-cC .
   \end{aligned}
 \]
-Here $J$ selects hidden positions only. Reject zero $A,B,D$, any
-zero $C_i$, a zero credential challenge or any zero credential response.
-This profile additionally excludes zero signing exponents, challenges
-and credential responses to keep the corresponding scalar fields
-nonzero. These are explicit filters of this experiment, with their
-own refusal charges, beyond the use of the draft-15 equation.
+Here $J$ selects hidden positions only. Reject zero $A,B,D$ or any
+zero $C_i$. Two profile restrictions matter when reusing the existing
+BBS results. First, the issued-witness premise of the reblinding step
+requires $e\ne0$. At an admitted nonzero numerator this excludes a
+second field atom beyond the pole $-x$, giving signing refusal $2/r$.
+Second, the verifier reads the credential challenge and each response,
+including the opening responses, as nonzero scalar fields. Both the
+honest execution and its simulator must apply that check \emph{after}
+the query to agree on release, refusal and the retained oracle entry.
+The pairing equation alone imposes neither restriction.
 
-For the typed keyed extension take distinct issuer and holder bases
-$I,H\ne0$ and an issuer scalar $x\in F^*$. Enroll $U=vH$ with nonzero holder secret $v$. Require
-$M=P_0+U+\sum_j m_j Y_j\ne0$ and use the same signing equation,
+For the typed keyed extension take distinct nonzero bases
+$\mathrm{issuerBase},\mathrm{holderBase}$ and an issuer scalar $x\in F^*$.
+Enroll $P_u=h_u\cdot\mathrm{holderBase}$ with $h_u\in F^*$. Require
+$M=P_{\rm base}+P_u+\sum_j m_j Y_j\ne0$ and use the same signing equation,
 now excluding only $e=-x$. Form $A,D,B$ as above and
-$R=(v+t)H$ with fresh $t$. Reject zero $A,D,R$ or any zero $C_i$.
-The keyed verifier checks the issuer point $xI$ and $B=xA$.
-Prove $v+t$ at $R$ under the holder tag. Under the validity tag use
+$R=(h_u+t)\cdot\mathrm{holderBase}$ with fresh $t$.
+Reject zero $A,D,R$ or any zero $C_i$.
+The keyed verifier checks the issuer point $x\cdot\mathrm{issuerBase}$ and $B=xA$.
+Prove $h_u+t$ at $R$ under the holder tag. Under the validity tag use
 witness $(e,a,b^{-1},t,m,\rho)$ with image
 \[
- (-eA+aD,\ b^{-1}D-\textstyle\sum_j m_jY_j+tH,\ m_0,\ K(m,\rho))
+ (-eA+aD,\ b^{-1}D-\textstyle\sum_j m_jY_j+t\cdot\mathrm{holderBase},\ m_0,\ K(m,\rho))
 \]
-and target $(B,P_0+R,d,C)$. A successful log match requires $U$ and
+and target $(B,P_{\rm base}+R,d,C)$. A successful log match requires $P_u$ and
 the entire vector in one row. The two challenges remain distinct.
 
 \paragraph{DATE.}
@@ -119,9 +128,9 @@ pseudonym, holder, validity, DATE order from this wallet order.
 Preserve the resulting tables through verification and record all
 attempted nonces privately, including suppressed attempts.
 In the multi-credential game a new holder index gets one independent
-$v\in F^*$ and returns $U=vH$. Re-registering returns the same point.
+$h_u\in F^*$ and returns $P_u=h_u\cdot\mathrm{holderBase}$. Re-registering returns the same point.
 At an unused credential index of this active holder, mark the index
-spent before testing the requested vector and $U$ against policy.
+spent before testing the requested vector and $P_u$ against policy.
 Return only readiness. Store a live row only on success. Direct
 signing calls spend credit even on signer-side rejection.
 At corruption, count the live credentials of that holder. If this
@@ -134,9 +143,11 @@ materialize outstanding signatures in increasing index order before
 releasing any of them, stopping the experiment on the first refusal.
 
 A pre-challenge $\mathsf{OVerify}$ request is a nonce and a typed
-fixed-layout packet. A funded request spends one of $v_{\rm ver}$
+fixed-layout packet. A funded request spends one of $v$
 verification calls. Read all four designated addresses in the shared
-table, even if a check fails. Return only the joint decision bit and
+table, even if a check fails. Apply the same keyed test as the final
+verifier, checking structure, nonce and address binding, all four local
+checks and the issuer equation with $x$. Return only the decision bit and
 retain all writes on both acceptance and rejection. An over-budget
 request is unavailable and leaves the table unchanged. This interface
 closes before the final verifier nonce.

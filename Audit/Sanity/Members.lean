@@ -50,13 +50,13 @@ example : premises% (fun h : Lem.memberIssue => h (start True) Unit 1 (wallet Tr
     (classes True) (fun _ => True) (fun _ => True) mr 0 0 price) :=
   ⟨publicVectors,coreKnown,noCollision,cl,mk,⟨⟨trivial,trivial⟩,fun _ _ => ⟨⟨trivial,trivial⟩,trivial⟩⟩,trivial⟩
 -- POS EditRule.extendKnowledge
-example : premises% (fun h : EditRule.extendKnowledge => h s id 2 3 scale (programs (all _))
+example : premises% (fun h : EditRule.extendKnowledge => h s id 3 scale (programs (all _))
     (F.blocks mem) 0 0 0 0) :=
-  ⟨by decide,groupOK,coreKnown,noCollision,fun _ _ _ _ => ⟨⟨trivial,trivial⟩,fun _ _ => ⟨trivial,trivial⟩⟩,trivial⟩
+  ⟨groupOK,coreKnown,noCollision,fun _ _ _ _ => ⟨⟨trivial,trivial⟩,fun _ _ => ⟨trivial,trivial⟩⟩,trivial⟩
 -- POS EditRule.extendIssuance
 example : premises% (fun h : EditRule.extendIssuance => h (start True) Unit 1 (wallet True)
-    2 3 scale (access fun _ => True) (access fun _ => True) (F.blocks mem) 0 0 0 0) :=
-  ⟨publicVectors,by decide,groupOK,coreKnown,noCollision,⟨⟨trivial,trivial⟩,fun _ _ => ⟨⟨trivial,trivial⟩,trivial⟩⟩,trivial⟩
+    3 scale (access fun _ => True) (access fun _ => True) (F.blocks mem) 0 0 0 0) :=
+  ⟨publicVectors,groupOK,coreKnown,noCollision,⟨⟨trivial,trivial⟩,fun _ _ => ⟨⟨trivial,trivial⟩,trivial⟩⟩,trivial⟩
 -- POS EditRule.changeKnowledge
 example : premises% (fun h : EditRule.changeKnowledge => h F mem (all _) 0 familyKnown
     good id (classes True) (all _) 0 0) :=

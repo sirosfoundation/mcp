@@ -3,10 +3,9 @@ Layout.date	J=(1,2), slot 0	Swap the two signed positions		Audit/Sanity/Small.le
 Layout.separate	J=(1,2,3) with S=(1,2)	Replace coefficient 2 with the DATE slot		Audit/Sanity/Small.lean:11
 Layout.shared	J=(1,2) with S=(1,0)	Reverse S and check the second coordinate changes		Audit/Sanity/Small.lean:16
 Layout.intervals	Records with values 1 and 2 at position 3	Use signed position 2 instead of slot 1		Audit/Sanity/Small.lean:20
-Layout.eligible	Two five-message records with fixed disclosure and interval-dependent eligibility	Reject the wrong row without excluding the other		Audit/Sanity/Small.lean:24
-Prop.afterShows	Three addresses, one actual issuance, valid delayed reporter	Drop uniform replay order. Miss 1 exceeds 3/4 with four replies.	Audit/Sanity/Attribution.lean:293	Audit/Sanity/Attribution.lean:201
-Recovery.entries	Two public predicates and one credential read	Keyed collection adds M paid reads		Audit/Sanity/Attribution.lean:196
-Recovery.capped	Three keyed reads and three verifier reads	Stopping must retain the actual original		Audit/Sanity/Attribution.lean:337
+Prop.afterShows	PS direct issuance. See also RowChecks for BBS, keyed and multiple. All four test the full specialized premise list.	Drop uniform replay order. Miss 1 exceeds 3/4 with four replies.	Audit/Sanity/Attribution.lean:287	Audit/Sanity/Attribution.lean:195
+Recovery.entries	Two public predicates and one credential read	Keyed collection adds M paid reads		Audit/Sanity/Attribution.lean:190
+Recovery.capped	Three keyed reads and three verifier reads	Stopping must retain the actual original		Audit/Sanity/Attribution.lean:331
 Issuers.changeLaw	Explicit finite field and nonzero units	Unrestricted and conditioned draws differ		Audit/Sanity/Issuers.lean:95
 Issuers.auxiliary	Three equiprobable admissible vectors	A fixed vector does not justify the atom allowance		Audit/Sanity/Issuers.lean:61
 Issuers.bbsRefusal	Admitted nonzero numerator at order 3	Check zero exponent and zero denominator		Audit/Sanity/Issuers.lean:65
@@ -16,21 +15,21 @@ Issuers.sampler	Order 3 with nonzero disclosure generator	Test both branches of 
 Issuers.linkedSample	A total domain at every nonzero key with a nonzero disclosure generator	A refused draw reaches no simulator		Audit/Sanity/Issuers.lean:107
 Issuers.registeredCoin	Register a nonzero holder before sampling readiness	An excluded numerator is outside the comparison		Audit/Sanity/Issuers.lean:112
 Native.date	Two actual range responses at distinct challenges	Check the common first message		Audit/Sanity/Native.lean:12
-Native.pm	Two ordered nonzero coefficients	Drop distinct challenges and recover zero	Audit/Sanity/Native.lean:51	Audit/Sanity/Native.lean:34
+Native.pm	Two ordered nonzero coefficients	Drop distinct challenges and recover zero	Audit/Sanity/Native.lean:52	Audit/Sanity/Native.lean:35
 Native.dateAccepted	Unit-width range and invertible last coefficient	A zero final weight invalidates the opening formula		Audit/Sanity/Native.lean:20
-Native.dateView	Two tagged adapters with common payload and decoded reply	Recompute both addresses after the reply		Audit/Sanity/Native.lean:26
-Native.joint	Compatible DATE and PM pairs on the same overlapping commitment	Keep the opening discrepancy and DATE exception		Audit/Sanity/Native.lean:40
-Native.psGuardRate	One forbidden PM mask coordinate in an auxiliary tape	A guard condition is distinct from a concrete success law		Audit/Sanity/Native.lean:92
-Native.sharpGuardRate	Six independent forbidden coordinates in an auxiliary tape	Signing risk cannot be conditioned away		Audit/Sanity/Native.lean:97
-Native.bbsGuardRate	No missing output in the auxiliary tape model	Actual BBS guard bounds are independent obligations		Audit/Sanity/Native.lean:105
-Native.psRate	Bilinear map, full support and nonzero key in both layouts	Include the real signature and all predicate checks		Audit/Sanity/Native.lean:146
-Native.preparedRate	Two preparations on a scalar module	The blinding base must generate the group		Audit/Sanity/Native.lean:164
-Native.sharpRate	Distinct nonzero issuer and holder bases in both layouts	Do not remove fresh signing refusal		Audit/Sanity/Native.lean:158
-Native.bbsRate	Fresh signing and commitment with actual masks in both layouts over a prime test field	The numerical corollary requires the BLS order		Audit/Sanity/Native.lean:151
-Native.matched	Two inputs related by coefficient compensation in the field of three elements	Require both to be eligible and the scope fixed		Audit/Sanity/Native.lean:169
-Native.keyedReturn	Different holder and validity challenges on one masked vector	Distinct words need not have distinct decodings		Audit/Sanity/Native.lean:174
-Native.loggedHolder	A signed vector and holder in one successful row	Separate rows are tested in MultipleTest		Audit/Sanity/Native.lean:182
-Native.collection	Four addresses including one occupied key	Returning only decoded scalars loses cached-word equality		Audit/Sanity/Native.lean:192
+Native.dateView	Distinct tags and two responses with distinct decodings	Reconstruct each tagged address and require both DATE acceptance tests. Only compare full native views at equal decodings.		Audit/Sanity/Native.lean:26
+Native.joint	Compatible DATE and PM pairs on the same overlapping commitment	Keep the opening discrepancy and DATE exception		Audit/Sanity/Native.lean:41
+Native.psGuardRate	One forbidden PM mask coordinate in an auxiliary tape	A guard condition is distinct from a concrete success law		Audit/Sanity/Native.lean:93
+Native.sharpGuardRate	Six independent forbidden coordinates in an auxiliary tape	Signing risk cannot be conditioned away		Audit/Sanity/Native.lean:98
+Native.bbsGuardRate	No missing output in the auxiliary tape model	Actual BBS guard bounds are independent obligations		Audit/Sanity/Native.lean:106
+Native.psRate	Bilinear map, full support and nonzero key in both layouts	Include the real signature and all predicate checks		Audit/Sanity/Native.lean:147
+Native.preparedRate	Two preparations on a scalar module	The blinding base must generate the group		Audit/Sanity/Native.lean:165
+Native.sharpRate	Distinct nonzero issuer and holder bases in both layouts	Do not remove fresh signing refusal		Audit/Sanity/Native.lean:159
+Native.bbsRate	Fresh signing and commitment with actual masks in both layouts over a prime test field	The numerical corollary requires the BLS order		Audit/Sanity/Native.lean:152
+Native.matched	Two inputs related by coefficient compensation in the field of three elements	Require both to be eligible and the scope fixed		Audit/Sanity/Native.lean:170
+Native.keyedReturn	Different holder and validity challenges on one masked vector	Distinct words need not have distinct decodings		Audit/Sanity/Native.lean:175
+Native.loggedHolder	A signed vector and holder in one successful row	Separate rows are tested in MultipleTest		Audit/Sanity/Native.lean:183
+Native.collection	Four addresses including one occupied key	Returning only decoded scalars loses cached-word equality		Audit/Sanity/Native.lean:193
 Privacy.call	Source law and one common reconstruction	Changing the law on a prior contact costs its probability		Audit/Sanity/Privacy.lean:43
 Privacy.held	Reached two-turn observer with a single initial credential	Resampling the credential changes the quantifier		Audit/Sanity/Privacy.lean:49
 Privacy.direct	Two equally distributed conditional calls	Charge a prior contact before public postprocessing		Audit/Sanity/Privacy.lean:58
@@ -48,12 +47,12 @@ Lem.perfect	Unit commitment and infallible unit proof	One supported local refusa
 Lem.forwardLaw	One issuer refusal then two successful identical requests	Drop a successful duplicate		Audit/Sanity/Composition.lean:75
 Lem.bridgeKnowledge	A direct projection to an admitted local reader	Conversion alone does not grant reader eligibility		Audit/Sanity/Bridge.lean:33
 Lem.bridgeIssue	Conversion preserving a supported pre-nonce trace	Credential projection must not receive the issuer secret		Audit/Sanity/Bridge.lean:38
-Lem.multiRound	One round and two children in a finite transcript tree	One compatible pair is not generally enough		Audit/Sanity/Small.lean:116
-Lem.contact	Disjoint empty and occupied tags	Query the single occupied address with unit probability		Audit/Sanity/Small.lean:59
+Lem.multiRound	One round and two children in a finite transcript tree	One compatible pair is not generally enough		Audit/Sanity/Small.lean:108
+Lem.contact	Disjoint empty and occupied tags	Query the single occupied address with unit probability		Audit/Sanity/Small.lean:51
 Lem.suffix	Core and suffix each return a unit value	Omit coverage at one reachable post-core state		Audit/Sanity/Extra.lean:40
 Lem.replyTape	One existing address, one new address and repeated verification	Overwrite an old word on verification		Audit/Sanity/PairTest.lean:108
-Lem.decisions	Distinct read orders with identical acceptance	Claim equality of query order		Audit/Sanity/Small.lean:66
-Lem.supplement	A disjoint auxiliary vector and no signing refusal	Choose the recovered candidate as the auxiliary row		Audit/Sanity/Small.lean:70
+Lem.decisions	Distinct read orders with identical acceptance	Claim equality of query order		Audit/Sanity/Small.lean:58
+Lem.supplement	A disjoint auxiliary vector and no signing refusal	Choose the recovered candidate as the auxiliary row		Audit/Sanity/Small.lean:62
 Lem.supplementCap	One ordinary query before zero-budget service	Charge the extra query for every display		Audit/Sanity/ServiceTest.lean:34
 Lem.realCost	Two selected equal coordinates and one unselected bit	Change a selected opening's message		Audit/Sanity/Private.lean:61
 Lem.simulatedCost	Identical conditional predicate simulator on both sides	Drop the visible input or change the kernel		Audit/Sanity/Private.lean:65
@@ -66,24 +65,24 @@ Th.openings	Unit authenticated vector with one actual opening	Omit the submitted
 Th.issue	A successful issued vector followed by a matching presentation	Allow a policy-excluded but valid vector and drop forgery	Audit/Sanity/ReaderDrops.lean:42	Audit/Sanity/Composition.lean:32
 Th.directPrivacy	Fair hidden xor commitment and constant proofs	Make the message visible without charging hiding	Audit/Sanity/Hidden.lean:31	Audit/Sanity/Private.lean:43
 Lem.rebuild	Common identity map on a fair bit	Use opposite constant maps on the two worlds	Audit/Sanity/Scalar.lean:28	Audit/Sanity/Scalar.lean:24
-EditRule.removeFailure	Project a successful pair onto its first check	Choose a smaller input with no old extension		Audit/Sanity/Small.lean:77
-EditRule.removePrivacy	Drop the second bit of identical views	Use different projections in the two worlds		Audit/Sanity/Small.lean:83
-EditRule.attachFailure	A fresh independent refusal bit	Condition the new check on a hidden old success event		Audit/Sanity/Small.lean:93
-EditRule.attachPrivacy	Append a fresh refusal bit while preserving the original bit	Hide retained results on failure		Audit/Sanity/Small.lean:97
+EditRule.removeFailure	Project a successful pair onto its first check	Choose a smaller input with no old extension		Audit/Sanity/Small.lean:69
+EditRule.removePrivacy	Drop the second bit of identical views	Use different projections in the two worlds		Audit/Sanity/Small.lean:75
+EditRule.attachFailure	A fresh independent refusal bit	Condition the new check on a hidden old success event		Audit/Sanity/Small.lean:85
+EditRule.attachPrivacy	Append a fresh refusal bit while preserving the original bit	Hide retained results on failure		Audit/Sanity/Small.lean:89
 EditRule.instantiate	Attach one well-formed member on existing slots	Changing commitments needs a new setup comparison		Audit/Sanity/Composition.lean:64
 EditRule.sameFamily	Keep the same ordered member algorithms	Change the context delivered to a predicate		Audit/Sanity/Composition.lean:111
 EditRule.changeKnowledge	New core with one previously qualified true member	Assume admissibility without checking the new projection		Audit/Sanity/Members.lean:61
 EditRule.changeIssuance	New issuer and one honest vector	Reuse the old issuer budget for an uncovered new signing program		Audit/Sanity/Members.lean:65
 EditRule.extendKnowledge	Retained true member plus duplicate member	Assume the new member verifies without local qualification		Audit/Sanity/Members.lean:53
 EditRule.extendIssuance	Two honest members agreeing on one logged coordinate	Treat different rows as one successful issue		Audit/Sanity/Members.lean:57
-EditRule.prices	Two identical fees in a permuted list	Repeat an occurrence while assuming injectivity		Audit/Sanity/Small.lean:101
+EditRule.prices	Two identical fees in a permuted list	Repeat an occurrence while assuming injectivity		Audit/Sanity/Small.lean:93
 Lem.completeProjection	Independent setup at a supported point	Dropping support need not preserve admissible inputs		Audit/Sanity/Composition.lean:120
 Lem.tapeProjection	Projection on the original role and tape	Changing the tape changes the trial		Audit/Sanity/Composition.lean:113
 Lem.visibleProjection	Same challenged coordinate and public complement	Check order and independent parameters		Audit/Sanity/Composition.lean:117
 Prop.bit	Constant commitment and a fresh independent coin	Give the local simulator the private opening		Audit/Sanity/Finite.lean:17
 Prop.flag	Every old key requires true and both new values are valid	Restrict only issuance while leaving verification unchanged		Audit/Sanity/Finite.lean:56
 Ex.visibleFailure	Check the projection and abort marginal at the fixed bit	The extended editable installation is a separate R4 obligation		Audit/Sanity/Fixed.lean:10
-Ex.honestOnly	Old key requires true, new key equals the bit	Have the predicate genuinely check the authenticated bit		Audit/Sanity/Small.lean:33
+Ex.honestOnly	Old key requires true, new key equals the bit	Have the predicate genuinely check the authenticated bit		Audit/Sanity/Small.lean:25
 Ex.labelChoice	A one-bit label and a fixed public request	Copy the revealed label		Audit/Sanity/Fixed.lean:45
 Ex.retry	Same two-read strategy after a recorded refusal	Restart on an empty table		Audit/Sanity/Fixed.lean:25
 Lem.stages	Draw independent unit parameters at each stage	Resample a different commitment for the second stage		Audit/Sanity/Extra.lean:28

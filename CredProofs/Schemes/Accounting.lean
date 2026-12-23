@@ -51,10 +51,9 @@ structure Installation {A W : Type} {o : Oracle A W} (game : Replay A W o) where
   Bare : Type
   Out : Type
   keys : Law Key
-  registration : Provider Key game.Issuer game.Row Out
   base : Service o
+  registration : Provider Key game.Issuer game.Row Out base.Credential Aux
   admission : game.Issuer → base.Request → Bool
-  issue : Key → base.Request → Law (Option base.Credential)
   showAt : Key → base.Request → base.Secret → base.Credential → base.Nonce →
     Table A W → Law (base.Notice × Table A W)
   row : base.Request → game.Row
@@ -67,10 +66,7 @@ structure Installation {A W : Type} {o : Oracle A W} (game : Replay A W o) where
   nonce : base.Nonce → game.Nonce
   strip : game.Packet → Bare
   released : base.Notice → Option Bare
-  initial : game.Issuer → Law base.Request
-  convert : game.Issuer → base.Request → base.Credential → Aux
-  publicAux : game.Issuer → Aux
-  ready : game.Issuer → base.Request → Law Bool
+  request : game.Row → base.Request
   notice : game.Issuer → Aux → base.Request → base.Nonce → Table A W →
     Law (base.Notice × Table A W)
   count : game.Issuer → base.Request → base.Nonce → Table A W → Nat
@@ -83,15 +79,11 @@ variable {A W : Type} {o : Oracle A W} {game : Replay A W o} (x : Installation g
 /-- §VII.C–D, publication goes through the group image of the key. -/
 def publish (k : x.Key) := x.registration.publish k
 
-/-- §C.E, no secret input to either initial or convert. Only the challenger
-    answers the single extra BBS signing query. -/
-def auxiliary (p : Profile) (k : x.Key) : Law (Option (Option game.Row × x.Aux)) := do
-  let pk := x.publish k
-  if p = .bbs then
-    let m ← x.initial pk
-    let some sig ← x.issue k m | return none
-    return some (some (x.row m),x.convert pk m sig)
-  else return some (none,x.publicAux pk)
+/-- §VII.C–D, every public request is scored and signed on the same row.
+    Rejection before signing produces no credential. -/
+def issue (k : x.Key) (q : x.base.Request) : Law (Option x.base.Credential) :=
+  if x.admission (x.publish k) q then x.registration.sign k (x.row q)
+  else pure none
 
 /-- §VII.C, the issuer and the wallet share one registration. -/
 def service (k : x.Key) : Service o :=
@@ -100,7 +92,7 @@ def service (k : x.Key) : Service o :=
 /-- §V.D, a public refusal coin and one notice program at the public key.
     Only the BBS case uses an auxiliary sample. -/
 def simulation (k : x.Key) (a : x.Aux) : (x.service k).Simulation :=
-  ⟨x.ready (x.publish k),x.notice (x.publish k) a⟩
+  ⟨fun _ => x.registration.ready,x.notice (x.publish k) a⟩
 
 /-- §VII.C–D, a service with one credential per slot. Keyed direct calls
     are forwarded even on signer-side rejection. -/
@@ -132,7 +124,7 @@ def run (p : Profile) (b : Counts) (k : x.Key) (mode : Option x.Aux) :
   if p = Profile.multiple then
     let live : Multiple.Access x.base := ⟨x.admission (x.publish k),x.issue k,x.showAt k⟩
     let sim : Option x.base.Simulation :=
-      mode.map fun a => ⟨x.ready (x.publish k),x.notice (x.publish k) a⟩
+      mode.map fun a => ⟨fun _ => x.registration.ready,x.notice (x.publish k) a⟩
     let (a,t) ← Multiple.execute x.base x.port live b (x.judge k) sim x.depth
       (Multiple.start x.base x.port) (x.controller (x.publish k))
     return ((a,t.journal),t.checks)
@@ -185,7 +177,7 @@ def wins (w : Receipt x.Key game.Row x.Out) : Prop :=
 def switched (p : Profile) (b : Counts) (sh : W → Law (List W)) :
     Law (Receipt x.Key game.Row x.Out) := do
   let k ← x.keys
-  let some (old,a) ← x.auxiliary p k | return ⟨k,p.extraCall,0,[],none⟩
+  let some (old,a) ← x.registration.auxiliary k | return ⟨k,p.extraCall,0,[],none⟩
   let ((v,j),paid) ← x.run p b k (some a)
   let rows := old.toList ++ j.successes.map x.row
   let receipt := Receipt.mk k (p.extraCall + j.calls) paid rows

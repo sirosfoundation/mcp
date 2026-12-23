@@ -13,9 +13,8 @@ open Model Schemes Primitives
 def Prop.afterShows : Prop :=
   ∀ {A W : Type} {o : Oracle A W} (game : Replay A W o)
     [Fintype W] [Fintype game.Nonce] (p : Profile) (b : Counts)
-    (r width : Nat) (sh : W → Law (List W)) (e : game.Reader) (x : Installation game)
-    [Fintype x.Key],
-    0 < r → uniform x.keys → x.policy p b → x.supply p r → x.shows p b r →
+    (r width : Nat) (sh : W → Law (List W)) (e : game.Reader) (x : Installation game),
+    0 < r → r = x.registration.order → x.policy p b → x.supply p r → x.shows p b r →
     game.M = p.growth → game.q + game.M = b.post + p.extra →
     x.wiring p b width → game.faithful → Replay.randomOrder sh → game.resolves e sh →
     x.survives p b e sh → x.reporter p b sh →

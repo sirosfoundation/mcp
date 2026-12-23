@@ -33,3 +33,8 @@ U25	Model.Replay.resolves	Replay installations	C.C–D	S07 S08 S09	Supply actual
 U26	Schemes.Transfer.consistentDraw	Transfer installation	VII.B	S10 S11	Two marginals and one prior-cell contact argument.
 U27	Schemes.contactOnly	Local comparison providers	D.B–C	S12 S13 S18 S22	Local comparison applies outside the named contact event.
 U28	Schemes.Installation.shows	Controller adapters	VII.C–D	S14 S15 S20 S21	Real histories, live displays, signing split and table growth.
+U29	Schemes.Provider.sign	BLS installations	VII.C–D	S14 S15 S16 S17 S20 S21	One fixed public strategy. Any law on nonzero keys, including a point mass. Use Provider.order and the exact credential type.
+U30	Schemes.Provider.supplied	BBS sampled service	VII.C	S17	Real BBS provenance and support at sampled keys, beyond the private auxiliary call.
+U31	Schemes.Installation.issue	BBS fixed registration	C.E	S17	Feasible actual signing draws for the fixed registration.
+U32	Schemes.Keyed.issue	Keyed single-credential support	VII.D C.E	S20	Real registered point and full messages signed together.
+U33	Schemes.Multiple.step	Keyed multiple-credential support	C.E	S21	One supported holder, two different dated records, sequential checks and the typed verification exercise.

@@ -26,10 +26,8 @@ def policy (p : Profile) (b : Counts) : Prop :=
     atom concern that independent draw, with the key fixed. -/
 def supply (p : Profile) (r : Nat) : Prop :=
   p = Profile.bbs → ∀ k, possible x.keys k →
-    (∀ m, possible (x.initial (x.publish k)) m → x.admission (x.publish k) m = true) ∧
-    probability (x.auxiliary p k) (· = none) ≤ 2/r ∧
-    ∀ out, probability (x.initial (x.publish k))
-      (fun m => x.registration.coincides out (x.row m)) ≤ (r : Cost)⁻¹
+    x.registration.supplied k r (fun m =>
+      x.row (x.request m) = m ∧ x.admission (x.publish k) (x.request m) = true)
 
 /-- §VII.C–D, displays reached on this particular eager program. -/
 def live (p : Profile) (b : Counts) (k : x.Key) (q : x.base.Request)
@@ -54,7 +52,7 @@ def shows (p : Profile) (b : Counts) (r : Nat) : Prop :=
           ∀ i, t i = none → (z.2 i).isSome → i ∈ adds) ∧
     (∀ q n t, x.live p b k q n t → ∀ m,
       Replay.cover m (fun a => (t a).isSome) → x.count (x.publish k) q n t ≤ m) ∧
-    ∀ old a, possible (x.auxiliary p k) (some (old,a)) →
+    ∀ old a, possible (x.registration.auxiliary k) (some (old,a)) →
       s.splitting (x.simulation k a) (p.lazyRate r) ∧
       ∀ q h, x.enrolled p q h → s.admitted q = true →
         ∀ sig, possible (s.issue q) (some sig) →

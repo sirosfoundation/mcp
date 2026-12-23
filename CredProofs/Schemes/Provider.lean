@@ -3,71 +3,122 @@ import CredProofs.Schemes.Relations
 import CredProofs.Schemes.Supply
 import CredProofs.Schemes.Allowances
 
-/-! §VII.C–D, Appendix C.E. A registration fixes the message and
-    report decoders, groups and public-key encoding before the key
-    draw. The issuer scalar is never a parameter of these decoders. -/
+/-! §VII.C–D, Appendix C.E. One registration fixes the type of the
+    credential, the law of each fresh signature, the public key image,
+    the simulator input and the score before the issuer key is drawn. -/
 namespace CredProofs.Schemes
 noncomputable section
 
-/-- §VII.C–D, the three credential relations. A public key can be
-    embedded in a larger fixed context via its public image only. -/
-inductive Provider (K I Row Out : Type) where
-  | ps {F G H D : Type} [Field F] [AddCommGroup G] [Module F G]
-      [AddCommGroup H] [Module F H]
-      (sk : K → Fˣ × (Fin 6 → Fˣ)) (base : H) (pair : G → H → D)
+/-- §VII.C–D. The last two indices restrict the service and auxiliary
+    response types. The BBS domain is total on public keys by construction.
+    The public row encoder need only round-trip the auxiliary support. -/
+inductive Provider (K I Row Out : Type) : Type → Type → Type 1 where
+  | ps {F G H D : Type} [Field F] [Fintype F] [Fintype Fˣ]
+      [AddCommGroup G] [Module F G] [AddCommGroup H] [Module F H]
+      (sk : K → Fˣ × (Fin 6 → Fˣ)) (units : Law Fˣ) (g : G) (h : H) (pair : G → H → D)
       (publicKey : H × (Fin 6 → H) → I) (vec : Row → Fin 6 → F)
-      (read : Out → Row × (G × G))
-  | bbs {F G H D : Type} [Field F] [AddCommGroup G] [Module F G]
-      [AddCommGroup H] [Module F H]
-      (sk : K → Fˣ) (base : H) (pair : G → H → D)
-      (numerator : H → (Fin 6 → F) → G) (publicKey : H → I)
-      (vec : Row → Fin 6 → F) (read : Out → Row × (G × F))
-  | sharp {F G : Type} [Field F] [AddCommGroup G] [Module F G]
-      (sk : K → Fˣ) (issuerBase holderBase B : G) (Y : Fin 6 → G) (g b : G)
-      (publicKey : G → I) (row : Row → G × (Fin 6 → F)) (read : Out → Residuals.Returned F G)
+      (read : Out → Row × (G × G)) : Provider K I Row Out (G × G) Unit
+  | bbs {F G H D : Type} [Field F] [Fintype F] [DecidableEq F] [AddCommGroup G]
+      [DecidableEq G] [Module F G] [AddCommGroup H] [Module F H]
+      (sk : K → Fˣ) (field : Law F) (h : H) (pair : G → H → D)
+      (P Q : G) (Y : Fin 6 → G) (domain : H → F) (publicKey : H → I)
+      (vec : Row → Fin 6 → F) (pack : (Fin 6 → F) → Row)
+      (read : Out → Row × (G × F)) : Provider K I Row Out (G × F) (G × G)
+  | sharp {F G : Type} [Field F] [Fintype F] [DecidableEq F] [AddCommGroup G]
+      [DecidableEq G] [Module F G] (sk : K → Fˣ) (field : Law F)
+      (issuerBase holderBase B : G) (Y : Fin 6 → G) (g b : G)
+      (publicKey : G → I) (row : Row → G × (Fin 6 → F)) (read : Out → Residuals.Returned F G) :
+      Provider K I Row Out (G × F) Unit
 
 namespace Provider
-variable {K I Row Out : Type} (rule : Provider K I Row Out)
+variable {K I Row Out Sig Aux : Type} (rule : Provider K I Row Out Sig Aux)
 
-/-- §VII.C–D, a uniform key on the appropriate nonzero key space.
-    The chosen public encoding and the record decoder are fixed. -/
+/-- §VII.C–D, a key law may be concentrated at a single nonzero key.
+    Signing randomness remains uniform on the appropriate domain. -/
 def fits (p : Profile) : Prop :=
-  match rule with
-  | @Provider.ps _ _ _ _ _ _ _ _ _ _ _ _ _ sk _ _ _ _ _ => p = .ps ∧ Function.Bijective sk
-  | @Provider.bbs _ _ _ _ _ _ _ _ _ _ _ _ _ sk _ _ _ _ _ _ => p = .bbs ∧ Function.Bijective sk
-  | @Provider.sharp _ _ _ _ _ _ _ _ _ sk U H _ _ _ b _ row _ =>
-    (p = .keyed ∨ p = .multiple) ∧ Function.Bijective sk ∧ U ≠ H ∧ U ≠ 0 ∧ H ≠ 0 ∧ b ≠ 0 ∧
-      Function.Injective row
+  match Sig, Aux, rule with
+  | _, _, @Provider.ps _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ sk d g h _ _ _ _ =>
+    p = .ps ∧ Function.Bijective sk ∧ uniform d ∧ g ≠ 0 ∧ h ≠ 0
+  | _, _, @Provider.bbs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ sk d h _ _ _ Y _ _ _ _ _ =>
+    p = .bbs ∧ Function.Bijective sk ∧ uniform d ∧ h ≠ 0 ∧ Y 0 ≠ 0
+  | _, _, @Provider.sharp _ _ _ _ _ _ _ _ _ _ _ _ sk d U H _ _ _ b _ row _ =>
+    (p = .keyed ∨ p = .multiple) ∧ Function.Bijective sk ∧ uniform d ∧
+      U ≠ H ∧ U ≠ 0 ∧ H ≠ 0 ∧ b ≠ 0 ∧ Function.Injective row
+
+/-- §VII.C–D, scalar order used for signing, sampling and display costs. -/
+def order : Nat :=
+  match Sig, Aux, rule with
+  | _, _, @Provider.ps _ _ _ _ F _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => Fintype.card F
+  | _, _, @Provider.bbs _ _ _ _ F _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => Fintype.card F
+  | _, _, @Provider.sharp _ _ _ _ F _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => Fintype.card F
 
 /-- §VII.C–D, the sole key image available to the controller, simulator,
-    auxiliary request sampler, post-nonce strategy and reporter. -/
+    post-nonce strategy and reporter. -/
 def publish (k : K) : I :=
-  match rule with
-  | @Provider.ps _ _ _ _ _ _ _ _ _ _ _ _ _ sk h _ enc _ _ => enc (Relations.psKey h ((sk k).1.val,fun i => ((sk k).2 i).val))
-  | @Provider.bbs _ _ _ _ _ _ _ _ _ _ _ _ _ sk h _ _ enc _ _ => enc (Relations.bbsKey h (sk k))
-  | @Provider.sharp _ _ _ _ _ _ _ _ _ sk U _ _ _ _ _ enc _ _ => enc (Relations.sharpKey U (sk k))
+  match Sig, Aux, rule with
+  | _, _, @Provider.ps _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ sk _ _ h _ enc _ _ => enc (Relations.psKey h ((sk k).1.val,fun i => ((sk k).2 i).val))
+  | _, _, @Provider.bbs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ sk _ h _ _ _ _ _ enc _ _ _ => enc (Relations.bbsKey h (sk k))
+  | _, _, @Provider.sharp _ _ _ _ _ _ _ _ _ _ _ _ sk _ U _ _ _ _ _ enc _ _ => enc (Relations.sharpKey U (sk k))
 
-/-- §C.E, coincidence is tested on the encoded vector, before adding the
-    supplemental BBS row. No such row occurs in the other two profiles. -/
-def coincides (out : Out) (m : Row) : Prop :=
-  match rule with
-  | @Provider.bbs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ vec read => BBS.coincidence (vec m) (some (vec (read out).1))
-  | _ => False
+/-- §VII.C–D, a fresh invocation of the selected issuer on the recorded
+    values. The public pairing parameters and keyed row parser also score
+    the final report. -/
+def sign (k : K) (m : Row) : Law (Option Sig) :=
+  match Sig, Aux, rule with
+  | _, _, @Provider.ps _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ sk d g _ _ _ vec _ =>
+    some <$> PS.issue d g ((sk k).1.val,fun i => ((sk k).2 i).val) (vec m)
+  | _, _, @Provider.bbs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ sk d h _ P Q Y domain _ vec _ _ =>
+    let dom := domain (Relations.bbsKey h (sk k))
+    BBS.draw d (Relations.messageBase P Q Y dom) (sk k).val (vec m)
+  | _, _, @Provider.sharp _ _ _ _ _ _ _ _ _ _ _ _ sk d _ _ B Y _ _ _ row _ =>
+    Keyed.issue d B Y (sk k).val (row m).1 (row m).2
+
+/-- §C.E, no secret input. BBS reserves two distinct field atoms for
+    refusal. Keyed registration uses the public one-atom coin. -/
+def ready : Law Bool :=
+  match Sig, Aux, rule with
+  | _, _, @Provider.ps _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => pure true
+  | _, _, @Provider.bbs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ d _ _ _ _ _ _ _ _ _ _ => (fun e => decide (e ≠ 0 ∧ e ≠ -1)) <$> d
+  | _, _, @Provider.sharp _ _ _ _ _ _ _ _ _ _ _ _ _ d _ _ _ _ _ _ _ _ _ => Keyed.readyCoin d
+
+/-- §C.E, the extra row and its derived pair are confined to the provider.
+    On a BBS refusal neither is released. Other profiles have no extra row. -/
+def auxiliary (k : K) : Law (Option (Option Row × Aux)) :=
+  match Sig, Aux, rule with
+  | _, _, @Provider.ps _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => pure (some (none,()))
+  | _, _, @Provider.sharp _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => pure (some (none,()))
+  | _, _, @Provider.bbs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ sk d h _ P Q Y domain _ _ pack _ =>
+    let dom := domain (Relations.bbsKey h (sk k))
+    let a := BBS.supply d (Relations.messageBase P Q Y dom) (sk k).val
+    (fun z => z.1.map (fun pair => (z.2.head?.map pack,pair))) <$> a.report (fun pair => pure pair)
+
+/-- §C.E, the sampler and signing law are those of the one-time linked
+    sample. The installation checks admission and the actual encoding on
+    its support. Coincidence is scored on the pre-switch candidate. -/
+def supplied (k : K) (r : Nat) (admitted : Row → Prop) : Prop :=
+  match Sig, Aux, rule with
+  | _, _, @Provider.bbs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ sk d h _ P Q Y domain _ vec pack read =>
+    let dom := domain (Relations.bbsKey h (sk k))
+    let a := BBS.supply d (Relations.messageBase P Q Y dom) (sk k).val
+    a.eligible r ∧
+    (∀ m, possible a.vector m → vec (pack m) = m ∧ admitted (pack m)) ∧
+    ∀ out, probability a.vector (fun m => BBS.coincidence m (some (vec (read out).1))) ≤ (r : Cost)⁻¹
+  | _, _, _ => True
 
 /-- §VII.C–D, public signing forgery or the five keyed alternatives.
     Public freshness uses encoded-vector equality on successful rows. -/
 def tests (k : K) (log : List Row) (out : Out) : Fin 5 → Prop :=
-  match rule with
-  | @Provider.ps _ _ _ _ _ _ _ _ _ _ _ _ _ sk h pair _ vec read =>
+  match Sig, Aux, rule with
+  | _, _, @Provider.ps _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ sk _ _ h pair _ vec read =>
     let pk := Relations.psKey h ((sk k).1.val,fun i => ((sk k).2 i).val)
     let (m,sig) := read out
     ![Relations.psCheck pair h pk (vec m) sig ∧ vec m ∉ log.map vec,False,False,False,False]
-  | @Provider.bbs _ _ _ _ _ _ _ _ _ _ _ _ _ sk h pair num _ vec read =>
+  | _, _, @Provider.bbs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ sk _ h pair P Q Y domain _ vec _ read =>
     let pk := Relations.bbsKey h (sk k)
+    let num := Relations.messageBase P Q Y (domain pk)
     let (m,sig) := read out
-    ![Relations.bbsCheck pair h pk (num pk) (vec m) sig ∧ vec m ∉ log.map vec,
-      False,False,False,False]
-  | @Provider.sharp _ _ _ _ _ _ _ _ _ sk U H B Y g b _ row read =>
+    ![Relations.bbsCheck pair h pk num (vec m) sig ∧ vec m ∉ log.map vec,False,False,False,False]
+  | _, _, @Provider.sharp _ _ _ _ _ _ _ _ _ _ _ _ sk _ U H B Y g b _ row read =>
     Residuals.tests U H (Relations.sharpKey U (sk k)) B Y g b
       (sk k).val (log.map row) (read out)
 

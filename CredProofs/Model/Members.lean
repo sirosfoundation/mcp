@@ -31,12 +31,12 @@ def others (i : Fin f.count) : Law (f.Rest ms i) :=
 def insert (i : Fin f.count) (x : (ms i).Parameter) (r : f.Rest ms i) : f.Parameters ms :=
   fun j => if h : j = i then h.symm ▸ x else r j h
 
-/-- §A.B, the prover supplies the common parameter and the other public coordinates. -/
+/-- §A.B, the prover supplies only the remaining member parameters. -/
 def occurrence (i : Fin f.count) : Selection.Projection (f.game ms) (f.memberGame ms i) where
-  Other := c.Parameter × f.Rest ms i
-  draw := do return (← c.setup,← f.others ms i)
-  split x := (x.2 i,x.1,fun j _ => x.2 j)
-  merge y := (y.2.1,f.insert ms i y.1 y.2.2)
+  Other := f.Rest ms i
+  draw := f.others ms i
+  split x := ((x.1,x.2 i),fun j _ => x.2 j)
+  merge y := (y.1.1,f.insert ms i y.1.2 y.2)
   select _ z := (z.1,f.project z.2.1.1 z.2.1.2 i,z.2.2 i)
 
 /-- §A.B, the specific individual projections, without an authentication parameter. -/

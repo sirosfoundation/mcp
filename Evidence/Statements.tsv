@@ -66,16 +66,16 @@ CredProofs.Paper.Th.issue	CredProofs.Paper.Generic.Composition	44	named	th:issue
 CredProofs.Paper.Th.directPrivacy	CredProofs.Paper.Generic.Composition	62	named	th:direct-privacy	I13 I14	unreviewed	paper
 CredProofs.Paper.Lem.rebuild	CredProofs.Paper.Generic.Composition	75	named	lem:rebuild	I17	unreviewed	paper
 CredProofs.Paper.EditRule.removeFailure	CredProofs.Paper.Generic.Edits	13	support		E03	unreviewed	paper
-CredProofs.Paper.EditRule.removePrivacy	CredProofs.Paper.Generic.Edits	21	support		E03	unreviewed	paper
-CredProofs.Paper.EditRule.attachFailure	CredProofs.Paper.Generic.Edits	28	support		I15 E03	unreviewed	paper
-CredProofs.Paper.EditRule.attachPrivacy	CredProofs.Paper.Generic.Edits	37	support		I18 E03	unreviewed	paper
-CredProofs.Paper.EditRule.instantiate	CredProofs.Paper.Generic.Edits	47	support		I15	unreviewed	paper
-CredProofs.Paper.EditRule.sameFamily	CredProofs.Paper.Generic.Edits	59	support		E01	unreviewed	paper
-CredProofs.Paper.EditRule.changeKnowledge	CredProofs.Paper.Generic.Edits	65	support		E01	unreviewed	paper
-CredProofs.Paper.EditRule.changeIssuance	CredProofs.Paper.Generic.Edits	80	support		E01	unreviewed	paper
-CredProofs.Paper.EditRule.extendKnowledge	CredProofs.Paper.Generic.Edits	97	support		I16	unreviewed	paper
-CredProofs.Paper.EditRule.extendIssuance	CredProofs.Paper.Generic.Edits	111	support		I16	unreviewed	paper
-CredProofs.Paper.EditRule.prices	CredProofs.Paper.Generic.Edits	130	support		E02	unreviewed	paper
+CredProofs.Paper.EditRule.removePrivacy	CredProofs.Paper.Generic.Edits	23	support		E03	unreviewed	paper
+CredProofs.Paper.EditRule.attachFailure	CredProofs.Paper.Generic.Edits	33	support		I15 E03	unreviewed	paper
+CredProofs.Paper.EditRule.attachPrivacy	CredProofs.Paper.Generic.Edits	42	support		I18 E03	unreviewed	paper
+CredProofs.Paper.EditRule.instantiate	CredProofs.Paper.Generic.Edits	52	support		I15	unreviewed	paper
+CredProofs.Paper.EditRule.sameFamily	CredProofs.Paper.Generic.Edits	64	support		E01	unreviewed	paper
+CredProofs.Paper.EditRule.changeKnowledge	CredProofs.Paper.Generic.Edits	70	support		E01	unreviewed	paper
+CredProofs.Paper.EditRule.changeIssuance	CredProofs.Paper.Generic.Edits	85	support		E01	unreviewed	paper
+CredProofs.Paper.EditRule.extendKnowledge	CredProofs.Paper.Generic.Edits	102	support		I16	unreviewed	paper
+CredProofs.Paper.EditRule.extendIssuance	CredProofs.Paper.Generic.Edits	116	support		I16	unreviewed	paper
+CredProofs.Paper.EditRule.prices	CredProofs.Paper.Generic.Edits	135	support		E02	unreviewed	paper
 CredProofs.Paper.Lem.completeProjection	CredProofs.Paper.Generic.Independent	11	support		I08 I09	unreviewed	paper
 CredProofs.Paper.Lem.tapeProjection	CredProofs.Paper.Generic.Independent	19	support		I09 I10	unreviewed	paper
 CredProofs.Paper.Lem.visibleProjection	CredProofs.Paper.Generic.Independent	42	support		I09 I10	unreviewed	paper
@@ -93,6 +93,7 @@ CredProofs.Paper.Lem.members	CredProofs.Paper.Generic.Members	50	support		I19	un
 CredProofs.Paper.Lem.memberKnowledge	CredProofs.Paper.Generic.Members	58	support		I19	unreviewed	paper
 CredProofs.Paper.Lem.memberIssue	CredProofs.Paper.Generic.Members	73	support		I19	unreviewed	paper
 CredProofs.Paper.Lem.memberDirect	CredProofs.Paper.Generic.Members	92	support		I19	unreviewed	paper
+CredProofs.Paper.Lem.memberPerfect	CredProofs.Paper.Generic.Members	107	support		I19	unreviewed	paper
 CredProofs.Paper.Def.core	CredProofs.Paper.Generic.Model	10	interface		I04	unreviewed	paper
 CredProofs.Paper.Def.predicate	CredProofs.Paper.Generic.Model	13	interface		I05	unreviewed	paper
 CredProofs.Paper.Def.claim	CredProofs.Paper.Generic.Model	16	interface		I06	unreviewed	paper
@@ -118,6 +119,7 @@ CredProofs.Paper.Th.ordered	CredProofs.Paper.Generic.SharedOracle	13	named	th:or
 CredProofs.Paper.Th.replay	CredProofs.Paper.Generic.SharedOracle	23	named	th:replay	O06 O07	unreviewed	paper
 CredProofs.Paper.Th.history	CredProofs.Paper.Generic.SharedOracle	39	named	th:history	O09 O10	unreviewed	paper
 CredProofs.Paper.Th.multiuser	CredProofs.Paper.Generic.SharedOracle	50	named	th:multiuser	O11 O12 S14	unreviewed	paper
+CredProofs.Paper.Lem.historyAt	CredProofs.Paper.Generic.SharedOracle	69	support		O10	unreviewed	paper
 CredProofs.Paper.Lem.optionalTransfer	CredProofs.Paper.Generic.Transfer	11	named	lem:optional-transfer	E04	unreviewed	paper
 CredProofs.Paper.Lem.sandwich	CredProofs.Paper.Generic.Transfer	23	named	lem:sandwich	E05	unreviewed	paper
 CredProofs.Paper.Transfer.reliability	CredProofs.Paper.Generic.Transfer	38	support		E06	unreviewed	paper

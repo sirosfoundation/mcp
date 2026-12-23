@@ -109,7 +109,7 @@ def forwardLaw : Prop :=
     sameLaw ((fun z => (z.2.1.1,z.2.2.1,
       z.2.2.2.map fun y => (y.1.messages,y.1.credential))) <$> g.run w e)
       (do
-        let (i,st) ← g.start
+        let (i,st) ← a.generate
         let (t,d) ← interact (g.step i) cap (st,[]) (b.start i)
         return (i,d.2,← b.finish i t))
 

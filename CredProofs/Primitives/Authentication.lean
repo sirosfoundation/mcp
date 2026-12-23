@@ -4,13 +4,18 @@ import CredProofs.Foundations.Law
 namespace CredProofs.Primitives
 
 /-- §III.A, eq:core. The public issuer descriptor I and the verifier's key
-    are separate. A qualifying record can carry an additional holder identifier. -/
+    are separate. The scheme fixes key and state generation and the stateful
+    signing law before any §IV.C wallet is chosen. The signer may refuse.
+    A qualifying record can carry an additional holder identifier. -/
 structure Authentication (M I : Type) (L : Nat) where
   Key : Type
   Credential : Type
   Record : Type
   registered : I → Key → Prop
   auth : Key → (Fin L → M) → Credential → Prop
+  State : Type
+  generate : Law (I × State)
+  sign : I → State → (Fin L → M) → Law (Option Credential × State)
   matchRecord : I → Record → (Fin L → M) → Credential → Prop
 
 /-- §III.B, eq:predicate. The input order is significant even on shared slots. -/

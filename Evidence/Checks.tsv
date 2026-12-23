@@ -15,3 +15,7 @@ R338	Strict diagnostic including opaque bodies FAIL as expected. All 802 source 
 R360	Library and audit build, 82 module replays and fresh root replay	2026-12-23T19:02:14Z	364	12884901888	1056333824	0	6392e305bc3d5a67e13b5296bc45633178a33d8aab0182dc798ce6f223e78146
 R361	Sanity PASS for 390 stored declarations in 26 test modules and 25 finite checks	2026-12-23T19:02:17Z	30	12884901888	464093184	0	ae2d28fcab425588e8c20cd7e7d8e487c14e45059636957c9a38464c8a7fc40f
 R362	Library audit PASS for 2629 declarations, 105 propositions, 21 interfaces, 20 cases and 247 reachable scheme inputs	2026-12-23T19:05:41Z	3	12884901888	437460992	0	6797b347ac2a75fb21974f19cbb2aee515606e54622ef71511ee0e0a51a8f7e0
+R370	Statement project and audit executable build	2026-12-23T19:22:09Z	12	12884901888	1963110400	0	02ac35c081e1017c625021fa40ee460f076fd0df3cac067a58c4d83186b19430
+R371	82 individual leanchecker replays plus fresh root	2026-12-23T19:22:35Z	370	12884901888	1048825856	0	e29229839423caccff257c2240eaf33018723bb9a1e81343c62a5cb5e297c20a
+R373	107 positive cases, 16 premise drops, C17, 390 declarations in 26 test modules, 25 finite checks	2026-12-23T19:23:26Z	29	12884901888	466284544	0	26a0d0d2bb3707e63e7d46df8902efcad32444142f6be1b797edff28eee94fa2
+R374	Audit PASS for 2631 declarations, 107 propositions, 21 interfaces, 20 cases and 247 reachable scheme inputs	2026-12-23T19:24:30Z	3	12884901888	434806784	0	3ef51d2b73f861e0d93299e1bda4aadf0449539886a98daf3d2bfc88c8bc178d

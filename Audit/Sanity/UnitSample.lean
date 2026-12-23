@@ -12,7 +12,8 @@ def F : Family c 1 1 :=
 def mem : F.Members := fun _ =>
   ⟨Unit, Bool, pure (), fun _ _ _ _ => pure (some false), fun _ _ _ _ _ => True⟩
 def auth (ok : Prop) : Authentication c.Message Unit 1 :=
-  ⟨Unit, Unit, Unit, fun _ _ => True, fun _ _ _ => ok, fun _ _ _ _ => True⟩
+  ⟨Unit, Unit, Unit, fun _ _ => True, fun _ _ _ => ok, Unit, pure ((),()),
+    fun _ _ _ => pure (some (),()), fun _ _ _ _ => True⟩
 def side (ok : Prop) : Side F mem :=
   ⟨Unit, auth ok, fun _ _ => True, ⟨Unit,Bool,pure (),fun _ _ _ _ => pure (some false),fun _ _ _ _ _ => True⟩⟩
 abbrev good := side True
@@ -31,14 +32,11 @@ def all (g : Challenge) : g.Rules := ⟨fun _ _ _ => True, fun _ _ _ _ => True�
 def classes (ok : Prop) : (side ok).installation.Classes id :=
   ⟨all _,all _,fun _ => True⟩
 def start (ok : Prop) : Early (side ok).installation where
-  State := Unit
   Nonce := Unit
   key := id
   encode := ⟨fun _ => (),fun _ => msg,
     fun _ => funext (fun _ => @Subsingleton.elim Unit _ _ _),fun _ => rfl⟩
-  start := pure ((),())
   permitted _ _ := true
-  sign _ _ := pure (some (),())
   fresh := pure ()
   nonceOK _ _ := True
 theorem publicVectors : (start True).publicVectors := by

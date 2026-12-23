@@ -17,7 +17,7 @@ I15	secure-composition:252-279	Honest extension	CredProofs.Paper.EditRule.attach
 I16	secure-composition:252-299 annexes/composition:39-48	Enlarge the family before attachment	CredProofs.Paper.EditRule.extendKnowledge CredProofs.Paper.EditRule.extendIssuance CredProofs.Paper.Lem.extendRecord	draft
 I17	secure-composition:288-318	Reconstruction	CredProofs.Paper.Lem.rebuild	draft
 I18	secure-composition:288-343	Simulation extension	CredProofs.Paper.EditRule.attachPrivacy	draft
-I19	annexes/composition:28-84	Member and perfect specializations	CredProofs.Paper.Lem.members CredProofs.Paper.Lem.wiring CredProofs.Paper.Lem.selection CredProofs.Paper.Lem.memberKnowledge CredProofs.Paper.Lem.memberPrivacy CredProofs.Paper.Lem.perfect CredProofs.Paper.Lem.memberIssue CredProofs.Paper.Lem.memberDirect	draft
+I19	annexes/composition:28-84	Member and perfect specializations	CredProofs.Paper.Lem.members CredProofs.Paper.Lem.wiring CredProofs.Paper.Lem.selection CredProofs.Paper.Lem.memberKnowledge CredProofs.Paper.Lem.memberPrivacy CredProofs.Paper.Lem.perfect CredProofs.Paper.Lem.memberIssue CredProofs.Paper.Lem.memberDirect CredProofs.Paper.Lem.memberPerfect	draft
 O01	shared-oracle:1-60 annexes/composition:118-133	Sequential report	CredProofs.Paper.Th.ordered	draft
 O02	shared-oracle:9-40 annexes/composition:129-133	Persistent retry example	CredProofs.Paper.Ex.retry	draft
 O03	shared-oracle:41-91	Ordered report bounds	CredProofs.Paper.Th.ordered	draft
@@ -28,7 +28,7 @@ O07	shared-oracle:134-194	Pair recovery with original marginal	CredProofs.Paper.
 O08	shared-oracle:195-210	Transfer by verifier agreement	CredProofs.Paper.Lem.decisions	draft
 O14	shared-oracle:195-210	Pair replay boundary and linked multi-round K′ theorem	CredProofs.Paper.Lem.multiRound	conditional
 O09	shared-oracle:211-234	One held credential	CredProofs.Paper.Th.history	draft
-O10	shared-oracle:211-256	Adaptive comparison	CredProofs.Paper.Th.history	draft
+O10	shared-oracle:211-256	Adaptive comparison	CredProofs.Paper.Th.history CredProofs.Paper.Lem.historyAt	draft
 O11	shared-oracle:257-298	Entitled service	CredProofs.Paper.Th.multiuser	draft
 O12	shared-oracle:299-351	Deferred ordinary signing	CredProofs.Paper.Th.multiuser	draft
 O13	shared-oracle:352-366	One auxiliary issuer sample	CredProofs.Paper.Lem.supplement CredProofs.Paper.Lem.supplementCap	draft

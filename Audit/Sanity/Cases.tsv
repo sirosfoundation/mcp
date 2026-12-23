@@ -47,7 +47,7 @@ Lem.perfect	Unit commitment and infallible unit proof	One supported local refusa
 Lem.forwardLaw	One issuer refusal then two successful identical requests	Drop a successful duplicate		Audit/Sanity/Composition.lean:75
 Lem.bridgeKnowledge	A direct projection to an admitted local reader	Conversion alone does not grant reader eligibility		Audit/Sanity/Bridge.lean:33
 Lem.bridgeIssue	Conversion preserving a supported pre-nonce trace	Credential projection must not receive the issuer secret		Audit/Sanity/Bridge.lean:38
-Lem.multiRound	One round and two children in a finite transcript tree	One compatible pair is not generally enough		Audit/Sanity/Small.lean:108
+Lem.multiRound	One round and two children in a finite transcript tree	One compatible pair is not generally enough		Audit/Sanity/Small.lean:113
 Lem.contact	Disjoint empty and occupied tags	Query the single occupied address with unit probability		Audit/Sanity/Small.lean:51
 Lem.suffix	Core and suffix each return a unit value	Omit coverage at one reachable post-core state		Audit/Sanity/Extra.lean:40
 Lem.replyTape	One existing address, one new address and repeated verification	Overwrite an old word on verification		Audit/Sanity/PairTest.lean:108
@@ -66,16 +66,16 @@ Th.issue	A successful issued vector followed by a matching presentation	Allow a 
 Th.directPrivacy	Fair hidden xor commitment and constant proofs	Make the message visible without charging hiding	Audit/Sanity/Hidden.lean:31	Audit/Sanity/Private.lean:43
 Lem.rebuild	Common identity map on a fair bit	Use opposite constant maps on the two worlds	Audit/Sanity/Scalar.lean:28	Audit/Sanity/Scalar.lean:24
 EditRule.removeFailure	Project a successful pair onto its first check	Choose a smaller input with no old extension		Audit/Sanity/Small.lean:69
-EditRule.removePrivacy	Drop the second bit of identical views	Use different projections in the two worlds		Audit/Sanity/Small.lean:75
-EditRule.attachFailure	A fresh independent refusal bit	Condition the new check on a hidden old success event		Audit/Sanity/Small.lean:85
-EditRule.attachPrivacy	Append a fresh refusal bit while preserving the original bit	Hide retained results on failure		Audit/Sanity/Small.lean:89
+EditRule.removePrivacy	Two hidden bits extend one smaller public simulator	The simulator cannot depend on the chosen extension		Audit/Sanity/Small.lean:75
+EditRule.attachFailure	A fresh independent refusal bit	Condition the new check on a hidden old success event		Audit/Sanity/Small.lean:90
+EditRule.attachPrivacy	Append a fresh refusal bit while preserving the original bit	Hide retained results on failure		Audit/Sanity/Small.lean:94
 EditRule.instantiate	Attach one well-formed member on existing slots	Changing commitments needs a new setup comparison		Audit/Sanity/Composition.lean:64
 EditRule.sameFamily	Keep the same ordered member algorithms	Change the context delivered to a predicate		Audit/Sanity/Composition.lean:111
 EditRule.changeKnowledge	New core with one previously qualified true member	Assume admissibility without checking the new projection		Audit/Sanity/Members.lean:61
 EditRule.changeIssuance	New issuer and one honest vector	Reuse the old issuer budget for an uncovered new signing program		Audit/Sanity/Members.lean:65
 EditRule.extendKnowledge	Retained true member plus duplicate member	Assume the new member verifies without local qualification		Audit/Sanity/Members.lean:53
 EditRule.extendIssuance	Two honest members agreeing on one logged coordinate	Treat different rows as one successful issue		Audit/Sanity/Members.lean:57
-EditRule.prices	Two identical fees in a permuted list	Repeat an occurrence while assuming injectivity		Audit/Sanity/Small.lean:93
+EditRule.prices	Two identical fees in a permuted list	Repeat an occurrence while assuming injectivity		Audit/Sanity/Small.lean:98
 Lem.completeProjection	Independent setup at a supported point	Dropping support need not preserve admissible inputs		Audit/Sanity/Composition.lean:120
 Lem.tapeProjection	Projection on the original role and tape	Changing the tape changes the trial		Audit/Sanity/Composition.lean:113
 Lem.visibleProjection	Same challenged coordinate and public complement	Check order and independent parameters		Audit/Sanity/Composition.lean:117
@@ -102,5 +102,7 @@ Lem.sandwich	Exact constant simulated core with a matching retained view	Insert 
 Transfer.reliability	A new true core and an unchanged always-passing member	Let the new domain include a failing uncovered predicate input		Audit/Sanity/Private.lean:72
 Transfer.privacy	Two old and new eligible inputs at a common request	Use the hidden flag example without coverage		Audit/Sanity/Private.lean:78
 Th.reuse	Two valid credentials at one public input and one fixed simulator each	Choose an unavailable old counterpart	Audit/Sanity/Hidden.lean:44	Audit/Sanity/Private.lean:84
-Cor.selected	One shared selected slot, one unused perfectly hidden slot	Expose the changed unused message through its commitment	Audit/Sanity/Extra.lean:60	Audit/Sanity/Private.lean:94
+Cor.selected	One shared selected slot, one unused perfectly hidden slot	Expose the changed unused message through its commitment	Audit/Sanity/Extra.lean:61	Audit/Sanity/Private.lean:94
 Cor.fail	Two concurrent failures driven by one opening	Replace the conditional core bound by an unconditional rate	Audit/Sanity/Hidden.lean:55	Audit/Sanity/Private.lean:98
+Lem.memberPerfect	Perfect core and two perfect predicate occurrences, with a single simulator	Dropping independence of the member draws invalidates the product estimate		Audit/Sanity/Private.lean:107
+Lem.historyAt	One held input and two steps on a prior table	Averaged cost alone need not control a fixed credential		Audit/Sanity/OracleTests.lean:90

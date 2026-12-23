@@ -102,4 +102,19 @@ example : instance% (fun h : Cor.fail => h good good 0 0 0) := by
 
 -- POS Lem.sandwich
 example : premises% (fun h : Lem.sandwich => h s () x w) := ⟨ok,trivial⟩
+
+-- POS Lem.memberPerfect
+example : instance% (fun h : Lem.memberPerfect =>
+    h s () (hs false) (ps false) (fun _ => True) 0 (fun _ => 0)) := by
+  simp only [Finset.sum_const_zero,zero_add]
+  refine ⟨fun k u z v _ _ _ => (coreOk k u z v).le,?_,hid,priv,
+    fun _ _ _ _ _ _ => le_of_eq (dd _),trivial,reliable,sim false,trivial,law _,calibrated⟩
+  intro i u z v _ _
+  apply le_of_eq
+  apply (OracleComp.prEvent_eq_zero_iff _ _).2
+  intro r hr
+  have eq := OracleComp.eq_of_mem_support_pure ((),some false) (y := r) hr
+  cases eq
+  exact fun bad => bad ⟨false,rfl,trivial⟩
+
 end Sanity

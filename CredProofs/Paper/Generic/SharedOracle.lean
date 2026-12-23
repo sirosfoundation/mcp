@@ -60,3 +60,20 @@ def multiuser : Prop :=
       Replay.cover (b.reads + b.growth*b.displays) (fun a => (z.2.table a).isSome))
 
 end CredProofs.Paper.Th
+
+namespace CredProofs.Paper.Lem
+open Primitives Model
+
+/-- §V.C, eq:history. Compare one fixed public configuration and one held
+    credential before averaging. Charge only reached real requests. -/
+def historyAt : Prop :=
+  ∀ {A W : Type} {o : Oracle A W} (h : History o)
+    (b : h.Simulator) (loss : h.Public → h.Request → Table A W → Cost)
+    (g : h.Public) (w : h.Credential),
+    (∀ q t, h.reachable g w q t →
+      distance (h.showReal g w q t) (b g q t) ≤ loss g q t) →
+    let real := h.prefixLaw (fun x => h.showReal x w) g (h.rounds g)
+    distance real (h.prefixLaw b g (h.rounds g)) ≤
+      mean real (fun t => (t.2.map fun r => loss g r.chosen.1 r.prior).sum)
+
+end CredProofs.Paper.Lem

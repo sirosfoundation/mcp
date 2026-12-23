@@ -19,15 +19,17 @@ def game : Challenge where
     f.verify ms h.2 h.1 z.2.1 z.2.2
   valid h z w := f.relation h.1 z.2.1 w
 
-/-- §A.B, each member challenger supplies only its own proof parameter. -/
+/-- §A.B, interpreted per §IV.B. The challenger supplies the honest
+    commitment parameter and just this member's proof setup. -/
 def memberGame (i : Fin f.count) : Challenge where
-  Public := (ms i).Parameter
+  Public := c.Parameter × (ms i).Parameter
   Output := c.Parameter × f.LocalInput i × Option (ms i).Proof
   Witness := f.LocalWitness i
-  draw := (ms i).setup
-  accepts h z := (f.member i).supported z.2.1.indices z.2.1.argument z.2.1.context ∧
-    (ms i).accepts () h z.1 z.2.1 z.2.2
-  valid _ z w := f.localRelation z.1 i z.2.1 w
+  draw := do return (← c.setup, ← (ms i).setup)
+  accepts h z := z.1 = h.1 ∧
+    (f.member i).supported z.2.1.indices z.2.1.argument z.2.1.context ∧
+    (ms i).accepts () h.2 h.1 z.2.1 z.2.2
+  valid h z w := f.localRelation h.1 i z.2.1 w
 
 end Family
 

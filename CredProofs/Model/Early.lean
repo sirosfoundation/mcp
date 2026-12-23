@@ -8,15 +8,13 @@ open Primitives
 variable {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
   {a : Authentication c.Message I L}
 
-/-- §IV.C, early issuance, public verification and stateful signing. -/
+/-- §IV.C, early issuance. Admission sees the public issuer and requested
+    vector only. The challenger uses the generation and signing algorithms of a. -/
 structure Early (s : Installation f a) where
-  State : Type
   Nonce : Type
   key : I → a.Key
   encode : (Fin L → c.Message) ≃ a.Record
-  start : Law (I × State)
   permitted : I → (Fin L → c.Message) → Bool
-  sign : State → (Fin L → c.Message) → Law (Option a.Credential × State)
   fresh : Law Nonce
   nonceOK : f.Request → Nonce → Prop
 
@@ -32,13 +30,13 @@ structure Wallet (T : Type) (cap : Nat) where
   present : s.Parameters → I → T → g.Nonce → f.Request × s.Packet
 
 /-- §IV.C, hidden issuer state and successful records in response order. -/
-abbrev Secret := g.State × List (Vector c L)
+abbrev Secret (_g : Early s) := a.State × List (Vector c L)
 
 /-- §IV.C, policy refusal costs a request. Signing refusal may also advance state. -/
 def step (i : I) (d : g.Secret) (m : Vector c L) :
     Law (Option a.Credential × g.Secret) := do
   if g.permitted i m then
-    let (answer,st) ← g.sign d.1 m
+    let (answer,st) ← a.sign i d.1 m
     return (answer,st,if answer.isSome then d.2 ++ [m] else d.2)
   else return (none,d)
 
@@ -49,7 +47,7 @@ abbrev Tape (T : Type) := I × T × g.Nonce
 
 /-- §IV.C, retain the successful log privately even when T omits signing replies. -/
 def earlyRun : Law (g.Tape T × List (Vector c L)) := do
-  let (i,st) ← g.start
+  let (i,st) ← a.generate
   let (t,d) ← interact (g.step i) cap (st,[]) (w.beginAt i)
   return ((i,t,← g.fresh),d.2)
 
@@ -110,7 +108,7 @@ def forward (e : g.Extract T) : Forger (c := c) (a := a) T cap where
 /-- §IV.C, every valid unlogged vector counts, irrespective of issue policy. -/
 noncomputable def forge (b : Forger (c := c) (a := a) T cap) : Cost :=
   probability (do
-    let (i,st) ← g.start
+    let (i,st) ← a.generate
     let (t,d) ← interact (g.step i) cap (st,[]) (b.start i)
     return (i,d.2,← b.finish i t)) fun z =>
       succeeds (fun y => a.auth (g.key z.1) y.1 y.2 ∧ y.1 ∉ z.2.1) z.2.2

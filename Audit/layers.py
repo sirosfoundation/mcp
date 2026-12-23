@@ -76,11 +76,12 @@ for x in packages:
 for reg,n in [('Labels',97),('Claims',76),('Matrix',20),('Bounds',4),('Provenance',288),('SurfaceLemmas',0)]:
     check(len(rows(reg))==n,reg,n)
 gapList=rows("PaperGaps")
-check(len(gapList)==28 and {r["id"] for r in gapList}==
-      {"G01","G02","G03","G04","G05"}|{f"S{i:02}" for i in range(1,24)}, "scope decisions")
+check(len(gapList)==29 and {r["id"] for r in gapList}==
+      {"G01","G02","G03","G04","G05","M2"}|{f"S{i:02}" for i in range(1,24)}, "scope decisions")
 check({r['id']:r['status'] for r in gapList if r['id'].startswith('G')}==
       dict(G01='RESOLVED',G02='INTERPRETED-BY-REFERENCE',G03='DEFER',
            G04='INTERPRETED-BY-REFERENCE',G05='INTERPRETED'),"source decisions")
+check({r['id']:r['status'] for r in gapList if r['id']=='M2'} == {'M2':'INTERPRETED'},'member challenger decision')
 check(rows('GapDecisions')==[r for r in gapList if r['id'].startswith('S')],"decision export")
 origin = rows("Provenance")
 check(len({r['name'] for r in origin})==288,"source map overlap")
@@ -128,9 +129,9 @@ def scan():
             d=re.match(r"^(?:noncomputable )?(def|abbrev|structure|inductive) ([^\s(:{]+)",s)
             if d:
                 yield (m,i,'.'.join(stack+[d[2]]).replace("«","").replace("»",""),d[1])
-check(len(seen)==805 and len({r['name'] for r in seen})==805 and
+check(len(seen)==807 and len({r['name'] for r in seen})==807 and
       {rowkey(r)+(r['kind'],) for r in seen}==set(scan()),"full source declaration index")
-check(len(all_rows)==126 and len(interfaces)==21 and
+check(len(all_rows)==128 and len(interfaces)==21 and
       {rowkey(r) for r in all_rows}=={rowkey(r) for r in seen if r['module'].startswith("CredProofs.Paper.")},
       "incomplete paper declaration index")
 check(all(r['name'].startswith(("CredProofs.Paper.Def.","CredProofs.Paper.Reuse.")) and
@@ -141,7 +142,7 @@ targets=rows("Targets")
 gaps=rows("ProfileGaps")
 matrix=rows("Matrix")
 names={r['name'] for r in index}
-check(len(index)==len(names)==105,"missing or duplicate propositions")
+check(len(index)==len(names)==107,"missing or duplicate propositions")
 check(len(set(r['label'] for r in labels))==97,"duplicate label")
 check(not any(r['lean_proof'] for r in labels),"premature proof name")
 check(sum(r["status"]=="in scope" for r in labels)==79 and

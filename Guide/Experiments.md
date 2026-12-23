@@ -30,3 +30,11 @@ The BBS auxiliary draw is independent of the earlier candidate, conditional on t
 The V.B search omits the original reply when shuffling. The bound counts it. The incompatibility cover includes every incompatible word, and compatibility must be irreflexive. [The singleton regression](../Audit/Sanity/Attribution.lean) gives width zero under the other reading and miss probability one. See G05 in [PaperGaps](../Evidence/PaperGaps.tsv).
 
 [Lem.multiRound](../CredProofs/Paper/Generic/AppendixC.lean) names the separate fixed-tape tree result linked by V.B and C.C. Its layout, success predicate and K′ expression come from the cited snapshot. Applying the pair-replay bound alone cannot provide this multiround cost.
+
+### Review conventions
+
+* **IV.B and Appendix A.** The member challenger samples the commitment parameter together with the member setup. The projected prover supplies the other member parameters and its original tape. The original paper's Appendix A puts the commitment parameter on the prover tape. See [M2](../Evidence/PaperGaps.tsv) for the agreed interpretation. Admissibility refers to the resulting game.
+* **IV.C.** The scheme fixes the initial law and signing transition. The client can branch on public admission and responses. Its admission inputs exclude signing state. Only the scorer reads the complete log and compares the entire vector.
+* **IV.D and Appendix A.** Conditional independence follows from the actual setup and presentation draws. The refusal-aware comparison also applies when local completeness is imperfect. The perfect-component specialization states both zero failure and the same privacy sum.
+* **V.C and VI.A.** History comparison starts with one fixed held input. The public simulator never receives that credential. For predicate removal the smaller simulator is fixed for the public question before selecting a valid larger input.
+* **VII.D.** The verifier oracle receives even resubmitted packets and uses the same keyed decision and table procedure in both experiments. Its four reads count toward the earlier table size. The conditional statistical distance covers the packet and table jointly. Proving the profile-specific assertion that every released simulated packet passes still belongs to the provider, as recorded under [U22](../Evidence/Obligations.tsv).

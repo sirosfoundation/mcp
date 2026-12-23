@@ -48,7 +48,8 @@ def singleF : Family bare 2 2 :=
 def m : singleF.Members := fun _ =>
   ⟨Unit,Unit,pure (),fun _ _ _ _ => pure (some ()),fun _ _ _ _ _ => True⟩
 def openSide : Side singleF m :=
-  ⟨Unit,⟨Unit,Unit,Unit,fun _ _ => True,fun _ _ _ => True,fun _ _ _ _ => True⟩,fun _ _ => True,
+  ⟨Unit,⟨Unit,Unit,Unit,fun _ _ => True,fun _ _ _ => True,
+    Unit,pure ((),()),fun _ _ _ => pure (some (),()),fun _ _ _ _ => True⟩,fun _ _ => True,
     ⟨Unit,Unit,pure (),fun _ _ _ _ => pure (some ()),fun _ _ _ _ _ => True⟩⟩
 def pick : singleF.Request := ⟨[],id,(),fun _ _ => (0 : Fin 2),fun _ => ()⟩
 def record (b : Bool) : openSide.Input pick := ⟨(),(),⟨![true,b],(),fun _ => ()⟩⟩

@@ -17,11 +17,16 @@ def removeFailure : Prop :=
     probability old (fun x => ¬ passes x) ≤ F →
     probability new (fun y => ¬ kept y) ≤ F
 
-/-- §VI.A, tab:changes. The same projection must also act on the two simulations. -/
+/-- §VI.A, tab:changes. Fix one smaller public simulator across all valid
+    witnesses before choosing an eligible extension for each of them.
+    Both projections use exactly the same deletion map on that extension. -/
 def removePrivacy : Prop :=
-  ∀ {A B : Type} (x y : Law A) (x' y' : Law B) (drop : A → B) (ε : Cost),
-    sameLaw (drop <$> x) x' → sameLaw (drop <$> y) y' →
-    distance x y ≤ ε → distance x' y' ≤ ε
+  ∀ {A B Q W : Type} (valid : Q → W → Prop)
+    (real : Q → W → Law B) (sim : Q → Law B) (ε : Cost),
+    (∀ q w, valid q w → ∃ (x y : Law A) (drop : A → B),
+      sameLaw (drop <$> x) (real q w) ∧ sameLaw (drop <$> y) (sim q) ∧
+      distance x y ≤ ε) →
+    ∀ q w, valid q w → distance (real q w) (sim q) ≤ ε
 
 /-- §IV.E, tab:changes. Identity retention for addition, actual deletion for
     replacement. The bound counts added failure on retained successes only. -/

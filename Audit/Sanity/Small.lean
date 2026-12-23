@@ -73,8 +73,13 @@ example : instance% (fun h : EditRule.removeFailure =>
 
 -- POS EditRule.removePrivacy
 example : instance% (fun h : EditRule.removePrivacy =>
-    h (pure (true,false)) (pure (true,false)) (pure true) (pure true) Prod.fst 0) := by
-  simp
+    @h (Bool × Bool) Bool Unit Bool (fun _ _ => True)
+      (fun _ _ => pure true) (fun _ => pure true) 0) := by
+  refine ⟨fun _ w _ => ⟨pure (true,w),pure (true,w),Prod.fst,?_,?_,?_⟩,?_⟩
+  · exact law _
+  · exact law _
+  · exact (dd _).le
+  · exact fun _ _ _ => (dd _).le
 def edit : Edit :=
   ⟨Bool,Bool,Bool,Unit,pure true,pure true,idBool,id,idBool,pure (),fun _ => pure true,
     fun _ => pure true,fun _ y => y = true,fun _ => pure true⟩

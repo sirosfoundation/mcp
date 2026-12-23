@@ -38,7 +38,7 @@ def Installation.independentVisible : Prop :=
     issuer it is registered. Records represent exactly vectors and matching
     ignores which valid authentication of the logged vector is returned. -/
 def Early.publicVectors {s : Installation f a} (g : Early s) : Prop :=
-  (∀ i st, possible g.start (i,st) → a.registered i (g.key i)) ∧
+  (∀ i st, possible a.generate (i,st) → a.registered i (g.key i)) ∧
   ∀ i m v sig, a.matchRecord i (g.encode m) v sig ↔ v = m
 
 /-- §IV.E, one existing-slot extension at a fixed request. The public input

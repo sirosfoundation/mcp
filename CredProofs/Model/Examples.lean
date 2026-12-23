@@ -47,6 +47,10 @@ def authentication (c : Commitment) (valid : Bool → c.Message → Prop) :
   Record := c.Message
   registered i k := i = k
   auth k m _ := valid k (m 0)
+  -- The separation examples use verification only and have no issuance calls.
+  State := Unit
+  generate := pure (true,())
+  sign _ st _ := pure (none,st)
   matchRecord _ row m _ := row = m 0
 
 /-- §VI.D, prop:bit and prop:flag. The predicate returns the specified bit. -/

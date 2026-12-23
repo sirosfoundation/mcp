@@ -85,4 +85,12 @@ example : drop% 1 (fun h : Th.ordered => (h (d false)).1 0 (fun _ => 0)) := by
   classical
   simp [Ordered.reliable,Ordered.intact,Ordered.path,Ordered.transition,Ordered.finish,
     Ordered.view, Ordered.real,d,evolve,CredProofs.succeeds,onPure]
+
+-- POS Lem.historyAt
+example : instance% (fun h : Lem.historyAt => h held publish cost true ()) := by
+  refine ⟨fun _ _ _ => (dd _).le,?_⟩
+  change distance (held.prefixLaw publish true _) (held.prefixLaw publish true _) ≤ _
+  rw [dd]
+  exact bot_le
+
 end Sanity

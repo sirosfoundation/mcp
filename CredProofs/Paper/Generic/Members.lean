@@ -5,8 +5,8 @@ import CredProofs.Paper.Generic.Model
 import CredProofs.Model.Retained
 
 /-! §IV and Appendix A.B. Canonical specialization of the block argument.
-    Each reader sees precisely the other coordinates, the common parameter
-    and its prover tape. No old family or issuer theorem is assumed. -/
+    A member receives the common parameter from the challenger and sees
+    the other member coordinates on the projected prover tape. No old family or issuer theorem is assumed. -/
 namespace CredProofs.Paper.Lem
 open Model Model.Installation Primitives
 
@@ -99,5 +99,23 @@ def memberDirect : Prop :=
       distance ((s.members i).real u x w) ((s.members i).simulated (sim i) u x) ≤ δ i) →
     eligible (s.dummy d head (f.byMember s.members sim)) →
     ∃ b, eligible b ∧ s.honestSetup b ∧ s.Accurate b (C + ∑ i, δ i)
+
+
+/-- §A.B, component bounds together. Independent setup and presentation
+    draws at fixed openings are built into Family.view and Family.byMember.
+    The privacy implication without perfect completeness is memberDirect. -/
+def memberPerfect : Prop :=
+  ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
+    {a : Authentication c.Message I L} (s : Installation f a) (d : c.Message)
+    (head : s.core.Simulator) (sim : (i : Fin f.count) → (s.members i).Simulator)
+    (eligible : s.Simulator → Prop) (C : Cost) (δ : Fin f.count → Cost),
+    s.coreComplete 0 →
+    (∀ i u x w, possible c.setup u → f.localRelation u i x w →
+      (s.members i).failure () u x w ≤ 0) →
+    c.PublicHiding → s.corePrivate head C →
+    (∀ i u x w, possible c.setup u → f.localRelation u i x w →
+      distance ((s.members i).real u x w) ((s.members i).simulated (sim i) u x) ≤ δ i) →
+    eligible (s.dummy d head (f.byMember s.members sim)) →
+    s.Reliable 0 ∧ ∃ b, eligible b ∧ s.honestSetup b ∧ s.Accurate b (C + ∑ i, δ i)
 
 end CredProofs.Paper.Lem

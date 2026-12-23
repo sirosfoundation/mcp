@@ -1,0 +1,2 @@
+run	check	start_utc	elapsed_seconds	limit_bytes	peak_bytes	exit	log_sha256
+R372	Working test of M1, older positional instance in Extra.lean	2026-12-23T19:22:53Z	14	12884901888	465870848	1	3cd96194cd7ca5c4a09488cf5131b26358a73056a1f14824178d5237e41bb594

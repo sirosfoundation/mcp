@@ -1,6 +1,6 @@
 name = "credentialProofs"
 version = "0.1.0"
-defaultTargets = ["Verification"]
+defaultTargets = ["Verification", "Spec", "Proofs", "Bridges", "Applications"]
 
 [leanOptions]
 autoImplicit = false
@@ -63,4 +63,20 @@ leanOptions = {warningAsError = true}
 
 [[lean_lib]]
 name = "Verification"
+leanOptions = {warningAsError = true}
+
+[[lean_lib]]
+name = "Spec"
+leanOptions = {warningAsError = true}
+
+[[lean_lib]]
+name = "Proofs"
+leanOptions = {warningAsError = true}
+
+[[lean_lib]]
+name = "Bridges"
+leanOptions = {warningAsError = true}
+
+[[lean_lib]]
+name = "Applications"
 leanOptions = {warningAsError = true}

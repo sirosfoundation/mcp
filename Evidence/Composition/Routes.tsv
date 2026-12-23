@@ -1,0 +1,9 @@
+endpoint	prior	direct_step	required_paths	exclusions
+Bridges.HonestEdit.failureAlone	Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Reliability.inheritAll	Proofs.Observation.failureOnly	5	46
+Bridges.HonestEdit.privacyAlone	Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.Shared.Transfer.inheritAll	Proofs.Observation.privacyOnly	6	45
+Bridges.Providers.installGeneric	Bridges.Providers.installMembers	Bridges.Finite.assemble	22	40
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.reuseFamilyGeneric	Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Exchange.reuseFamily	Bridges.CoreChange.replaceGeneric	12	40
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Increment.addOneGeneric	Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Increment.addOne	Bridges.Edits.extendGeneric	9	40
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Increment.removeOneGeneric	Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Increment.removeOne	Bridges.Edits.removeGeneric	7	40
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Increment.replaceOneGeneric	Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Increment.replaceOne	Bridges.Edits.replaceGeneric	13	40
+Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Selection.assembleGeneric	Socket.Credential.Disclosure.Abstract.Selected.Side.Modular.Typed.Selection.assemble	Bridges.Finite.assemble	22	40

@@ -1,0 +1,842 @@
+name	module	kind	reason
+Spec.AddPredicate	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Assembly	Spec.Presentation.Composition	inductive	Selected occurrences and separate closure of the two projections
+Spec.Assembly.Front	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.Value	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly._sizeOf_1	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly._sizeOf_inst	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.binding	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.casesOn	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.core	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.ctorIdx	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.issuance	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.issuer	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.members	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.mk	Spec.Presentation.Composition	constructor	Selected occurrences and separate closure of the two projections
+Spec.Assembly.mk._flat_ctor	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.mk.inj	Spec.Presentation.Composition	theorem	Lean-generated constructor injectivity
+Spec.Assembly.mk.injEq	Spec.Presentation.Composition	theorem	Lean-generated constructor injectivity
+Spec.Assembly.mk.noConfusion	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.mk.sizeOf_spec	Spec.Presentation.Composition	theorem	Lean-generated structural size equation
+Spec.Assembly.noConfusion	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.noConfusionType	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.presentation	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.rec	Spec.Presentation.Composition	recursor	Selected occurrences and separate closure of the two projections
+Spec.Assembly.recOn	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.result	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Assembly.shown	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Authenticates	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Binding	Spec.Foundations.Games	inductive	Public input, prover and reader classes, scoring and honest laws
+Spec.Binding.Client	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Binding.Secure	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Binding._sizeOf_1	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Binding._sizeOf_inst	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Binding.advantage	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Binding.allowed	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Binding.casesOn	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Binding.ctorIdx	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Binding.mk	Spec.Foundations.Games	constructor	Public input, prover and reader classes, scoring and honest laws
+Spec.Binding.mk._flat_ctor	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Binding.mk.inj	Spec.Foundations.Games	theorem	Lean-generated constructor injectivity
+Spec.Binding.mk.injEq	Spec.Foundations.Games	theorem	Lean-generated constructor injectivity
+Spec.Binding.mk.noConfusion	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Binding.mk.sizeOf_spec	Spec.Foundations.Games	theorem	Lean-generated structural size equation
+Spec.Binding.noConfusion	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Binding.noConfusionType	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Binding.rec	Spec.Foundations.Games	recursor	Public input, prover and reader classes, scoring and honest laws
+Spec.Binding.recOn	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Claim	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Commitment	Spec.Credential.Core	inductive	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.PublicHiding	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.Win	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment._sizeOf_1	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment._sizeOf_inst	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.apply	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.binding	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.casesOn	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.coins	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.ctorIdx	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.dummy	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.mk	Spec.Credential.Core	constructor	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.mk._flat_ctor	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.mk.inj	Spec.Credential.Core	theorem	Lean-generated constructor injectivity
+Spec.Commitment.mk.injEq	Spec.Credential.Core	theorem	Lean-generated constructor injectivity
+Spec.Commitment.mk.noConfusion	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.mk.sizeOf_spec	Spec.Credential.Core	theorem	Lean-generated structural size equation
+Spec.Commitment.noConfusion	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.noConfusionType	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.rec	Spec.Credential.Core	recursor	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.recOn	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.setup	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Commitment.visible	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Comparison	Spec.Presentation.Recovery	inductive	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.Answer	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.Left	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.Original	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.Report	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.Right	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.Sound	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison._sizeOf_1	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison._sizeOf_inst	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.casesOn	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.combine	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.ctorIdx	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.detect	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.leftBad	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.miss	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.mk	Spec.Presentation.Recovery	constructor	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.mk._flat_ctor	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.mk.inj	Spec.Presentation.Recovery	theorem	Lean-generated constructor injectivity
+Spec.Comparison.mk.injEq	Spec.Presentation.Recovery	theorem	Lean-generated constructor injectivity
+Spec.Comparison.mk.noConfusion	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.mk.sizeOf_spec	Spec.Presentation.Recovery	theorem	Lean-generated structural size equation
+Spec.Comparison.noConfusion	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.noConfusionType	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.rec	Spec.Presentation.Recovery	recursor	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.recOn	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.rightBad	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Comparison.wins	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Composition	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Core	Spec.Credential.Core	inductive	Commitment system, authenticated vector, methods and policy
+Spec.Core.Auth	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core.Key	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core.Proof	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core.Setup	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core._sizeOf_1	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core._sizeOf_inst	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core.casesOn	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core.ctorIdx	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core.method	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core.mk	Spec.Credential.Core	constructor	Commitment system, authenticated vector, methods and policy
+Spec.Core.mk._flat_ctor	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core.mk.inj	Spec.Credential.Core	theorem	Lean-generated constructor injectivity
+Spec.Core.mk.injEq	Spec.Credential.Core	theorem	Lean-generated constructor injectivity
+Spec.Core.mk.noConfusion	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core.mk.sizeOf_spec	Spec.Credential.Core	theorem	Lean-generated structural size equation
+Spec.Core.noConfusion	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core.noConfusionType	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core.rec	Spec.Credential.Core	recursor	Commitment system, authenticated vector, methods and policy
+Spec.Core.recOn	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core.system	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core.verify	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Core.view	Spec.Composition.Honest	definition	Credential, family, public statement and ordered local observations
+Spec.CoreInput	Spec.Credential.Core	inductive	Commitment system, authenticated vector, methods and policy
+Spec.CoreInput._sizeOf_1	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.CoreInput._sizeOf_inst	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.CoreInput.casesOn	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.CoreInput.committed	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.CoreInput.context	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.CoreInput.ctorIdx	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.CoreInput.disclosed	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.CoreInput.issuer	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.CoreInput.mk	Spec.Credential.Core	constructor	Commitment system, authenticated vector, methods and policy
+Spec.CoreInput.mk._flat_ctor	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.CoreInput.mk.inj	Spec.Credential.Core	theorem	Lean-generated constructor injectivity
+Spec.CoreInput.mk.injEq	Spec.Credential.Core	theorem	Lean-generated constructor injectivity
+Spec.CoreInput.mk.noConfusion	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.CoreInput.mk.sizeOf_spec	Spec.Credential.Core	theorem	Lean-generated structural size equation
+Spec.CoreInput.noConfusion	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.CoreInput.noConfusionType	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.CoreInput.rec	Spec.Credential.Core	recursor	Commitment system, authenticated vector, methods and policy
+Spec.CoreInput.recOn	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Counterparts	Spec.Reuse.ReplaceCore	inductive	Counterparts and explicit payment for changed roles
+Spec.Counterparts.Cover	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.Front	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.New	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.NewKey	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.Old	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.OldKey	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.Request	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts._sizeOf_1	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts._sizeOf_inst	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.casesOn	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.ctorIdx	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.family	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.intact	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.mk	Spec.Reuse.ReplaceCore	constructor	Counterparts and explicit payment for changed roles
+Spec.Counterparts.mk._flat_ctor	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.mk.inj	Spec.Reuse.ReplaceCore	theorem	Lean-generated constructor injectivity
+Spec.Counterparts.mk.injEq	Spec.Reuse.ReplaceCore	theorem	Lean-generated constructor injectivity
+Spec.Counterparts.mk.noConfusion	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.mk.sizeOf_spec	Spec.Reuse.ReplaceCore	theorem	Lean-generated structural size equation
+Spec.Counterparts.newCommit	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.newSim	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.newValid	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.noConfusion	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.noConfusionType	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.oldCommit	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.oldSim	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.oldValid	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Counterparts.rec	Spec.Reuse.ReplaceCore	recursor	Counterparts and explicit payment for changed roles
+Spec.Counterparts.recOn	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.CredentialWitness	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Evidence	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Exchange	Spec.Reuse.ReplaceCore	inductive	Counterparts and explicit payment for changed roles
+Spec.Exchange._sizeOf_1	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Exchange._sizeOf_inst	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Exchange.casesOn	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Exchange.coverage	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Exchange.ctorIdx	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Exchange.head	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Exchange.installed	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Exchange.mk	Spec.Reuse.ReplaceCore	constructor	Counterparts and explicit payment for changed roles
+Spec.Exchange.mk._flat_ctor	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Exchange.mk.inj	Spec.Reuse.ReplaceCore	theorem	Lean-generated constructor injectivity
+Spec.Exchange.mk.injEq	Spec.Reuse.ReplaceCore	theorem	Lean-generated constructor injectivity
+Spec.Exchange.mk.noConfusion	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Exchange.mk.sizeOf_spec	Spec.Reuse.ReplaceCore	theorem	Lean-generated structural size equation
+Spec.Exchange.noConfusion	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Exchange.noConfusionType	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Exchange.old	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Exchange.rec	Spec.Reuse.ReplaceCore	recursor	Counterparts and explicit payment for changed roles
+Spec.Exchange.recOn	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.Extension	Spec.Reuse.Predicates	inductive	Supported local laws, retained projection and the three predicate edits
+Spec.Extension._sizeOf_1	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Extension._sizeOf_inst	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Extension.added	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Extension.casesOn	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Extension.ctorIdx	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Extension.finalView	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Extension.mk	Spec.Reuse.Predicates	constructor	Supported local laws, retained projection and the three predicate edits
+Spec.Extension.mk._flat_ctor	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Extension.mk.inj	Spec.Reuse.Predicates	theorem	Lean-generated constructor injectivity
+Spec.Extension.mk.injEq	Spec.Reuse.Predicates	theorem	Lean-generated constructor injectivity
+Spec.Extension.mk.noConfusion	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Extension.mk.sizeOf_spec	Spec.Reuse.Predicates	theorem	Lean-generated structural size equation
+Spec.Extension.noConfusion	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Extension.noConfusionType	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Extension.previous	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Extension.rec	Spec.Reuse.Predicates	recursor	Supported local laws, retained projection and the three predicate edits
+Spec.Extension.recOn	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Extension.setup	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Extract	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Family	Spec.Predicate.Family	inductive	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.Aux	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.Output	Spec.Composition.Honest	definition	Credential, family, public statement and ordered local observations
+Spec.Family.Packet	Spec.Predicate.Joint	definition	Independent sampling and credential-independent joint recovery game
+Spec.Family.Parameters	Spec.Predicate.Joint	definition	Independent sampling and credential-independent joint recovery game
+Spec.Family.Policies	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.Proof	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.Public	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.Rules	Spec.Predicate.Joint	definition	Independent sampling and credential-independent joint recovery game
+Spec.Family.Setup	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.Statement	Spec.Predicate.Joint	definition	Independent sampling and credential-independent joint recovery game
+Spec.Family.Witness	Spec.Predicate.Joint	definition	Independent sampling and credential-independent joint recovery game
+Spec.Family._sizeOf_1	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family._sizeOf_inst	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.casesOn	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.ctorIdx	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.joint	Spec.Predicate.Joint	definition	Independent sampling and credential-independent joint recovery game
+Spec.Family.localRelation	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.member	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.method	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.mk	Spec.Predicate.Family	constructor	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.mk._flat_ctor	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.mk.inj	Spec.Predicate.Family	theorem	Lean-generated constructor injectivity
+Spec.Family.mk.injEq	Spec.Predicate.Family	theorem	Lean-generated constructor injectivity
+Spec.Family.mk.noConfusion	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.mk.sizeOf_spec	Spec.Predicate.Family	theorem	Lean-generated structural size equation
+Spec.Family.noConfusion	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.noConfusionType	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.predicate	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.reads	Spec.Predicate.Joint	definition	Independent sampling and credential-independent joint recovery game
+Spec.Family.rec	Spec.Predicate.Family	recursor	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.recOn	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Family.setup	Spec.Predicate.Joint	definition	Independent sampling and credential-independent joint recovery game
+Spec.Family.slot	Spec.Composition.Honest	definition	Credential, family, public statement and ordered local observations
+Spec.Family.trial	Spec.Predicate.Joint	definition	Independent sampling and credential-independent joint recovery game
+Spec.Family.verifies	Spec.Predicate.Joint	definition	Independent sampling and credential-independent joint recovery game
+Spec.Family.view	Spec.Composition.Honest	definition	Credential, family, public statement and ordered local observations
+Spec.Family.width	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Forget	Spec.Presentation.Installation	inductive	Public and issued recovery, openings and resulting costs
+Spec.Forget.Sound	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Forget._sizeOf_1	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Forget._sizeOf_inst	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Forget.casesOn	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Forget.ctorIdx	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Forget.erase	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Forget.lift	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Forget.mk	Spec.Presentation.Installation	constructor	Public and issued recovery, openings and resulting costs
+Spec.Forget.mk._flat_ctor	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Forget.mk.inj	Spec.Presentation.Installation	theorem	Lean-generated constructor injectivity
+Spec.Forget.mk.injEq	Spec.Presentation.Installation	theorem	Lean-generated constructor injectivity
+Spec.Forget.mk.noConfusion	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Forget.mk.sizeOf_spec	Spec.Presentation.Installation	theorem	Lean-generated structural size equation
+Spec.Forget.noConfusion	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Forget.noConfusionType	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Forget.rec	Spec.Presentation.Installation	recursor	Public and issued recovery, openings and resulting costs
+Spec.Forget.recOn	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Game	Spec.Foundations.Games	inductive	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.Client	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.Knowledge	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.Reader	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.Returns	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Game._sizeOf_1	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Game._sizeOf_inst	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.allowed	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.casesOn	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.ctorIdx	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.eligible	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.loss	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.mk	Spec.Foundations.Games	constructor	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.mk._flat_ctor	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.mk.inj	Spec.Foundations.Games	theorem	Lean-generated constructor injectivity
+Spec.Game.mk.injEq	Spec.Foundations.Games	theorem	Lean-generated constructor injectivity
+Spec.Game.mk.noConfusion	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.mk.sizeOf_spec	Spec.Foundations.Games	theorem	Lean-generated structural size equation
+Spec.Game.noConfusion	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.noConfusionType	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.rec	Spec.Foundations.Games	recursor	Public input, prover and reader classes, scoring and honest laws
+Spec.Game.recOn	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.Installation	Spec.Presentation.Recovery	inductive	Reader comparison, eligibility and score identities on one run
+Spec.Installation.Aligned	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.Closed	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.LSeed	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.RSeed	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.Recover	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.RecoverAt	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation._sizeOf_1	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation._sizeOf_inst	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.casesOn	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.cmp	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.ctorIdx	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.left	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.mk	Spec.Presentation.Recovery	constructor	Reader comparison, eligibility and score identities on one run
+Spec.Installation.mk._flat_ctor	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.mk.inj	Spec.Presentation.Recovery	theorem	Lean-generated constructor injectivity
+Spec.Installation.mk.injEq	Spec.Presentation.Recovery	theorem	Lean-generated constructor injectivity
+Spec.Installation.mk.noConfusion	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.mk.sizeOf_spec	Spec.Presentation.Recovery	theorem	Lean-generated structural size equation
+Spec.Installation.noConfusion	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.noConfusionType	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.read	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.rec	Spec.Presentation.Recovery	recursor	Reader comparison, eligibility and score identities on one run
+Spec.Installation.recOn	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.report	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.right	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Installation.sample	Spec.Presentation.Recovery	definition	Reader comparison, eligibility and score identities on one run
+Spec.Issuance	Spec.Credential.Issuance	inductive	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.Accounting	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.Answer	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.Logged	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.Reader	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.Recorded	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.Run	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance._sizeOf_1	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance._sizeOf_inst	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.advantage	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.audit	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.calls	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.casesOn	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.charged	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.ctorIdx	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.failed	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.failure	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.forgery	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.missing	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.mk	Spec.Credential.Issuance	constructor	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.mk._flat_ctor	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.mk.inj	Spec.Credential.Issuance	theorem	Lean-generated constructor injectivity
+Spec.Issuance.mk.injEq	Spec.Credential.Issuance	theorem	Lean-generated constructor injectivity
+Spec.Issuance.mk.noConfusion	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.mk.sizeOf_spec	Spec.Credential.Issuance	theorem	Lean-generated structural size equation
+Spec.Issuance.noConfusion	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.noConfusionType	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.original	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.readerLoss	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.rec	Spec.Credential.Issuance	recursor	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.recOn	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.unsupported	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Issuance.win	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.IssuedReading	Spec.Composition.Readers	inductive	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading.Sound	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading._sizeOf_1	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading._sizeOf_inst	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading.casesOn	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading.ctorIdx	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading.mk	Spec.Composition.Readers	constructor	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading.mk._flat_ctor	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading.mk.inj	Spec.Composition.Readers	theorem	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading.mk.injEq	Spec.Composition.Readers	theorem	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading.mk.noConfusion	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading.mk.sizeOf_spec	Spec.Composition.Readers	theorem	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading.noConfusion	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading.noConfusionType	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading.output	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading.rec	Spec.Composition.Readers	recursor	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading.recOn	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.IssuedReading.trial	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Method	Spec.Credential.Core	inductive	Commitment system, authenticated vector, methods and policy
+Spec.Method._sizeOf_1	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method._sizeOf_inst	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.bad	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.casesOn	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.check	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.ctorIdx	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.game	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.mk	Spec.Credential.Core	constructor	Commitment system, authenticated vector, methods and policy
+Spec.Method.mk._flat_ctor	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.mk.inj	Spec.Credential.Core	theorem	Lean-generated constructor injectivity
+Spec.Method.mk.injEq	Spec.Credential.Core	theorem	Lean-generated constructor injectivity
+Spec.Method.mk.noConfusion	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.mk.sizeOf_spec	Spec.Credential.Core	theorem	Lean-generated structural size equation
+Spec.Method.noConfusion	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.noConfusionType	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.prove	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.rec	Spec.Credential.Core	recursor	Commitment system, authenticated vector, methods and policy
+Spec.Method.recOn	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.setup	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.simulate	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.simulated	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.system	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.trial	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Method.view	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Native.Decoration	Spec.Predicate.Native	inductive	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration.Proof	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration.Qualified	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration.Respects	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration._sizeOf_1	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration._sizeOf_inst	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration.casesOn	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration.compatible	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration.ctorIdx	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration.mk	Spec.Predicate.Native	constructor	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration.mk._flat_ctor	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration.mk.inj	Spec.Predicate.Native	theorem	Lean-generated constructor injectivity
+Spec.Native.Decoration.mk.injEq	Spec.Predicate.Native	theorem	Lean-generated constructor injectivity
+Spec.Native.Decoration.mk.noConfusion	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration.mk.sizeOf_spec	Spec.Predicate.Native	theorem	Lean-generated structural size equation
+Spec.Native.Decoration.noConfusion	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration.noConfusionType	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration.rec	Spec.Predicate.Native	recursor	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration.recOn	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Decoration.strip	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint	Spec.Predicate.Native	inductive	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint.Qualified	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint._sizeOf_1	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint._sizeOf_inst	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint.casesOn	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint.ctorIdx	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint.evidence	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint.mk	Spec.Predicate.Native	constructor	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint.mk._flat_ctor	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint.mk.inj	Spec.Predicate.Native	theorem	Lean-generated constructor injectivity
+Spec.Native.Joint.mk.injEq	Spec.Predicate.Native	theorem	Lean-generated constructor injectivity
+Spec.Native.Joint.mk.noConfusion	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint.mk.sizeOf_spec	Spec.Predicate.Native	theorem	Lean-generated structural size equation
+Spec.Native.Joint.noConfusion	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint.noConfusionType	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint.read	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint.rec	Spec.Predicate.Native	recursor	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint.recOn	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Joint.view	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports	Spec.Predicate.Native	inductive	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.Proof	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.Qualified	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.Result	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.Statement	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports._sizeOf_1	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports._sizeOf_inst	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.casesOn	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.compatible	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.ctorIdx	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.mk	Spec.Predicate.Native	constructor	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.mk._flat_ctor	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.mk.inj	Spec.Predicate.Native	theorem	Lean-generated constructor injectivity
+Spec.Native.Ports.mk.injEq	Spec.Predicate.Native	theorem	Lean-generated constructor injectivity
+Spec.Native.Ports.mk.noConfusion	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.mk.sizeOf_spec	Spec.Predicate.Native	theorem	Lean-generated structural size equation
+Spec.Native.Ports.noConfusion	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.noConfusionType	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.read	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.rec	Spec.Predicate.Native	recursor	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.recOn	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Ports.valid	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Split	Spec.Predicate.Native	inductive	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Split.Matches	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Split._sizeOf_1	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Split._sizeOf_inst	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Split.casesOn	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Split.ctorIdx	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Split.first	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Split.mk	Spec.Predicate.Native	constructor	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Split.mk._flat_ctor	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Split.mk.inj	Spec.Predicate.Native	theorem	Lean-generated constructor injectivity
+Spec.Native.Split.mk.injEq	Spec.Predicate.Native	theorem	Lean-generated constructor injectivity
+Spec.Native.Split.mk.noConfusion	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Split.mk.sizeOf_spec	Spec.Predicate.Native	theorem	Lean-generated structural size equation
+Spec.Native.Split.noConfusion	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Split.noConfusionType	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Split.rec	Spec.Predicate.Native	recursor	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Split.recOn	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Native.Split.sibling	Spec.Predicate.Native	definition	Original and compatible reader inputs, output validity and decoration
+Spec.Observation	Spec.Reuse.Observation	inductive	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.Projects	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.Observation._sizeOf_1	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.Observation._sizeOf_inst	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.casesOn	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.ctorIdx	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.error	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.mk	Spec.Reuse.Observation	constructor	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.mk._flat_ctor	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.mk.inj	Spec.Reuse.Observation	theorem	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.mk.injEq	Spec.Reuse.Observation	theorem	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.mk.noConfusion	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.mk.sizeOf_spec	Spec.Reuse.Observation	theorem	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.noConfusion	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.noConfusionType	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.real	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.rec	Spec.Reuse.Observation	recursor	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.recOn	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.reject	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.risk	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.Observation.simulated	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.Policy	Spec.Credential.Core	inductive	Commitment system, authenticated vector, methods and policy
+Spec.Policy._sizeOf_1	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Policy._sizeOf_inst	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Policy.casesOn	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Policy.client	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Policy.ctorIdx	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Policy.mk	Spec.Credential.Core	constructor	Commitment system, authenticated vector, methods and policy
+Spec.Policy.mk._flat_ctor	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Policy.mk.inj	Spec.Credential.Core	theorem	Lean-generated constructor injectivity
+Spec.Policy.mk.injEq	Spec.Credential.Core	theorem	Lean-generated constructor injectivity
+Spec.Policy.mk.noConfusion	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Policy.mk.sizeOf_spec	Spec.Credential.Core	theorem	Lean-generated structural size equation
+Spec.Policy.noConfusion	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Policy.noConfusionType	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Policy.reader	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Policy.rec	Spec.Credential.Core	recursor	Commitment system, authenticated vector, methods and policy
+Spec.Policy.recOn	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.PredicateInput	Spec.Predicate.Family	inductive	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.PredicateInput._sizeOf_1	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.PredicateInput._sizeOf_inst	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.PredicateInput.casesOn	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.PredicateInput.context	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.PredicateInput.ctorIdx	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.PredicateInput.input	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.PredicateInput.mk	Spec.Predicate.Family	constructor	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.PredicateInput.mk._flat_ctor	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.PredicateInput.mk.inj	Spec.Predicate.Family	theorem	Lean-generated constructor injectivity
+Spec.PredicateInput.mk.injEq	Spec.Predicate.Family	theorem	Lean-generated constructor injectivity
+Spec.PredicateInput.mk.noConfusion	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.PredicateInput.mk.sizeOf_spec	Spec.Predicate.Family	theorem	Lean-generated structural size equation
+Spec.PredicateInput.noConfusion	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.PredicateInput.noConfusionType	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.PredicateInput.positions	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.PredicateInput.rec	Spec.Predicate.Family	recursor	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.PredicateInput.recOn	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.PredicateInput.selected	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Prefix	Spec.Credential.Issuance	inductive	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix.Faithful	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix._sizeOf_1	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix._sizeOf_inst	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix.casesOn	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix.coins	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix.ctorIdx	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix.early	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix.mk	Spec.Credential.Issuance	constructor	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix.mk._flat_ctor	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix.mk.inj	Spec.Credential.Issuance	theorem	Lean-generated constructor injectivity
+Spec.Prefix.mk.injEq	Spec.Credential.Issuance	theorem	Lean-generated constructor injectivity
+Spec.Prefix.mk.noConfusion	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix.mk.sizeOf_spec	Spec.Credential.Issuance	theorem	Lean-generated structural size equation
+Spec.Prefix.noConfusion	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix.noConfusionType	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix.rec	Spec.Credential.Issuance	recursor	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix.recOn	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix.restore	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.Prefix.showAt	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient	Spec.Credential.Issuance	inductive	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient.Faithful	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient.Logged	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient.Seed	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient._sizeOf_1	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient._sizeOf_inst	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient.casesOn	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient.client	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient.ctorIdx	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient.mk	Spec.Credential.Issuance	constructor	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient.mk._flat_ctor	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient.mk.inj	Spec.Credential.Issuance	theorem	Lean-generated constructor injectivity
+Spec.PrefixClient.mk.injEq	Spec.Credential.Issuance	theorem	Lean-generated constructor injectivity
+Spec.PrefixClient.mk.noConfusion	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient.mk.sizeOf_spec	Spec.Credential.Issuance	theorem	Lean-generated structural size equation
+Spec.PrefixClient.noConfusion	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient.noConfusionType	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient.rec	Spec.Credential.Issuance	recursor	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient.recOn	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClient.restore	Spec.Credential.Issuance	definition	Visible prefix, successful log, original marginal and charged issuer client
+Spec.PrefixClosure	Spec.Presentation.Composition	inductive	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure.Closed	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure.Readers	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure.Role	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure._sizeOf_1	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure._sizeOf_inst	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure.admitted	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure.casesOn	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure.ctorIdx	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure.localClient	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure.mk	Spec.Presentation.Composition	constructor	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure.mk._flat_ctor	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure.mk.inj	Spec.Presentation.Composition	theorem	Lean-generated constructor injectivity
+Spec.PrefixClosure.mk.injEq	Spec.Presentation.Composition	theorem	Lean-generated constructor injectivity
+Spec.PrefixClosure.mk.noConfusion	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure.mk.sizeOf_spec	Spec.Presentation.Composition	theorem	Lean-generated structural size equation
+Spec.PrefixClosure.noConfusion	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure.noConfusionType	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure.rec	Spec.Presentation.Composition	recursor	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure.recOn	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PrefixClosure.report	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.Presentation.Packet	Spec.Presentation.Algorithms	definition	Independent setups, presentation, verification and simulation
+Spec.Presentation.Parameters	Spec.Presentation.Algorithms	definition	Independent setups, presentation, verification and simulation
+Spec.Presentation.Slots	Spec.Presentation.Algorithms	definition	Independent setups, presentation, verification and simulation
+Spec.Presentation.Witness	Spec.Presentation.Algorithms	definition	Independent setups, presentation, verification and simulation
+Spec.Presentation.present	Spec.Presentation.Algorithms	definition	Independent setups, presentation, verification and simulation
+Spec.Presentation.publish	Spec.Composition.Honest	definition	Credential, family, public statement and ordered local observations
+Spec.Presentation.realSetup	Spec.Presentation.Algorithms	definition	Independent setups, presentation, verification and simulation
+Spec.Presentation.simSetup	Spec.Presentation.Algorithms	definition	Independent setups, presentation, verification and simulation
+Spec.Presentation.simulate	Spec.Presentation.Algorithms	definition	Independent setups, presentation, verification and simulation
+Spec.Presentation.values	Spec.Composition.Honest	definition	Credential, family, public statement and ordered local observations
+Spec.Presentation.verify	Spec.Presentation.Algorithms	definition	Independent setups, presentation, verification and simulation
+Spec.Presentation.verify._proof_1	Spec.Presentation.Algorithms	theorem	Lean-generated NeZero (P + 1) for the credential slot
+Spec.Presentation.view	Spec.Presentation.Algorithms	definition	Independent setups, presentation, verification and simulation
+Spec.Presentation.witnesses	Spec.Composition.Honest	definition	Credential, family, public statement and ordered local observations
+Spec.Projection	Spec.Reuse.Predicates	inductive	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.CommonStatement	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.CommonWitness	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.Covers	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection._sizeOf_1	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection._sizeOf_inst	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.casesOn	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.ctorIdx	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.mk	Spec.Reuse.Predicates	constructor	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.mk._flat_ctor	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.mk.inj	Spec.Reuse.Predicates	theorem	Lean-generated constructor injectivity
+Spec.Projection.mk.injEq	Spec.Reuse.Predicates	theorem	Lean-generated constructor injectivity
+Spec.Projection.mk.noConfusion	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.mk.sizeOf_spec	Spec.Reuse.Predicates	theorem	Lean-generated structural size equation
+Spec.Projection.newRequest	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.newWitness	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.noConfusion	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.noConfusionType	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.oldCommon	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.oldRequest	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.oldWitness	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.rec	Spec.Reuse.Predicates	recursor	Supported local laws, retained projection and the three predicate edits
+Spec.Projection.recOn	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Prover	Spec.Credential.Core	inductive	Commitment system, authenticated vector, methods and policy
+Spec.Prover._sizeOf_1	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Prover._sizeOf_inst	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Prover.casesOn	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Prover.choose	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Prover.coins	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Prover.ctorIdx	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Prover.mk	Spec.Credential.Core	constructor	Commitment system, authenticated vector, methods and policy
+Spec.Prover.mk._flat_ctor	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Prover.mk.inj	Spec.Credential.Core	theorem	Lean-generated constructor injectivity
+Spec.Prover.mk.injEq	Spec.Credential.Core	theorem	Lean-generated constructor injectivity
+Spec.Prover.mk.noConfusion	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Prover.mk.sizeOf_spec	Spec.Credential.Core	theorem	Lean-generated structural size equation
+Spec.Prover.noConfusion	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Prover.noConfusionType	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Prover.rec	Spec.Credential.Core	recursor	Commitment system, authenticated vector, methods and policy
+Spec.Prover.recOn	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.PublicClosure	Spec.Presentation.Composition	inductive	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.Closed	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.Readers	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.Role	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure._sizeOf_1	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure._sizeOf_inst	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.admitted	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.assemble	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.casesOn	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.ctorIdx	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.localClient	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.mk	Spec.Presentation.Composition	constructor	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.mk._flat_ctor	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.mk.inj	Spec.Presentation.Composition	theorem	Lean-generated constructor injectivity
+Spec.PublicClosure.mk.injEq	Spec.Presentation.Composition	theorem	Lean-generated constructor injectivity
+Spec.PublicClosure.mk.noConfusion	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.mk.sizeOf_spec	Spec.Presentation.Composition	theorem	Lean-generated structural size equation
+Spec.PublicClosure.noConfusion	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.noConfusionType	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.rec	Spec.Presentation.Composition	recursor	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.recOn	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicClosure.report	Spec.Presentation.Composition	definition	Selected occurrences and separate closure of the two projections
+Spec.PublicReading	Spec.Composition.Readers	inductive	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading.Sound	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading._sizeOf_1	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading._sizeOf_inst	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading.atClient	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading.casesOn	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading.ctorIdx	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading.mk	Spec.Composition.Readers	constructor	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading.mk._flat_ctor	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading.mk.inj	Spec.Composition.Readers	theorem	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading.mk.injEq	Spec.Composition.Readers	theorem	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading.mk.noConfusion	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading.mk.sizeOf_spec	Spec.Composition.Readers	theorem	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading.noConfusion	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading.noConfusionType	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading.output	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading.rec	Spec.Composition.Readers	recursor	One original run, role-specific reader eligibility and binding comparison
+Spec.PublicReading.recOn	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading	Spec.Composition.Readers	inductive	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.Aligned	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.Allowed	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.Closed	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.Readers	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.Run	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.Tape	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading._sizeOf_1	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading._sizeOf_inst	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.casesOn	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.client	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.conflict	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.ctorIdx	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.error	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.failed	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.missed	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.mk	Spec.Composition.Readers	constructor	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.mk._flat_ctor	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.mk.inj	Spec.Composition.Readers	theorem	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.mk.injEq	Spec.Composition.Readers	theorem	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.mk.noConfusion	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.mk.sizeOf_spec	Spec.Composition.Readers	theorem	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.noConfusion	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.noConfusionType	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.rec	Spec.Composition.Readers	recursor	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.recOn	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.report	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.Reading.sample	Spec.Composition.Readers	definition	One original run, role-specific reader eligibility and binding comparison
+Spec.RemovePredicate	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.ReplaceCore	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.ReplacePredicate	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Report	Spec.Credential.Core	definition	Commitment system, authenticated vector, methods and policy
+Spec.Request	Spec.Predicate.Family	inductive	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request._sizeOf_1	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request._sizeOf_inst	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.casesOn	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.committed	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.context	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.core	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.ctorIdx	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.disclosed	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.disjoint	Spec.Predicate.Family	theorem	Projection of a supplied structural request condition
+Spec.Request.distinct	Spec.Predicate.Family	theorem	Projection of a supplied structural request condition
+Spec.Request.input	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.inputAt	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.mk	Spec.Predicate.Family	constructor	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.mk._flat_ctor	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.mk.inj	Spec.Predicate.Family	theorem	Lean-generated constructor injectivity
+Spec.Request.mk.injEq	Spec.Predicate.Family	theorem	Lean-generated constructor injectivity
+Spec.Request.mk.noConfusion	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.mk.sizeOf_spec	Spec.Predicate.Family	theorem	Lean-generated structural size equation
+Spec.Request.noConfusion	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.noConfusionType	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.pick	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.rec	Spec.Predicate.Family	recursor	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.recOn	Spec.Predicate.Family	definition	Ordered predicate inputs, opening witnesses and well-formed requests
+Spec.Request.subset	Spec.Predicate.Family	theorem	Projection of a supplied structural request condition
+Spec.Request.unique	Spec.Predicate.Family	theorem	Projection of a supplied structural request condition
+Spec.Retention	Spec.Reuse.Predicates	inductive	Supported local laws, retained projection and the three predicate edits
+Spec.Retention._sizeOf_1	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Retention._sizeOf_inst	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Retention.casesOn	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Retention.ctorIdx	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Retention.forget	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Retention.issuer	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Retention.mk	Spec.Reuse.Predicates	constructor	Supported local laws, retained projection and the three predicate edits
+Spec.Retention.mk._flat_ctor	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Retention.mk.inj	Spec.Reuse.Predicates	theorem	Lean-generated constructor injectivity
+Spec.Retention.mk.injEq	Spec.Reuse.Predicates	theorem	Lean-generated constructor injectivity
+Spec.Retention.mk.noConfusion	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Retention.mk.sizeOf_spec	Spec.Reuse.Predicates	theorem	Lean-generated structural size equation
+Spec.Retention.noConfusion	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Retention.noConfusionType	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Retention.opened	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Retention.prefixClient	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Retention.publicGame	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Retention.rec	Spec.Reuse.Predicates	recursor	Supported local laws, retained projection and the three predicate edits
+Spec.Retention.recOn	Spec.Reuse.Predicates	definition	Supported local laws, retained projection and the three predicate edits
+Spec.Routes	Spec.Presentation.Installation	inductive	Public and issued recovery, openings and resulting costs
+Spec.Routes.Issued	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.IssuedClosed	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.Joint	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.PublicClosed	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.Requirements	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.Result	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.Sound	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes._sizeOf_1	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes._sizeOf_inst	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.casesOn	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.ctorIdx	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.forget	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.issued	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.issuer	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.mk	Spec.Presentation.Installation	constructor	Public and issued recovery, openings and resulting costs
+Spec.Routes.mk._flat_ctor	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.mk.inj	Spec.Presentation.Installation	theorem	Lean-generated constructor injectivity
+Spec.Routes.mk.injEq	Spec.Presentation.Installation	theorem	Lean-generated constructor injectivity
+Spec.Routes.mk.noConfusion	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.mk.sizeOf_spec	Spec.Presentation.Installation	theorem	Lean-generated structural size equation
+Spec.Routes.noConfusion	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.noConfusionType	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.opened	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.prefixClient	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.pregame	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.present	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.publicGame	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.Routes.rec	Spec.Presentation.Installation	recursor	Public and issued recovery, openings and resulting costs
+Spec.Routes.recOn	Spec.Presentation.Installation	definition	Public and issued recovery, openings and resulting costs
+Spec.System	Spec.Foundations.Games	inductive	Public input, prover and reader classes, scoring and honest laws
+Spec.System.Laws	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.System._sizeOf_1	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.System._sizeOf_inst	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.System.casesOn	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.System.ctorIdx	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.System.game	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.System.mk	Spec.Foundations.Games	constructor	Public input, prover and reader classes, scoring and honest laws
+Spec.System.mk._flat_ctor	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.System.mk.inj	Spec.Foundations.Games	theorem	Lean-generated constructor injectivity
+Spec.System.mk.injEq	Spec.Foundations.Games	theorem	Lean-generated constructor injectivity
+Spec.System.mk.noConfusion	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.System.mk.sizeOf_spec	Spec.Foundations.Games	theorem	Lean-generated structural size equation
+Spec.System.noConfusion	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.System.noConfusionType	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.System.rec	Spec.Foundations.Games	recursor	Public input, prover and reader classes, scoring and honest laws
+Spec.System.recOn	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.System.view	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View	Spec.Foundations.Games	inductive	Public input, prover and reader classes, scoring and honest laws
+Spec.View.Common	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.Complete	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.Failure	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.FailureOn	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.Output	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.Private	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.PrivateOn	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.Statement	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.Witness	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View._sizeOf_1	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View._sizeOf_inst	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.accepts	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.casesOn	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.ctorIdx	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.honest	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.mk	Spec.Foundations.Games	constructor	Public input, prover and reader classes, scoring and honest laws
+Spec.View.mk._flat_ctor	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.mk.inj	Spec.Foundations.Games	theorem	Lean-generated constructor injectivity
+Spec.View.mk.injEq	Spec.Foundations.Games	theorem	Lean-generated constructor injectivity
+Spec.View.mk.noConfusion	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.mk.sizeOf_spec	Spec.Foundations.Games	theorem	Lean-generated structural size equation
+Spec.View.noConfusion	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.noConfusionType	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.observe	Spec.Reuse.Observation	definition	Unfiltered real and simulated views and rejection under projection
+Spec.View.rec	Spec.Foundations.Games	recursor	Public input, prover and reader classes, scoring and honest laws
+Spec.View.recOn	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.simulate	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.View.valid	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.distance	Spec.Foundations.Games	definition	Public input, prover and reader classes, scoring and honest laws
+Spec.paid	Spec.Reuse.ReplaceCore	definition	Counterparts and explicit payment for changed roles
+Spec.samples	Spec.Predicate.Joint	definition	Independent sampling and credential-independent joint recovery game

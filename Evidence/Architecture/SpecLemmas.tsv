@@ -1,0 +1,114 @@
+name	reason
+Spec.Assembly.mk.inj	Lean-generated constructor injectivity
+Spec.Assembly.mk.injEq	Lean-generated constructor injectivity
+Spec.Assembly.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Binding.mk.inj	Lean-generated constructor injectivity
+Spec.Binding.mk.injEq	Lean-generated constructor injectivity
+Spec.Binding.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Commitment.mk.inj	Lean-generated constructor injectivity
+Spec.Commitment.mk.injEq	Lean-generated constructor injectivity
+Spec.Commitment.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Comparison.mk.inj	Lean-generated constructor injectivity
+Spec.Comparison.mk.injEq	Lean-generated constructor injectivity
+Spec.Comparison.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Core.mk.inj	Lean-generated constructor injectivity
+Spec.Core.mk.injEq	Lean-generated constructor injectivity
+Spec.Core.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.CoreInput.mk.inj	Lean-generated constructor injectivity
+Spec.CoreInput.mk.injEq	Lean-generated constructor injectivity
+Spec.CoreInput.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Counterparts.mk.inj	Lean-generated constructor injectivity
+Spec.Counterparts.mk.injEq	Lean-generated constructor injectivity
+Spec.Counterparts.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Exchange.mk.inj	Lean-generated constructor injectivity
+Spec.Exchange.mk.injEq	Lean-generated constructor injectivity
+Spec.Exchange.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Extension.mk.inj	Lean-generated constructor injectivity
+Spec.Extension.mk.injEq	Lean-generated constructor injectivity
+Spec.Extension.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Family.mk.inj	Lean-generated constructor injectivity
+Spec.Family.mk.injEq	Lean-generated constructor injectivity
+Spec.Family.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Forget.mk.inj	Lean-generated constructor injectivity
+Spec.Forget.mk.injEq	Lean-generated constructor injectivity
+Spec.Forget.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Game.mk.inj	Lean-generated constructor injectivity
+Spec.Game.mk.injEq	Lean-generated constructor injectivity
+Spec.Game.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Installation.mk.inj	Lean-generated constructor injectivity
+Spec.Installation.mk.injEq	Lean-generated constructor injectivity
+Spec.Installation.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Issuance.mk.inj	Lean-generated constructor injectivity
+Spec.Issuance.mk.injEq	Lean-generated constructor injectivity
+Spec.Issuance.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.IssuedReading.mk.inj	Lean-generated constructor injectivity
+Spec.IssuedReading.mk.injEq	Lean-generated constructor injectivity
+Spec.IssuedReading.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Method.mk.inj	Lean-generated constructor injectivity
+Spec.Method.mk.injEq	Lean-generated constructor injectivity
+Spec.Method.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Native.Decoration.mk.inj	Lean-generated constructor injectivity
+Spec.Native.Decoration.mk.injEq	Lean-generated constructor injectivity
+Spec.Native.Decoration.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Native.Joint.mk.inj	Lean-generated constructor injectivity
+Spec.Native.Joint.mk.injEq	Lean-generated constructor injectivity
+Spec.Native.Joint.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Native.Ports.mk.inj	Lean-generated constructor injectivity
+Spec.Native.Ports.mk.injEq	Lean-generated constructor injectivity
+Spec.Native.Ports.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Native.Split.mk.inj	Lean-generated constructor injectivity
+Spec.Native.Split.mk.injEq	Lean-generated constructor injectivity
+Spec.Native.Split.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Observation.mk.inj	Lean-generated constructor injectivity
+Spec.Observation.mk.injEq	Lean-generated constructor injectivity
+Spec.Observation.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Policy.mk.inj	Lean-generated constructor injectivity
+Spec.Policy.mk.injEq	Lean-generated constructor injectivity
+Spec.Policy.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.PredicateInput.mk.inj	Lean-generated constructor injectivity
+Spec.PredicateInput.mk.injEq	Lean-generated constructor injectivity
+Spec.PredicateInput.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Prefix.mk.inj	Lean-generated constructor injectivity
+Spec.Prefix.mk.injEq	Lean-generated constructor injectivity
+Spec.Prefix.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.PrefixClient.mk.inj	Lean-generated constructor injectivity
+Spec.PrefixClient.mk.injEq	Lean-generated constructor injectivity
+Spec.PrefixClient.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.PrefixClosure.mk.inj	Lean-generated constructor injectivity
+Spec.PrefixClosure.mk.injEq	Lean-generated constructor injectivity
+Spec.PrefixClosure.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Presentation.verify._proof_1	Lean-generated NeZero (P + 1) for the credential slot
+Spec.Projection.mk.inj	Lean-generated constructor injectivity
+Spec.Projection.mk.injEq	Lean-generated constructor injectivity
+Spec.Projection.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Prover.mk.inj	Lean-generated constructor injectivity
+Spec.Prover.mk.injEq	Lean-generated constructor injectivity
+Spec.Prover.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.PublicClosure.mk.inj	Lean-generated constructor injectivity
+Spec.PublicClosure.mk.injEq	Lean-generated constructor injectivity
+Spec.PublicClosure.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.PublicReading.mk.inj	Lean-generated constructor injectivity
+Spec.PublicReading.mk.injEq	Lean-generated constructor injectivity
+Spec.PublicReading.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Reading.mk.inj	Lean-generated constructor injectivity
+Spec.Reading.mk.injEq	Lean-generated constructor injectivity
+Spec.Reading.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Request.disjoint	Projection of a supplied structural request condition
+Spec.Request.distinct	Projection of a supplied structural request condition
+Spec.Request.mk.inj	Lean-generated constructor injectivity
+Spec.Request.mk.injEq	Lean-generated constructor injectivity
+Spec.Request.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Request.subset	Projection of a supplied structural request condition
+Spec.Request.unique	Projection of a supplied structural request condition
+Spec.Retention.mk.inj	Lean-generated constructor injectivity
+Spec.Retention.mk.injEq	Lean-generated constructor injectivity
+Spec.Retention.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.Routes.mk.inj	Lean-generated constructor injectivity
+Spec.Routes.mk.injEq	Lean-generated constructor injectivity
+Spec.Routes.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.System.mk.inj	Lean-generated constructor injectivity
+Spec.System.mk.injEq	Lean-generated constructor injectivity
+Spec.System.mk.sizeOf_spec	Lean-generated structural size equation
+Spec.View.mk.inj	Lean-generated constructor injectivity
+Spec.View.mk.injEq	Lean-generated constructor injectivity
+Spec.View.mk.sizeOf_spec	Lean-generated structural size equation

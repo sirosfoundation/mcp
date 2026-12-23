@@ -1,0 +1,16 @@
+Spec
+Spec.Composition.Honest
+Spec.Composition.Readers
+Spec.Credential.Core
+Spec.Credential.Issuance
+Spec.Foundations.Games
+Spec.Predicate.Family
+Spec.Predicate.Joint
+Spec.Predicate.Native
+Spec.Presentation.Algorithms
+Spec.Presentation.Composition
+Spec.Presentation.Installation
+Spec.Presentation.Recovery
+Spec.Reuse.Observation
+Spec.Reuse.Predicates
+Spec.Reuse.ReplaceCore

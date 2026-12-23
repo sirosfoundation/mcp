@@ -1,10 +1,26 @@
 # Composing and reusing credential proofs
 
-A standalone Lean 4 artifact for two questions. Under what conditions can a credential proof and independently developed predicates be composed securely? Which arguments survive a change to that composition?
+A standalone Lean 4 library for two questions. What must a credential core and its predicate family establish to work together? Which security arguments can be reused when either changes?
 
-**Start with [the composition theorem](Paper/Composition.lean) and [the reuse table](PAPER-MAP.md#reuse-for-one-fresh-presentation).** The entries under [Paper](Paper) are checked references. Each has the same type as its source theorem, with a direct proof term pointing to the original. The full hypotheses are available in [Lib](Lib) and in Lean by hovering over the reference.
+**Local development edition.** The [draft guide](Guide/Paper.md) follows `3951da40`. Its paper citation stays at `40fe5d30`. Both the original proofs and the earlier separated edition remain available as comparison points.
 
-The [default build](Verification.lean) includes the [interleaved issuance applications](Audit/OptionC/GATE3.md) for PS, BBS and typed keyed BBS#, plus three later proof directories. The paper entry points and paper map keep their earlier scope.
+| I want to… | Start here | First command |
+|---|---|---|
+| Follow a paper claim | [Section guide](Guide/Paper.md) and [20 reuse cells](Evidence/Architecture/Assumptions.md) | `python3 Guide/find.py --cell replaceCore privacy` |
+| Develop a credential core or predicate | [Provider guide](ARCHITECTURE.md) and [specification](Spec.lean) | `lake build +Spec` |
+| Read the reusable arguments | [Generic proofs](Proofs.lean) and [concrete bridges](Bridges.lean) | `lake build +Proofs` |
+| Compare an implementation with Lean | [Test vectors and JSON input](Vectors/README.md) | `lake build +Applications.Vectors.Selection` |
+| Review the evidence | [Review checklist](Guide/Review.md) and [audit guide](Evidence/Composition/README.md) | `bash Audit/Composition/Edition.sh` |
+
+## How to read one proof
+
+Start with [the independent-setup endpoint](Bridges/Composition/Endpoints.lean). It uses the [common composition argument](Proofs/Composition/Readers.lean) after checking the [installed clients](Bridges/Composition/Clients.lean). For a change to that system see the [four edit endpoints](Bridges/Reuse/Endpoints.lean). For completeness or privacy alone under core replacement use [the two separate statements](Bridges/Reuse/Core.lean).
+
+The [original references](Paper) have the same types as their source theorems and point to them directly. The new derivations prove the earlier statements through the generic layer. The [route audit](Audit/Composition/Routes.lean) distinguishes these two kinds of evidence.
+
+## Shared-oracle applications
+
+The [original build root](Verification.lean) includes the [interleaved issuance applications](Audit/OptionC/GATE3.md) for PS, BBS and typed keyed BBS#, plus three later proof directories. The [draft guide](Guide/Paper.md) locates the relevant results in Sections V and VII.
 
 | Directory | Where to start |
 |---|---|
@@ -16,23 +32,24 @@ The combined keyed theorem charges the provider for a client with access to both
 
 ## Check the artifact
 
-Use Git, a working Lean toolchain manager (elan) and a native toolchain for Lake. Run the following from the repository root in an environment without a custom `LEAN_PATH`.
+Use Git, a working Lean toolchain manager (elan), a native toolchain for Lake, Bash and Python 3.10 or later. Run the following from the repository root in an environment without a custom `LEAN_PATH`.
 
 ```sh
-lake build
-lake exe audit
+bash Audit/Composition/Edition.sh
 ```
+
+The [driver](Audit/Composition/Edition.sh) runs the default build, original audit, architecture and composition checks and both vector suites. Use `--fresh` to append kernel replay. The full audit checks clean, pinned Git dependency checkouts. For a smaller build choose a path above.
 
 Lean 4.36.0 and the external packages are pinned by [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json). An initial build needs network access or the pinned dependency cache. A prepopulated `.lake/packages` can be used if the checkout revisions and toolchain agree with the manifest. Leave `.lake/build` empty for a first-party build from source. Updating dependency pins changes this check.
 
-| To inspect | Command | Proof modules excluding paper wrappers |
+| To inspect | Command | Original proof modules excluding paper wrappers |
 |---|---|---:|
 | The general argument, models and matrix | `lake build +Paper.Theory` | 402 |
 | The manuscript index and principal applications | `lake build +Paper.Core` | 1,739 |
 | Earlier paper and original audit dependencies | `lake build +Paper` | 1,879 |
-| Complete library and all extensions | `lake build` | 2,014 |
+| Original library with its 35 extensions | `lake build +Verification` | 2,014 |
 
-After the full build, `lake exe audit inventory` checks the 1,979 base modules and 35 extensions, the declaration index, references, matrix and axiom dependencies. `lake exe audit dependencies` runs 19 scoped dependency and interface tests. `lake exe audit named` matches eight scripts against 285 recorded Option C names. The default audit runs all three modes. Failure of any check gives a nonzero exit status.
+The new directories add 73 modules on top of the original project. After the full build, `lake exe audit inventory` checks the 1,979 base modules and 35 extensions, the declaration index, references, matrix and axiom dependencies. `lake exe audit dependencies` runs 19 scoped dependency and interface tests. `lake exe audit named` matches eight scripts against 285 recorded Option C names. The default audit runs all three modes. Failure of any check gives a nonzero exit status.
 
 For a short reading exercise, import `Paper.Theory` in the Lean editor and inspect the following declarations.
 
@@ -53,11 +70,11 @@ The independent-setup table concerns a single fresh presentation. The [shared-or
 
 ## Evidence and scope
 
-- [Paper map](PAPER-MAP.md) links the questions to the relevant statements, costs and limits.
+- [Current guide](Guide/Paper.md) follows the supplied draft. [Paper map](PAPER-MAP.md) preserves the historical outline.
 - [Evidence guide](Evidence/README.md) describes the source snapshot, checks, prior evidence and limits of the audit.
 - [Declaration index](Evidence/Claims.tsv) and [entry points](Evidence/EntryPoints.tsv) identify exact files and lines. [Source digests](Evidence/Source.sha256) cover the copied Lean sources.
-- [Review preparation](Review/README.md) explains how to create a separate review tree and compare its compiled contents with the identified edition.
+- [Review preparation](Review/README.md) covers an earlier edition. Its export list does not cover this development tree.
 
-This branch is the **identified, standalone Lean edition**. It preserves the mathematical sources of [MCP 20fd9425](https://github.com/sirosfoundation/mcp/commit/20fd94251ffa9ac9361bc273da7a7e28d602b9f1). The extension comes from [Option C 4965dc1b](https://github.com/sirosfoundation/mcp/commit/4965dc1bc22de8162daad35fabd3540abf41288d). The paper citation remains unchanged. The two ACL2 verifier results `four-record-iff` and `four-flat-public-evidence`, byte-fixture checks and any cross-prover correspondence are outside this edition. The examples establish conditional statements in their stated models. They do not prove physical-hash security, wire compatibility of the three cores, or total polynomial running time.
+The original notices and third-party licenses are preserved. This identified development tree is not an anonymous submission. The scope is conditional proofs in the indicated models and functional checks of selected logical operations. Physical hashes, full byte interoperability, ACL2 correspondence and general running-time guarantees remain outside these claims.
 
 See [LICENSE](LICENSE), [NOTICE](NOTICE) and the [retained package notices](Licenses).

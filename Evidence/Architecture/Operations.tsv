@@ -1,0 +1,21 @@
+operation	property	claim	route	specification	allowance	obligations
+compose	completeness	I209	assembly	Spec.Composition	Perfect completeness	All selected laws, honest preparation and setup. See boundedFailure for a separate bounded variant.
+compose	knowledge	I209	assembly	Spec.Composition	a + sum e + b	Public prover closure, the selected readers and one admissible final binding client.
+compose	issuance	I209	assembly	Spec.Composition	a + sum e + b + u	Separate prefix closure, Early, one successful issuance and a cap of s calls.
+compose	privacy	I209	assembly	Spec.Composition	d + sum p	Public hiding and independent simulation for the core and selected occurrences.
+add	completeness	I215	whole	Spec.AddPredicate	F + (1 - F) g	Existing slots. Bound the added failure on earlier successes, F and g at most one.
+add	knowledge	I215	family	Spec.AddPredicate	t + (e + b)	Retained guarantee and new predicate at the actual projected presentation.
+add	issuance	I215	family	Spec.AddPredicate	t + (e + b) + u	The new proof must refer to the same issued vector. Check prefix eligibility and the cap.
+add	privacy	I215	whole	Spec.AddPredicate	P + p	Extend the earlier view with the new simulation on its supported inputs.
+replaceCore	completeness	I233	whole	Spec.ReplaceCore	F + c + m	Compare retained decisions using an eligible old input at the same request. Pay the new core failure and view change.
+replaceCore	knowledge	I233	family	Spec.ReplaceCore	a + (h + b)	New credential knowledge and projected prover closure, with a retained family certificate.
+replaceCore	issuance	I233	family	Spec.ReplaceCore	a + (h + b) + u	Use the new issuer, its record relation, admissible prefix and signing cap.
+replaceCore	privacy	I233	whole	Spec.ReplaceCore	d + (m + P + v)	Old whole-view bound, eligible old counterpart, change of real and simulated projections, new core privacy.
+replacePredicate	completeness	I237	whole	Spec.ReplacePredicate	F + (1 - F) g	Covered retained inputs and new failures on successes. Use existing commitments.
+replacePredicate	knowledge	I237	family	Spec.ReplacePredicate	t + (e + b)	Obtain a retained certificate and check the new predicate and presentation projections.
+replacePredicate	issuance	I237	family	Spec.ReplacePredicate	t + (e + b) + u	The replacement must align with the same successful row. Check issuance eligibility separately.
+replacePredicate	privacy	I237	whole	Spec.ReplacePredicate	P + p	Project covered real and simulated views and simulate the new predicate.
+remove	completeness	I238	whole	Spec.RemovePredicate	F	Project the old tests for every covered new true input.
+remove	knowledge	I238	family	Spec.RemovePredicate	t	Require a guarantee for the retained family and core. A certificate for the larger conjunction alone is insufficient.
+remove	issuance	I238	family	Spec.RemovePredicate	t + u	Check eligibility of the projected issuance client, the common record and signing cap.
+remove	privacy	I238	whole	Spec.RemovePredicate	P	Project the old views under coverage. Removing a test can enlarge the eligible inputs.

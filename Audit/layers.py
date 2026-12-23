@@ -278,7 +278,11 @@ print("PAPER PASS 17 named sources, 17 drafts, 4 conditional attribution rows")
 # account for every other source file, including shared import-only modules.
 proofs=rows('Proofs')
 byStatement={r['name']:r for r in index}
-check(len(proofs)==len({r['statement'] for r in proofs})==34, 'Section IV coverage')
+check(len(proofs)==len({r['statement'] for r in proofs})==57, 'Sections IV and VI coverage')
+check(sum(r['section']=='IV' for r in proofs)==34 and sum(r['section']=='VI' for r in proofs)==23, 'section counts')
+proven={r['statement'] for r in proofs}
+check(all('CredProofs.Paper.'+name in proven for r in rows("Matrix") for name in r["conjuncts"].split()),
+      'matrix proofs')
 for row in proofs:
     x=byStatement[row['statement']]
     check((x['kind']=='named')==(row['registry']!='-'),x['name'],'headline')
@@ -312,7 +316,7 @@ for mod,p in project.items():
         check(deps==['VCVio.OracleComp.EvalDist.Sum', 'VCVio.EvalDist.MeasureTVDist.Bind'],
               p,'P1 dependency boundary')
         check(not re.sub(r'(?m)^import .+$','',code).strip(),p,'import-only module')
-root='CredProofs.Results.IV'
+root='CredProofs.Results.VI'
 linked=closure(root)
 check(used | linked==set(project),'unaccounted source',sorted(set(project)-used-linked))
 check(all(layer(n) not in {'3','c'} for n in linked),'no concrete dependencies in generic results')

@@ -1,4 +1,4 @@
-import CredProofs.Results.IV
+import CredProofs.Results.VI
 import Lean
 
 /-! Inspect the proof closure separately from the statement-only inventory. -/
@@ -45,5 +45,5 @@ run_meta do
       aliases := aliases + 1
     total := total + 1
     IO.println s!"CHECKED {s} {t}"
-  unless total == 34 && aliases == 5 do throwError "incomplete Section IV coverage"
+  unless total == 57 && aliases == 12 do throwError "incomplete Sections IV and VI coverage"
   IO.println s!"PROOFS PASS {total} statements, {aliases} headline names, {count} declarations in {mods} modules"

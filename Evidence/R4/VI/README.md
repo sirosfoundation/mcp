@@ -1,0 +1,13 @@
+# Section VI and Appendix D
+
+[Results](../../../CredProofs/Results/VI.lean) exposes seven named propositions, the [target list](Targets.tsv) gives all 23, and the [case proof](../../../CredProofs/Theory/Reuse/Matrix.lean) constructs the twenty conjunctions required by the single indexed statement in [the paper layer](../../../CredProofs/Paper/Generic/Reuse.lean). Each case is conditional on its own premises.
+
+| Where | Argument used |
+|---|---|
+| VI.A | [Edits](../../../CredProofs/Theory/Reuse/Edits.lean) preserves the public family game. The replacement supplies authentication. Recovery on an issued input needs a separate signing client and permitted tape. Removing a member requires qualification of the survivors, including after a replacement. |
+| VI.B | [Optional projection](../../../CredProofs/Theory/Reuse/Optional.lean) charges the mass of missing real observations. [Views](../../../CredProofs/Theory/Reuse/Views.lean) restores the credential proof after retaining joint predicate parameters and answers, including failures. [Transfer](../../../CredProofs/Theory/Reuse/Transfer.lean) applies the earlier privacy bound at a covered input with the same request. |
+| VI.C | [Failure](../../../CredProofs/Theory/Reuse/Failure.lean) proves additive and conditional bounds separately. The second requires control of the new core at each supported preparation. |
+| Appendix D | [Refresh](../../../CredProofs/Theory/Reuse/Refresh.lean) exposes coins only at unchanged selected positions. [Selected](../../../CredProofs/Theory/Reuse/Selected.lean) reconstructs the family from those coins. The real distance equals the joint commitment distance, before any hiding hypothesis. Public hiding then gives equality of the retained real laws. |
+| VI.D | [Opening](../../../CredProofs/Theory/Reuse/Opening.lean) fixes the member input before any simulator chooses a distribution. [Flag](../../../CredProofs/Theory/Reuse/Flag.lean) restricts authentication at every prior key. [Masked](../../../CredProofs/Theory/Reuse/Masked.lean) deliberately uses a vacuous predicate check. [Visible](../../../CredProofs/Theory/Reuse/Visible.lean) preserves the refusal of an appended predicate. [Label](../../../CredProofs/Theory/Reuse/Label.lean) covers arbitrary bit lengths including zero. These are finite-model examples. |
+
+[Source links](../../ProofPorts.tsv) document the arguments used. The fair-bit product calculation specializes the indicated library calculation within the existing imports. [Inputs](Inputs.sha256) lists the validated files. The first audit detected a stale source locator for the label example after a helper grew by one line. The final index corrects the line number only. No proof input changed for replay.

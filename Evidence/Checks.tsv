@@ -55,3 +55,7 @@ R448	Section IV and A source, layers, registry, exact propositions and axioms	20
 R456	Rebased Section IV and A root on 520852fb with import-only probability boundary	2026-12-23T20:22:10Z	7	12884901888	1708748800	0	ac1c019accd64db075edd85fa79e27ca605bf20e04a4a6c941c727846e967007
 R457	Rebased Section IV and A individual replay of 17 modules and fresh result root	2026-12-23T20:22:17Z	189	13958643712	455553024	0	cc7bc1ee29fff57db3db27f9646edd7f9018136f01ce67d46aec6d4587f9ec81
 R458	Rebased Section IV and A exact statements, identity and axiom checks	2026-12-23T20:22:17Z	26	10737418240	606154752	0	604b78487f185ba61b3e4163050b2d9f07d3816856c3a346d55db1630573f311
+R485	Sections IV and VI, 20 reuse cases and 12 registered theorems	2026-12-23T20:39:28Z	5	12884901888	1922588672	0	ed4cf30bc6d0e2d3878c25d631e2edde76b5f4bb939663261fc19869f0841e5e
+R486	Individual replay of 34 modules and fresh replay from the VI result root	2026-12-23T20:39:33Z	219	13958643712	450105344	0	cd7334cf5b4c0a406babcce2499101fff560bd8bfe26dd89724a5d484f7fe28e
+R487	FAIL source locator for label_choice still pointed at line 54 after a helper grew by one line	2026-12-23T20:39:33Z	20	10737418240	658370560	1	d4a079fdeff110a5be9b77e7fab1de4f9776f20942eef5f28d42df7a9d61eb15
+R488	PASS exact statements, 12 aliases and axiom inventory with the locator corrected to line 55	2026-12-23T20:40:49Z	16	12884901888	659492864	0	498428a27bc0b4a400498441a30af267e8db8ab3bc3a3abdb8a0c865f439a9ae

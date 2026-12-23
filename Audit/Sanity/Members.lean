@@ -23,7 +23,7 @@ theorem wiredTwo : instance% (fun h : Lem.wiring => h F mem) := by
   · intro h _ z a
     refine ⟨?_,?_⟩
     · intro i
-      exact ⟨a.1,trivial,a.2.2 i⟩
+      exact ⟨trivial,a.2.2 i⟩
     · intro outs hos
       choose v hv _ using hos
       have eq : outs = fun i => some (v i) := funext hv

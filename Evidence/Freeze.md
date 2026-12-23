@@ -11,3 +11,9 @@ Each declaration has two SHA-256 values over the UTF-8 compact JSON of the elabo
 [Receipts](Checks.tsv) R375–R377 record the initial inventory and the independent recomputation by the ordinary audit. Three comparator controls, each mutating one digit in a disposable in-memory copy, rejected a changed source digest for Model/Early.lean and changed type and body digests for Th.issue. R371 records fresh kernel replay on the unchanged statement sources.
 
 A change request must identify the item, its reason and the exact proposed diff. Obtain a separate approval before editing anything covered by this freeze. This also applies to formatting and documentation inside the source files. Retain the original tag and report any revised pin separately.
+
+## CR-1 — Appendix A member challenge
+
+The author confirmed that the individual challenger supplies only the member parameter. The auxiliary sampler draws the public commitment parameter honestly and puts it on the member prover's tape with the other parameters. At the family level the challenger supplies the commitment parameter and the whole family setup. A submission must carry that same commitment parameter to pass the family check. Local eligibility must cover the resulting tape.
+
+The approved change restores the two files [Projection](../CredProofs/Model/Projection.lean) and [Members](../CredProofs/Model/Members.lean) from a03282d. The [scope register](PaperGaps.tsv) records CR-1 in place of M2. The earlier math review describes the superseded choice. The original freeze tag remains available. The member sanity case follows the restored challenger. No property statement in Paper changed.

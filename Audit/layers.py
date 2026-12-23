@@ -77,11 +77,11 @@ for reg,n in [('Labels',97),('Claims',76),('Matrix',20),('Bounds',4),('Provenanc
     check(len(rows(reg))==n,reg,n)
 gapList=rows("PaperGaps")
 check(len(gapList)==29 and {r["id"] for r in gapList}==
-      {"G01","G02","G03","G04","G05","M2"}|{f"S{i:02}" for i in range(1,24)}, "scope decisions")
+      {"G01","G02","G03","G04","G05","CR-1"}|{f"S{i:02}" for i in range(1,24)}, "scope decisions")
 check({r['id']:r['status'] for r in gapList if r['id'].startswith('G')}==
       dict(G01='RESOLVED',G02='INTERPRETED-BY-REFERENCE',G03='DEFER',
            G04='INTERPRETED-BY-REFERENCE',G05='INTERPRETED'),"source decisions")
-check({r['id']:r['status'] for r in gapList if r['id']=='M2'} == {'M2':'INTERPRETED'},'member challenger decision')
+check({r['id']:r['status'] for r in gapList if r['id']=='CR-1'} == {'CR-1':'RESOLVED'},'member challenger decision')
 check(rows('GapDecisions')==[r for r in gapList if r['id'].startswith('S')],"decision export")
 origin = rows("Provenance")
 check(len({r['name'] for r in origin})==288,"source map overlap")

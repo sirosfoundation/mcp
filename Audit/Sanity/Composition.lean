@@ -123,6 +123,10 @@ example : instance% (fun h : Lem.completeProjection => h s () x w 1 1) := by
     apply (OracleComp.prEvent_eq_zero_iff _ _).2
     exact fun _ _ bad => bad ⟨⟨trivial,by simp [coreInput,x,req],fun _ => rfl⟩,
       fun _ => ⟨trivial,fun _ => rfl⟩⟩
-  · exact fun _ _ _ => ⟨probOne _ _,fun _ _ hv =>
-      ⟨probOne _ _,fun _ _ hr => ⟨ok.1,hv,hr⟩⟩⟩
+  · refine ⟨?_,?_,fun _ _ _ _ _ hv _ _ hr => ⟨ok.1,hv,hr⟩⟩
+    · rw [one_mul, always _ (s.stages () x w).prepared (fun _ =>
+        ⟨⟨trivial,by simp [coreInput,x,req],fun _ => rfl⟩,fun _ => ⟨trivial,fun _ => rfl⟩⟩)]
+      exact probOne _ _
+    · rw [one_mul]
+      exact prEvent_mono _ _ _ (fun _ h => ⟨h.1,h.2.1⟩)
 end Sanity

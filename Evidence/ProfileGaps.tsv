@@ -1,24 +1,24 @@
 id	paper	paper_defined_part	unresolved_operations	phase5	status
-S01	applications:1-50 annexes/cores:1-71	Issuers.bbsRefusal Issuers.keyedRefusal Native.loggedHolder		U13 U14 U15 U16	BY-CITATION
+S01	applications:1-37 annexes/cores:1-71	Issuers.bbsRefusal Issuers.keyedRefusal Native.loggedHolder		U13 U14 U15 U16	BY-CITATION
 S02	annexes/cores:22-71	Native.dateAccepted Native.dateView Native.date Layout.date		U23	INTERPRETED-BY-REFERENCE
 S03	annexes/cores:72-102	Native.bbsRate Native.psRate Native.sharpRate Layout.date Issuers.bbsRefusal Issuers.keyedRefusal Native.psGuardRate Native.bbsGuardRate Native.sharpGuardRate Native.preparedRate		U24	INTERPRETED-BY-REFERENCE
-S04	applications:29-50 annexes/cores:104-114	Native.date Native.pm Layout.separate Layout.shared Native.joint		U23	INTERPRETED-BY-REFERENCE
+S04	applications:19-37 annexes/cores:104-114	Native.date Native.pm Layout.separate Layout.shared Native.joint		U23	INTERPRETED-BY-REFERENCE
 S05	annexes/cores:104-154	Layout.separate Native.bbsRate Native.psRate Native.sharpRate Native.joint Native.psGuardRate Native.bbsGuardRate Native.sharpGuardRate Native.preparedRate		U24	INTERPRETED-BY-REFERENCE
 S06	annexes/recovery:1-33	Layout.intervals	SharpEligibilityShows:29, SharpEligibilityExcluded:47, SharpEligibilityBound:47		DEFER
-S07	annexes/recovery:34-106 shared-oracle:175-195	Recovery.entries Native.date Native.pm		U25	INTERPRETED-BY-REFERENCE
+S07	annexes/recovery:34-106 shared-oracle:165-174	Recovery.entries Native.date Native.pm		U25	INTERPRETED-BY-REFERENCE
 S08	annexes/recovery:107-132	Recovery.entries Native.keyedReturn Native.loggedHolder Recovery.capped	Executable stopped replay and bounded client realization at SharpVecReplayBudget:126	U25	NARROW
-S09	annexes/recovery:133-164 shared-oracle:175-195	Recovery.entries Native.pm Native.keyedReturn Native.joint Native.collection Native.loggedHolder		U25	INTERPRETED-BY-REFERENCE
-S10	applications:51-79 annexes/privacy:59-141	Privacy.call Layout.shared Native.matched Native.joint		U26	INTERPRETED-BY-REFERENCE
-S11	applications:51-93 annexes/privacy:175-223	Privacy.held		U26	INTERPRETED-BY-REFERENCE
-S12	annexes/privacy:142-151 applications:51-93	Privacy.direct	No standalone averaged triple realization. DateObserved:24 and AdaptiveSession:48 for that use only.	U27	NARROW
+S09	annexes/recovery:133-164 shared-oracle:165-174	Recovery.entries Native.pm Native.keyedReturn Native.joint Native.collection Native.loggedHolder		U25	INTERPRETED-BY-REFERENCE
+S10	applications:39-67 annexes/privacy:59-141	Privacy.call Layout.shared Native.matched Native.joint		U26	INTERPRETED-BY-REFERENCE
+S11	applications:39-80 annexes/privacy:175-223	Privacy.held		U26	INTERPRETED-BY-REFERENCE
+S12	annexes/privacy:142-151 applications:39-80	Privacy.direct	No standalone averaged triple realization. DateObserved:24 and AdaptiveSession:48 for that use only.	U27	NARROW
 S13	annexes/privacy:152-169	Privacy.twoReal Native.matched	Direct empty-table identity TripleObserved:95	U27	NARROW
-S14	applications:94-110 annexes/recovery:165-235	Prop.afterShows Th.multiuser		U28 U29	INTERPRETED
-S15	applications:111-171 annexes/recovery:165-235 annexes/recovery:370-385	Prop.afterShows		U19 U20 U21 U22 U28	RESOLVED
-S16	applications:94-199 annexes/recovery:236-252	Prop.afterShows Issuers.changeLaw		U15 U19 U29	INTERPRETED
-S17	applications:94-199 annexes/recovery:253-285	Prop.afterShows Issuers.auxiliary Issuers.bbsRefusal Issuers.sampler Issuers.linkedSample		U18 U20 U29 U30 U31	INTERPRETED
-S18	applications:200-240 annexes/privacy:224-241	Privacy.onePass Issuers.keyedRefusal Issuers.registeredCoin		U21 U22 U27	INTERPRETED-BY-REFERENCE
-S19	applications:241-262 annexes/recovery:286-331	Prop.afterShows Native.loggedHolder Native.keyedReturn		U21 U22	INTERPRETED-BY-REFERENCE
-S20	applications:200-262 annexes/recovery:286-331 applications:111-171	Prop.afterShows Privacy.onePass Native.keyedReturn Native.loggedHolder		U21 U28 U29 U32	BY-CITATION
-S21	applications:263-294 annexes/recovery:332-369 applications:111-171	Prop.afterShows Issuers.roster Native.collection Native.loggedHolder		U22 U28 U29 U33	INTERPRETED
+S14	applications:82-97 annexes/recovery:165-235	Prop.afterShows Th.multiuser		U28 U29	INTERPRETED
+S15	applications:99-158 annexes/recovery:165-235 annexes/recovery:370-385	Prop.afterShows		U19 U20 U21 U22 U28	RESOLVED
+S16	applications:82-186 annexes/recovery:236-252	Prop.afterShows Issuers.changeLaw		U15 U19 U29	INTERPRETED
+S17	applications:82-186 annexes/recovery:253-285	Prop.afterShows Issuers.auxiliary Issuers.bbsRefusal Issuers.sampler Issuers.linkedSample		U18 U20 U29 U30 U31	INTERPRETED
+S18	applications:188-215 annexes/privacy:224-241	Privacy.onePass Issuers.keyedRefusal Issuers.registeredCoin		U21 U22 U27	INTERPRETED-BY-REFERENCE
+S19	applications:217-228 annexes/recovery:286-331	Prop.afterShows Native.loggedHolder Native.keyedReturn		U21 U22	INTERPRETED-BY-REFERENCE
+S20	applications:188-228 annexes/recovery:286-331 applications:99-151	Prop.afterShows Privacy.onePass Native.keyedReturn Native.loggedHolder		U21 U28 U29 U32	BY-CITATION
+S21	applications:230-248 annexes/recovery:332-369 applications:99-151	Prop.afterShows Issuers.roster Native.collection Native.loggedHolder		U22 U28 U29 U33	INTERPRETED
 S22	annexes/privacy:242-265	Privacy.fuller	Rate SharpPmReport:87, archived capped bounds SharpPmPrior:77 and SharpAfterShows:71	U27	NARROW
 S23	annexes/privacy:266-290		SharpVecRegisteredShow:48 and SharpVecRegisteredPrivacy:59,87		DEFER

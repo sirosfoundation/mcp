@@ -34,3 +34,13 @@ R452	Inventory of all 2631 declarations	2026-12-23T20:14:28Z	20	10737418240	6385
 R453	Generate new manifest and compare to CR-1	2026-12-23T20:15:38Z	0	4294967296	85549056	0	a8faab3e658007868e2f0641d8559d60068afce9f4b7c40940c3b21080f84e29
 R454	Development audit failed at Python syntax check before source audit	2026-12-23T20:18:48Z	17	12884901888	692817920	1	cceca0d1e6d847e898772fe6a1c2cff07e4d612f58cf50582d7024503f497cc6
 R455	Updated freeze verification, anonymity, registers, matrix, axioms and reachability	2026-12-23T20:19:59Z	16	12884901888	661090304	0	82af275f1ce63bf9e2f7d0597f7019cf0a8ac6a333cdd1ca6183b2d3bfbe2903
+R666	FAIL rename-only control reported raw binder differences	2026-12-23T22:31:57Z	32	12884901888	2279702528	1	f1900643c17ac09a4a57bae693d682963b30fbb3b6765fd287b5cb2ef76a8821
+R667	FAIL comparison diagnostic resolved relative paths from a different tree	2026-12-23T22:33:06Z	23	12884901888	540151808	1	7b1f69a0d7a8c78c6581a6d6b985f5e246e96c6704a5324422d4b3892cb0fe02
+R668	PASS identify the changed module component in every generated binder	2026-12-23T22:33:46Z	0	12884901888	97271808	0	e33f80766cb71c90509c9fb1f083fd5dbd67ab0c1113aa05fc3e6f46bdc6dfc0
+R669	PASS rename-only control after the approved restriction to generated module prefixes	2026-12-23T22:34:25Z	0	12884901888	95981568	0	09650ba01b59a259649a4df58378bc767c34e61c893741ae4b1028029d55244a
+R670	PASS combined build and inventory, one intended change after the same comparison	2026-12-23T22:34:43Z	41	12884901888	2379956224	0	77ac7f803f7429b9d3cae0ca41f9585f55afa2ec9cd8ddc57a959e92ef8099ba
+R671	PASS 82 individual statement modules and fresh root replay	2026-12-23T22:35:37Z	370	15032385536	1054384128	0	fb624f2b54b188070f4dc16b76f143a0610956de0ca7023a7a4abbd227f0957f
+R672	FAIL pointwise sanity witness at Lem.completeProjection needs the revised products	2026-12-23T22:35:40Z	4	10737418240	317288448	1	49f72c773e6de4c01f53790a05e285a15906a51e99c3989d994ebc55950e94af
+R673	PASS conditional example, all registered positive and negative checks and finite tests	2026-12-23T22:39:40Z	29	10737418240	468041728	0	5ae292dd1db6fd8091ba9640b835807dff6c5de955345621cc6afd6babdca400
+R674	FAIL source checker expected a section glyph in the relabelled appendix anchors	2026-12-23T22:42:27Z	22	12884901888	843104256	1	863dbde33d495221e64b540412c656bdfad337c179c261e46267c911ac85f69e
+R675	PASS exact manifest, source references, approved axioms, interfaces, registry and matrix	2026-12-23T22:44:01Z	18	12884901888	607449088	0	597da8ed5bfaf491fe67a6dcc9879e27975a604adc49799f35b5d744236885bf

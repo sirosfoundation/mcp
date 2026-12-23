@@ -16,7 +16,7 @@ The paper defines some operations through a scheme citation and others through t
 3. [After shows](../CredProofs/Paper/Concrete/Attribution.lean) puts the terminal recovery bound, exposure ceiling, provider budgets and expected executions in the conclusion. The comparison between eager and delayed runs still needs proof. No provider equality is an equality between those two runs.
 4. U18–U28 in the [obligation list](../Evidence/Obligations.tsv) separate the sampler, each realization by unfolding, controllers, readers, honest tapes and privacy. U29–U33 identify the real BLS installations and supported draws for later review. The [four small examples](../Audit/Sanity/README.md) check the antecedents of the implication jointly at finite parameters.
 
-Appendix C.A stops at the four interval comparisons in `Layout.intervals`. The two presentations, the exclusion of incompatible records and the quantitative bound require their own realization. S08, S12, S13 and S22 retain only the claims listed in the register. No byte format, physical hash or implementation validation follows from this surface.
+Appendix D.A stops at the four interval comparisons in `Layout.intervals`. The two presentations, the exclusion of incompatible records and the quantitative bound require their own realization. S08, S12, S13 and S22 retain only the claims listed in the register. No byte format, physical hash or implementation validation follows from this surface.
 
 ### What the concrete definitions buy
 

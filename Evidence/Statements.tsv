@@ -1,11 +1,11 @@
 name	module	line	kind	label	claims	status	review_basis
-CredProofs.Paper.Layout.date	CredProofs.Paper.Concrete.AppendixB	9	support		S02 S03	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Layout.separate	CredProofs.Paper.Concrete.AppendixB	12	support		S04 S05	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Layout.shared	CredProofs.Paper.Concrete.AppendixB	18	support		S04 S10	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Layout.intervals	CredProofs.Paper.Concrete.AppendixB	25	support		S06	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Prop.afterShows	CredProofs.Paper.Concrete.Attribution	13	named	prop:after-shows	S14 S15 S16 S17 S19 S20 S21	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Recovery.entries	CredProofs.Paper.Concrete.Attribution	38	support		S07 S08 S09	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Recovery.capped	CredProofs.Paper.Concrete.Attribution	61	support		S08	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Layout.date	CredProofs.Paper.Concrete.Cores	9	support		S02 S03	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Layout.separate	CredProofs.Paper.Concrete.Cores	12	support		S04 S05	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Layout.shared	CredProofs.Paper.Concrete.Cores	18	support		S04 S10	unreviewed	paper + proposed concrete appendix
+CredProofs.Paper.Layout.intervals	CredProofs.Paper.Concrete.Cores	25	support		S06	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Issuers.changeLaw	CredProofs.Paper.Concrete.Issuers	12	support		S16	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Issuers.auxiliary	CredProofs.Paper.Concrete.Issuers	21	support		S17	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Issuers.bbsRefusal	CredProofs.Paper.Concrete.Issuers	28	support		S01 S17 S03	unreviewed	paper + proposed concrete appendix
@@ -36,29 +36,17 @@ CredProofs.Paper.Privacy.direct	CredProofs.Paper.Concrete.Privacy	33	support		S1
 CredProofs.Paper.Privacy.twoReal	CredProofs.Paper.Concrete.Privacy	44	support		S13	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Privacy.onePass	CredProofs.Paper.Concrete.Privacy	58	support		S18 S20	unreviewed	paper + proposed concrete appendix
 CredProofs.Paper.Privacy.fuller	CredProofs.Paper.Concrete.Privacy	78	support		S22	unreviewed	paper + proposed concrete appendix
-CredProofs.Paper.Lem.conversion	CredProofs.Paper.Generic.AppendixA	14	support		I06	unreviewed	paper
-CredProofs.Paper.Lem.assembly	CredProofs.Paper.Generic.AppendixA	24	support		I06	unreviewed	paper
-CredProofs.Paper.Lem.agreement	CredProofs.Paper.Generic.AppendixA	35	support		I07	unreviewed	paper
-CredProofs.Paper.Lem.extendRecord	CredProofs.Paper.Generic.AppendixA	47	support		I07 I16	unreviewed	paper
-CredProofs.Paper.Lem.project	CredProofs.Paper.Generic.AppendixA	60	support		I09	unreviewed	paper
-CredProofs.Paper.Lem.selection	CredProofs.Paper.Generic.AppendixA	79	support		I19 E02	unreviewed	paper
-CredProofs.Paper.Lem.memberPrivacy	CredProofs.Paper.Generic.AppendixA	85	support		I19	unreviewed	paper
-CredProofs.Paper.Lem.perfect	CredProofs.Paper.Generic.AppendixA	94	support		I19	unreviewed	paper
-CredProofs.Paper.Lem.forwardLaw	CredProofs.Paper.Generic.AppendixA	104	support		I12	unreviewed	paper
-CredProofs.Paper.Lem.bridgeKnowledge	CredProofs.Paper.Generic.AppendixA	123	support		X01	unreviewed	paper
-CredProofs.Paper.Lem.bridgeIssue	CredProofs.Paper.Generic.AppendixA	138	support		X01	unreviewed	paper
-CredProofs.Paper.Lem.multiRound	CredProofs.Paper.Generic.AppendixC	15	support		O14	unreviewed	paper
-CredProofs.Paper.Lem.contact	CredProofs.Paper.Generic.AppendixC	25	support		O04	unreviewed	paper
-CredProofs.Paper.Lem.suffix	CredProofs.Paper.Generic.AppendixC	32	support		O05	unreviewed	paper
-CredProofs.Paper.Lem.replyTape	CredProofs.Paper.Generic.AppendixC	45	support		O06	unreviewed	paper
-CredProofs.Paper.Lem.decisions	CredProofs.Paper.Generic.AppendixC	51	support		O08	unreviewed	paper
-CredProofs.Paper.Lem.supplement	CredProofs.Paper.Generic.AppendixC	59	support		O13	unreviewed	paper
-CredProofs.Paper.Lem.supplementCap	CredProofs.Paper.Generic.AppendixC	77	support		O13	unreviewed	paper
-CredProofs.Paper.Lem.realCost	CredProofs.Paper.Generic.AppendixD	10	support		E14	unreviewed	paper
-CredProofs.Paper.Lem.simulatedCost	CredProofs.Paper.Generic.AppendixD	20	support		E14	unreviewed	paper
-CredProofs.Paper.Lem.restoreDummy	CredProofs.Paper.Generic.AppendixD	26	support		E14	unreviewed	paper
-CredProofs.Paper.Lem.split	CredProofs.Paper.Generic.AppendixD	32	support		E08	unreviewed	paper
-CredProofs.Paper.Lem.coverage	CredProofs.Paper.Generic.AppendixD	39	support		E14	unreviewed	paper
+CredProofs.Paper.Lem.conversion	CredProofs.Paper.Generic.Bridge	14	support		I06	unreviewed	paper
+CredProofs.Paper.Lem.assembly	CredProofs.Paper.Generic.Bridge	24	support		I06	unreviewed	paper
+CredProofs.Paper.Lem.agreement	CredProofs.Paper.Generic.Bridge	35	support		I07	unreviewed	paper
+CredProofs.Paper.Lem.extendRecord	CredProofs.Paper.Generic.Bridge	47	support		I07 I16	unreviewed	paper
+CredProofs.Paper.Lem.project	CredProofs.Paper.Generic.Bridge	60	support		I09	unreviewed	paper
+CredProofs.Paper.Lem.selection	CredProofs.Paper.Generic.Bridge	79	support		I19 E02	unreviewed	paper
+CredProofs.Paper.Lem.memberPrivacy	CredProofs.Paper.Generic.Bridge	85	support		I19	unreviewed	paper
+CredProofs.Paper.Lem.perfect	CredProofs.Paper.Generic.Bridge	94	support		I19	unreviewed	paper
+CredProofs.Paper.Lem.forwardLaw	CredProofs.Paper.Generic.Bridge	104	support		I12	unreviewed	paper
+CredProofs.Paper.Lem.bridgeKnowledge	CredProofs.Paper.Generic.Bridge	123	support		X01	unreviewed	paper
+CredProofs.Paper.Lem.bridgeIssue	CredProofs.Paper.Generic.Bridge	138	support		X01	unreviewed	paper
 CredProofs.Paper.Th.complete	CredProofs.Paper.Generic.Composition	13	named	th:complete	I08	unreviewed	paper
 CredProofs.Paper.Th.knowledge	CredProofs.Paper.Generic.Composition	20	named	th:knowledge	I10	unreviewed	paper
 CredProofs.Paper.Th.openings	CredProofs.Paper.Generic.Composition	31	support		I10	unreviewed	paper
@@ -103,6 +91,18 @@ CredProofs.Paper.Def.presentation	CredProofs.Paper.Generic.Model	25	interface		I
 CredProofs.Paper.Def.verification	CredProofs.Paper.Generic.Model	28	interface		I02	unreviewed	paper
 CredProofs.Paper.Def.projections	CredProofs.Paper.Generic.Model	31	interface		I03 I09	unreviewed	paper
 CredProofs.Paper.Def.issuance	CredProofs.Paper.Generic.Model	34	interface		I11	unreviewed	paper
+CredProofs.Paper.Lem.realCost	CredProofs.Paper.Generic.Privacy	10	support		E14	unreviewed	paper
+CredProofs.Paper.Lem.simulatedCost	CredProofs.Paper.Generic.Privacy	20	support		E14	unreviewed	paper
+CredProofs.Paper.Lem.restoreDummy	CredProofs.Paper.Generic.Privacy	26	support		E14	unreviewed	paper
+CredProofs.Paper.Lem.split	CredProofs.Paper.Generic.Privacy	32	support		E08	unreviewed	paper
+CredProofs.Paper.Lem.coverage	CredProofs.Paper.Generic.Privacy	39	support		E14	unreviewed	paper
+CredProofs.Paper.Lem.multiRound	CredProofs.Paper.Generic.Recovery	15	support		O14	unreviewed	paper
+CredProofs.Paper.Lem.contact	CredProofs.Paper.Generic.Recovery	25	support		O04	unreviewed	paper
+CredProofs.Paper.Lem.suffix	CredProofs.Paper.Generic.Recovery	32	support		O05	unreviewed	paper
+CredProofs.Paper.Lem.replyTape	CredProofs.Paper.Generic.Recovery	45	support		O06	unreviewed	paper
+CredProofs.Paper.Lem.decisions	CredProofs.Paper.Generic.Recovery	51	support		O08	unreviewed	paper
+CredProofs.Paper.Lem.supplement	CredProofs.Paper.Generic.Recovery	59	support		O13	unreviewed	paper
+CredProofs.Paper.Lem.supplementCap	CredProofs.Paper.Generic.Recovery	77	support		O13	unreviewed	paper
 CredProofs.Paper.Reuse.Operation	CredProofs.Paper.Generic.Reuse	12	interface		I20	unreviewed	paper
 CredProofs.Paper.Reuse.Operation.compose	CredProofs.Paper.Generic.Reuse	15	interface		I20	unreviewed	paper
 CredProofs.Paper.Reuse.Operation.addPredicate	CredProofs.Paper.Generic.Reuse	17	interface		I20	unreviewed	paper

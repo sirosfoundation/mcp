@@ -43,6 +43,7 @@ check(permit('g','2') and permit('d','a') and permit('c','g'), "valid edges")
 files = {'.'.join(p.with_suffix('').parts):p for p in Path("CredProofs").rglob("*.lean")}
 check(Path("CredProofs.lean").read_text().splitlines()[0] == "import CredProofs.Statements", "root")
 imports = {}
+appendix_counts = dict.fromkeys('BCDE',0)
 for m,p in files.items():
     text = p.read_text()
     l = layer(m)
@@ -52,8 +53,16 @@ for m,p in files.items():
     bad = re.search(r"\b(sorry|admit|axiom|unsafe|partial|extern|implemented_by|native_decide|bv_decide|skipKernelTC|set_option|opaque|private|theorem|lemma|example|macro|elab|syntax|run_meta|run_cmd|initialize)\b|decide\s*\+\s*native|local\s+notation",src)
     check(not bad,p,bad.group() if bad else "")
     decls = re.findall(r"(?m)^(?:noncomputable )?(?:def|structure|abbrev|inductive)\s",src)
-    docs = re.findall(r"/--(?:(?!-/).)*?§(?:(?!-/).)*?-/\s*(?:noncomputable )?(?:def|structure|abbrev|inductive)\s",text,re.S)
+    docs = re.findall(r"/--((?:(?!-/).)*?)-/\s*(?:noncomputable )?(?:def|structure|abbrev|inductive)\s",text,re.S)
     check(len(decls)==len(docs),p,'docstrings',len(decls),len(docs))
+    for doc in docs:
+        if '§' in doc:
+            continue
+        anchor = re.match(r"\s*App\. ([B-E])(?:\.[A-E])?(?:–[A-E])?,", doc)
+        check(anchor,p,'missing section or mapped appendix anchor',doc)
+        source = dict(B="composition",C="cores",D="recovery",E="privacy")[anchor[1]]
+        check(f"annexes/{source}.tex" in text,p,'missing source for appendix anchor',doc)
+        appendix_counts[anchor[1]]+=1
     names = re.findall(r"(?m)^import ([A-Za-z0-9_.]+) *$",src)
     check(len(names)==len(re.findall(r"\bimport\b",src)) and names,p,"import syntax")
     imports[m]=[]
@@ -75,16 +84,17 @@ for x in packages:
     d=Path(".lake/packages")/x["name"]
     check(subprocess.check_output(["git","-C",d,"rev-parse","HEAD"],text=True).strip()==x["rev"],x["name"])
     check(not subprocess.check_output(["git","-C",d,"status","--porcelain","--untracked-files=no"]),x["name"],"tracked changes")
-for reg,n in [('Labels',96),('Claims',76),('Matrix',20),('Bounds',4),('Provenance',288),('SurfaceLemmas',0)]:
+check(appendix_counts == {'B': 47, 'C': 61, 'D': 83, 'E': 18}, "appendix anchor inventory")
+for reg,n in [('Labels',99),('Claims',76),('Matrix',20),('Bounds',4),('Provenance',288),('SurfaceLemmas',0)]:
     check(len(rows(reg))==n,reg,n)
 gapList=rows("PaperGaps")
-check(len(gapList)==31 and {r["id"] for r in gapList}==
-      {"G01","G02","G03","G04","G05","CR-1","CR-2","CR-3"}|{f"S{i:02}" for i in range(1,24)}, "scope decisions")
+check(len(gapList)==34 and {r["id"] for r in gapList}==
+      {"G01","G02","G03","G04","G05","CR-1","CR-2","CR-3","CR-4","CR-5","CR-6"}|{f"S{i:02}" for i in range(1,24)}, "scope decisions")
 check({r['id']:r['status'] for r in gapList if r['id'].startswith('G')}==
       dict(G01='RESOLVED',G02='INTERPRETED-BY-REFERENCE',G03='DEFER',
-           G04='INTERPRETED-BY-REFERENCE',G05='INTERPRETED'),"source decisions")
+           G04='INTERPRETED-BY-REFERENCE',G05='RESOLVED'),"source decisions")
 check({r['id']:r['status'] for r in gapList if r['id'].startswith('CR-')} ==
-      {s:'RESOLVED' for s in ('CR-1','CR-2','CR-3')},'reviewed decisions')
+      {s:'RESOLVED' for s in ('CR-1','CR-2','CR-3','CR-4','CR-5','CR-6')},'reviewed decisions')
 check(rows('GapDecisions')==[r for r in gapList if r['id'].startswith('S')],"decision export")
 origin = rows("Provenance")
 check(len({r['name'] for r in origin})==288,"source map overlap")
@@ -109,10 +119,10 @@ check({r["local_location"] for r in origin}==
        (m.startswith("CredProofs.Schemes.") and p.stem not in ("Layouts","Allowances"))
        or m.startswith("CredProofs.Model.Tree")
        or m in ("CredProofs.Model.Attempts","CredProofs.Model.Entitled")
-       or m=="CredProofs.Paper.Generic.AppendixC")
+       or m=="CredProofs.Paper.Generic.Recovery")
        for i,line in enumerate(p.read_text().splitlines(),1)
        if line.removeprefix("noncomputable ").startswith(("def ","structure ","abbrev ","inductive "))
-       and (m!="CredProofs.Paper.Generic.AppendixC" or line.startswith("def multiRound "))},"port coverage")
+       and (m!="CredProofs.Paper.Generic.Recovery" or line.startswith("def multiRound "))},"port coverage")
 print(f"SOURCE PASS {len(used)} modules, {len(packages)} package pins, 288 provenance rows")
 
 labels=rows("Labels")
@@ -146,7 +156,7 @@ gaps=rows("ProfileGaps")
 matrix=rows("Matrix")
 names={r['name'] for r in index}
 check(len(index)==len(names)==107,"missing or duplicate propositions")
-check(len(set(r['label'] for r in labels))==96,"duplicate label")
+check(len(set(r['label'] for r in labels))==99,"duplicate label")
 check(not any(r['lean_proof'] for r in labels),"premature proof name")
 check(sum(r["status"]=="in scope" for r in labels)==78 and
       any(r['label']=='app:bridge' and r['status']=='in scope' and
@@ -175,7 +185,7 @@ ops="compose addPredicate replaceCore replacePredicate removePredicate".split()
 props="completeness knowledge issuance privacy".split()
 check({(r['operation'],r['property']) for r in matrix}=={(o,p) for o in ops for p in props},"incomplete matrix")
 check(all(r['decision']=='draft' and r['conjuncts'] for r in matrix),"matrix status")
-print("INDEX PASS 96 source labels, 76 obligations and boundaries, 23 concrete decisions")
+print("INDEX PASS 99 source labels, 76 obligations and boundaries, 23 concrete decisions")
 
 with open("Audit/Sanity/Cases.tsv") as src:
     plans=list(csv.DictReader(src,delimiter="\t"))
@@ -190,8 +200,8 @@ for kind,items in [('narrow',{'S08','S12','S13','S22'}),('defer',{'S06','S23'})]
 check(all(r['draft'] for r in targets if r['status'] in {'draft','narrow','conditional'}),"unstated target")
 check(any(r['id']=='S06' and r['status']=='defer' and
           r['draft']=='CredProofs.Paper.Layout.intervals'
-          for r in targets),"eligibility truth table only, all C.A presentation claims deferred")
-check("CredProofs.Paper.Layout.eligible" not in names,"C.A statement beyond the approved truth table")
+          for r in targets),"eligibility truth table only, all D.A presentation claims deferred")
+check("CredProofs.Paper.Layout.eligible" not in names,"D.A statement beyond the approved truth table")
 rowchecks = Path("Audit/Sanity/RowChecks.lean").read_text()
 check(re.findall(r"^-- ROW (\w+)\nexample : premises% \(fun h : Prop.afterShows =>",
                  rowchecks,re.M)==["BBS","keyed","multiple"],"three further full premise checks")
@@ -210,30 +220,37 @@ check(len(neg)==16 and {r["name"].removeprefix("CredProofs.Paper.") for r in ind
 check("-- C17 NEG Th.replay" in Path("Audit/Sanity/Attribution.lean").read_text(),
       "singleton incompatibility boundary")
 check({r['label'] for r in rows("LabelDelta") if r['change']=='removed'}==
-    {'tab:reconstructions'},"removed labels")
-check(len(rows("LabelDelta"))==97,"label delta coverage")
+    {'sec:public-cores'},"removed labels")
+check(len(rows("LabelDelta"))==100,"label delta coverage")
 check({r['label'] for r in rows("LabelDelta") if r['change']!='removed'}==
       {r['label'] for r in labels},"delta missing current label")
 check([r for r in gapList if r["id"].startswith("S")]==rows("GapDecisions"),"decision tables diverged")
 print("SANITY LINKS PASS",len(plans),"positive and 16 primary negative cases plus the C17 singleton. Run the separate test driver to elaborate.")
 
 paper_labels={r["label"] for r in labels}
-check(sum(r['change']=='changed' for r in rows('LabelDelta'))==36,'paper change count')
+check(sum(r['change']=='changed' for r in rows('LabelDelta'))==58,'paper change count')
 deltas={r['label']:r for r in rows("LabelDelta")}
 check({r['label'] for r in rows("Environments") if deltas[r['label']]['change']=='changed'}==
-      {'lem:optional-transfer','lem:sandwich','th:history','th:multiuser','prop:after-shows'},
+      {'th:complete','th:knowledge','th:issue','th:direct-privacy','th:multiuser','prop:bit','prop:flag'},
       'named environment comparison')
 check(all(set(r['labels'].split()) <= paper_labels for r in rows("Claims")), 'stale claim label')
 check(all((r['prior_sha256']==r['current_sha256'])==(r['change']=='same') for r in deltas.values()),
       'label digest status')
-check(all(re.fullmatch('[a-f0-9]{64}',r['prior_sha256']) and
-          (r['change']=='removed' or re.fullmatch('[a-f0-9]{64}',r['current_sha256']))
+check({k for k,r in deltas.items() if r['change']=='added'}==
+      {'app:proofs','app:proofs-sec4','app:proofs-sec5','app:proofs-sec6'},'added labels')
+check(sum(r['change']=='changed' and r['scope']=='in scope' for r in deltas.values())==47,
+      'in-scope change count')
+check(all(r['change'] in {'added','removed','same','changed'} and
+          (not r['prior_sha256'] and not r['prior'] if r['change']=='added'
+           else r['prior'] and re.fullmatch('[a-f0-9]{64}',r['prior_sha256'])) and
+          (not r['current_sha256'] and not r['current'] if r['change']=='removed'
+           else r['current'] and re.fullmatch('[a-f0-9]{64}',r['current_sha256']))
           for r in deltas.values()), 'invalid source digests')
-check(len({(r['tex_file'],r['line']) for r in labels})==95,'source positions')
+check(len({(r['tex_file'],r['line']) for r in labels})==98,'source positions')
 check(all('Th.history => h.'+k+' held' in Path('Audit/Sanity/OracleTests.lean').read_text()
           for k in ['1','2']), 'both history cases')
 source_map={r["tex_file"]:r for r in rows("Sources")}
-check(len(paper_labels)==96 and sum(int(v["labels"]) for v in source_map.values())==96,"paper counts")
+check(len(paper_labels)==99 and sum(int(v["labels"]) for v in source_map.values())==99,"paper counts")
 for row in labels:
     src=source_map[row["tex_file"]]
     check(0<int(row["line"])<=int(src["lines"]),"source location",row["label"])

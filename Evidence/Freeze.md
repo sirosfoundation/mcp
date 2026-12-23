@@ -1,10 +1,10 @@
-# Statement freeze for manuscript 520852fb
+# Statement freeze for manuscript 20a2cb0
 
-The [revised source register](Repin.md) tracks draft `520852fb46ec406a158fa22d053f1ad6bf719d83`. Tag `freeze-520852fb` seals source commit `fbde8e8bf1c1a003a2112bc473704fe52e905674`. The [manifest](Statements.sha256) has SHA-256 `51042d31bc7aa3d8536701c917dc1108800a0d53b78ae3e080c067a10e18f376`. All 85 file digests match the source commit. The previous tags and the separate citation edition remain available.
+The mathematical source is 20a2cb00a1f53414e1f76ae8663ceab6cef3c1fd. The local tag freeze-20a2cb0 seals source commit 5cf1a52495eb1863f0ab5c3a4d01348f47fbe96c. The [manifest](Statements.sha256) has SHA-256 ab6f7ec29a6c74402a0f79d8985c65bfd14a40aad278a8a201b61acaef713c51. Each of its 85 file digests agrees with its committed blob. Earlier tags and the separate citation edition remain unchanged.
 
-Relative to `freeze-7b11d992-cr1`, seven source digests changed. All 2,631 declaration names and type hashes are identical. The single changed body is `CredProofs.Paper.Th.history`, now a conjunction. Every other value and computation-rule hash is identical. The proof of this conjunction must provide the fixed-pair comparison and the average. CR-3 introduces no type or body changes.
+[Revision details](Repin.md) include all three approved changes. In particular IV.A uses the actual probability of each successful prefix. The ordinary freeze comparison uses the unmodified serialization of all 2,631 declaration types and bodies. Name substitution was confined to the comparison with the older module layout.
 
-[Checks R449–R455](Checks.tsv) cover the updated build, every individual statement replay and fresh replay of the whole statement library, the full sanity suite with both history projections, inventory generation and its independent comparison. The first run of the updated source audit stopped at a syntax error in the audit script. The corrected audit passed with the same statement files. The [anonymous-source check](../Audit/anonymity.py) checks all source and evidence paths and bytes outside Git metadata and Lake build products. Only verified digest columns in the pinned manifest receive special handling for coincidental digits.
+[Checks R666–675](Checks.tsv) include the control runs, diagnostic failures, 82 individual statement replays and a fresh root replay. All positive cases and negative probes passed after adapting the completeness projection example to the two products. The final audit checks 107 propositions, 21 interfaces, 20 matrix cases and 78 in-scope destinations. The approval covers the statements. Proofs and concrete realizations have separate checks.
 
 ## Earlier review history
 

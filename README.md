@@ -1,22 +1,22 @@
 # Credential proofs · reviewed statements
 
-**R3 statement freeze · `freeze-520852fb`.** Mathematical source is paper revision `520852fb46ec406a158fa22d053f1ad6bf719d83`. This is a separate development tree. Earlier proof editions and paper citations are unchanged. No security property has been proved in this tree.
+**R3 statement freeze · `freeze-20a2cb0`.** Mathematical source is paper revision `20a2cb00a1f53414e1f76ae8663ceab6cef3c1fd`. This is a separate development tree. Earlier proof editions and paper citations are unchanged. No security property has been proved in this tree.
 
 ### Read in paper order
 
 | Paper | Begin here | Review question |
 |---|---|---|
 | II–III | [Vocabulary](CredProofs/Paper/Generic/Model.lean) · [Walkthrough](Guide/Walkthrough.md) | Which signed value and opening does a member get? |
-| IV | [Composition](CredProofs/Paper/Generic/Composition.lean) · [A](CredProofs/Paper/Generic/AppendixA.lean) · [Individual members](CredProofs/Paper/Generic/Members.lean) | Does one actual submission and one allowed comparison client suffice? |
-| V | [Four experiments](CredProofs/Paper/Generic/SharedOracle.lean) · [Additional obligations](CredProofs/Paper/Generic/AppendixC.lean) · [Access](Guide/Experiments.md) | Who sees prior answers, successful records, and earlier refusals? |
-| VI | [20 cases](CredProofs/Paper/Generic/Reuse.lean) · [Edits](CredProofs/Paper/Generic/Edits.lean) · [Transfer](CredProofs/Paper/Generic/Transfer.lean) · [Limits](CredProofs/Paper/Generic/Limits.lean) · [D](CredProofs/Paper/Generic/AppendixD.lean) | Which family arguments remain eligible and when can an old whole bound carry over? |
-| VII and B–D | [Explicit layouts](CredProofs/Paper/Concrete/AppendixB.lean) · [Attribution](CredProofs/Paper/Concrete/Attribution.lean) · [Profile boundary](Guide/Concrete.md) | Which application claims need more than the equations printed in the paper? |
+| IV | [Composition](CredProofs/Paper/Generic/Composition.lean) · [Bridge](CredProofs/Paper/Generic/Bridge.lean) · [Individual members](CredProofs/Paper/Generic/Members.lean) | Does one actual submission and one allowed comparison client suffice? |
+| V | [Four experiments](CredProofs/Paper/Generic/SharedOracle.lean) · [Additional obligations](CredProofs/Paper/Generic/Recovery.lean) · [Access](Guide/Experiments.md) | Who sees prior answers, successful records, and earlier refusals? |
+| VI | [20 cases](CredProofs/Paper/Generic/Reuse.lean) · [Edits](CredProofs/Paper/Generic/Edits.lean) · [Transfer](CredProofs/Paper/Generic/Transfer.lean) · [Limits](CredProofs/Paper/Generic/Limits.lean) · [Privacy](CredProofs/Paper/Generic/Privacy.lean) | Which family arguments remain eligible and when can an old whole bound carry over? |
+| VII and C–E | [Explicit layouts](CredProofs/Paper/Concrete/Cores.lean) · [Attribution](CredProofs/Paper/Concrete/Attribution.lean) · [Profile boundary](Guide/Concrete.md) | Which application claims need more than the equations printed in the paper? |
 
 ### Scope
 
-* [Source index](Evidence/Labels.tsv) records 96 labels on 95 lines, including both IV.B labels on one line. There are 78 in scope, including the optional Appendix A.C conversion. [Source changes](Evidence/LabelDelta.tsv) compare every labelled span against the preceding revision. One table was removed. Its optional projection lemma remains.
+* [Source index](Evidence/Labels.tsv) records 99 labels on 98 lines, including both IV.B labels on one line. There are 78 in scope, including the optional Appendix B.C conversion. [Source changes](Evidence/LabelDelta.tsv) compare every labelled span against the preceding revision. Four proof headings were added. The device discussion survives the removal of its old subsection heading.
 * [Statement map](Evidence/Statements.tsv) lists 17 named and 90 supporting propositions plus 21 interfaces. The [declaration index](Evidence/declarations.tsv) includes all 807 source declarations. [Reuse](Evidence/Matrix.tsv) selects 20 cases of one indexed definition. The 37 concrete statements are flagged for comparison against the [proposed appendix](Evidence/PaperProposals/concrete-algorithms.tex) as well as the paper.
-* [Revision at 520852fb](Evidence/Repin.md) identifies the changed propositions. [CR-1](Evidence/PaperGaps.tsv) distinguishes the Appendix A member tape from the Section IV family challenge. [Concrete interpretations](Evidence/GapDecisions.tsv) separate the text at this pin from the readings proposed for review. [Origins](Evidence/Provenance.tsv) record operations reconstructed from earlier definitions or citations. No earlier proof library is imported.
+* [Revision at 20a2cb0](Evidence/Repin.md) identifies the changed propositions. [CR-1](Evidence/PaperGaps.tsv) distinguishes the Appendix B member tape from the Section IV family challenge. [Concrete interpretations](Evidence/GapDecisions.tsv) separate the text at this pin from the readings proposed for review. [Origins](Evidence/Provenance.tsv) record operations reconstructed from earlier definitions or citations. No earlier proof library is imported.
 * [Conditional attribution](CredProofs/Paper/Concrete/Attribution.lean) describes the recovery bound. [Remaining obligations](Evidence/Obligations.tsv) include concrete provider identities and the one-time sampler. A stated implication or a checked example does not establish those obligations.
 
 ### Reading the evidence

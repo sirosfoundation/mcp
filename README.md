@@ -1,6 +1,6 @@
-# Credential proofs · reviewed statements
+# Credential proofs · paper-first development
 
-**R3 statement freeze · `freeze-20a2cb0`.** Mathematical source is paper revision `20a2cb00a1f53414e1f76ae8663ceab6cef3c1fd`. This is a separate development tree. Earlier proof editions and paper citations are unchanged. No security property has been proved in this tree.
+**R3 statement freeze · `freeze-520852fb`.** Mathematical source is paper revision `520852fb46ec406a158fa22d053f1ad6bf719d83`. This is a separate development tree. Earlier proof editions and paper citations are unchanged. [Section IV and Appendix A](CredProofs/Results/IV.lean) have checked proofs. The [progress table](Evidence/Progress.md) summarizes coverage. The [proof index](Evidence/Proofs.tsv) identifies each implementation and its exact statement.
 
 ### Read in paper order
 
@@ -21,14 +21,14 @@
 
 ### Reading the evidence
 
-The subject of review is the statement closure. Read [the paper index](Evidence/Statements.tsv) by kind. A named or supporting entry is a closed proposition. An interface is a data type, operation or indexed family used to state a result. Passing an example checks that instance only. The pinned development source and the cited paper snapshot stay separate.
+The [statement closure](Evidence/Freeze.md) stays independent of the proofs. [Proof provenance](Evidence/ProofPorts.tsv) describes the source arguments adapted to these definitions. Read [the paper index](Evidence/Statements.tsv) by kind. A named or supporting entry is a closed proposition. An interface is a data type, operation or indexed family used to state a result. Passing an example checks that instance only. The pinned development source and the cited paper snapshot stay separate.
 
 ### Checks
 
 From the repository root with the pinned toolchain and dependencies, run
 
 ```sh
-lake build CredProofs audit
+lake build CredProofs CredProofs.Results.IV audit
 lake env .lake/build/bin/audit
 bash Audit/Sanity/run.sh
 bash Audit/replay.sh

@@ -1,8 +1,8 @@
-# Generic composition · proposed module ownership
+# Generic composition · proof modules
 
-[Targets](../../../Evidence/R4/IV/Targets.tsv) gives one destination for each statement. [Modules](../../../Evidence/R4/IV/Modules.tsv) lists imports in dependency order. The planned P2 modules may depend on the probability lemmas, foundational types, primitives, the model and generic statements. They cannot import schemes, scheme security, concrete statements, the registry or the complete statement umbrella.
+[Targets](../../../Evidence/R4/IV/Targets.tsv) gives one destination for each statement. [Modules](../../../Evidence/R4/IV/Modules.tsv) lists imports in dependency order. The P2 modules may depend on the probability lemmas, foundational types, primitives, the model and generic statements. They cannot import schemes, scheme security, concrete statements, the registry or the complete statement umbrella.
 
-| Paper | Planned module | Question it owns |
+| Paper | Module | Question it owns |
 |---|---|---|
 | III.C, A.A | `Openings` | Which value does each selected slot open? Distinguish a message conflict from unequal coins. |
 | IV.A | `Completeness` | What is the first failing stage? What follows when each independent member has its own bound? |
@@ -17,4 +17,4 @@
 | A.B | `Corollaries` | Which joint premises can be supplied by the member results? |
 | A.C | `Bridge` | When can an earlier opening reader be used with an accepted conversion? |
 
-`Knowledge` and `Issuance` have no dependency on `Bridge` or `Corollaries`. Neither requires a security result for an earlier credential system. The five paper-facing aliases remain reserved under `CredProofs.Proved`. The implementation names describe the individual results and sit in the owning modules.
+`Knowledge` and `Issuance` have no dependency on `Bridge` or `Corollaries`. Neither requires a security result for an earlier credential system. [Five paper-facing theorems](../../Results/IV.lean) are registered under `CredProofs.Proved`. The implementation names describe the individual results and sit in the owning modules.

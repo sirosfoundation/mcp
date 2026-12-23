@@ -49,3 +49,6 @@ R672	FAIL pointwise sanity witness at Lem.completeProjection needs the revised p
 R673	PASS conditional example, all registered positive and negative checks and finite tests	2026-12-23T22:39:40Z	29	10737418240	468041728	0	5ae292dd1db6fd8091ba9640b835807dff6c5de955345621cc6afd6babdca400
 R674	FAIL source checker expected a section glyph in the relabelled appendix anchors	2026-12-23T22:42:27Z	22	12884901888	843104256	1	863dbde33d495221e64b540412c656bdfad337c179c261e46267c911ac85f69e
 R675	PASS exact manifest, source references, approved axioms, interfaces, registry and matrix	2026-12-23T22:44:01Z	18	12884901888	607449088	0	597da8ed5bfaf491fe67a6dcc9879e27975a604adc49799f35b5d744236885bf
+R446	Section IV and A result root and audit build	2026-12-23T20:02:31Z	3	12884901888	913408000	0	5027ca183d11eec8f0698e7332ae99abb45b20b58c6b8499a2ab7441069b989d
+R447	Section IV and A individual replay of 17 modules and fresh result root	2026-12-23T20:02:34Z	189	13958643712	453541888	0	72b71decb9a93b48c72153a0825fbf5aa2b9000b58d41488be21503763ac1904
+R448	Section IV and A source, layers, registry, exact propositions and axioms	2026-12-23T20:02:34Z	17	10737418240	668459008	0	13d3680894e7329be651251b28c5e8276553a571efff29a1a127f740d4db3094

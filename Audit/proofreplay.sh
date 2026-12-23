@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Replay only the additional modules and then the whole proof closure.
+set -euo pipefail
+ulimit -s 65536
+export LEAN_PATH="$(lake env printenv LEAN_PATH)"
+tool="$(lean --print-prefix)/bin/leanchecker"
+count=0
+while IFS= read -r path; do
+    module="${path%.lean}"
+    module="${module//\//.}"
+    "$tool" -v "$module"
+    echo "REPLAY PASS $module"
+    count=$((count+1))
+done < <(LC_ALL=C comm -23 <(find CredProofs -type f -name '*.lean' | LC_ALL=C sort) \
+    <(awk -F '\t' '$1 == "file" && $2 ~ /^CredProofs\// {print $2}' Evidence/Statements.sha256 | LC_ALL=C sort))
+test "$count" = 17
+"$tool" -v --fresh CredProofs.Results.IV

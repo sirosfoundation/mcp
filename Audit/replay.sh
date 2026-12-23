@@ -11,6 +11,8 @@ while IFS= read -r path; do
     "$tool" -v "$module"
     echo "REPLAY PASS $module"
     count=$((count+1))
-done < <(find CredProofs -type f -name '*.lean' | LC_ALL=C sort)
+done < <(awk -F '\t' '$1 == "file" && $2 ~ /^CredProofs\// {print $2}' Evidence/Statements.sha256 | LC_ALL=C sort)
 test "$count" = 82
 "$tool" -v --fresh CredProofs
+
+bash Audit/proofreplay.sh

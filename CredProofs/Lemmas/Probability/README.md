@@ -1,6 +1,6 @@
-# Probability · proposed P1 modules
+# Probability · P1 modules
 
-These reservations use only L0 and other P1 results.
+The import-only module Variation adds the two named probability dependencies to P1. Every other module uses only L0 and P1 results.
 
 | Module | Responsibility |
 |---|---|
@@ -8,4 +8,4 @@ These reservations use only L0 and other P1 results.
 | `Distance` | Equality at a supported public parameter, distance under common postprocessing and a comparison with differing continuations. |
 | `Independent` | Coordinate support, failure and distance for finite heterogeneous products. Include the empty product. |
 
-[Port names](../../../Evidence/R4/IV/PortNames.tsv) identifies candidates by declaration and source digest. Any use of registration, a specific slot, a security game or a family witness belongs above this layer. There are no Lean declarations in this directory yet.
+[Port names](../../../Evidence/R4/IV/PortNames.tsv) identifies candidates by declaration and source digest. Any use of registration, a specific slot, a security game or a family witness belongs above this layer. [Actual ports](../../../Evidence/ProofPorts.tsv) list the checked uses of those arguments.

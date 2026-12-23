@@ -40,7 +40,11 @@ def permit(a,b):
 for a,b in [('b','3'),('b','c'),('d','g'),('d','b'),('g','3'),('c','a'),('3','g')]:
     check(not permit(a,b), 'forbidden test', a,b)
 check(permit('g','2') and permit('d','a') and permit('c','g'), "valid edges")
-files = {'.'.join(p.with_suffix('').parts):p for p in Path("CredProofs").rglob("*.lean")}
+project = {'.'.join(p.with_suffix('').parts):p for p in Path("CredProofs").rglob("*.lean")}
+locked = {r.split("\t")[1] for r in Path("Evidence/Statements.sha256").read_text().splitlines()
+          if r.startswith("file\tCredProofs/")}
+files = {m:path for m,path in project.items() if str(path) in locked}
+check(len(locked)==82 and set(map(str,files.values()))==locked, "statement files")
 check(Path("CredProofs.lean").read_text().splitlines()[0] == "import CredProofs.Statements", "root")
 imports = {}
 appendix_counts = dict.fromkeys('BCDE',0)
@@ -269,3 +273,47 @@ for m in files:
                 line=text.splitlines()[int(r["line"])-1].replace('«','').replace('»','')
                 check(r['name'].endswith('.'+line.split()[1]),'declaration location',r['name'])
 print("PAPER PASS 17 named sources, 17 drafts, 4 conditional attribution rows")
+
+# Frozen checks above apply to exactly the statements closure. Separately
+# account for every other source file, including shared import-only modules.
+proofs=rows('Proofs')
+byStatement={r['name']:r for r in index}
+check(len(proofs)==len({r['statement'] for r in proofs})==34, 'Section IV coverage')
+for row in proofs:
+    x=byStatement[row['statement']]
+    check((x['kind']=='named')==(row['registry']!='-'),x['name'],'headline')
+    expected=x['name'].replace('CredProofs.Paper.','CredProofs.Proved.')
+    check(row['registry'] in {'-',expected},'registry name',x['name'])
+    path,ln=row['location'].split(':')
+    name=row['theorem']
+    check(path==name.rsplit('.',1)[0].replace('.','/')+'.lean',path,name)
+    check(Path(path).read_text().splitlines()[int(ln)-1].startswith('theorem '+name.split('.')[-1]+' : '),
+          name,'proof location')
+for mod,p in project.items():
+    if mod in files: continue
+    l=layer(mod)
+    check(l in ['a','b','e'], mod,'proof stage')
+    code=p.read_text()
+    check(len(code.splitlines())<=300,p,'split proof')
+    code=re.sub(r'/\-.*?\-/|--[^\n]*', '',code,flags=re.S)
+    bad=re.search(r'\b(sorry|admit|axiom|unsafe|partial|extern|implemented_by|native_decide|bv_decide|skipKernelTC|set_option|opaque|example|macro|elab|syntax|run_meta|run_cmd|initialize)\b|decide\s*\+\s*native',code)
+    check(not bad,p,bad.group() if bad else '')
+    deps=re.findall(r'(?m)^import ([A-Za-z0-9_.]+) *$',code)
+    check(len(deps)==len(re.findall(r'\bimport\b',code)) and deps,p,'proof import syntax')
+    imports[mod]=[]
+    external = mod == 'CredProofs.Lemmas.Probability.Variation'
+    for dep in deps:
+        if dep.split('.')[0] in {'Lean','Mathlib','VCVio'}:
+            check(external and l=='a',p,'external proof import',dep)
+        else:
+            check(dep in project and permit(l,layer(dep)),p,'invalid proof import',dep)
+            imports[mod].append(dep)
+    if external:
+        check(deps==['VCVio.OracleComp.EvalDist.Sum', 'VCVio.EvalDist.MeasureTVDist.Bind'],
+              p,'P1 dependency boundary')
+        check(not re.sub(r'(?m)^import .+$','',code).strip(),p,'import-only module')
+root='CredProofs.Results.IV'
+linked=closure(root)
+check(used | linked==set(project),'unaccounted source',sorted(set(project)-used-linked))
+check(all(layer(n) not in {'3','c'} for n in linked),'no concrete dependencies in generic results')
+print(f"THEORY PASS {len(proofs)} results, {len(project)-len(used)} proof and support modules")

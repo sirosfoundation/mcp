@@ -20,3 +20,8 @@ def main : IO Unit := do
   IO.print c.stdout
   IO.eprint c.stderr
   if c.exitCode != 0 then throw (IO.userError "dependency audit failed")
+
+  let d ← IO.Process.output {cmd := "lean", args := #["-j4","-DwarningAsError=true","Audit/Proofs.lean"]}
+  IO.print d.stdout
+  IO.eprint d.stderr
+  if d.exitCode != 0 then throw (IO.userError "theorem inventory check failed")

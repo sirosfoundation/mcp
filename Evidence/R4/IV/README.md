@@ -17,4 +17,4 @@
 
 The statement-only audit checks the frozen manifest. [The proof audit](../../../Audit/Proofs.lean) checks each implementation against the corresponding constant, follows each headline name to its implementation and checks the axioms of every first-party declaration in the closure. [Replay](../../../Audit/proofreplay.sh) checks the 17 new modules individually and the whole proof root from scratch.
 
-[The original input set](Inputs-cr1.sha256) corresponds to R446–R448 under CR-1. [Current inputs](Inputs.sha256) include the 520852fb surface, the two approved external P1 imports and the review headers removed. [Receipts](../../Checks.tsv) record the build, replay and audit.
+[The original input set](Inputs-cr1.sha256) corresponds to R446–R448 under CR-1. [Current inputs](Inputs.sha256) include the 520852fb surface, the two approved external P1 imports and the review headers removed. [Receipts R456–R458](../../Checks.tsv) record the build, replay and audit against the new statement freeze.

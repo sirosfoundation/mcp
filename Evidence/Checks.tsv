@@ -52,3 +52,6 @@ R675	PASS exact manifest, source references, approved axioms, interfaces, regist
 R446	Section IV and A result root and audit build	2026-12-23T20:02:31Z	3	12884901888	913408000	0	5027ca183d11eec8f0698e7332ae99abb45b20b58c6b8499a2ab7441069b989d
 R447	Section IV and A individual replay of 17 modules and fresh result root	2026-12-23T20:02:34Z	189	13958643712	453541888	0	72b71decb9a93b48c72153a0825fbf5aa2b9000b58d41488be21503763ac1904
 R448	Section IV and A source, layers, registry, exact propositions and axioms	2026-12-23T20:02:34Z	17	10737418240	668459008	0	13d3680894e7329be651251b28c5e8276553a571efff29a1a127f740d4db3094
+R456	Rebased Section IV and A root on 520852fb with import-only probability boundary	2026-12-23T20:22:10Z	7	12884901888	1708748800	0	ac1c019accd64db075edd85fa79e27ca605bf20e04a4a6c941c727846e967007
+R457	Rebased Section IV and A individual replay of 17 modules and fresh result root	2026-12-23T20:22:17Z	189	13958643712	455553024	0	cc7bc1ee29fff57db3db27f9646edd7f9018136f01ce67d46aec6d4587f9ec81
+R458	Rebased Section IV and A exact statements, identity and axiom checks	2026-12-23T20:22:17Z	26	10737418240	606154752	0	604b78487f185ba61b3e4163050b2d9f07d3816856c3a346d55db1630573f311

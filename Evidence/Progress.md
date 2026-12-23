@@ -4,7 +4,7 @@ The approved source is `freeze-520852fb`. The [implementation index](Proofs.tsv)
 
 | Package | Proved | Named results | Checks |
 |---|---:|---:|---|
-| IV and A | 34/34 | 5/5 | R446–448 |
+| IV and A | 34/34 | 5/5 | R456–458 |
 | VI and D | 0/23 | 0/7 | Pending |
 | V and C | 0/13 | 0/4 | Pending |
 | VII and B | 0/37 | 0/1 | Pending |

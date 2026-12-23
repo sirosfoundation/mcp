@@ -1,6 +1,6 @@
 # Read one presentation
 
-Read §§II–III at draft 7b11d992 alongside the definitions below. All indices start at zero.
+Read §§II–III at draft 520852fb alongside the definitions below. All indices start at zero.
 
 1. For the disjoint example in Appendix B.C take six message coordinates, issuer descriptor ι, committed positions J = (1, 2, 3) and two members. DATE reads slot 0. Polynomial pseudonym reads slots (1, 2) in that order. `Family.selected` therefore gives positions (1) and (2, 3). The overlapping profile uses a different J. `Family.WellFormed` rejects a repeated slot *inside* one member and permits a shared slot *between* members.
 2. `Installation.setup` draws a commitment parameter and independent component parameters. `Installation.atTape` computes one vector. `Family.project` passes the whole vector and the ordered subvector to the local public input. `familyWitness` sends only those openings. The joint view retains the setup and each missing proof separately. At size zero the family draws the empty tuple and has no checks.

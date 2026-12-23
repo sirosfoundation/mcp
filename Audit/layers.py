@@ -5,6 +5,8 @@ from pathlib import Path
 import re
 import subprocess
 
+subprocess.run(["python3", "Audit/anonymity.py"], check=True)
+
 def check(ok, *message):
     if not ok:
         raise SystemExit("FAIL " + " ".join(map(str, message)))
@@ -73,15 +75,16 @@ for x in packages:
     d=Path(".lake/packages")/x["name"]
     check(subprocess.check_output(["git","-C",d,"rev-parse","HEAD"],text=True).strip()==x["rev"],x["name"])
     check(not subprocess.check_output(["git","-C",d,"status","--porcelain","--untracked-files=no"]),x["name"],"tracked changes")
-for reg,n in [('Labels',97),('Claims',76),('Matrix',20),('Bounds',4),('Provenance',288),('SurfaceLemmas',0)]:
+for reg,n in [('Labels',96),('Claims',76),('Matrix',20),('Bounds',4),('Provenance',288),('SurfaceLemmas',0)]:
     check(len(rows(reg))==n,reg,n)
 gapList=rows("PaperGaps")
-check(len(gapList)==29 and {r["id"] for r in gapList}==
-      {"G01","G02","G03","G04","G05","CR-1"}|{f"S{i:02}" for i in range(1,24)}, "scope decisions")
+check(len(gapList)==31 and {r["id"] for r in gapList}==
+      {"G01","G02","G03","G04","G05","CR-1","CR-2","CR-3"}|{f"S{i:02}" for i in range(1,24)}, "scope decisions")
 check({r['id']:r['status'] for r in gapList if r['id'].startswith('G')}==
       dict(G01='RESOLVED',G02='INTERPRETED-BY-REFERENCE',G03='DEFER',
            G04='INTERPRETED-BY-REFERENCE',G05='INTERPRETED'),"source decisions")
-check({r['id']:r['status'] for r in gapList if r['id']=='CR-1'} == {'CR-1':'RESOLVED'},'member challenger decision')
+check({r['id']:r['status'] for r in gapList if r['id'].startswith('CR-')} ==
+      {s:'RESOLVED' for s in ('CR-1','CR-2','CR-3')},'reviewed decisions')
 check(rows('GapDecisions')==[r for r in gapList if r['id'].startswith('S')],"decision export")
 origin = rows("Provenance")
 check(len({r['name'] for r in origin})==288,"source map overlap")
@@ -143,9 +146,9 @@ gaps=rows("ProfileGaps")
 matrix=rows("Matrix")
 names={r['name'] for r in index}
 check(len(index)==len(names)==107,"missing or duplicate propositions")
-check(len(set(r['label'] for r in labels))==97,"duplicate label")
+check(len(set(r['label'] for r in labels))==96,"duplicate label")
 check(not any(r['lean_proof'] for r in labels),"premature proof name")
-check(sum(r["status"]=="in scope" for r in labels)==79 and
+check(sum(r["status"]=="in scope" for r in labels)==78 and
       any(r['label']=='app:bridge' and r['status']=='in scope' and
           r['lean_statement']=='CredProofs.Paper.Lem.bridgeKnowledge' for r in labels),
       "scope count and R3 F14 bridge")
@@ -172,7 +175,7 @@ ops="compose addPredicate replaceCore replacePredicate removePredicate".split()
 props="completeness knowledge issuance privacy".split()
 check({(r['operation'],r['property']) for r in matrix}=={(o,p) for o in ops for p in props},"incomplete matrix")
 check(all(r['decision']=='draft' and r['conjuncts'] for r in matrix),"matrix status")
-print("INDEX PASS 97 source labels, 76 obligations and boundaries, 23 concrete decisions")
+print("INDEX PASS 96 source labels, 76 obligations and boundaries, 23 concrete decisions")
 
 with open("Audit/Sanity/Cases.tsv") as src:
     plans=list(csv.DictReader(src,delimiter="\t"))
@@ -207,16 +210,30 @@ check(len(neg)==16 and {r["name"].removeprefix("CredProofs.Paper.") for r in ind
 check("-- C17 NEG Th.replay" in Path("Audit/Sanity/Attribution.lean").read_text(),
       "singleton incompatibility boundary")
 check({r['label'] for r in rows("LabelDelta") if r['change']=='removed'}==
-    {'sec:lean-lessons','tab:audit','tab:scope-legend'},"removed labels")
-check(len(rows("LabelDelta"))==100,"label delta coverage")
+    {'tab:reconstructions'},"removed labels")
+check(len(rows("LabelDelta"))==97,"label delta coverage")
 check({r['label'] for r in rows("LabelDelta") if r['change']!='removed'}==
       {r['label'] for r in labels},"delta missing current label")
 check([r for r in gapList if r["id"].startswith("S")]==rows("GapDecisions"),"decision tables diverged")
 print("SANITY LINKS PASS",len(plans),"positive and 16 primary negative cases plus the C17 singleton. Run the separate test driver to elaborate.")
 
 paper_labels={r["label"] for r in labels}
+check(sum(r['change']=='changed' for r in rows('LabelDelta'))==36,'paper change count')
+deltas={r['label']:r for r in rows("LabelDelta")}
+check({r['label'] for r in rows("Environments") if deltas[r['label']]['change']=='changed'}==
+      {'lem:optional-transfer','lem:sandwich','th:history','th:multiuser','prop:after-shows'},
+      'named environment comparison')
+check(all(set(r['labels'].split()) <= paper_labels for r in rows("Claims")), 'stale claim label')
+check(all((r['prior_sha256']==r['current_sha256'])==(r['change']=='same') for r in deltas.values()),
+      'label digest status')
+check(all(re.fullmatch('[a-f0-9]{64}',r['prior_sha256']) and
+          (r['change']=='removed' or re.fullmatch('[a-f0-9]{64}',r['current_sha256']))
+          for r in deltas.values()), 'invalid source digests')
+check(len({(r['tex_file'],r['line']) for r in labels})==95,'source positions')
+check(all('Th.history => h.'+k+' held' in Path('Audit/Sanity/OracleTests.lean').read_text()
+          for k in ['1','2']), 'both history cases')
 source_map={r["tex_file"]:r for r in rows("Sources")}
-check(len(paper_labels)==97 and sum(int(v["labels"]) for v in source_map.values())==97,"paper counts")
+check(len(paper_labels)==96 and sum(int(v["labels"]) for v in source_map.values())==96,"paper counts")
 for row in labels:
     src=source_map[row["tex_file"]]
     check(0<int(row["line"])<=int(src["lines"]),"source location",row["label"])

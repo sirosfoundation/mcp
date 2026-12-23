@@ -25,11 +25,11 @@ theorem free : held.charge cost (pure (true,())) = 0 := by
   unfold History.charge mean
   simp [cost]
 -- POS Th.history
-example : instance% (fun h : Th.history => h held (pure true) publish cost (pure (true,()))) :=
+example : instance% (fun h : Th.history => h.2 held (pure true) publish cost (pure (true,()))) :=
   ⟨law _,fun _ _ _ _ _ _ => le_of_eq (dd _),le_of_eq ((dd _).trans free.symm)⟩
 
 -- NEG Th.history
-example : drop% 1 (fun h : Th.history => h held (pure false) publish cost (pure (true,()))) := by
+example : drop% 1 (fun h : Th.history => h.2 held (pure false) publish cost (pure (true,()))) := by
   have diff : distance (held.real (pure (true,()))) (held.simulated publish (pure false)) = 1 := by
     apply apart
     intro eq
@@ -88,6 +88,13 @@ example : drop% 1 (fun h : Th.ordered => (h (d false)).1 0 (fun _ => 0)) := by
 
 -- POS Lem.historyAt
 example : instance% (fun h : Lem.historyAt => h held publish cost true ()) := by
+  refine ⟨fun _ _ _ => (dd _).le,?_⟩
+  change distance (held.prefixLaw publish true _) (held.prefixLaw publish true _) ≤ _
+  rw [dd]
+  exact bot_le
+
+-- The headline also supplies the fixed-pair conclusion.
+example : instance% (fun h : Th.history => h.1 held publish cost true ()) := by
   refine ⟨fun _ _ _ => (dd _).le,?_⟩
   change distance (held.prefixLaw publish true _) (held.prefixLaw publish true _) ≤ _
   rw [dd]

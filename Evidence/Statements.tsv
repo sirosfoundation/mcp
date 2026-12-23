@@ -117,9 +117,9 @@ CredProofs.Paper.Reuse.Property.privacy	CredProofs.Paper.Generic.Reuse	38	interf
 CredProofs.Paper.Reuse.cell	CredProofs.Paper.Generic.Reuse	44	interface		I20	unreviewed	paper
 CredProofs.Paper.Th.ordered	CredProofs.Paper.Generic.SharedOracle	13	named	th:ordered	O01 O03	unreviewed	paper
 CredProofs.Paper.Th.replay	CredProofs.Paper.Generic.SharedOracle	23	named	th:replay	O06 O07	unreviewed	paper
-CredProofs.Paper.Th.history	CredProofs.Paper.Generic.SharedOracle	39	named	th:history	O09 O10	unreviewed	paper
-CredProofs.Paper.Th.multiuser	CredProofs.Paper.Generic.SharedOracle	50	named	th:multiuser	O11 O12 S14	unreviewed	paper
-CredProofs.Paper.Lem.historyAt	CredProofs.Paper.Generic.SharedOracle	69	support		O10	unreviewed	paper
+CredProofs.Paper.Th.multiuser	CredProofs.Paper.Generic.SharedOracle	39	named	th:multiuser	O11 O12 S14	unreviewed	paper
+CredProofs.Paper.Lem.historyAt	CredProofs.Paper.Generic.SharedOracle	58	support		O10	unreviewed	paper
+CredProofs.Paper.Th.history	CredProofs.Paper.Generic.SharedOracle	75	named	th:history	O09 O10	unreviewed	paper
 CredProofs.Paper.Lem.optionalTransfer	CredProofs.Paper.Generic.Transfer	11	named	lem:optional-transfer	E04	unreviewed	paper
 CredProofs.Paper.Lem.sandwich	CredProofs.Paper.Generic.Transfer	23	named	lem:sandwich	E05	unreviewed	paper
 CredProofs.Paper.Transfer.reliability	CredProofs.Paper.Generic.Transfer	38	support		E06	unreviewed	paper

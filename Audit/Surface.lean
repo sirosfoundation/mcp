@@ -134,5 +134,5 @@ run_meta do
     if row[7]! == "in scope" then
       if !env.contains row[5]!.toName then throwError "absent label destination {row[0]!} {row[5]!}"
       mapped := mapped + 1
-  unless mapped == 79 do throwError "R3 label scope changed"
+  unless mapped == 78 do throwError "R3 label scope changed"
   IO.println s!"REGISTERS PASS targets, assumption references and {mapped} in-scope destinations"

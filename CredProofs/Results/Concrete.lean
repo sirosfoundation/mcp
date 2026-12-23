@@ -1,4 +1,5 @@
 import CredProofs.Results.VII
+import CredProofs.Security.Concrete.SharpTwo
 import CredProofs.Security.Concrete.Three
 import CredProofs.Security.Concrete.SharpLive
 import CredProofs.Security.Concrete.MultipleLive
@@ -20,5 +21,11 @@ export Security.Concrete.Supplier (supplied auxiliary)
 export Security.Concrete.PublicService (psLaw bbsLaw)
 export Security.Concrete.ReadyService (keyed point)
 export Security.Concrete.Repeat (exercise)
+
+namespace Keyed
+export Security.Concrete.SharpTwo (sampled exercise)
+export Security.Concrete.SharpDisplay (release)
+export Security.Concrete.SharpFrame (again)
+end Keyed
 
 end CredProofs.Proved.Concrete

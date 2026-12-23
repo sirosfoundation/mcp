@@ -115,3 +115,14 @@ R722	FAIL Keyed split and both public services	2026-12-23T23:13:05Z	2	1288490188
 R723	PASS BBS and PS split with actual selected auxiliary eligibility	2026-12-23T23:13:19Z	1	12884901888	291991552	0	d033c1415c52e846fce5308950c1b2680df0e70b0868bde80a883b864e624e96
 R724	PASS Joint build, freeze verification, identity, registry, layer and axiom checks	2026-12-23T23:14:04Z	33	15032385536	2195197952	0	a5e69531b5376c729e4c103b6ea40fc85198b815346c53e89428cb1adca7485a
 R725	PASS 26 added modules individually replayed, all 301 checked inputs matched	2026-12-23T23:15:11Z	45	15032385536	229797888	0	d8dc57e4bf18decf88ca30527d0307871d9a429f1d330a6bd89772e19eb38897
+R726	PASS Native DATE and pseudonym address stability over the two ordered slots	2026-12-23T23:21:15Z	1	12884901888	298266624	0	42b18ded4267d3c4ca001eb0a8cb04cf25f92ea840e99ddb1a0912ccbb9e29b8
+R727	PASS Typed four-tag address map and designated verification	2026-12-23T23:21:47Z	1	12884901888	298680320	0	defa47c45be78c4cfa5eb1fd5f3d38dc72890b95975b131201fd283adf1c592c
+R728	FAIL First response proof used a pattern binding without a definitional equality	2026-12-23T23:22:19Z	1	12884901888	285859840	1	1550b397aaabca7dad2a88fb77d6199cec452bf94a0c89c27e2f436e82074173
+R729	PASS Stability of all four addresses under the live credential response	2026-12-23T23:22:33Z	1	12884901888	299012096	0	477481d45d8b9bcc9c922f51055749e4236af433e57a8f1b776e77584c217d57
+R730	FAIL Deprecated conditional rewrite and incorrectly applied support lemma	2026-12-23T23:23:21Z	0	12884901888	288047104	1	2f5bacf5d702b4eb9c19b3aee88bdea1355835edafd87ddbb55e7ea795b44793
+R731	PASS Uniform tape, early stop, three-read refusal, four-read release and support	2026-12-23T23:23:33Z	0	12884901888	303394816	0	d88cdbaa20ca1d76460a3f6f15336c90f45972e01bf9b6506532a87c25c16774
+R732	PASS Returned tables, supported notices and actual repeated verification	2026-12-23T23:24:06Z	1	12884901888	294223872	0	c3594e2d81939e7f1ba1a3bd8efbb029162442475065a5863e73a8865c3bdc09
+R733	FAIL Unused equality instance on the negative test	2026-12-23T23:24:43Z	1	12884901888	302014464	1	b7179127261604fdd8af57ad7769f03ea9d72e7e503990137e45cf1bf9d67013
+R734	PASS Two live signatures, sequential releases, repetitions and forced rejection	2026-12-23T23:24:52Z	2	12884901888	310149120	0	e84d3e1178d5a73ede96a272184e3ddb74f2c11e4fffc6a70224d4ed0913aa2a
+R735	PASS Combined build and audit, 5273 declarations in 289 modules	2026-12-23T23:25:37Z	35	15032385536	656998400	0	d8b2ad055b440b7cb7188e187d62766c1afbab5ebbdd0bc7b9c71b87423a9900
+R736	PASS Seven changed modules replayed separately, 307 input hashes matched	2026-12-23T23:26:11Z	13	15032385536	229625856	0	8dc7481f13a632dd139a88bb49fac14a182e62e4da4e467b1a81f7c7939dc0fa

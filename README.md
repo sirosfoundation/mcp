@@ -1,6 +1,6 @@
 # Credential proofs · reviewed statements
 
-**R3 statement freeze · `freeze-7b11d992`.** Mathematical source is paper revision `7b11d99243130e4bed22da44c339080318241b19`. This is a separate development tree. Earlier proof editions and paper citations are unchanged. No security property has been proved in this tree.
+**R3 statement freeze · `freeze-7b11d992-cr1`.** Mathematical source is paper revision `7b11d99243130e4bed22da44c339080318241b19`. This is a separate development tree. Earlier proof editions and paper citations are unchanged. No security property has been proved in this tree.
 
 ### Read in paper order
 

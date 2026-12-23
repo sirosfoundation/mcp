@@ -6,10 +6,10 @@ import re
 import subprocess
 import sys
 
-PIN = "8508b9aeb945bc019efded38153b8ff41ac9098d"
+PIN = "8213f2bd1a99b36dc946e5e158c053db491e1eba"
 PAPER = "7b11d99243130e4bed22da44c339080318241b19"
 MANIFEST = Path("Evidence/Statements.sha256")
-DIGEST = "af6daf3d460732c704d9cdcb65c4b17d715327dfff4e1359a07a08c6892a634b"
+DIGEST = "82a793179b9f481e66be977a52314514cf3cf4951adbe928b10fce93f0c4ec52"
 
 def require(ok, message):
     if not ok:

@@ -17,6 +17,8 @@ theorem fairEq (b : Bool) : probability fair (· = b) = (2 : Cost)⁻¹ := by
   change probability (fair >>= pure) (· = b) = _
   rw [toss]
   cases b <;> simp
+-- The parameter of uniformFin is the predecessor of the cardinality.
+example : probability Examples.fair (· = true) = (2 : Cost)⁻¹ := fairEq true
 theorem supportFair (b : Bool) : possible fair b := by
   by_contra hn
   have he := (OracleComp.prEvent_eq_zero_iff fair (· = b)).mpr (by

@@ -1,4 +1,5 @@
 import CredProofs.Schemes.Comparison
+import CredProofs.Schemes.Supply
 
 /-! §VII.B and Appendix D. The two retained profiles are parameterized by
     their retained data. For DATE alone R is Unit. For overlap it includes
@@ -50,17 +51,27 @@ def twoReal : Prop :=
     probability left (fun z => mark t keys z = none) ≤ (m : Cost)/r →
     distance left right ≤ heldFee r m
 
-/-- §C.E and §D.C, S18. Reconstruct once on the persistent table.
-    The simulation and real continuation agree off prior contact. -/
+/-- §VII.D, §C.E and §D.C. Each occupied tagged cell fixes one of two
+    uniform opening coordinates. The list and the pin map are fixed
+    before the empty draw. The conditional kernel accounts for any real
+    randomness left after sampling that attempt. -/
 def onePass : Prop :=
-  ∀ {A W T P : Type} [DecidableEq A] (p : Law T)
-    (table : Table A W) (draw : Law (OnePass.Attempt A W P))
-    (real ideal : T → Law ((Option P × Option Bool) × Table A W × Table A W))
-    (hit : T → Prop) (m r : Nat),
-    0 < r → Oracle.consistent table →
-    sameLaw (p >>= ideal) (OnePass.simulate draw table) →
-    contactOnly p hit real ideal → probability p hit ≤ (m : Cost)/r →
-    distance (p >>= real) (OnePass.simulate draw table) ≤ (m : Cost)/r
+  ∀ {A B W F T P : Type} [DecidableEq A] [DecidableEq B] [Fintype F]
+    (field : Law F) (table : Table (B ⊕ A) W) (old : List (B ⊕ A))
+    (pin : B ⊕ A → Fin 2 × F) (enabled : (Fin 2 → F) → Bool)
+    (first : (Fin 2 → F) → Law (T × (Fin 3 → A × W)))
+    (last : (Fin 2 → F) → T → Law (Option ((B × W) × P)))
+    (real : OnePass.Attempt (B ⊕ A) W P →
+      Law ((Option P × Option Bool) × Table (B ⊕ A) W × Table (B ⊕ A) W)),
+    uniform field → 0 < Fintype.card F → Oracle.consistent table →
+    (∀ a, (table a).isSome → a ∈ old) →
+    (∀ a ∈ old, ∀ ρ z, possible (OnePass.emptyDraw (pure ρ) enabled first last) z →
+      OnePass.asks z a → ρ (pin a).1 = (pin a).2) →
+    (∀ z, ¬ OnePass.contact table z → sameLaw (real z) (OnePass.simulate (pure z) table)) →
+    let draws := independent 2 (X := fun _ => F) (fun _ => field)
+    let law := OnePass.emptyDraw draws enabled first last
+    probability law (OnePass.contact table) ≤ (old.length : Cost) / Fintype.card F ∧
+    distance (law >>= real) (OnePass.simulate law table) ≤ (old.length : Cost)/Fintype.card F
 
 /-- §D.C, S22. Equality of both prefix laws and conditional pseudonym laws
     suffices for the entire fuller record at a common initial cache. -/

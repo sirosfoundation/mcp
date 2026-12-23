@@ -104,6 +104,10 @@ structure Simulator where
   setup : Law s.Parameters
   run : s.Parameters → Statement f I → Law s.Packet
 
+/-- §IV.D, equality of the visible commitment-parameter marginal, before
+    the simulator receives a public request. -/
+def honestSetup (b : s.Simulator) : Prop := sameLaw (Prod.fst <$> b.setup) c.setup
+
 /-- §IV.D, compare the complete public outcome including setup and refusals. -/
 def simulated (b : s.Simulator) (x : Statement f I) : Law s.View := do
   let pp ← b.setup

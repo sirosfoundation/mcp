@@ -1,10 +1,23 @@
 import CredProofs.Model.Partners
+import CredProofs.Model.TreeExtraction
 import CredProofs.Model.Extensions
 import CredProofs.Model.Interleaved
 
 /-! §V and Appendix C. Additional conditional statements on observation,
     costs and successful ledger entries. No private verifier is assumed public. -/
 namespace CredProofs.Paper.Lem
+open CredProofs.Model.Trees
+open CredProofs.Model.Trees.Star Socket
+
+/-- §V.B and Appendix C.C, linked, not stated in paper.
+    The fixed-tape tree extractor meets both the success and the
+    corrected K′ expected-cost bound. -/
+def multiRound : Prop :=
+  ∀ {M n : ℕ} {S P C : Fin M → Type} {H W O : Type}
+    [DecidableEq H] [DecidableEq W] [Fintype W] [Inhabited W] [SampleableType W]
+    (s : StarSetting M S P C H W O) (l : TreeLayout M W O n) (ℓ : ℕ),
+    treeExtractionStatementK' s l ℓ
+
 open Model Primitives
 
 /-- §V.A, tagged calls. Couple only until first contact, preserving prior
@@ -62,9 +75,15 @@ def supplement : Prop :=
 /-- §V.D, s+c calls plus one independent query before the service.
     Refusal at that first query ends the execution. -/
 def supplementCap : Prop :=
-  ∀ {A W X : Type} {o : Oracle A W} (s : Service o) b (sim : s.Simulation)
-    (n : Nat) (p : s.Strategy X n) z,
-    possible (s.execute b (some sim) n s.start p) z →
-      1 + z.2.calls ≤ b.direct + b.corrupt + 1
+  ∀ {A W X : Type} {o : Oracle A W} (s : Service o) b (draw : Law s.Request)
+    (make : s.Request → s.Credential → s.Simulation)
+    (n : Nat) (p : s.Strategy X n), (∀ m, possible draw m → s.admitted m = true) →
+    ∀ z, possible (s.supplementRun b draw make p) z →
+      z.1 ≤ b.direct + b.corrupt + 1 ∧
+      match z.2.2 with
+      | none => z.1 = 1 ∧ z.2.1 = [] ∧ ∃ m, possible draw m ∧ possible (s.issue m) none
+      | some r => ∃ m a, possible draw m ∧ possible (s.issue m) (some a) ∧
+          possible (s.execute b (some (make m a)) n s.start p) r ∧
+          z.1 = r.2.calls + 1 ∧ z.2.1 = m :: r.2.entitled
 
 end CredProofs.Paper.Lem

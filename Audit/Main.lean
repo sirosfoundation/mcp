@@ -11,3 +11,8 @@ def main : IO Unit := do
   IO.print b.stdout
   IO.eprint b.stderr
   if b.exitCode != 0 then throw (IO.userError "environment audit failed")
+
+  let c ← IO.Process.output {cmd := "lean", args := #["-j4","-DwarningAsError=true","Audit/Reachable.lean"]}
+  IO.print c.stdout
+  IO.eprint c.stderr
+  if c.exitCode != 0 then throw (IO.userError "dependency audit failed")

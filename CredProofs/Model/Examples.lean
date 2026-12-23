@@ -1,4 +1,4 @@
-import CredProofs.Model.Change
+import CredProofs.Model.Attachment
 import CredProofs.Primitives.Oracle
 
 /-! §VI.D, finite semantic examples. The bit and flag constructions
@@ -117,5 +117,32 @@ def maskedClaim (changed k b : Bool) : Prop := maskedAuth changed k b ∧ b = tr
 
 /-- §VI.D, the defective verifier accepts the credential without testing b. -/
 def maskedCheck (changed k b : Bool) : Prop := maskedAuth changed k b ∧ True
+
+/-- §VI.D, the second member takes the public bit as input and selects the
+    first member's only slot. Its honest refusal exposes the setup bit. -/
+def second (b : Bool) : Attachment (singleton constant (fun _ => True)) where
+  predicate := ⟨1,Bool,Unit,fun _ _ _ => True,fun _ _ _ _ => True⟩
+  slots _ := 0
+  argument := b
+  system := ⟨Bool,Bool,fair,fun s _ x _ => pure (if (s : Bool) then some x.argument else none),
+    fun _ s _ x y => s = true ∧ y = x.argument⟩
+
+/-- §VI.D, a standalone simulator for the added member needs only the public bit. -/
+def secondSim (b : Bool) : (second b).system.Simulator :=
+  ⟨fair,fun s _ x => pure (cond s (some x.argument) none)⟩
+
+/-- §VI.D, the challenge selects the public verifier key and a submitted bit.
+    An explanation is a bit satisfying the authenticated predicate. -/
+def maskedGame (changed : Bool) : Challenge where
+  Public := Unit
+  Output := Bool × Bool
+  Witness := Bool
+  draw := pure ()
+  accepts _ y := maskedCheck changed y.1 y.2
+  valid _ y b := maskedClaim changed y.1 b
+
+/-- §VI.D, the finite example admits even a writer returning a constant pair. -/
+def unrestricted (g : Challenge) : g.Rules :=
+  ⟨fun _ _ _ => True,fun _ _ _ _ => True⟩
 
 end CredProofs.Model.Examples

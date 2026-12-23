@@ -21,8 +21,12 @@ applicable, the pseudonym. The credential address binds the public input,
 randomized points and first message. The two keyed challenges have
 separate roles. The predicate addresses bind the registered local
 context, digest, nonce, selected public data below and first message.
-Use disjoint logical tags and decode the word returned at that address
-as the challenge $c$. Repeated reads return the stored word.
+For the scalar entries here, use disjoint logical tags. A new address
+receives a uniform $w\in\mathcal W=\{0,\ldots,2^{384}-1\}$, decoded
+as $c=w\bmod r$. Repeated reads return the same word. A scalar has
+at most $\ell=\lceil 2^{384}/r\rceil$ preimages, including the
+original reply. Thus for incompatibility by scalar equality,
+$\kappa=\ell/|\mathcal W|\le 1/r+2^{-384}\le 2/r$.
 For a linear image $L$ and target $T=L(w)$, draw a fresh mask $u$,
 query on $L(u)$ and send $c,z=u+cw$. Reconstruct $L(z)-cT$ and check
 the decoded reply. Put
@@ -59,9 +63,13 @@ key. For witness $(e,-a,-b^{-1},m_{>0},\rho)$ reconstruct
 \]
 Here $J$ selects hidden positions only. Reject zero $A,B,D$, any
 zero $C_i$, a zero credential challenge or any zero credential response.
+This profile additionally excludes zero signing exponents, challenges
+and credential responses to keep the corresponding scalar fields
+nonzero. These are explicit filters of this experiment, with their
+own refusal charges, beyond the use of the draft-15 equation.
 
 For the typed keyed extension take distinct issuer and holder bases
-$I,H$. Enroll $U=vH$ with nonzero holder secret $v$. Require
+$I,H\ne0$ and an issuer scalar $x\in F^*$. Enroll $U=vH$ with nonzero holder secret $v$. Require
 $M=P_0+U+\sum_j m_j Y_j\ne0$ and use the same signing equation,
 now excluding only $e=-x$. Form $A,D,B$ as above and
 $R=(v+t)H$ with fresh $t$. Reject zero $A,D,R$ or any zero $C_i$.
@@ -110,9 +118,28 @@ on a late mask failure. Distinguish the typed collection pass in
 pseudonym, holder, validity, DATE order from this wallet order.
 Preserve the resulting tables through verification and record all
 attempted nonces privately, including suppressed attempts.
-For a first roster release, deny an over-cap request as a unit.
-Otherwise return the holder key and live entries in reverse index
-order and cache the release. An empty roster still releases its key.
+In the multi-credential game a new holder index gets one independent
+$v\in F^*$ and returns $U=vH$. Re-registering returns the same point.
+At an unused credential index of this active holder, mark the index
+spent before testing the requested vector and $U$ against policy.
+Return only readiness. Store a live row only on success. Direct
+signing calls spend credit even on signer-side rejection.
+At corruption, count the live credentials of that holder. If this
+would exceed the remaining credential credit, release nothing and
+leave the account unchanged. Otherwise return the holder key and all
+live entries in reverse index order. Charge once, disable the account
+for new enrollment and displays, and cache the release for free repeats.
+An empty roster still releases its key. In the delayed experiment
+materialize outstanding signatures in increasing index order before
+releasing any of them, stopping the experiment on the first refusal.
+
+A pre-challenge $\mathsf{OVerify}$ request is a nonce and a typed
+fixed-layout packet. A funded request spends one of $v_{\rm ver}$
+verification calls. Read all four designated addresses in the shared
+table, even if a check fails. Return only the joint decision bit and
+retain all writes on both acceptance and rejection. An over-budget
+request is unavailable and leaves the table unchanged. This interface
+closes before the final verifier nonce.
 
 The BBS reporter privately draws $u\in F$ and sets
 $m^*=(d,1,1,u,0,0)$ with $d=0$ unless this gives $M=0$, in which
@@ -132,9 +159,14 @@ PS succeeds with probability $(1-1/r)^t$ under the ordinary mask.
 For the keyed construction, the ready holder passes the blinded-point
 and commitment tests with probability $(1-1/r)^{n_C+1}$. Issuance
 and the optional mask give joint success $(1-1/r)^{n_C+2+t}$.
-For BBS the two excluded signing exponents give refusal $2/r$.
-Under the individual guard bounds, at most $16+3t$ scalar events of
-mass at most $1/r$ and one wide challenge event of mass at most
-$2/r$ give failure at most $(18+3t)/r\le 2^{-250}$.
-Each installation must establish the guard bounds for its actual
-draws. These comparisons concern logical oracle programs.
+For BBS there are two excluded signing exponents, $n_C$ identity
+commitments, $8+n_C$ zero response events (three signature scalars,
+five hidden messages and $n_C$ opening scalars), and $t$ pseudonym
+mask stops. This gives $2+n_C+(8+n_C)+t=14+3t$ scalar events.
+The nonzero numerator, issuer scalar and randomizers ensure that
+$A,B,D$ are nonzero on signing success. Under the uniform mask and
+generator hypotheses each listed event costs at most $1/r$. The
+credential challenge being zero costs at most $2/r$ by the word
+calculation above. The stated allowance uses $16+3t$ scalar events,
+leaving two units of slack, hence $(18+3t)/r\le 2^{-250}$ for the
+registered order. These comparisons concern logical oracle programs.

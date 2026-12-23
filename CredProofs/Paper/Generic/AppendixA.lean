@@ -1,3 +1,4 @@
+import CredProofs.Model.Bridge
 import CredProofs.Model.Selection
 import CredProofs.Model.Extensions
 import CredProofs.Model.Early
@@ -111,5 +112,43 @@ def forwardLaw : Prop :=
         let (i,st) ← g.start
         let (t,d) ← interact (g.step i) cap (st,[]) (b.start i)
         return (i,d.2,← b.finish i t))
+
+end CredProofs.Paper.Lem
+
+namespace CredProofs.Paper.Lem
+open Model Model.Converter Primitives
+
+/-- §A.C, app:bridge. This optional comparison uses an actual earlier
+    opening reader, independently of the direct family route. -/
+def bridgeKnowledge : Prop :=
+  ∀ {c : Commitment} {L N : Nat} {f : Family c L N} {ms : f.Members}
+    (old new : Side f ms) (d : Converter old new) ko kn
+    (a : (new.installation.coreTrial kn).Rules)
+    (b : (old.installation.openedTrial ko).Rules)
+    (q : (new.installation.openedTrial kn).Rules)
+    (binding : c.Client → Prop) (C E B : Cost),
+    preserves old new d ko kn →
+    (new.installation.coreTrial kn).Knowledge a C →
+    (old.installation.openedTrial ko).Knowledge b E → c.Binding binding B →
+    (∀ T t p, q.writer T t p →
+      closed old new d ko kn t p a b binding (q.reader T t p)) →
+    (new.installation.openedTrial kn).Knowledge q (C + E + B)
+
+/-- §A.C, app:bridge, pay for the actual new issuer client at the wallet cap. -/
+def bridgeIssue : Prop :=
+  ∀ {c : Commitment} {L N : Nat} {f : Family c L N} {ms : f.Members}
+    (old new : Side f ms) (d : Converter old new) ko (g : Early new.installation)
+    (T : Type) (cap : Nat) (w : g.Wallet T cap)
+    (a : (new.installation.coreTrial g.key).Rules)
+    (b : (old.installation.openedTrial ko).Rules) (binding : c.Client → Prop)
+    (reader : g.Extract T → Prop)
+    (client : Early.Forger (c := c) (a := new.auth) T cap → Prop) (C E B : Cost),
+    g.publicVectors → preserves old new d ko g.key →
+    (new.installation.coreTrial g.key).Knowledge a C →
+    (old.installation.openedTrial ko).Knowledge b E → c.Binding binding B →
+    closed old new d ko g.key (g.marginal w) (g.writer w) a b binding
+      (fun r => reader r ∧ client (g.forward w r)) →
+    ∃ r : g.Extract T, reader r ∧ client (g.forward w r) ∧
+      g.unsupported w ≤ g.miss w r ∧ g.miss w r ≤ C + E + B + g.forge (g.forward w r)
 
 end CredProofs.Paper.Lem

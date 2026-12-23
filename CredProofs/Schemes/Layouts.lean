@@ -37,11 +37,6 @@ def meets (m : Fin 5 → Nat) (lo hi : Nat) : Prop :=
 def faithful {Raw Scalar : Type} (ok : Raw → Prop) (encode : Raw → Scalar) : Prop :=
   ∀ x y, ok x → ok y → encode x = encode y → x = y
 
-/-- §B.A, typed keyed checks at distinct issuer and holder bases. -/
-def keyedTest {F G : Type} [SMul F G] (issuerBase holderBase issuer a b : G)
-    (x : F) : Prop :=
-  issuerBase ≠ holderBase ∧ issuer = x • issuerBase ∧ b = x • a
-
 /-- §VII.D, holder public point and the entire vector must share a row. -/
 def sameRow {G M : Type} {n : Nat} (rows : List (G × (Fin n → M))) (holder : G)
     (m : Fin n → M) : Prop := (holder,m) ∈ rows

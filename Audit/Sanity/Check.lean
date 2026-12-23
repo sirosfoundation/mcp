@@ -13,6 +13,8 @@ import Audit.Sanity.Composition
 import Audit.Sanity.Attribution
 import Audit.Sanity.Privacy
 import Audit.Sanity.Native
+import Audit.Sanity.MultipleTest
+import Audit.Sanity.Bridge
 import Lean
 
 open Lean in
@@ -20,7 +22,7 @@ run_meta do
   let env ← getEnv
   let mods := #["Support","UnitSample","Coins","Composition","Private","Members","Small","Scalar","Hidden",
     "ReaderDrops","Fixed","Finite","Boundary","Extra","PairTest","OracleTests","ServiceTest",
-    "Native","Attribution","Issuers","Privacy"]
+    "Bridge","MultipleTest","Native","Attribution","Issuers","Privacy"]
   let mut found := 0
   let mut count := 0
   for i in [:env.header.moduleNames.size] do

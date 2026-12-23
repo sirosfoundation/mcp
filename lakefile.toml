@@ -14,6 +14,9 @@ rev = "1527575657c5805f3cbe75c5ebd9e177825f90bb"
 
 [[lean_lib]]
 name = "CredProofs"
+# Multi-constructor types in Lean 4.36 otherwise add a runtime-only
+# ctorIdx._impl backed by getObjTagNat. Do not generate it for this library.
+leanOptions = { genCtorIdx = false }
 
 [[lean_exe]]
 name = "audit"

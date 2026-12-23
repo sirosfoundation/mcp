@@ -119,7 +119,9 @@ def cover {X : Type} (n : Nat) (p : X → Prop) : Prop :=
   ∃ xs : List X, xs.length ≤ n ∧ ∀ x, p x → x ∈ xs
 
 /-- §V.B, public layout, valid prehistory and incompatibility counts.
-    The nonce allowance covers the union of roles at one address. -/
+    The nonce allowance covers the union of roles at one address.
+    C17, INTERPRETED. Width counts w itself because compatibility is
+    irreflexive, even though search omits w from the permutation. -/
 def layout [Fintype W] [Fintype r.Nonce] (b : Budget) : Prop :=
   o.Uniform ∧ 0 < Fintype.card r.Nonce ∧
   (∀ n, probability r.fresh (· = n) = (Fintype.card r.Nonce : Cost)⁻¹) ∧

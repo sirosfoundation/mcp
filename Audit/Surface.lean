@@ -31,17 +31,25 @@ open Lean Meta in
 run_meta do
   let env ← getEnv
   let mut entries := #[]
+  let mut interfaces := 0
   for line in ((← IO.FS.readFile "Evidence/Statements.tsv").splitOn "\n").drop 1 do
     if line.isEmpty then continue
     let fields := (line.splitOn "\t").toArray
     let n := fields[0]!.toName
     let some (.defnInfo d) := env.find? n | throwError "expected def {n}"
-    if d.type != mkSort .zero then throwError "not a closed Prop {n}"
     if d.value.hasSorry then throwError "admission in {n}"
     let some j := env.getModuleIdxFor? n | throwError "no module {n}"
     if env.header.moduleNames[j.toNat]! != fields[1]!.toName then
       throwError "module mismatch {n}"
-    entries := entries.push n
+    if fields[3]! == "interface" then
+      unless (n.toString.startsWith "CredProofs.Paper.Def." ||
+        n.toString.startsWith "CredProofs.Paper.Reuse.") && d.type != mkSort .zero do
+        throwError "unexpected interface classification {n}"
+      interfaces := interfaces + 1
+    else
+      if d.type != mkSort .zero then throwError "not a closed Prop {n}"
+      entries := entries.push n
+  unless interfaces == 21 do throwError "incomplete interfaces"
   let mut cases := 0
   for line in ((← IO.FS.readFile "Evidence/Matrix.tsv").splitOn "\n").drop 1 do
     if line.isEmpty then continue
@@ -67,12 +75,12 @@ run_meta do
       throwError "missing label destination {fields[5]!}"
   unless entries.contains `CredProofs.Paper.Prop.afterShows do
     throwError "missing interleaved attribution statement"
-  unless entries.size == 87 do throwError "checkpoint A index count"
+  unless entries.size == 106 do throwError "R3 closed proposition count"
   for line in ((← IO.FS.readFile "Evidence/Provenance.tsv").splitOn "\n").drop 1 do
     if line.isEmpty then continue
     let d := ((line.splitOn "\t").toArray[0]!).toName
     unless env.contains d do throwError "missing source destination {d}"
-  IO.println s!"STATEMENTS PASS {entries.size} closed definitions of type Prop and {cases} reduced cases"
+  IO.println s!"STATEMENTS PASS {entries.size} closed definitions of type Prop plus {interfaces} interfaces and {cases} reduced cases"
 
 /- Inspect direct first-party references in elaborated types and values,
    including implicit instances and compiler-generated declarations. -/
@@ -126,5 +134,5 @@ run_meta do
     if row[7]! == "in scope" then
       if !env.contains row[5]!.toName then throwError "absent label destination {row[0]!} {row[5]!}"
       mapped := mapped + 1
-  unless mapped == 78 do throwError "scope changed"
+  unless mapped == 79 do throwError "R3 label scope changed"
   IO.println s!"REGISTERS PASS targets, assumption references and {mapped} in-scope destinations"

@@ -20,21 +20,23 @@ def complete : Prop :=
 def knowledge : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
     {a : Authentication c.Message I L} (s : Installation f a) (key : I → a.Key)
-    (budget : Nat) (clients : Nat → s.Classes key) (program : Nat → (s.trial key).Rules) (head rest bind : Cost),
-    s.qualified key (clients budget) head rest bind →
-    (∀ (T : Type) (t : Law T) (p : s.Writer T), (program budget).writer T t p →
-      s.closes key (clients budget) t p (fun e => (program budget).reader T t p (s.ordinary key e))) →
-    (s.trial key).Knowledge (program budget) (head + rest + bind)
+    (budget : Nat) (clients : s.LocalScale key) (program : Installation.Programs (s.trial key))
+    (head rest bind : Nat → Cost),
+    s.qualified key (clients.get budget) (head budget) (rest budget) (bind budget) →
+    (∀ (T : Type) (t : Law T) (p : s.Writer T), (program.get budget).writer T t p →
+      s.closes key (clients.get budget) t p (fun e => (program.get budget).reader T t p (s.ordinary key e))) →
+    (s.trial key).Knowledge (program.get budget) (head budget + rest budget + bind budget)
 
 /-- §IV.B, eq:knowledge, opening-preserving version for an eligible class. -/
 def openings : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
     {a : Authentication c.Message I L} (s : Installation f a) (key : I → a.Key)
-    (budget : Nat) (clients : Nat → s.Classes key) (program : Nat → (s.openedTrial key).Rules) (head rest bind : Cost),
-    s.qualified key (clients budget) head rest bind →
-    (∀ (T : Type) (t : Law T) (p : s.Writer T), (program budget).writer T t p →
-      s.closes key (clients budget) t p (fun e => (program budget).reader T t p (s.joint key e))) →
-    (s.openedTrial key).Knowledge (program budget) (head + rest + bind)
+    (budget : Nat) (clients : s.LocalScale key) (program : Installation.Programs (s.openedTrial key))
+    (head rest bind : Nat → Cost),
+    s.qualified key (clients.get budget) (head budget) (rest budget) (bind budget) →
+    (∀ (T : Type) (t : Law T) (p : s.Writer T), (program.get budget).writer T t p →
+      s.closes key (clients.get budget) t p (fun e => (program.get budget).reader T t p (s.joint key e))) →
+    (s.openedTrial key).Knowledge (program.get budget) (head budget + rest budget + bind budget)
 
 /-- §IV.C, th:issue, eq:issuance. The bound uses the actual forwarding client.
     Its query cap is the same index as the wallet's cap. The resource budget for
@@ -43,16 +45,17 @@ def issue : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
     {a : Authentication c.Message I L} {s : Installation f a} (g : Early s)
     (T : Type) (cap : Nat) (w : g.Wallet T cap) (budget : Nat)
-    (clients : Nat → s.Classes g.key)
-    (reader : g.Extract T → Prop)
-    (client : Early.Forger (c := c) (a := a) T cap → Prop) (head rest bind : Cost),
+    (clients : s.LocalScale g.key)
+    (reader : Installation.Access (g.Extract T))
+    (client : Installation.Access (Early.Forger (c := c) (a := a) T cap))
+    (head rest bind : Nat → Cost),
     g.publicVectors →
-    s.qualified g.key (clients budget) head rest bind →
-    s.closes g.key (clients budget) (g.marginal w) (g.writer w) (fun e =>
-      reader (s.joint g.key e) ∧ client (g.forward w (s.joint g.key e))) →
-    ∃ e : g.Extract T, reader e ∧ client (g.forward w e) ∧
+    s.qualified g.key (clients.get budget) (head budget) (rest budget) (bind budget) →
+    s.closes g.key (clients.get budget) (g.marginal w) (g.writer w) (fun e =>
+      reader.get budget (s.joint g.key e) ∧ client.get budget (g.forward w (s.joint g.key e))) →
+    ∃ e : g.Extract T, reader.get budget e ∧ client.get budget (g.forward w e) ∧
       g.unsupported w ≤ g.miss w e ∧
-      g.miss w e ≤ head + rest + bind + g.forge (g.forward w e)
+      g.miss w e ≤ head budget + rest budget + bind budget + g.forge (g.forward w e)
 
 /-- §IV.D, th:direct-privacy, eq:privacy. One admissible simulator for every
     fixed valid input. The public dummy is chosen before the input. -/
@@ -63,7 +66,7 @@ def directPrivacy : Prop :=
     (admissible : s.Simulator → Prop) (δ ε : Cost),
     s.independentVisible → c.PublicHiding → s.corePrivate head δ → s.familyPrivate rest ε →
     admissible (s.dummy d head rest) →
-    ∃ b, admissible b ∧ s.Accurate b (δ + ε)
+    ∃ b, admissible b ∧ s.honestSetup b ∧ s.Accurate b (δ + ε)
 
 end Th
 namespace Lem

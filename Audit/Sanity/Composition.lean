@@ -8,15 +8,15 @@ set_option maxHeartbeats 1300000
 open Installation
 
 -- POS Th.knowledge
-example : instance% (fun h : Th.knowledge => h s id 3 (fun _ => classes True) (fun _ => all _) 0 0 0) := by
+example : instance% (fun h : Th.knowledge => h s id 3 scale (programs (all _)) 0 0 0) := by
   refine ⟨qual,fun _ _ _ _ => ⟨⟨trivial,trivial⟩,fun _ _ => ⟨trivial,trivial⟩⟩,?_⟩
-  rw [zero_add,zero_add]
+  simp only [Pi.zero_apply,zero_add]
   exact witnessFor w fun _ _ => ⟨trivial,fun _ _ => rfl,fun _ => trivial⟩
 
 -- POS Th.openings
-example : instance% (fun h : Th.openings => h s id 3 (fun _ => classes True) (fun _ => all _) 0 0 0) := by
+example : instance% (fun h : Th.openings => h s id 3 scale (programs (all _)) 0 0 0) := by
   refine ⟨qual,fun _ _ _ _ => ⟨⟨trivial,trivial⟩,fun _ _ => ⟨trivial,trivial⟩⟩,?_⟩
-  rw [zero_add,zero_add]
+  simp only [Pi.zero_apply,zero_add]
   exact witnessFor (w,msg) fun _ _ => ⟨⟨trivial,fun _ _ => rfl,fun _ => trivial⟩,rfl⟩
 
 def back : (start True).Extract Unit := fun _ _ => pure (some (w,msg))
@@ -29,7 +29,7 @@ theorem missZero : (start True).miss (wallet True) back = 0 := by
   exact hn ⟨_,rfl,⟨ok.2,rfl⟩,List.mem_singleton_self _⟩
 
 -- POS Th.issue
-example : instance% (fun h : Th.issue => h (start True) Unit 1 (wallet True) 3 (fun _ => classes True) (fun _ => True) (fun _ => True) 0 0 0) := by
+example : instance% (fun h : Th.issue => h (start True) Unit 1 (wallet True) 3 scale (access fun _ => True) (access fun _ => True) 0 0 0) := by
   refine ⟨publicVectors,qual,⟨⟨trivial,trivial⟩,fun _ _ => ⟨⟨trivial,trivial⟩,trivial⟩⟩,back,trivial,trivial,?_⟩
   rw [missZero]
   refine ⟨le_of_eq ?_,zero_le⟩
@@ -38,7 +38,38 @@ example : instance% (fun h : Th.issue => h (start True) Unit 1 (wallet True) 3 (
   have eq := OracleComp.eq_of_mem_support_pure
     (((),(),fun _ => ()),((),(),()),[msg]) (y := (a,t,l)) h
   cases eq
-  exact hn ⟨(w,msg),⟨ok.2,rfl⟩,List.mem_singleton_self _⟩
+  exact hn ⟨(),List.mem_singleton_self _,(w,msg),⟨ok.2,rfl⟩,trivial⟩
+
+-- POS Lem.vectorExplains
+example : instance% (fun h : Lem.vectorExplains => h (start True) Unit 1 (wallet True)
+    ((),(),fun _ => ()) ((),(),()) [msg]) :=
+  ⟨publicVectors, fun _ => ⟨(w,msg),⟨ok.2,rfl⟩,List.mem_singleton_self _⟩,
+    fun _ => ⟨(),List.mem_singleton_self _,(w,msg),⟨ok.2,rfl⟩,trivial⟩⟩
+-- POS Lem.memberComplete
+example : premises% (fun h : Lem.memberComplete => h s (fun _ => 0)) := by
+  refine ⟨?_, trivial⟩
+  intro i u x w _ _
+  apply le_of_eq
+  apply (OracleComp.prEvent_eq_zero_iff _ _).mpr
+  intro z hz fail
+  have he := OracleComp.eq_of_mem_support_pure ((),some false) (y := z) hz
+  cases he
+  exact fail ⟨false,rfl,trivial⟩
+
+def nextRole : Attachment F :=
+  ⟨F.member (0 : Fin 2),id,(),⟨Unit,Bool,pure (),fun _ _ _ _ => pure (some false),
+    fun _ _ _ _ _ => True⟩⟩
+def nextSim : nextRole.system.Simulator := ⟨pure (),fun _ _ _ => pure (some false)⟩
+-- POS EditRule.instantiate
+example : instance% (fun h : EditRule.instantiate =>
+    h s () x w (sim false) nextRole () nextSim) :=
+  ⟨ok,⟨Function.injective_id,trivial,trivial⟩,⟨law _,fun _ _ a => a⟩,
+    ⟨fun _ => rfl,fun _ _ => ⟨by change possible c.setup (); simp [possible,c]; rfl,⟨trivial,fun _ => rfl⟩,law _,
+      fun _ _ => ⟨rfl,rfl⟩⟩⟩,law _,law _⟩
+
+-- POS Lem.coverage
+example : instance% (fun h : Lem.coverage => h good good req inp inp) :=
+  ⟨ok,ok,rfl,fun _ => rfl,dd _⟩
 
 -- POS Lem.forwardLaw
 example : instance% (fun h : Lem.forwardLaw => h (start True) Unit 1 (wallet True) back) := by

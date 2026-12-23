@@ -1,6 +1,7 @@
 import CredProofs.Model.Members
 import CredProofs.Model.Stages
-import CredProofs.Model.Early
+import CredProofs.Model.Contracts
+import CredProofs.Paper.Generic.Model
 import CredProofs.Model.Retained
 
 /-! §IV and Appendix A.B. Canonical specialization of the block argument.
@@ -17,6 +18,26 @@ def stages : Prop :=
     s.eligible k x w →
     (s.stages k x w).failure = s.failure k x w ∧
     ∀ C F, (s.stages k x w).requirements 0 C F → s.failure k x w ≤ C + F
+
+/-- §IV.C, a public vector log explains this original submission exactly
+    when one opening-preserving witness has its whole vector in that log. -/
+def vectorExplains : Prop :=
+  ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
+    {a : Authentication c.Message I L} {s : Installation f a} (g : Early s)
+    (T : Type) (cap : Nat) (w : g.Wallet T cap) (h : s.Parameters)
+    (t : g.Tape T) (log : List (Early.Vector c L)), g.publicVectors →
+    let z := g.writer w h t
+    (∃ row ∈ log.map g.encode, Def.explains (a := a) (f := f) (g.key t.1) h.1 row z.1 z.2.1) ↔
+      ∃ r, g.recovered w h t log r
+
+/-- §IV.A, the failure of the independent family is at most the sum
+    of failure bounds for its individual selected occurrences. -/
+def memberComplete : Prop :=
+  ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
+    {a : Authentication c.Message I L} (s : Installation f a) (δ : Fin f.count → Cost),
+    (∀ i u x w, possible c.setup u → f.localRelation u i x w →
+      (s.members i).failure () u x w ≤ δ i) →
+    s.familyComplete (∑ i, δ i)
 
 /-- §A.B, eq:project. The canonical occurrence projections themselves
     must satisfy both split/merge laws and acceptance and witness transport. -/
@@ -57,7 +78,7 @@ def memberIssue : Prop :=
     (client : Early.Forger (c := c) (a := a) T cap → Prop)
     (qs : (i : Fin f.count) → (f.memberGame s.members i).Rules)
     (C B : Cost) (δ : Fin f.count → Cost),
-    (s.coreTrial g.key).Knowledge b.core C → c.Binding b.binding B →
+    g.publicVectors → (s.coreTrial g.key).Knowledge b.core C → c.Binding b.binding B →
     (f.blocks s.members).closes b.family qs →
     (∀ i, (f.memberGame s.members i).Knowledge (qs i) (δ i)) →
     s.closes g.key b (g.marginal w) (g.writer w) (fun e =>
@@ -77,6 +98,6 @@ def memberDirect : Prop :=
     (∀ i u x w, possible c.setup u → f.localRelation u i x w →
       distance ((s.members i).real u x w) ((s.members i).simulated (sim i) u x) ≤ δ i) →
     eligible (s.dummy d head (f.byMember s.members sim)) →
-    ∃ b, eligible b ∧ s.Accurate b (C + ∑ i, δ i)
+    ∃ b, eligible b ∧ s.honestSetup b ∧ s.Accurate b (C + ∑ i, δ i)
 
 end CredProofs.Paper.Lem

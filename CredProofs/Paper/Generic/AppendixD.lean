@@ -34,4 +34,13 @@ def split : Prop :=
     {a : Authentication c.Message I L} (s : Installation f a) k x w,
     s.eligible k x w → s.failure k x w = s.predicateFailure x w + s.additional k x w
 
+/-- §VI.C, eq:coverage, all committed messages and the auxiliary
+    witnesses agree. The entire retained real law is then unchanged. -/
+def coverage : Prop :=
+  ∀ {c : Commitment} {L N : Nat} {f : Family c L N} {ms : f.Members}
+    (old new : Side f ms) q (x : old.Input q) (y : new.Input q),
+    old.valid x → new.valid y → x.witness.auxiliary = y.witness.auxiliary →
+    (∀ j, x.witness.messages (q.positions j) = y.witness.messages (q.positions j)) →
+    distance (new.kept y) (old.kept x) = 0
+
 end CredProofs.Paper.Lem

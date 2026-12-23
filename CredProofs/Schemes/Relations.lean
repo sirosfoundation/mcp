@@ -51,14 +51,5 @@ def bbsKey (base : H) (x : Fˣ) := (x : F) • base
 /-- §VII, Appendix B, Issued vector relations · sharpKey. -/
 def sharpKey (base : G) (x : Fˣ) := (x : F) • base
 
-/-- §VII, Appendix B, Issued vector relations · drawPS. -/
-def drawPS (unit : Law Fˣ) (ps : H) := psKey ps <$> PS.key unit
-
-/-- §VII, Appendix B, Issued vector relations · drawBbs. -/
-def drawBbs (unit : Law Fˣ) (g : H) := bbsKey g <$> unit
-
-/-- §VII, Appendix B, Issued vector relations · drawSharp. -/
-def drawSharp (unit : Law Fˣ) (issuer : G) := sharpKey issuer <$> unit
-
 end
 end CredProofs.Schemes.Relations

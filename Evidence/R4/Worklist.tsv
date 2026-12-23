@@ -1,0 +1,62 @@
+stage	group	kind	statement	statement_location	planned_module	registry	matrix_cells	status
+IV	th:complete	support	CredProofs.Paper.Lem.conversion	CredProofs/Paper/Generic/AppendixA.lean:13	CredProofs.Theory.Composition.Completeness			proposed
+IV	th:complete	support	CredProofs.Paper.Lem.completeProjection	CredProofs/Paper/Generic/Independent.lean:11	CredProofs.Theory.Composition.Completeness			proposed
+IV	th:complete	support	CredProofs.Paper.Lem.stages	CredProofs/Paper/Generic/Members.lean:14	CredProofs.Theory.Composition.Completeness		compose.completeness	proposed
+IV	th:complete	named	CredProofs.Paper.Th.complete	CredProofs/Paper/Generic/Composition.lean:13	CredProofs.Theory.Composition.Completeness	CredProofs.Proved.Th.complete	compose.completeness	proposed
+IV	th:complete	support	CredProofs.Paper.Lem.perfect	CredProofs/Paper/Generic/AppendixA.lean:93	CredProofs.Theory.Composition.Completeness			proposed
+IV	th:knowledge	support	CredProofs.Paper.Lem.agreement	CredProofs/Paper/Generic/AppendixA.lean:34	CredProofs.Theory.Composition.Knowledge			proposed
+IV	th:knowledge	support	CredProofs.Paper.Lem.assembly	CredProofs/Paper/Generic/AppendixA.lean:23	CredProofs.Theory.Composition.Knowledge		compose.knowledge	proposed
+IV	th:knowledge	support	CredProofs.Paper.Lem.tapeProjection	CredProofs/Paper/Generic/Independent.lean:19	CredProofs.Theory.Composition.Knowledge			proposed
+IV	th:knowledge	support	CredProofs.Paper.Lem.project	CredProofs/Paper/Generic/AppendixA.lean:59	CredProofs.Theory.Composition.Knowledge			proposed
+IV	th:knowledge	support	CredProofs.Paper.Th.openings	CredProofs/Paper/Generic/Composition.lean:30	CredProofs.Theory.Composition.Knowledge		compose.knowledge	proposed
+IV	th:knowledge	named	CredProofs.Paper.Th.knowledge	CredProofs/Paper/Generic/Composition.lean:20	CredProofs.Theory.Composition.Knowledge	CredProofs.Proved.Th.knowledge	compose.knowledge removePredicate.knowledge	proposed
+IV	th:knowledge	support	CredProofs.Paper.Lem.wiring	CredProofs/Paper/Generic/Members.lean:23	CredProofs.Theory.Composition.Members			proposed
+IV	th:knowledge	support	CredProofs.Paper.Lem.selection	CredProofs/Paper/Generic/AppendixA.lean:78	CredProofs.Theory.Composition.Members			proposed
+IV	th:knowledge	support	CredProofs.Paper.Lem.members	CredProofs/Paper/Generic/Members.lean:29	CredProofs.Theory.Composition.Members		removePredicate.knowledge removePredicate.issuance	proposed
+IV	th:knowledge	support	CredProofs.Paper.Lem.memberKnowledge	CredProofs/Paper/Generic/Members.lean:37	CredProofs.Theory.Composition.Members			proposed
+IV	th:issue	support	CredProofs.Paper.Lem.forwardLaw	CredProofs/Paper/Generic/AppendixA.lean:103	CredProofs.Theory.Composition.Issuance			proposed
+IV	th:issue	named	CredProofs.Paper.Th.issue	CredProofs/Paper/Generic/Composition.lean:42	CredProofs.Theory.Composition.Issuance	CredProofs.Proved.Th.issue	compose.issuance removePredicate.issuance	proposed
+IV	th:issue	support	CredProofs.Paper.Lem.memberIssue	CredProofs/Paper/Generic/Members.lean:52	CredProofs.Theory.Composition.Issuance			proposed
+IV	th:issue	support	CredProofs.Paper.Lem.extendRecord	CredProofs/Paper/Generic/AppendixA.lean:46	CredProofs.Theory.Composition.Issuance		addPredicate.issuance replacePredicate.issuance	proposed
+IV	th:direct-privacy	support	CredProofs.Paper.Lem.visibleProjection	CredProofs/Paper/Generic/Independent.lean:42	CredProofs.Theory.Composition.Privacy			proposed
+IV	th:direct-privacy	support	CredProofs.Paper.Lem.memberPrivacy	CredProofs/Paper/Generic/AppendixA.lean:84	CredProofs.Theory.Composition.Privacy			proposed
+IV	th:direct-privacy	named	CredProofs.Paper.Th.directPrivacy	CredProofs/Paper/Generic/Composition.lean:59	CredProofs.Theory.Composition.Privacy	CredProofs.Proved.Th.directPrivacy	compose.privacy	proposed
+IV	th:direct-privacy	support	CredProofs.Paper.Lem.memberDirect	CredProofs/Paper/Generic/Members.lean:71	CredProofs.Theory.Composition.Privacy			proposed
+IV	lem:rebuild	named	CredProofs.Paper.Lem.rebuild	CredProofs/Paper/Generic/Composition.lean:72	CredProofs.Theory.Composition.Privacy	CredProofs.Proved.Lem.rebuild		proposed
+VI	tab:changes	support	CredProofs.Paper.EditRule.removeFailure	CredProofs/Paper/Generic/Edits.lean:12	CredProofs.Theory.Reuse.RemovePredicate		replacePredicate.completeness removePredicate.completeness	proposed
+VI	tab:changes	support	CredProofs.Paper.EditRule.removePrivacy	CredProofs/Paper/Generic/Edits.lean:20	CredProofs.Theory.Reuse.RemovePredicate		replacePredicate.privacy removePredicate.privacy	proposed
+VI	tab:changes	support	CredProofs.Paper.EditRule.attachFailure	CredProofs/Paper/Generic/Edits.lean:27	CredProofs.Theory.Reuse.AddPredicate		addPredicate.completeness replacePredicate.completeness	proposed
+VI	tab:changes	support	CredProofs.Paper.EditRule.attachPrivacy	CredProofs/Paper/Generic/Edits.lean:36	CredProofs.Theory.Reuse.AddPredicate		addPredicate.privacy replacePredicate.privacy	proposed
+VI	tab:changes	support	CredProofs.Paper.EditRule.extendKnowledge	CredProofs/Paper/Generic/Edits.lean:82	CredProofs.Theory.Reuse.AddPredicate		addPredicate.knowledge replacePredicate.knowledge	proposed
+VI	tab:changes	support	CredProofs.Paper.EditRule.extendIssuance	CredProofs/Paper/Generic/Edits.lean:95	CredProofs.Theory.Reuse.AddPredicate		addPredicate.issuance replacePredicate.issuance	proposed
+VI	tab:changes	support	CredProofs.Paper.EditRule.sameFamily	CredProofs/Paper/Generic/Edits.lean:44	CredProofs.Theory.Reuse.ReplaceCore		replaceCore.knowledge replaceCore.issuance	proposed
+VI	tab:changes	support	CredProofs.Paper.EditRule.changeKnowledge	CredProofs/Paper/Generic/Edits.lean:50	CredProofs.Theory.Reuse.ReplaceCore		replaceCore.knowledge	proposed
+VI	tab:changes	support	CredProofs.Paper.EditRule.changeIssuance	CredProofs/Paper/Generic/Edits.lean:65	CredProofs.Theory.Reuse.ReplaceCore		replaceCore.issuance	proposed
+VI	tab:changes	support	CredProofs.Paper.EditRule.prices	CredProofs/Paper/Generic/Edits.lean:111	CredProofs.Theory.Reuse.ReplacePredicate			proposed
+VI	lem:optional-transfer	named	CredProofs.Paper.Lem.optionalTransfer	CredProofs/Paper/Generic/Transfer.lean:11	CredProofs.Theory.Reuse.ReplaceCore	CredProofs.Proved.Lem.optionalTransfer		proposed
+VI	lem:sandwich	support	CredProofs.Paper.Lem.restoreDummy	CredProofs/Paper/Generic/AppendixD.lean:26	CredProofs.Theory.Reuse.ReplaceCore			proposed
+VI	lem:sandwich	named	CredProofs.Paper.Lem.sandwich	CredProofs/Paper/Generic/Transfer.lean:23	CredProofs.Theory.Reuse.ReplaceCore	CredProofs.Proved.Lem.sandwich	replaceCore.privacy	proposed
+VI	th:reuse	support	CredProofs.Paper.Transfer.reliability	CredProofs/Paper/Generic/Transfer.lean:38	CredProofs.Theory.Reuse.ReplaceCore		replaceCore.completeness	proposed
+VI	th:reuse	support	CredProofs.Paper.Transfer.privacy	CredProofs/Paper/Generic/Transfer.lean:49	CredProofs.Theory.Reuse.ReplaceCore		replaceCore.privacy	proposed
+VI	th:reuse	named	CredProofs.Paper.Th.reuse	CredProofs/Paper/Generic/Transfer.lean:65	CredProofs.Theory.Reuse.ReplaceCore	CredProofs.Proved.Th.reuse		proposed
+VI	cor:selected	support	CredProofs.Paper.Lem.realCost	CredProofs/Paper/Generic/AppendixD.lean:10	CredProofs.Theory.Reuse.ReplaceCore			proposed
+VI	cor:selected	support	CredProofs.Paper.Lem.simulatedCost	CredProofs/Paper/Generic/AppendixD.lean:20	CredProofs.Theory.Reuse.ReplaceCore			proposed
+VI	cor:selected	named	CredProofs.Paper.Cor.selected	CredProofs/Paper/Generic/Transfer.lean:71	CredProofs.Theory.Reuse.ReplaceCore	CredProofs.Proved.Cor.selected	replaceCore.privacy	proposed
+VI	cor:fail	support	CredProofs.Paper.Lem.split	CredProofs/Paper/Generic/AppendixD.lean:32	CredProofs.Theory.Reuse.ReplaceCore			proposed
+VI	cor:fail	named	CredProofs.Paper.Cor.fail	CredProofs/Paper/Generic/Transfer.lean:82	CredProofs.Theory.Reuse.ReplaceCore	CredProofs.Proved.Cor.fail	replaceCore.completeness	proposed
+VI	prop:bit	named	CredProofs.Paper.Prop.bit	CredProofs/Paper/Generic/Limits.lean:10	CredProofs.Theory.Reuse.Separation	CredProofs.Proved.Prop.bit		proposed
+VI	prop:flag	named	CredProofs.Paper.Prop.flag	CredProofs/Paper/Generic/Limits.lean:25	CredProofs.Theory.Reuse.Separation	CredProofs.Proved.Prop.flag		proposed
+VI	sec:reuse-limits	support	CredProofs.Paper.Ex.visibleFailure	CredProofs/Paper/Generic/Limits.lean:45	CredProofs.Theory.Reuse.Separation			proposed
+VI	sec:reuse-limits	support	CredProofs.Paper.Ex.honestOnly	CredProofs/Paper/Generic/Limits.lean:55	CredProofs.Theory.Reuse.Separation			proposed
+VI	sec:reuse-limits	support	CredProofs.Paper.Ex.labelChoice	CredProofs/Paper/Generic/Limits.lean:62	CredProofs.Theory.Reuse.Separation			proposed
+V	th:ordered	support	CredProofs.Paper.Lem.contact	CredProofs/Paper/Generic/AppendixC.lean:12	CredProofs.Theory.SharedOracle.Ordered			proposed
+V	th:ordered	support	CredProofs.Paper.Lem.suffix	CredProofs/Paper/Generic/AppendixC.lean:19	CredProofs.Theory.SharedOracle.Ordered			proposed
+V	th:ordered	named	CredProofs.Paper.Th.ordered	CredProofs/Paper/Generic/SharedOracle.lean:13	CredProofs.Theory.SharedOracle.Ordered	CredProofs.Proved.Th.ordered		proposed
+V	th:ordered	support	CredProofs.Paper.Ex.retry	CredProofs/Paper/Generic/Limits.lean:71	CredProofs.Theory.SharedOracle.Ordered			proposed
+V	th:replay	support	CredProofs.Paper.Lem.replyTape	CredProofs/Paper/Generic/AppendixC.lean:32	CredProofs.Theory.SharedOracle.Replay			proposed
+V	th:replay	support	CredProofs.Paper.Lem.decisions	CredProofs/Paper/Generic/AppendixC.lean:38	CredProofs.Theory.SharedOracle.Replay			proposed
+V	th:replay	named	CredProofs.Paper.Th.replay	CredProofs/Paper/Generic/SharedOracle.lean:23	CredProofs.Theory.SharedOracle.Replay	CredProofs.Proved.Th.replay		proposed
+V	th:history	named	CredProofs.Paper.Th.history	CredProofs/Paper/Generic/SharedOracle.lean:39	CredProofs.Theory.SharedOracle.History	CredProofs.Proved.Th.history		proposed
+V	th:multiuser	named	CredProofs.Paper.Th.multiuser	CredProofs/Paper/Generic/SharedOracle.lean:50	CredProofs.Theory.SharedOracle.MultiUser	CredProofs.Proved.Th.multiuser		proposed
+V	th:multiuser	support	CredProofs.Paper.Lem.supplement	CredProofs/Paper/Generic/AppendixC.lean:46	CredProofs.Theory.SharedOracle.MultiUser			proposed
+V	th:multiuser	support	CredProofs.Paper.Lem.supplementCap	CredProofs/Paper/Generic/AppendixC.lean:64	CredProofs.Theory.SharedOracle.MultiUser			proposed

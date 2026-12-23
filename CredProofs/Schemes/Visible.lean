@@ -15,18 +15,6 @@ structure Atom (G D R W : Type) where
   date : D × W
   pm : R
 
-/-- §VII.B, Appendix D, Partial transfer for DATE and the ordered pseudonym · RangeOnly. -/
-abbrev RangeOnly (G D W : Type) := Atom G D Unit W
-/-- §VII.B, Appendix D, Partial transfer for DATE and the ordered pseudonym · Overlap. -/
-abbrev Overlap (G D R W : Type) := Atom G D (R × W) W
-
-/-- §VII.B, Appendix D, absence of a source packet is distinct from a real PS refusal. -/
-def project (pick : B → Option P) (retain : P → Overlap G D R W)
-    (z : Option B) : Option (Option (Overlap G D R W)) := do
-  let b ← z
-  let p ← pick b
-  return some (retain p)
-
 /-- §VII.B, Appendix D, issuer-specific pair only in the BBS comparison. -/
 def linked {F : Type} [Zero G] [SMul F G] (x : F) (pair : G × G) : Prop :=
   pair.1 ≠ 0 ∧ pair.2 = x • pair.1

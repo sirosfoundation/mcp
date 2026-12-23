@@ -73,9 +73,15 @@ def lastStop : OnePass.Attempt (Fin 4) Unit Bool :=
 def empty : Table (Fin 4) Unit := fun _ => none
 def merged := OnePass.simulate (pure lastStop) empty
 -- POS Privacy.onePass
-example : instance% (fun h : Privacy.onePass => h (pure ()) empty (pure lastStop)
-    (fun _ => merged) (fun _ => merged) (fun _ => False) 0 3) := by
-  refine ⟨by decide,Set.toFinite _,?_,fun _ _ _ => law _,?_,?_⟩ <;> simp [merged]
+example : premises% (fun h : Privacy.onePass =>
+    h (pure ()) (fun _ : Unit ⊕ Fin 3 => (none : Option Unit)) [] (fun _ => (0,()))
+      (fun _ => true) (fun _ => pure ((),fun i => (i,())))
+      (fun _ _ => pure (none : Option ((Unit × Unit) × Bool)))
+      (fun z => OnePass.simulate (pure z) (fun _ => none))) := by
+  refine ⟨?_,by decide,Set.toFinite _,?_,?_,fun _ _ => law _,trivial⟩
+  · intro x; cases x; simp
+  · simp
+  · simp
 
 example : (OnePass.restore empty lastStop).1 = none ∧
     (OnePass.restore empty lastStop).2 0 = some () ∧

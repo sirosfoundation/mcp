@@ -48,15 +48,15 @@ example : premises% (fun h : Lem.memberKnowledge => h s id (classes True) (all _
 -- POS Lem.memberIssue
 example : premises% (fun h : Lem.memberIssue => h (start True) Unit 1 (wallet True)
     (classes True) (fun _ => True) (fun _ => True) mr 0 0 price) :=
-  ⟨coreKnown,noCollision,cl,mk,⟨⟨trivial,trivial⟩,fun _ _ => ⟨⟨trivial,trivial⟩,trivial⟩⟩,trivial⟩
+  ⟨publicVectors,coreKnown,noCollision,cl,mk,⟨⟨trivial,trivial⟩,fun _ _ => ⟨⟨trivial,trivial⟩,trivial⟩⟩,trivial⟩
 -- POS EditRule.extendKnowledge
-example : premises% (fun h : EditRule.extendKnowledge => h s id (classes True) (all _)
+example : premises% (fun h : EditRule.extendKnowledge => h s id 2 3 scale (programs (all _))
     (F.blocks mem) 0 0 0 0) :=
-  ⟨groupOK,coreKnown,noCollision,fun _ _ _ _ => ⟨⟨trivial,trivial⟩,fun _ _ => ⟨trivial,trivial⟩⟩,trivial⟩
+  ⟨by decide,groupOK,coreKnown,noCollision,fun _ _ _ _ => ⟨⟨trivial,trivial⟩,fun _ _ => ⟨trivial,trivial⟩⟩,trivial⟩
 -- POS EditRule.extendIssuance
 example : premises% (fun h : EditRule.extendIssuance => h (start True) Unit 1 (wallet True)
-    (classes True) (fun _ => True) (fun _ => True) (F.blocks mem) 0 0 0 0) :=
-  ⟨groupOK,coreKnown,noCollision,⟨⟨trivial,trivial⟩,fun _ _ => ⟨⟨trivial,trivial⟩,trivial⟩⟩,trivial⟩
+    2 3 scale (access fun _ => True) (access fun _ => True) (F.blocks mem) 0 0 0 0) :=
+  ⟨publicVectors,by decide,groupOK,coreKnown,noCollision,⟨⟨trivial,trivial⟩,fun _ _ => ⟨⟨trivial,trivial⟩,trivial⟩⟩,trivial⟩
 -- POS EditRule.changeKnowledge
 example : premises% (fun h : EditRule.changeKnowledge => h F mem (all _) 0 familyKnown
     good id (classes True) (all _) 0 0) :=
@@ -64,5 +64,5 @@ example : premises% (fun h : EditRule.changeKnowledge => h F mem (all _) 0 famil
 -- POS EditRule.changeIssuance
 example : premises% (fun h : EditRule.changeIssuance => h F mem (all _) 0 familyKnown
     good (start True) Unit 1 (wallet True) (classes True) (fun _ => True) (fun _ => True) 0 0) :=
-  ⟨rfl,coreKnown,noCollision,⟨⟨trivial,trivial⟩,fun _ _ => ⟨⟨trivial,trivial⟩,trivial⟩⟩,trivial⟩
+  ⟨publicVectors,rfl,coreKnown,noCollision,⟨⟨trivial,trivial⟩,fun _ _ => ⟨⟨trivial,trivial⟩,trivial⟩⟩,trivial⟩
 end Sanity

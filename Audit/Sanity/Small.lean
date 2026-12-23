@@ -20,14 +20,37 @@ example : Layout.shared := by
 example : instance% (fun h : Layout.intervals => h (fun _ => 1) (fun _ => 2)) := by
   unfold Schemes.meets
   decide
--- POS Layout.commonRecord
-example : instance% (fun h : Layout.commonRecord => h [(true,fun _ : Fin 1 => false)] true
-    (fun _ => false)) := by simp [Schemes.sameRow]
+-- POS Layout.eligible
+example : premises% (fun h : Layout.eligible =>
+    h [(false,fun i => if i = 3 then 1 else 0),(true,fun i => if i = 3 then 2 else 0)]
+      (fun _ _ (_ : Unit) => pure ()) (fun _ _ _ => pure ()) (fun _ _ _ _ => True)
+      (fun x l u _ => Schemes.meets x.2 l u) (fun _ => True)
+      (false,fun i => if i = 3 then 1 else 0) (true,fun i => if i = 3 then 2 else 0)) := by
+  simp [possible]
 
+open Model.Examples in
 -- POS Ex.honestOnly
 example : Ex.honestOnly := by
   unfold Ex.honestOnly
-  simp [Examples.maskedClaim,Examples.maskedCheck,Examples.maskedAuth]
+  refine ⟨by simp [Examples.maskedClaim,Examples.maskedCheck,Examples.maskedAuth],?_,?_⟩
+  · intro T t p _
+    refine ⟨fun _ _ => pure (some true),trivial,le_of_eq ?_⟩
+    apply (OracleComp.prEvent_eq_zero_iff _ _).mpr
+    rintro ⟨a,y,r⟩ h ⟨_,hn⟩
+    simp [Challenge.run] at h
+    exact hn ⟨true,by grind,rfl,rfl⟩
+  · intro h
+    obtain ⟨r,_,bad⟩ := h Unit (pure ()) (fun _ _ => (false,false)) trivial
+    have eq : (maskedGame true).miss (pure ()) (fun _ _ => (false,false)) r = 1 := by
+      apply (OracleComp.prEvent_eq_one_iff _ _).mpr
+      rintro ⟨u,y,v⟩ hv
+      simp [Challenge.run,maskedGame] at hv
+      obtain ⟨w,_,rest⟩ := (mem_support_bind_iff _ _ _).mp hv
+      have hh := OracleComp.eq_of_mem_support_pure _ rest
+      cases hh
+      exact ⟨⟨rfl,trivial⟩,fun ⟨_,_,a,b⟩ => Bool.noConfusion (a.symm.trans b)⟩
+    rw [eq] at bad
+    simp at bad
 
 
 def touch : Contact Bool Bool Bool :=
@@ -71,9 +94,36 @@ example : instance% (fun h : EditRule.attachFailure => h edit added 0 0) := by
   classical
   simp [Edit.restriction, Edit.covered, Added.wired,Added.complete,added,Edit.failure,Edit.extended,edit,idBool]
 -- POS EditRule.attachPrivacy
-example : instance% (fun h : EditRule.attachPrivacy => h edit added (pure (true,true)) 0 0) := by
-  simp [Edit.covered,Added.wired,Added.accurate,added,Edit.rebuild,Edit.extended,edit]
+example : instance% (fun h : EditRule.attachPrivacy => h edit added (pure (true,true)) (fun k => k = fun x => edit.rebuild (edit.drop x)) 0 0) := by
+  refine ⟨?_,?_,?_,?_,?_,rfl,fun x => edit.rebuild (edit.drop x),rfl,law _,?_⟩ <;>
+    simp [Edit.covered,Added.wired,Added.accurate,added,Edit.rebuild,Edit.extended,edit]
 -- POS EditRule.prices
 example : instance% (fun h : EditRule.prices => h (fun _ : Fin 2 => 1) (fun i => i)) :=
   ⟨Function.injective_id,le_rfl,fun _ => rfl⟩
+open CredProofs.Model.Trees.Star CredProofs.Model.Trees.Socket
+def tinyStar : StarSetting 1 (fun _ => Unit) (fun _ => Bool) (fun _ => Unit) Unit Bool Unit where
+  fs _ := ⟨fun _ _ => true,fun _ _ => (),fun _ x => x⟩
+  stmt _ _ := ()
+  proof _ _ := false
+  hashIn _ _ _ := ()
+  hashIn_inj _ _ _ _ _ _ := ⟨rfl,rfl⟩
+  ok _ := true
+def tinyTree : TreeLayout 1 Bool Unit 1 where
+  proof _ := .tree 1 id ⟨fun _ => 2,fun _ => ⟨fun a b => a != b,1⟩⟩ Unit Bool
+    (fun _ => Unit) ⟨fun _ _ => true,fun _ _ _ => (),fun _ _ b => b⟩ id (fun _ => false)
+
+-- POS Lem.multiRound
+example : premises% (fun h : Lem.multiRound => show
+    (∀ i, (tinyTree.proof i).Consistent tinyStar) → (∀ i, (tinyTree.proof i).Bounded 1) →
+    TreeExtracts tinyStar tinyTree (treeExtractor tinyStar tinyTree) from h tinyStar tinyTree 1) := by
+  refine ⟨?_,?_,trivial⟩
+  · intro i; change Fin 1 at i; fin_cases i
+    exact fun _ _ => ⟨rfl,rfl,fun _ _ => ⟨rfl,fun _ _ => ⟨rfl,fun _ => rfl⟩⟩⟩
+  · intro i; fin_cases i
+    refine ⟨le_rfl,fun j => ?_⟩
+    change Fin 1 at j; fin_cases j
+    refine ⟨by decide,?_,le_rfl,?_⟩
+    · intro a; cases a <;> decide
+    · intro a b; cases a <;> cases b <;> rfl
+
 end Sanity

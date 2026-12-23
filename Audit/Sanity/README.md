@@ -1,4 +1,4 @@
-# R2 statement exercises
+# Statement exercises through R3
 
 [Cases.tsv](Cases.tsv) maps every draft proposition to an example and describes the question it tests. Run `bash Audit/Sanity/run.sh` after building the library. No module in the statement closure imports these tests.
 
@@ -7,3 +7,7 @@
 * The [after-shows test](Attribution.lean) drops only the random-order requirement. An empty partner search on a four-word space gives miss probability one against an allowance of three quarters. The positive example realizes the delayed provider by equality of programs.
 * [Issuers](Issuers.lean) exercises a three-element instance of the BBS private supplier. The [finite checks](finite.py) independently verify arithmetic including the BLS order and the full example interval. Neither discharges the general BLS sampler claim.
 * [Check](Check.lean) inspects the stored test declarations and their axiom dependencies. Build or test failures must be investigated without exempting generated declarations.
+
+The R3 run covers 106 positive entries. Some are premise checks or exercise a designated projection rather than an entire conclusion. The sixteen primary drops include all fifteen named results with removable premises. Prop.bit and Prop.flag are fixed examples. The extra C17 check in Attribution drops the layout bound with self-exclusion and verifies a contradiction on a singleton word space. MultipleTest checks registration, release, rejection, a repeated read, the verification cap and split rows. Check scans all 23 imported test modules.
+
+The optional [constructor comparison](../CompareTypes.lean) diagnoses a change of compiler settings. It is intentionally strict about compiler auxiliaries and exits nonzero on any difference. Its complete result is recorded in [the R3 report](../../Evidence/R3/Response.md). The regular audit must pass unchanged.

@@ -31,7 +31,7 @@ theorem wrong : ¬s.corePrivate (hs true) 0 := by
 example : drop% 3 (fun h : Th.directPrivacy => h s () (hs true) (fs false)
     (fun b => b = sim true) 0 0) := by
   rw [zero_add]
-  exact ⟨visible,hid,wrong,familyPrivate,rfl,fun ⟨_,eq,ha⟩ => inaccurate (eq ▸ ha)⟩
+  exact ⟨visible,hid,wrong,familyPrivate,rfl,fun ⟨_,eq,_,ha⟩ => inaccurate (eq ▸ ha)⟩
 
 -- NEG Lem.sandwich
 example : drop% 1 (fun h : Lem.sandwich => (h s () x w ok (sim true)).2 (hs true) 0) := by

@@ -103,4 +103,15 @@ example : premises% (fun h : Issuers.sampler =>
 
 example : (BBS.selected (fun m : Fin 6 → K => m 0) 2) 0 = 1 ∧
     (BBS.selected (fun m : Fin 6 → K => m 0) 2) 3 = 2 := by decide
+-- POS Issuers.linkedSample
+example : premises% (fun h : Issuers.linkedSample =>
+    h fieldDraw (1 : K) 0 (fun _ => 1) id (fun _ => some 0) 1) :=
+  ⟨equalAtoms,one_ne_zero,one_ne_zero,fun _ _ => rfl,trivial⟩
+
+-- POS Issuers.registeredCoin
+example : premises% (fun h : Issuers.registeredCoin =>
+    h fieldDraw (pure 1) (1 : K) 0 (fun _ => 0) 1 (m 1) ((1,m 1),1)) := by
+  refine ⟨equalAtoms,one_ne_zero,one_ne_zero,?_,trivial⟩
+  simp [Keyed.enroll,possible]
+
 end Sanity.Draw

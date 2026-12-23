@@ -33,11 +33,6 @@ def simulate [DecidableEq A] (emptyDraw : Law (Attempt A W P)) (t : Table A W) :
   let (p,u) := restore t (← emptyDraw)
   return ((p,p.map (fun _ => true)),u,u)
 
-/-- §VII.D, Appendix C, separate holder, validity and DATE addresses. -/
-def firstKeys {Front H V Date : Type} (front : Front) (a : H) (b : V) (date : Date) :
-    Fin 3 → ((Front × H) ⊕ (Front × V) ⊕ Date) :=
-  ![.inl (front,a),.inr (.inl (front,b)),.inr (.inr date)]
-
 /-- §VII.D, Appendix C, the last address is the pseudonym address. -/
 def join {PM : Type} (q : Fin 3 → A × W) (last : Option ((PM × W) × P)) :
     Attempt (PM ⊕ A) W P :=
@@ -54,6 +49,16 @@ def emptyDraw {Prefix PM Front : Type}
   if !enabled f then return ⟨none,none⟩
   let (p,q) ← prefixSim f
   return join q (← lastSim f p)
+
+/-- §VII.D, incidences are on the attempted addresses, including a
+    three-read prefix whose pseudonym later refuses. -/
+def asks (q : Attempt A W P) (a : A) : Prop :=
+  (∃ first, q.first = some first ∧ ∃ i, (first i).1 = a) ∨
+    (∃ w packet, q.last = some ((a,w),packet))
+
+/-- §VII.D, a live prior reply is never overwritten. -/
+def contact (table : Table A W) (q : Attempt A W P) : Prop :=
+  ∃ a, (table a).isSome ∧ asks q a
 
 end
 end CredProofs.Schemes.OnePass

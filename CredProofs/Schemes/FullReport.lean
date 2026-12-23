@@ -32,24 +32,5 @@ def report (nym : Name) (pack : Name → P → Q → Table A W → Table B W →
     some (pack nym p q z.prefixResult.2 z.pmResult.2)
   (z,nym,v,v.map check)
 
-/-- §Appendix D, S22, single draw of randomized signature points, blinded holder and commitments. -/
-def publicPoints {F G : Type} [Field F] [AddCommGroup G] [Module F G] (n : Nat)
-    (field : Law F) (unit : Law Fˣ) (I X H Y : G) := do
-  let ρ ← independent n (X := fun _ => F) (fun _ => field)
-  let shift ← field
-  let d ← unit
-  let a ← unit
-  return ((a : F) • I,(a : F) • X,(d : F) • I,shift • H,fun i => ρ i • Y)
-
-/-- §Appendix D, S22, public reconstruction at fixed pseudonym and universally fresh addresses. -/
-def publicView (nym : Name) (pack : Name → P → Q → Table A W → Table B W → Packet)
-    (pmStart : Table B W) (firstSim : Law (Front × Option P × Table A W))
-    (pmSim : Front → Law (Option Q × Table B W)) :=
-  report nym pack (fun _ => true) <$> display pmStart firstSim pmSim
-
-/-- §Appendix D, S22, comparison at the same two initial caches. -/
-def sameAt {X : Type} (left right : Table A W → Table B W → Law X)
-    (t : Table A W) (u : Table B W) := sameLaw (left t u) (right t u)
-
 end
 end CredProofs.Schemes.FullReport

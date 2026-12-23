@@ -6,7 +6,7 @@ namespace CredProofs.Schemes
 noncomputable section
 
 /-- §VII.C–D, tab:three-cores. The last row grants additional capabilities. -/
-def Profile := Bool × Bool
+abbrev Profile := Bool × Bool
 
 /-- §VII.C, public PS. -/
 def Profile.ps : Profile := (false,false)

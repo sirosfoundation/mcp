@@ -62,4 +62,16 @@ def growth {n : Nat} (p : s.Strategy X n) : Prop :=
       ∃ addresses : List A, addresses.length ≤ b.growth ∧
         ∀ x, t x = none → (r.2 x).isSome → x ∈ addresses
 
+/-- §V.D, a policy-admitted supplementary call is made first. Its response
+    parameterizes the public simulator. Refusal prevents all service steps.
+    The client counter and successful records include the initial query. -/
+def supplementRun (draw : Law s.Request)
+    (make : s.Request → s.Credential → s.Simulation)
+    {n : Nat} (p : s.Strategy X n) :
+    Law (Nat × List s.Request × Option (Option X × s.Journal)) := do
+  let m ← draw
+  let some a ← s.issue m | return (1,[],none)
+  let z ← s.execute b (some (make m a)) n s.start p
+  return (z.2.calls + 1,m :: z.2.successes,some z)
+
 end CredProofs.Model.Service

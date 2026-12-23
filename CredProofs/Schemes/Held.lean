@@ -15,25 +15,6 @@ open CredProofs.Model
 variable {A W : Type} {o : Oracle A W}
 variable (h : History o)
 
-/-- §VII.B, Appendix D, One issued and held credential · realDisplay. -/
-def realDisplay (joint : Law (h.Public × h.Credential)) := h.real joint
-
-/-- §VII.B, Appendix D, One issued and held credential · publicDisplay. -/
-def publicDisplay (joint : Law (h.Public × h.Credential)) (sim : h.Simulator) :=
-  h.simulated sim (Prod.fst <$> joint)
-
-/-- §VII.B, Appendix D, one public program for all supported signing outcomes. -/
-def publicStep [DecidableEq A] {G D R Digest : Type}
-    (model : h.Public → h.Request → Law (Option (Visible.Atom G D R W)))
-    (digest : h.Public → h.Request → (Fin 2 → G) → Digest)
-    (extend : h.Public → h.Request → Digest → Visible.Atom G D R W →
-      Law (h.Packet × List (A × W)))
-    (verify : h.Public → h.Request → h.Packet → Table A W → Law (Bool × Table A W)) :
-    h.Simulator := fun g q t => do
-  let a ← model g q
-  let y ← Visible.rebuild g q t digest extend a
-  Visible.visible (verify g q) y
-
 /-- §VII.B, Appendix D, pre-draw address cover across all eligible digests. -/
 def covered {D : Type} (joint : Law (h.Public × h.Credential))
     (canAsk : h.Public → h.Request → D → A → Prop)

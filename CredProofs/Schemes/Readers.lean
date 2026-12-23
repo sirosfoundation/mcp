@@ -10,17 +10,6 @@ noncomputable section
 open CredProofs.Model
 variable {A W F : Type} {o : Oracle A W}
 
-/-- §VII.A, Appendix C, Compatible pairs and credential readers · Role. -/
-abbrev Role := Fin 3
-
-/-- §VII.A, Appendix C, role order for a credential and DATE, with the optional ordered pseudonym. -/
-def order (pm : Bool) : List Role :=
-  if pm then [0,1,2] else [0,1]
-
-/-- §VII.A, Appendix C, the returned word must be the cached word even when two words decode to one scalar. -/
-def agrees (decode : W → F) (submitted cached : W) (challenge : F) : Prop :=
-  submitted = cached ∧ decode cached = challenge
-
 /-- §VII.A, Appendix C, Compatible pairs and credential readers · compatible. -/
 def compatible (decode : W → F) (u v : W) : Prop := decode u ≠ decode v
 
@@ -76,28 +65,13 @@ def readCore [DecidableEq F] (a : G) (u v : F × F)
   else if c = 0 then .inr (.inr (h,m))
   else .inl ((c/b) • a,e,h,m,ρ)
 
-/-- §VII.A, Appendix C, strategy chosen on the public image of the sampled key only. -/
-def sampled {K Public State Out : Type} (keysLaw : Law K) (publish : K → Public)
-    (strategy : Public → State) (run : K → State → Law Out) : Law (K × Out) := do
-  let x ← keysLaw
-  return (x,← run x (strategy (publish x)))
-
-variable {A W Z : Type}
+variable {A W : Type}
 /-- §VII.A, Appendix C, pseudonym first in the typed collection pass. -/
 def allKeys (pm holder validity date : A) := pm :: keys holder validity date
 
 /-- §VII.A, Appendix C, Compatible pairs and credential readers · readTwice. -/
 def readTwice (o : Oracle A W) (t : Table A W) (pm holder validity date : A) :=
   collect o t (allKeys pm holder validity date)
-
-/-- §VII.A, Appendix C, Compatible pairs and credential readers · admitted. -/
-def admitted {Raw F H : Type} {L k : Nat} [Zero F]
-    (policy : (Fin L → Raw) → H → Prop) (encode : Raw → F) (atSeed : Fin k → Fin L) :
-    Prop := ∀ m h, policy m h → ∀ i, encode (m (atSeed i)) ≠ 0
-
-/-- §VII.A, Appendix C, Compatible pairs and credential readers · sameRecord. -/
-def sameRecord {G V : Type} (log : List (G × V)) (point : G) (vector : V) :=
-  (point,vector) ∈ log
 
 end
 end CredProofs.Schemes.Readers

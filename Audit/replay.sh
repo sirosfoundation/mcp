@@ -12,5 +12,5 @@ while IFS= read -r path; do
     echo "REPLAY PASS $module"
     count=$((count+1))
 done < <(find CredProofs -type f -name '*.lean' | LC_ALL=C sort)
-test "$count" = 72
+test "$count" = 82
 "$tool" -v --fresh CredProofs

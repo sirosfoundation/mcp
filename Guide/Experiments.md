@@ -24,3 +24,9 @@ The generic models permit parameters that must later be instantiated and checked
 VII.C scores the original accepted submission. Failed and suppressed attempts still enter the private nonce trail. The service comparison uses its public projection. Releasing a record makes it eligible for matching only under the entitlement rules. For a keyed holder, a point and vector drawn from two different rows do not suffice. The expanded roster must implement the public program with its own call accounting.
 
 The BBS auxiliary draw is independent of the earlier candidate, conditional on the issuer. Its signature is private to the reporting client. The internal simulator uses the derived pair. The service exposes neither the signature nor a corresponding entitled row. A game revealing that signature would need a separate analysis.
+
+### Reply width and tree evidence
+
+The V.B search omits the original reply when shuffling. The bound counts it. The incompatibility cover includes every incompatible word, and compatibility must be irreflexive. [The singleton regression](../Audit/Sanity/Attribution.lean) gives width zero under the other reading and miss probability one. See G05 in [PaperGaps](../Evidence/PaperGaps.tsv).
+
+[Lem.multiRound](../CredProofs/Paper/Generic/AppendixC.lean) names the separate fixed-tape tree result linked by V.B and C.C. Its layout, success predicate and K′ expression come from the cited snapshot. Applying the pair-replay bound alone cannot provide this multiround cost.

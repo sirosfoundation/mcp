@@ -14,7 +14,7 @@ theorem accepted (u : s.Parameters) : s.verify () u x pkt :=
   ⟨ok.1,⟨false,rfl,trivial⟩,fun _ => ⟨false,rfl,trivial⟩⟩
 
 -- NEG Th.knowledge
-example : drop% 2 (fun h : Th.knowledge => h s id 3 (fun _ => classes True) (fun _ => silent _) 0 0 0) := by
+example : drop% 2 (fun h : Th.knowledge => h s id 3 scale (programs (silent _)) 0 0 0) := by
   refine ⟨qual,?_,?_⟩
   · intro cl
     have eq := ((cl Unit (pure ()) writer trivial).2 readers ⟨trivial,trivial⟩).1
@@ -34,11 +34,12 @@ example : drop% 2 (fun h : Th.knowledge => h s id 3 (fun _ => classes True) (fun
         (((),(),fun _ => ()),(x,pkt),none) (y := r) hr
       cases he
       exact ⟨accepted _,fun ⟨_,bad,_⟩ => by cases bad⟩
+    simp only [Pi.zero_apply] at lo
     rw [eq] at lo
     simp at lo
 
 -- NEG Th.issue
-example : drop% 3 (fun h : Th.issue => h (start True) Unit 1 (wallet True) 3 (fun _ => classes True) (fun e => e = fun _ _ => pure none) (fun _ => True) 0 0 0) := by
+example : drop% 3 (fun h : Th.issue => h (start True) Unit 1 (wallet True) 3 scale (access fun e => e = fun _ _ => pure none) (access fun _ => True) 0 0 0) := by
   refine ⟨publicVectors,qual,?_,?_⟩
   · intro cl
     let rr : s.Readers ((start True).Tape Unit) :=
@@ -63,6 +64,7 @@ example : drop% 3 (fun h : Th.issue => h (start True) Unit 1 (wallet True) 3 (fu
       have he := OracleComp.eq_of_mem_support_pure ((),[msg],none) (y := r) hr
       cases he
       exact fun ⟨_,bad,_⟩ => by cases bad
+    simp only [Pi.zero_apply] at lo
     rw [miss,ff] at lo
     simp at lo
 end Sanity

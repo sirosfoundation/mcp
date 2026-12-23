@@ -7,8 +7,7 @@ set_option maxHeartbeats 1300000
 
 open Model.Examples
 -- POS Ex.visibleFailure
-example : instance% (fun h : Ex.visibleFailure => h true) := by
-  dsimp only
+example : instance% (fun h : Ex.visibleFailure => (h true).1) := by
   refine ⟨?_,?_,law _⟩
   · intro p
     change probability (fair >>= fun a => fair >>= fun _ => pure a) p =

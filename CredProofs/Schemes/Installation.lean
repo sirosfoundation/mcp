@@ -11,35 +11,55 @@ variable {A W : Type} {o : Oracle A W} {game : Replay A W o} (x : Installation g
 /-- §VII.C–D, actual eager prefix, admission and signing policy. The first
     projection keeps the entitled ledger intact, including duplicates. -/
 def policy (p : Profile) (b : Counts) : Prop :=
+  x.registration.fits p ∧
   sameLaw (Prod.fst <$> x.prior p b) game.first ∧
+  (∀ k q, x.admission (x.publish k) q = false → x.issue k q = pure none) ∧
+  (p = Profile.multiple → ∃ cast : Fin game.M ≃ Fin 4,
+    ∀ k (z : game.Nonce × game.Packet) (w : Fin 4 → W),
+      (∀ i, x.port.address z (cast i) = game.address z.2 i) ∧
+      (x.judge k z w = true ↔ game.structureOK (x.publish k) z.1 z.2 ∧
+        ∀ i, game.binds z.1 z.2 i ∧ game.verify (x.publish k) z.2 i (w (cast i)))) ∧
   ∀ k, possible x.keys k → ∀ q, x.admission (x.publish k) q = true →
     ∀ a, possible (x.issue k q) (some a) → game.issued (x.publish k) (x.row q)
 
 /-- §C.E, only BBS has an auxiliary issuer call. Refusal and maximum
     atom concern that independent draw, with the key fixed. -/
 def supply (p : Profile) (r : Nat) : Prop :=
-  ∀ k, possible x.keys k →
-    (p = Profile.bbs →
-      probability (x.auxiliary k) (· = none) ≤ 2/r ∧
-      (∀ a, possible (x.auxiliary k) (some a) → (x.oldest a).isSome) ∧
-      ∀ m, probability (x.auxiliary k) (fun u => u.bind x.oldest = some m)
-        ≤ (r : Cost)⁻¹) ∧
-    (p ≠ Profile.bbs → x.auxiliary k = pure (some (x.publicAux (x.publish k))) ∧
-      x.oldest (x.publicAux (x.publish k)) = none)
+  p = Profile.bbs → ∀ k, possible x.keys k →
+    (∀ m, possible (x.initial (x.publish k)) m → x.admission (x.publish k) m = true) ∧
+    probability (x.auxiliary p k) (· = none) ≤ 2/r ∧
+    ∀ out, probability (x.initial (x.publish k))
+      (fun m => x.registration.coincides out (x.row m)) ≤ (r : Cost)⁻¹
 
-/-- §V.D and §C.E, uniform local simulation for each supported credential
-    on reached real tables, including refusals. The card bound applies
-    before every display, regardless of how the strategy chose its request. -/
+/-- §VII.C–D, displays reached on this particular eager program. -/
+def live (p : Profile) (b : Counts) (k : x.Key) (q : x.base.Request)
+    (n : x.base.Nonce) (t : Table A W) : Prop :=
+  ∃ z, possible (x.eager p b k) z ∧ (q,n,t) ∈ z.2.visits
+
+/-- §VII.D, registration may precede several credential requests. -/
+def enrolled (p : Profile) (q : x.base.Request) (h : x.base.Secret) : Prop :=
+  if p = Profile.multiple then
+    possible x.port.fresh h ∧ ∃ m, q = x.port.bindRow (x.port.point h) m
+  else ∃ m, possible (x.base.enroll m) (q,h)
+
+/-- §V.D and §C.E, the display comparison holds at every reached table,
+    including calls following rejections and for every supported credential. -/
 def shows (p : Profile) (b : Counts) (r : Nat) : Prop :=
   ∀ k, possible x.keys k →
     let s := x.service k
-    let prog := x.plan (x.publish k)
-    s.growth (p.limits b) prog ∧
-    (∀ q n t, s.liveAt (p.limits b) prog q n t → ∀ m,
+    (∀ q h, x.enrolled p q h → s.admitted q = true →
+      ∀ a, possible (s.issue q) (some a) →
+      ∀ n t, x.live p b k q n t → ∀ z, possible (s.display q h a n t) z →
+        Oracle.extendsTable t z.2 ∧ ∃ adds : List A, adds.length ≤ p.growth ∧
+          ∀ i, t i = none → (z.2 i).isSome → i ∈ adds) ∧
+    (∀ q n t, x.live p b k q n t → ∀ m,
       Replay.cover m (fun a => (t a).isSome) → x.count (x.publish k) q n t ≤ m) ∧
-    ∀ a, possible (x.auxiliary k) (some a) →
+    ∀ old a, possible (x.auxiliary p k) (some (old,a)) →
       s.splitting (x.simulation k a) (p.lazyRate r) ∧
-      s.displayBound (p.limits b) prog (x.simulation k a) (x.price r k)
+      ∀ q h, x.enrolled p q h → s.admitted q = true →
+        ∀ sig, possible (s.issue q) (some sig) →
+        ∀ n t, x.live p b k q n t →
+        distance (s.display q h sig n t) ((x.simulation k a).notice q n t) ≤ x.price r k q n t
 
 /-- §V.B and §VII.C–D, replay layout conditional only on the ordinary
     provenance and capacity of the first phase. Both are derived from
@@ -62,15 +82,12 @@ def survives (p : Profile) (b : Counts) (e : game.Reader) (sh : W → Law (List 
     ∀ t, possible (({game with first := pure h} : Replay A W o).trials sh) t →
     e.issuerEvent t → ∃ out,
       x.report (x.publish k) t.1.1.2.1 t.1.2 t.2 = some out ∧
-      x.win k h.entitled out ∧
-      (p = Profile.bbs → ∀ m, x.candidate out ≠ some m → x.win k (m :: h.entitled) out)
+      x.registration.win k h.entitled out
 
-/-- §C.E, literal program equality of the actual provider execution and the public
-    reduction, including all outputs and call counts. Each verification
-    consumes one distinct paid ticket. No signature budget is assumed. -/
+/-- §C.E, equality of provider and compiled laws. Neither oracle budget
+    is a hypothesis. Both counts come from the program trace. -/
 def reporter (p : Profile) (b : Counts) (sh : W → Law (List W)) : Prop :=
-  x.provider = x.switched p b sh ∧
-  ∀ v n, ∃ f : Fin (x.checkCount v n) → Fin (p.checks b), Function.Injective f
+  x.provider = x.switched p b sh
 
 end
 end CredProofs.Schemes.Installation

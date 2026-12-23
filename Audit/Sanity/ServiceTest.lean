@@ -27,16 +27,25 @@ theorem zeroBill {T : Type} {n : Nat} (p : service.Strategy T n) : service.charg
 theorem once (z) (hz : possible (service.execute limits (some (mode true)) 4 service.start calls) z) :
     z.2.calls = 1 ∧ z.2.successes = z.2.entitled := by
   have eq := OracleComp.eq_of_mem_support_pure (α := Option Unit × service.Journal)
-    (some (),{result with cells := Function.update (Function.update service.start.cells
-      (0 : Fin 1) (.live () () none)) (0 : Fin 1) (.disclosed () ())}) (y := z) hz
+    (some (),{result with cells := Function.update (Function.update service.start.cells (0 : Fin 1) (.live () () none)) (0 : Fin 1) (.disclosed () ())}) (y := z) hz
   cases eq
   exact ⟨rfl,rfl⟩
 -- POS Lem.supplementCap
-example : instance% (fun h : Lem.supplementCap => h service limits (mode true) 4 calls
-    (some (),{result with cells := Function.update (Function.update service.start.cells
-      (0 : Fin 1) (.live () () none)) (0 : Fin 1) (.disclosed () ())})) := by
-  refine ⟨?_,by decide⟩
-  exact (show possible (pure _) _ from by simp [possible,result,Service.start];rfl)
+example : instance% (fun h : Lem.supplementCap => h service limits (pure ())
+    (fun _ _ => mode true) 4 calls) := by
+  refine ⟨fun _ _ => rfl,?_⟩
+  intro z hz
+  let r : Option Unit × service.Journal := (some (),{result with cells := Function.update (Function.update service.start.cells (0 : Fin 1) (.live () () none)) (0 : Fin 1) (.disclosed () ())})
+  have eq := OracleComp.eq_of_mem_support_pure
+    (α := Nat × List service.Request × Option (Option Unit × service.Journal))
+    (2,[(),()],some r) (y := z) hz
+  cases eq
+  refine ⟨by decide,(),(),?_,?_,?_,rfl,rfl⟩
+  · change possible (pure ()) ()
+    simp [possible]
+  · change possible (pure (some ())) (some ())
+    simp [possible]
+  · exact (show possible (pure _) _ from by simp [possible,r,result,Service.start];rfl)
 
 -- POS Th.multiuser
 example : instance% (fun h : Th.multiuser => h service limits (mode true) 0 zfee 4 calls) := by

@@ -39,8 +39,7 @@ def Installation.independentVisible : Prop :=
     ignores which valid authentication of the logged vector is returned. -/
 def Early.publicVectors {s : Installation f a} (g : Early s) : Prop :=
   (∀ i st, possible g.start (i,st) → a.registered i (g.key i)) ∧
-  ∃ encode : (Fin L → c.Message) ≃ a.Record,
-    ∀ i m v sig, a.matchRecord i (encode m) v sig ↔ v = m
+  ∀ i m v sig, a.matchRecord i (g.encode m) v sig ↔ v = m
 
 /-- §IV.E, one existing-slot extension at a fixed request. The public input
     is recovered from the retained view, including on simulated support.

@@ -42,6 +42,27 @@ structure Classes where
   family : (f.game s.members).Rules
   binding : c.Client → Prop
 
+/-- §II.C, increasing the budget retains all admitted writers and readers.
+    The local guarantees still have to be checked at the larger class. -/
+def includes {g : Challenge} (small large : g.Rules) : Prop :=
+  (∀ T t p, small.writer T t p → large.writer T t p) ∧
+  ∀ T t p e, small.reader T t p e → large.reader T t p e
+
+/-- §II.C, a schedule of admissible programs, fixed before a budget is chosen. -/
+structure Scale (X : Type _) (extendsTo : X → X → Prop) where
+  get : Nat → X
+  grows : ∀ i j, i ≤ j → extendsTo (get i) (get j)
+
+/-- §IV.B, all local games and the comparison program at the same budget. -/
+abbrev LocalScale := Scale (s.Classes key) fun x y =>
+  includes x.core y.core ∧ includes x.family y.family ∧ ∀ p, x.binding p → y.binding p
+
+/-- §IV.B, simultaneous eligibility of the writer and its joint reader. -/
+abbrev Programs (g : Challenge) := Scale g.Rules includes
+
+/-- §IV.C, monotone admission of signing clients and of returned readers. -/
+abbrev Access (X : Type) := Scale (X → Prop) fun x y => ∀ p, x p → y p
+
 variable {T : Type}
 
 /-- §IV.B, eq:project. Same projection at a public or a fixed private scoring key. -/

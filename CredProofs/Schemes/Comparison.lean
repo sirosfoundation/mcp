@@ -54,10 +54,6 @@ def kernel (g : h.Public) (q : h.Request) (t : Table A W)
 def simulation : h.Simulator :=
   fun g q t => b.model g q >>= b.kernel g q t
 
-/-- §VII.B, price occupied addresses before the fresh commitments are drawn. -/
-def localFee (r : Nat) (g : h.Public) (q : h.Request) (t : Table A W) : Cost :=
-  ((b.prior g q t).card : Cost) / r
-
 /-- §D.B, constrain every produced list of cells to the stated address scope.
     A cover of this union is fixed before sampling the front. -/
 def scope : Prop :=
@@ -89,10 +85,6 @@ def hypotheses {B : Type} (r : Nat) (joint : Law (h.Public × h.Credential))
     s.supports (b.model g q) ∧ s.error + s.missing ≤ ((2 : Cost)^250)⁻¹ ∧
     b.consistentDraw r g w q t s.retained
 end Transfer
-
-/-- §D.B–C, share the same fresh draw, with arbitrary outputs on prior contact. -/
-def contactOnly {T X : Type} (p : Law T) (hit : T → Prop) (x y : T → Law X) : Prop :=
-  ∀ t, possible p t → ¬ hit t → sameLaw (x t) (y t)
 
 /-- §D.B, the marking operation distinguishes a prior hit from a genuine stop. -/
 def mark {A W P : Type} (t : Table A W) (keys : P → List A) (y : Option P × Table A W) :

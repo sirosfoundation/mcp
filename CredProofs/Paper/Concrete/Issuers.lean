@@ -1,6 +1,7 @@
 import CredProofs.Schemes.Supply
 import CredProofs.Schemes.Transcripts
 import CredProofs.Schemes.Roster
+import CredProofs.Schemes.Visible
 
 /-! §VII.C–D. Distributional obligations, separate from the provider events. -/
 namespace CredProofs.Paper.Issuers
@@ -61,5 +62,35 @@ def sampler : Prop :=
     (d : Law F) (P Q : G) (Y : Fin 6 → G) (dom x : F),
     uniform d → x ≠ 0 → Y 0 ≠ 0 →
     (BBS.supply d (Relations.messageBase P Q Y dom) x).eligible (Fintype.card F)
+
+/-- §C.E, the extra row is private to the signing client. A successful
+    response gives the linked pair at the actual public key. The only
+    value sent on to the simulator is that pair. -/
+def linkedSample : Prop :=
+  ∀ {F G K : Type} [Field F] [Fintype F] [DecidableEq F] [AddCommGroup G]
+    [DecidableEq G] [Module F G] (d : Law F) (P Q : G) (Y : Fin 6 → G)
+    (pk : F → K) (domain : K → Option F) (x : F),
+    uniform d → x ≠ 0 → Y 0 ≠ 0 → BBS.totalDomain pk domain →
+    ∃ dom, domain (pk x) = some dom ∧
+      let a := BBS.supply d (Relations.messageBase P Q Y dom) x
+      let run := a.report (fun pair => pure pair)
+      a.eligible (Fintype.card F) ∧
+      probability run (fun z => z.1 = none) ≤ 2 / Fintype.card F ∧
+      ∀ z, possible run z →
+        (z = (none,[])) ∨
+        ∃ pair m, z = (some pair,[m]) ∧ possible a.vector m ∧
+          a.admitted m ∧ Visible.linked x pair
+
+/-- §VII.D, the point is registered before signing. Compare success of the
+    actual exponent draw, on this admissible row, with the public coin. -/
+def registeredCoin : Prop :=
+  ∀ {F G : Type} [Field F] [Fintype F] [DecidableEq F] [AddCommGroup G]
+    [DecidableEq G] [Module F G] (d : Law F) (units : Law Fˣ)
+    (H B : G) (Y : Fin 6 → G) (x : F) (m : Fin 6 → F) (z : (G × (Fin 6 → F)) × F),
+    uniform d → x ≠ 0 → H ≠ 0 →
+    possible (Keyed.enroll units H m) z →
+      z.1 = (z.2 • H,m) ∧ z.1.1 ≠ 0 ∧
+      (Keyed.numerator B Y z.1.1 m ≠ 0 →
+        sameLaw (Option.isSome <$> Keyed.issue d B Y x z.1.1 m) (Keyed.readyCoin d))
 
 end CredProofs.Paper.Issuers

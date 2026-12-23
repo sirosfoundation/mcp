@@ -13,6 +13,7 @@ structure Early (s : Installation f a) where
   State : Type
   Nonce : Type
   key : I → a.Key
+  encode : (Fin L → c.Message) ≃ a.Record
   start : Law (I × State)
   permitted : I → (Fin L → c.Message) → Bool
   sign : State → (Fin L → c.Message) → Law (Option a.Credential × State)
@@ -84,7 +85,9 @@ def recovered (h : s.Parameters) (t : g.Tape T) (log : List (Vector c L))
 /-- §IV.C, eq:issuance. The original event needs no extractor output. -/
 noncomputable def unsupported : Cost :=
   probability (do return (← s.setup, ← g.earlyRun w)) fun z =>
-    g.accepted w z.1 z.2.1 ∧ ¬ ∃ r, g.recovered w z.1 z.2.1 z.2.2 r
+    let packet := g.writer w z.1 z.2.1
+    g.accepted w z.1 z.2.1 ∧ ¬ ∃ row ∈ z.2.2.map g.encode,
+      Installation.explains (a := a) (g.key z.2.1.1) z.1.1 row packet.1 packet.2.1
 
 /-- §IV.C, eq:issuance. Score the actual reader on the same invocation. -/
 noncomputable def miss (e : g.Extract T) : Cost :=

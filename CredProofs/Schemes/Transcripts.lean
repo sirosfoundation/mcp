@@ -21,27 +21,6 @@ def makeFront {K N D F G : Type} {n : Nat} (derive : K → N → F → (Fin n �
     (k : K) (nonce : N) (d : F) (C : Fin n → G) : Front K N D F G n :=
   ⟨k,nonce,derive k nonce d C,d,C⟩
 
-/-- §VII.A–B, injective logical tags. The first summand has core-specific
-    structure. The two native predicate payloads have separate roles. -/
-abbrev PublicAddress (Core DatePayload PmPayload : Type) :=
-  Core ⊕ DatePayload ⊕ PmPayload
-
-/-- §VII.D, the two distinct keyed challenges include the same public front. -/
-abbrev KeyedAddress (Head First G DatePayload PmPayload : Type) :=
-  -- In order, holder, validity, DATE and polynomial pseudonym.
-  (Head × G) ⊕ (Head × First) ⊕ DatePayload ⊕ PmPayload
-
-/-- §VII.A, credential proof, DATE and optional pseudonym. The range-only
-    profile uses Unit for the extra response. Phase-one notices carry words too. -/
-structure Packet (Head Proof DateProof Extra : Type) where
-  front : Head
-  core : Proof
-  date : DateProof
-  extra : Extra
-
-/-- §VII.B, the additional pseudonym packet carries its scoped point and proof. -/
-abbrev Nym (F G : Type) := G × F × Pseudonym.Open F
-
 variable {F G H T : Type} [Field F] [AddCommGroup G] [Module F G]
   [AddCommGroup H] [Module F H] [AddCommGroup T] [Module F T] {n : Nat}
 

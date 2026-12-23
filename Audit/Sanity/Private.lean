@@ -43,7 +43,7 @@ theorem headOK (k : Unit) (z : Statement F Unit) (v : Witness F (auth True)) :
 example : instance% (fun h : Th.directPrivacy =>
     h s () (hs false) (fs false) (fun b => b = sim false) 0 0) := by
   rw [zero_add]
-  exact ⟨visible,hid,priv,familyPrivate,rfl,sim false,rfl,calibrated⟩
+  exact ⟨visible,hid,priv,familyPrivate,rfl,sim false,rfl,law _,calibrated⟩
 
 -- POS Lem.memberPrivacy
 example : instance% (fun h : Lem.memberPrivacy => h F mem (ps false) (fun _ => 0)) := by
@@ -55,7 +55,7 @@ example : instance% (fun h : Lem.memberPrivacy => h F mem (ps false) (fun _ => 0
 example : instance% (fun h : Lem.memberDirect =>
     h s () (hs false) (ps false) (fun _ => True) 0 (fun _ => 0)) := by
   simp only [Finset.sum_const_zero,zero_add]
-  exact ⟨hid,priv,fun _ _ _ _ _ _ => le_of_eq (dd _),trivial,sim false,trivial,calibrated⟩
+  exact ⟨hid,priv,fun _ _ _ _ _ _ => le_of_eq (dd _),trivial,sim false,trivial,law _,calibrated⟩
 
 -- POS Lem.realCost
 example : instance% (fun h : Lem.realCost => h good good req inp inp) :=

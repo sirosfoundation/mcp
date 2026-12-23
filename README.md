@@ -1,6 +1,6 @@
 # Credential proofs · statement review draft
 
-**Checkpoint A · R2 · local, unreviewed.** Mathematical source is paper revision `7b11d99243130e4bed22da44c339080318241b19`. This is a separate development tree. Earlier proof editions and paper citations are unchanged. No security property has been proved in this tree.
+**R3 revisions · local candidate awaiting independent review.** Mathematical source is paper revision `7b11d99243130e4bed22da44c339080318241b19`. This is a separate development tree. Earlier proof editions and paper citations are unchanged. No security property has been proved in this tree.
 
 ### Read in paper order
 
@@ -14,10 +14,14 @@
 
 ### Scope
 
-* [Source index](Evidence/Labels.tsv) records 97 labels on 96 lines, including both IV.B labels on one line. There are 78 in scope. [Source changes](Evidence/LabelDelta.tsv) include the three removed nonmathematical labels.
-* [Statement map](Evidence/Statements.tsv) lists 17 named and 70 supporting propositions. [Reuse](Evidence/Matrix.tsv) selects 20 cases of one indexed definition. The 26 concrete statements are flagged for comparison against the [proposed appendix](Evidence/PaperProposals/concrete-algorithms.tex) as well as the paper.
+* [Source index](Evidence/Labels.tsv) records 97 labels on 96 lines, including both IV.B labels on one line. There are 79 in scope, including the optional Appendix A.C conversion. [Source changes](Evidence/LabelDelta.tsv) include the three removed nonmathematical labels and retain the earlier scope classifications for comparison.
+* [Statement map](Evidence/Statements.tsv) lists 17 named and 89 supporting propositions plus 21 interfaces. The [declaration index](Evidence/declarations.tsv) includes all 802 source declarations. [Reuse](Evidence/Matrix.tsv) selects 20 cases of one indexed definition. The 38 concrete statements are flagged for comparison against the [proposed appendix](Evidence/PaperProposals/concrete-algorithms.tex) as well as the paper.
 * [Interpretations](Evidence/GapDecisions.tsv) separate the text at this pin from the readings proposed for review. [Origins](Evidence/Provenance.tsv) record operations reconstructed from earlier definitions or citations. No earlier proof library is imported.
 * [Conditional attribution](CredProofs/Paper/Concrete/Attribution.lean) describes the recovery bound. [Remaining obligations](Evidence/Obligations.tsv) include concrete provider identities and the one-time sampler. A stated implication or a checked example does not establish those obligations.
+
+### Reading the evidence
+
+The subject of review is the statement closure. Read [the paper index](Evidence/Statements.tsv) by kind. A named or supporting entry is a closed proposition. An interface is a data type, operation or indexed family used to state a result. Passing an example checks that instance only. The pinned development source and the cited paper snapshot stay separate.
 
 ### Checks
 
@@ -30,4 +34,4 @@ bash Audit/Sanity/run.sh
 bash Audit/replay.sh
 ```
 
-[Checkpoint A](Evidence/Checkpoint-A.md) records the results. [Review protocol](Guide/Review.md) describes the next decision. There is no approved statement freeze in this edition.
+[R3 review response](Evidence/R3/Response.md) covers the current checks, limitations and [declaration changes](Evidence/R3/DeclarationDelta.tsv). [Checkpoint A](Evidence/Checkpoint-A.md) describes the earlier revision. [Review protocol](Guide/Review.md) describes the next decision. There is no approved statement freeze in this edition.

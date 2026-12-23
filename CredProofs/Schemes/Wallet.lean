@@ -38,13 +38,6 @@ def success (m : M) (valid : M → Sig → Prop) (v : View A W M Sig N P) : Prop
   (∃ s, v.rows = [(m,s)] ∧ valid m s) ∧ v.nonce.isSome ∧ v.packet.isSome ∧
   v.decision = some true
 
-/-- §VII.A–B, Appendix B, recompute the digest from the issued context, nonce and commitments. -/
-def rangeFront {F : Type} [Field F] [AddCommGroup G] [Module F G] (g h : G)
-    (issuer : K) (hash : K → N → (Fin 2 → G) → D)
-    (m : Fin 6 → F) (n : N) (ρ : Fin 2 → F) :=
-  let c := Relations.commitments g h ![(1 : Fin 6),2] m ρ
-  (m 0,c,hash issuer n c,n,(c 0, (0 : Nat), (40176 : Nat)))
-
 /-- §VII.A–B, Appendix B, consume the ordered read list using the same lazy table. -/
 def visit (o : Oracle A W) (u : Table A W) : List A → Law (List W × Table A W)
   | [] => pure ([],u)

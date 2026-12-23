@@ -34,13 +34,15 @@ def start (ok : Prop) : Early (side ok).installation where
   State := Unit
   Nonce := Unit
   key := id
+  encode := ⟨fun _ => (),fun _ => msg,
+    fun _ => funext (fun _ => @Subsingleton.elim Unit _ _ _),fun _ => rfl⟩
   start := pure ((),())
   permitted _ _ := true
   sign _ _ := pure (some (),())
   fresh := pure ()
   nonceOK _ _ := True
 theorem publicVectors : (start True).publicVectors := by
-  refine ⟨fun _ _ _ => trivial,⟨fun _ => (),fun _ => msg,fun _ => funext (fun _ => @Subsingleton.elim Unit _ _ _),fun _ => rfl⟩,?_⟩
+  refine ⟨fun _ _ _ => trivial,?_⟩
   exact fun _ _ _ _ => ⟨fun _ => funext (fun _ => @Subsingleton.elim Unit _ _ _),fun _ => trivial⟩
 theorem visible : s.independentVisible := fun _ _ _ _ => law _
 def wallet (ok : Prop) : (start ok).Wallet Unit 1 where
@@ -78,4 +80,16 @@ theorem familyKnown : (F.game mem).Knowledge (all _) 0 :=
   witnessFor fv fun _ _ _ => ⟨trivial,fun _ => rfl⟩
 theorem qual : s.qualified id (classes True) 0 0 0 :=
   ⟨coreKnown,familyKnown,noCollision⟩
+end Sanity
+
+namespace Sanity
+open CredProofs.Model.Installation
+def scale : s.LocalScale id :=
+  ⟨fun _ => classes True,fun _ _ _ =>
+    ⟨⟨fun _ _ _ a => a,fun _ _ _ _ a => a⟩,
+      ⟨fun _ _ _ a => a,fun _ _ _ _ a => a⟩,fun _ a => a⟩⟩
+def programs {h : Challenge} (r : h.Rules) : Programs h :=
+  ⟨fun _ => r,fun _ _ _ => ⟨fun _ _ _ a => a,fun _ _ _ _ a => a⟩⟩
+def access {X : Type} (r : X → Prop) : Access X :=
+  ⟨fun _ => r,fun _ _ _ _ a => a⟩
 end Sanity

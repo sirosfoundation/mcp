@@ -11,4 +11,4 @@ import CredProofs.Paper.Generic.AppendixC
 import CredProofs.Paper.Concrete.AppendixB
 import CredProofs.Schemes.Allowances
 
-/-! Reading entry for the approved definition and proposition surface. -/
+/-! The candidate surface for R3 review. -/

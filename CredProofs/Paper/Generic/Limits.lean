@@ -44,18 +44,28 @@ def «Prop».flag : Prop :=
 /-- §VI.D, the second failure remains visible together with the original opening. -/
 def Ex.visibleFailure : Prop :=
   ∀ b, let law := fair >>= appendBit b
-       sameLaw (Prod.fst <$> law) fair ∧
+       (sameLaw (Prod.fst <$> law) fair ∧
        probability law (fun x => x.2.2 = none) = (2 : Cost)⁻¹ ∧
        sameLaw law (do
          let ρ ← fair
          let h ← fair
-         return (ρ,h,if h then some b else none))
+         return (ρ,h,if h then some b else none))) ∧
+    let x := (false,question constant (fun _ => True))
+    let w := witness constant (fun _ => True) (fun _ _ => True) ()
+    let d := (second b).edit bit false x w bitSim () (secondSim b)
+    let extra := (second b).added bit false x w bitSim () (secondSim b)
+    «Prop».bit ∧ d.covered ∧ extra.wired ∧ extra.accurate 0 ∧
+    sameLaw ((second b).simulate bit x bitSim (secondSim b)) (d.simulated >>= d.rebuild) ∧
+    distance ((second b).display bit x w ()) ((second b).simulate bit x bitSim (secondSim b)) = 0 ∧
+    probability ((second b).display bit x w ()) (fun z => z.2.2 = none) = (2 : Cost)⁻¹
 
 /-- §VI.D, honest coverage does not transport arbitrary new acceptance. -/
 def Ex.honestOnly : Prop :=
-  (∀ k b, maskedClaim true k b → maskedClaim false k b) ∧
+  ((∀ k b, maskedClaim true k b → maskedClaim false k b) ∧
   (∀ k b, maskedCheck false k b → maskedClaim false k b) ∧
-  maskedCheck true false false ∧ ¬ ∃ b, maskedClaim true false b
+  maskedCheck true false false ∧ ¬ ∃ b, maskedClaim true false b) ∧
+  (maskedGame false).Knowledge (unrestricted _) 0 ∧
+  ¬ (maskedGame true).Knowledge (unrestricted _) 0
 
 /-- §VI.D, after-setup selection. A fixed context and an adaptive context
     have different quantifier orders. -/

@@ -28,7 +28,7 @@ The [statement closure](Evidence/Freeze.md) stays independent of the proofs. [Pr
 From the repository root with the pinned toolchain and dependencies, run
 
 ```sh
-lake build CredProofs CredProofs.Results.VII audit
+lake build CredProofs CredProofs.Results.Concrete audit
 lake env .lake/build/bin/audit
 bash Audit/Sanity/run.sh
 bash Audit/replay.sh

@@ -314,6 +314,9 @@ for mod,p in project.items():
     check(len(deps)==len(re.findall(r'\bimport\b',code)) and deps,p,'proof import syntax')
     imports[mod]=[]
     approved = {
+        'CredProofs.Lemmas.Primality': [
+          'Mathlib.Algebra.Field.ZMod','Mathlib.Tactic.Primality.Lucas',
+          'Mathlib.Tactic.NormNum.Prime','VCVio.OracleComp.Constructions.SampleableType.Measure'],
         'CredProofs.Lemmas.Algebra': ['Mathlib.Data.Nat.Size','Mathlib.Tactic.Module'],
         'CredProofs.Lemmas.Probability.Variation':
           ['VCVio.OracleComp.EvalDist.Sum', 'VCVio.EvalDist.MeasureTVDist.Bind'],
@@ -332,7 +335,8 @@ for mod,p in project.items():
         check(not re.sub(r'(?m)^import .+$','',code).strip(),p,'import-only module')
 root='CredProofs.Results.V'
 linked=closure(root)
-full=closure('CredProofs.Results.VII')
+full=closure('CredProofs.Results.Concrete')
+check(closure('CredProofs.Results.VII')<=full,'all conditional proofs still reached')
 check(used | full==set(project),'unaccounted source',sorted(set(project)-used-full))
 check(linked<=full,'all generic results still reached')
 for m in project:

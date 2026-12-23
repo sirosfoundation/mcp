@@ -1,4 +1,4 @@
-import CredProofs.Results.VII
+import CredProofs.Results.Concrete
 import Lean
 
 /-! Inspect the proof closure separately from the statement-only inventory. -/

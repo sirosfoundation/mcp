@@ -25,6 +25,24 @@ Proofs for all conjuncts in 20/20 [matrix entries](Matrix.tsv). Each entry retai
 | Multiple credentials, replace displays using the actual journal | Checked | R649, R651 |
 | Multiple credentials, defer signing until first release | Checked, including partial refusals on release | R654–655, R657, R659–660, R662 |
 | End-to-end conditional theorem | Passed, including fresh replay | R663–665 |
-| Realizations U18–U33 | Pending after the theorem | |
+| Realizations U18–U33 | In progress, see below | R681–725 |
 
 The rates and replay calculations are complete. Each realization requires its own algorithms and discharges. The 107 statements alone give no assurance that all the installation hypotheses hold.
+
+## Concrete obligations at the first realization checkpoint
+
+All names below have prefix CredProofs.Security.Concrete. [Concrete](../CredProofs/Results/Concrete.lean) imports the proofs under one root. The immutable [obligation inventory](Obligations.tsv) describes the work outstanding when the statements were fixed. Use this table for its subsequent status.
+
+| Scope | Checked | Still needed |
+|---|---|---|
+| U18 | Supplier.supplied and auxiliary, PublicService.bbsLaw | Apply to the live BBS installation. |
+| U19–22 and U25 | Four.support_read, Verify.funded, Verify.reads and Repeat.exercise include the funded rejection writes. | Complete installed clients, replay and provider reductions. |
+| U23 | Native reconciliation and position facts in VII | Connect actual addresses and signed slots. |
+| U24 | HonestRates.preparation and Three.common at the BLS order for range only and disjoint pseudonym. The common vector precedes the nonce and callback choices. | Identify the corresponding live presentation laws. |
+| U26–27 | Conditional VII results | Held credential and local simulation installations. |
+| U28–29 | IssuerKeys.keyLaw, psRegistration, ReadyService, PublicService and Readiness prove the public coins and the conditional signature laws. | Join to the actual display laws and controllers. |
+| U30–31 | BbsLive.sampled and fixed give positive issuance on a ready overlapping record. | Complete at this scope. |
+| U32 | SharpLive.sampled gives positive registration, actual signing and the matching live slot. | Complete at this scope. |
+| U33 | MultipleLive.sampled gives two live signatures at one previously published holder point with two different dates. Verify and Repeat cover the four-read action. | Sequential checkable returns for arbitrary nonces and the same cache, then the actual judge. |
+
+R724 audited 5,078 declarations in 283 modules. R725 replayed all 26 additions and matched [301 inputs](R5/ConcreteInputs.sha256). The previous 176 proof modules retain their R680 receipt. The changes to the proof layer add one import-only module listing the exact field and primality dependencies. The statement layer and trust policy are unchanged. Only the three standard axioms are permitted. These results concern typed groups over the BLS scalar field under the stated group and pairing conditions.

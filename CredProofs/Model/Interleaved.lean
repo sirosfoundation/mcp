@@ -21,7 +21,7 @@ def execute : (n : Nat) → s.Journal → s.Strategy X n → Law (Option X × s.
 /-- §V.D, compare the entitled journal, including order and duplicates.
     The nonce trail is retained in state for subsequent freshness scoring. -/
 def observe (x : Option X × s.Journal) :=
-  (x.1,x.2.table,x.2.entitled,x.2.trail)
+  (x.1,x.2.table,x.2.entitled)
 
 /-- §V.D, eq:multiuser. Public client and real service use the same strategy. -/
 def phase {n : Nat} (p : s.Strategy X n) :=

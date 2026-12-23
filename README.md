@@ -1,6 +1,6 @@
 # Credential proofs · statement review draft
 
-**R2, local and unreviewed.** Mathematical source is paper revision `3951da401b877e8fd95005a17729a37723a71acd`. This is a separate development tree. Earlier proof editions and paper citations are unchanged. No security property has been proved in this tree.
+**Checkpoint A · R2 · local, unreviewed.** Mathematical source is paper revision `7b11d99243130e4bed22da44c339080318241b19`. This is a separate development tree. Earlier proof editions and paper citations are unchanged. No security property has been proved in this tree.
 
 ### Read in paper order
 
@@ -10,25 +10,24 @@
 | IV | [Composition](CredProofs/Paper/Generic/Composition.lean) · [A](CredProofs/Paper/Generic/AppendixA.lean) · [Individual members](CredProofs/Paper/Generic/Members.lean) | Does one actual submission and one allowed comparison client suffice? |
 | V | [Four experiments](CredProofs/Paper/Generic/SharedOracle.lean) · [Additional obligations](CredProofs/Paper/Generic/AppendixC.lean) · [Access](Guide/Experiments.md) | Who sees prior answers, successful records, and earlier refusals? |
 | VI | [20 cases](CredProofs/Paper/Generic/Reuse.lean) · [Edits](CredProofs/Paper/Generic/Edits.lean) · [Transfer](CredProofs/Paper/Generic/Transfer.lean) · [Limits](CredProofs/Paper/Generic/Limits.lean) · [D](CredProofs/Paper/Generic/AppendixD.lean) | Which family arguments remain eligible and when can an old whole bound carry over? |
-| VII and B–D | [Explicit layouts](CredProofs/Paper/Concrete/AppendixB.lean) · [Profile boundary](Guide/Concrete.md) | Which application claims need more than the equations printed in the paper? |
+| VII and B–D | [Explicit layouts](CredProofs/Paper/Concrete/AppendixB.lean) · [Attribution](CredProofs/Paper/Concrete/Attribution.lean) · [Profile boundary](Guide/Concrete.md) | Which application claims need more than the equations printed in the paper? |
 
-### Status and scope
+### Scope
 
-* [Labels](Evidence/Labels.tsv) preserves the 100 source anchors. The reserved proof names are plans. The proof column is empty. [Statements](Evidence/Statements.tsv) lists 63 closed propositions, 16 named and 47 supporting, separately from [the indexed matrix](Evidence/Matrix.tsv). An elaborated proposition is a question for the next reviewer.
-* [Targets](Evidence/Targets.tsv) distinguishes 47 drafted reading items from 23 profile-dependent items and six boundary, historical, deferred or illustrative items. A reading item may refer to several statements or to a definition. These counts do not measure theorem coverage.
-* The concrete seventh-section claim `prop:after-shows` and every application of the [four cost rows](Evidence/Bounds.tsv) are on hold under [G02](Evidence/PaperGaps.tsv). No signer, DATE, pseudonym or transcript choices were imported from an earlier proof tree. The arithmetic expressions in `Schemes` are data.
-* [Assumptions](Evidence/Assumptions.tsv) and [obligations](Evidence/Obligations.tsv) describe the conditional programme. In particular there is no universal admissibility rule, no automatic subset qualification and no total runtime conclusion.
+* [Source index](Evidence/Labels.tsv) records 97 labels on 96 lines, including both IV.B labels on one line. There are 78 in scope. [Source changes](Evidence/LabelDelta.tsv) include the three removed nonmathematical labels.
+* [Statement map](Evidence/Statements.tsv) lists 17 named and 70 supporting propositions. [Reuse](Evidence/Matrix.tsv) selects 20 cases of one indexed definition. The 26 concrete statements are flagged for comparison against the [proposed appendix](Evidence/PaperProposals/concrete-algorithms.tex) as well as the paper.
+* [Interpretations](Evidence/GapDecisions.tsv) separate the text at this pin from the readings proposed for review. [Origins](Evidence/Provenance.tsv) record operations reconstructed from earlier definitions or citations. No earlier proof library is imported.
+* [Conditional attribution](CredProofs/Paper/Concrete/Attribution.lean) describes the recovery bound. [Remaining obligations](Evidence/Obligations.tsv) include concrete provider identities and the one-time sampler. A stated implication or a checked example does not establish those obligations.
 
-### Local checks
+### Checks
 
-With the pinned toolchain and external dependencies, run these from the project root.
+From the repository root with the pinned toolchain and dependencies, run
 
 ```sh
-lake build CredProofs.Statements audit
-lake exe audit
-python3 Audit/Sanity/finite.py
+lake build CredProofs audit
+lake env .lake/build/bin/audit
+bash Audit/Sanity/run.sh
+bash Audit/replay.sh
 ```
 
-The audit checks layer imports, compiled first-party constant references, axiom dependencies, name and module destinations, and the reductions of all 20 matrix cases. The finite arithmetic checks are independent of Lean. [Positive and dropped-premise tests](Audit/Sanity/README.md) requiring proofs must wait for the review and statement freeze.
-
-Read [the review guide](Guide/Review.md) before proposing edits. The next decision is independent statement review. No statement hash has been accepted or frozen in this development tree.
+[Checkpoint A](Evidence/Checkpoint-A.md) records the results. [Review protocol](Guide/Review.md) describes the next decision. There is no approved statement freeze in this edition.

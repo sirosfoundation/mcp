@@ -20,3 +20,16 @@ U12	Model.Service.splitting	issuer	V.D	O12	Public refusal and conditional-succes
 U12	Model.Service.displayBound	installation	V.D	O12	Every supported fixed credential and live prior. Charge along the real path
 U13–U16	Evidence/ProfileGaps.tsv	profile providers	VII, B–D	S01–S23	No concrete provider obligations inferred from a price or a layout
 U17	Evidence/Vectors.tsv	implementation	VIII	R7	Deferred
+U05	Model.Installation.independentVisible	Installation	IV.A–B	I09 I10	Setup projections preserve both public coordinates and the structured tape.
+U06	Model.Early.publicVectors	Issuer and installation	IV.C	I11 I12 I16	Public authentication on the complete signed vector.
+U18	Schemes.BBS.Auxiliary.eligible	BBS supplier	VII.C	S17	Supported vectors, independent candidate and one internal auxiliary signature.
+U19	Schemes.Installation.reporter	PS installation	VII.C	S14 S15 S16	PS public program equality and verification tickets.
+U20	Schemes.Installation.reporter	BBS installation	VII.C	S14 S15 S17	BBS provider identity includes the oldest row only in its own ledger.
+U21	Schemes.Installation.survives	Keyed installation	VII.D	S14 S15 S18 S19 S20	The keyed union is scored on the same returned candidate.
+U22	Schemes.Installation.reporter	Multi-credential keyed installation	VII.D	S14 S15 S18 S19 S21	Exact expanded keyed program identity and verification projection.
+U23	Schemes.Date.compatible	DATE and pseudonym providers	B.A	S01 S02 S04	Same local statement and first message at distinct decoded replies.
+U24	Schemes.Showing.guards	Honest profiles	B.B–C	S03 S05	Match the actual issued program to full tapes. BBS uses Showing.bbsGuards.
+U25	Model.Replay.resolves	Replay installations	C.C–D	S07 S08 S09	Supply actual conditional reader and exceptional branches.
+U26	Schemes.Transfer.consistentDraw	Transfer installation	VII.B	S10 S11	Two marginals and one prior-cell contact argument.
+U27	Schemes.contactOnly	Local comparison providers	D.B–C	S12 S13 S18 S22	Local comparison applies outside the named contact event.
+U28	Schemes.Installation.shows	Controller adapters	VII.C–D	S14 S15 S20 S21	Real histories, live displays, signing split and table growth.

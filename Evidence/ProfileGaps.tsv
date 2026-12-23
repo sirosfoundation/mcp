@@ -1,24 +1,24 @@
-id	paper	paper_defined_part	unresolved_operations	status
-S01	applications:1-17 applications:39-60 annexes/cores:1-71	keyedTest, faithful	BBS PS Sharp	pending-G02
-S02	annexes/cores:22-71	rangeOnly	DATE Oracle	pending-G02
-S03	annexes/cores:72-102	rangeOnly, rangeInput	BBS PS Sharp DATE Oracle	pending-G02
-S04	applications:1-17 applications:39-60 annexes/cores:104-114	disjoint	DATE PM Oracle	pending-G02
-S05	annexes/cores:104-154	disjoint, separateInput, keyedRate	BBS PS Sharp DATE PM Oracle	pending-G02
-S06	annexes/recovery:1-33	meets	Sharp DATE	pending-G02
-S07	annexes/recovery:34-106 shared-oracle:226-233	public count expressions	BBS PS DATE PM Scoring	pending-G02
-S08	annexes/recovery:107-132	sameRow	Sharp DATE Scoring	pending-G02
-S09	annexes/recovery:133-164 shared-oracle:232-243	sameRow	Sharp DATE PM Scoring	pending-G02
-S10	applications:62-99 annexes/privacy:58-140	heldFee, overlap	BBS PS DATE PM Oracle	pending-G02
-S11	applications:62-113 annexes/privacy:174-222	History.charge	BBS PS DATE PM Oracle	pending-G02
-S12	annexes/privacy:141-150 applications:109-113	overlap	PS DATE PM Oracle	pending-G02
-S13	annexes/privacy:151-168	overlap	PS DATE PM Oracle	pending-G02
-S14	applications:115-153 annexes/recovery:165-233	Service.step	BBS PS Sharp DATE PM Oracle Scoring	pending-G02
-S15	applications:154-173 applications:202-214 annexes/recovery:362-377	four budget rows	BBS PS Sharp DATE PM Oracle Scoring	pending-G02
-S16	applications:175-227 annexes/recovery:234-249	Profile.total	PS DATE PM Oracle Scoring	pending-G02
-S17	applications:176-248 annexes/recovery:250-281	Profile.total	BBS DATE PM Oracle Scoring	pending-G02
-S18	applications:250-299 annexes/privacy:223-240	keyedTest, sameRow	Sharp DATE PM Oracle	pending-G02
-S19	applications:300-330 annexes/recovery:282-326	sameRow	Sharp Scoring	pending-G02
-S20	applications:176-201 applications:250-330 annexes/recovery:282-326	Profile.total	Sharp DATE PM Oracle Scoring	pending-G02
-S21	applications:331-382 annexes/recovery:327-361	Profile.total	Sharp DATE PM Oracle Scoring Ledger	pending-G02
-S22	annexes/privacy:241-264	keyedRate	Sharp DATE PM Oracle	pending-G02
-S23	annexes/privacy:265-289	rangeOnly	Sharp DATE Oracle	pending-G02
+id	paper	paper_defined_part	unresolved_operations	phase5	status
+S01	applications:1-49 annexes/cores:1-71	Layout.commonRecord Issuers.bbsRefusal Issuers.keyedRefusal		U13 U14 U15 U16	BY-CITATION
+S02	annexes/cores:22-71	Native.dateAccepted Native.dateView Native.date Layout.date		U23	INTERPRETED-BY-REFERENCE
+S03	annexes/cores:72-102	Native.bbsRate Native.psRate Native.sharpRate Layout.date Issuers.bbsRefusal Issuers.keyedRefusal		U24	INTERPRETED-BY-REFERENCE
+S04	applications:28-49 annexes/cores:104-114	Native.date Native.pm Layout.separate Layout.shared		U23	INTERPRETED-BY-REFERENCE
+S05	annexes/cores:104-154	Layout.separate Native.bbsRate Native.psRate Native.sharpRate		U24	INTERPRETED-BY-REFERENCE
+S06	annexes/recovery:1-33	Layout.intervals (illustration only)	SharpEligibilityRanges:104, SharpEligibilityShows:29, SharpEligibilityExcluded:47, SharpEligibilityBound:47		DEFER
+S07	annexes/recovery:34-106 shared-oracle:173-194	Recovery.entries Native.date Native.pm		U25	INTERPRETED-BY-REFERENCE
+S08	annexes/recovery:107-132	Recovery.entries Layout.commonRecord	Capped alternative SharpVecReplayBudget:126	U25	NARROW
+S09	annexes/recovery:133-164 shared-oracle:173-194	Recovery.entries Native.pm Layout.commonRecord		U25	INTERPRETED-BY-REFERENCE
+S10	applications:50-78 annexes/privacy:58-140	Privacy.call Layout.shared		U26	INTERPRETED-BY-REFERENCE
+S11	applications:50-92 annexes/privacy:174-222	Privacy.held		U26	INTERPRETED-BY-REFERENCE
+S12	annexes/privacy:141-150 applications:50-92	Privacy.direct	No standalone averaged triple realization. DateObserved:24 and AdaptiveSession:48 for that use only.	U27	NARROW
+S13	annexes/privacy:151-168	Privacy.twoReal	Direct empty-table identity TripleObserved:95	U27	NARROW
+S14	applications:93-108 annexes/recovery:165-233	Prop.afterShows Th.multiuser		U28	INTERPRETED
+S15	applications:109-164 annexes/recovery:165-233 annexes/recovery:362-377	Prop.afterShows		U19 U20 U21 U22 U28	RESOLVED
+S16	applications:128-192 annexes/recovery:234-249	Prop.afterShows Issuers.changeLaw		U15 U19	INTERPRETED
+S17	applications:128-192 annexes/recovery:250-281	Prop.afterShows Issuers.auxiliary Issuers.bbsRefusal Issuers.sampler		U18 U20	INTERPRETED
+S18	applications:193-231 annexes/privacy:223-240	Privacy.onePass Issuers.keyedRefusal		U21 U22 U27	INTERPRETED-BY-REFERENCE
+S19	applications:232-252 annexes/recovery:282-326	Layout.commonRecord Prop.afterShows		U21 U22	INTERPRETED-BY-REFERENCE
+S20	applications:193-252 annexes/recovery:282-326 applications:128-164	Prop.afterShows Privacy.onePass		U21 U28	BY-CITATION
+S21	applications:253-283 annexes/recovery:327-361 applications:128-164	Prop.afterShows Issuers.roster		U22 U28	INTERPRETED
+S22	annexes/privacy:241-264	Privacy.fuller	Rate SharpPmReport:87, archived capped bounds SharpPmPrior:77 and SharpAfterShows:71	U27	NARROW
+S23	annexes/privacy:265-289		SharpVecRegisteredShow:48 and SharpVecRegisteredPrivacy:59,87		DEFER

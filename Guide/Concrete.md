@@ -1,25 +1,19 @@
-# Scheme boundary at draft 3951da40
+# Concrete applications under review
 
-**G02 author decision.** Use the draft alone. The paper names schemes, citations and earlier implementations. A link does not give a new statement author permission to recover omitted choices from an older mechanization. All affected concrete declarations and conclusions remain pending. The coded layouts, guards and arithmetic have meaning without a wallet experiment. Checking a formula does not establish that a real program has that cost.
+The paper defines some operations through a scheme citation and others through their mathematical formalization. The [candidate appendix](../Evidence/PaperProposals/concrete-algorithms.tex) makes the proposed interpretation explicit. It is separate from the manuscript. The [decision register](../Evidence/GapDecisions.tsv) gives relevant paper lines, alternatives, costs, and the links affected by narrowing the scope.
 
-[ProfileGaps.tsv](../Evidence/ProfileGaps.tsv) records the first missing inputs against each approved application item, with source spans. The following column keys identify work that needs a separately approved mathematical source.
+| Part | Read first | What remains to demonstrate |
+|---|---|---|
+| Issuer | [Issuers](../CredProofs/Paper/Concrete/Issuers.lean) | Instantiate the key laws and the BBS private supplier at the BLS order. Only changes between issuer laws incur the seven-coordinate term. |
+| Predicate views | [Native](../CredProofs/Paper/Concrete/Native.lean) | Connect the native reader, eligible preparations and guard conditions to each wallet. Preserve the selected order and the actual sharing of commitments. |
+| Privacy | [Privacy](../CredProofs/Paper/Concrete/Privacy.lean) | Supply the common public rule, the exposure comparison and the distribution of each profile. Include verifier output, stops and the specified cache observations. |
+| After shows | [Attribution](../CredProofs/Paper/Concrete/Attribution.lean) | Prove the conditional implication and separately realize the four installations. |
 
-| Key | What that source must specify |
-|---|---|
-| BBS | BBS domain, key and fresh-exponent sampling, exact refusal branches, group equation and challenge addresses. Keep deterministic signing vectors separate. |
-| PS | PS key, signing draw, randomized presentation and transcript encodings, including preparation and response sampling. |
-| Sharp | Typed keyed validity and holder messages, nonzero tests, exact keyed signing and response laws, eligibility and address encoding. |
-| DATE | DATE statement, range-proof prover, acceptance and compatible-pair reader including the exceptional branches. |
-| PM | Ordered polynomial mask, scope and seed guards, public input encoding, reader, simulator and rejection branches. |
-| Oracle | Digest derivation and full preimage/tag format per profile, reply decoding and exact wallet and simulator call sites. |
-| Scoring | Actual record, reader, report and residual-event algorithms for each of the different provider games. |
-| Ledger | Multi-credential controller, typed verification service and atomic credential disclosures. |
+### How to read the main implication
 
-## What can be read now
+1. [Accounting](../CredProofs/Schemes/Accounting.lean) defines the real prehistory, public provider, switched execution and residual event. The provider plays a delayed program, with successful rows, refusal handling and actual calls retained.
+2. [Installation](../CredProofs/Schemes/Installation.lean) requires an eager-prefix identity in law, admitted rows, a private auxiliary law, reached-display bounds, refusal splitting, growth, replay layout, preservation of a tested report and literal equality of the provider program with the delayed program. The provider check count must inject into the allowed tickets. The replay premises additionally name the actual trace, random partner order and local resolution.
+3. [After shows](../CredProofs/Paper/Concrete/Attribution.lean) puts the terminal recovery bound, exposure ceiling, provider budgets and expected executions in the conclusion. The comparison between eager and delayed runs still needs proof. No provider equality is an equality between those two runs.
+4. U18–U28 in the [obligation list](../Evidence/Obligations.tsv) separate the sampler, each realization by unfolding, controllers, readers, honest tapes and privacy. The finite audit example is a satisfiability test. It does not construct any of the four concrete providers.
 
-* [Layouts](../CredProofs/Schemes/Layouts.lean) separates the range-only, disjoint and overlapping choices. In the disjoint case the polynomial reads signed positions (2,3). In the overlapping case it reads (2,1) and shares the second coefficient with DATE. The five-attribute example in Appendix C.A uses a third layout.
-* [Allowances](../CredProofs/Schemes/Allowances.lean) records numerical expressions for each row in [Bounds.tsv](../Evidence/Bounds.tsv). Use positive scalar order and nonce count. The fourth row has extra verification access. Its disclosure cap counts credentials. None of the four rows constitutes an installation proof.
-* Definitions of a generic interpreter or of a visible report do not specify a particular scheme. The BBS issuer-linked sample for the auxiliary comparison, the direct PS comparator and the keyed one-pass method are separate obligations. Counting prior *addresses* in an adaptive PS session differs from counting prior reply *words* for the keyed two-request comparison.
-* The draft gives an example of mathematical eligibility in Appendix C.A. Whether the holders can actually present on the positive cases requires the signing and DATE algorithms. The same distinction applies to the honest success rates of Appendix B.
-
-Changing this boundary requires an author decision and statement review. No executable, wire-format, deployment or physical-oracle equivalence is inferred.
+The separate keyed two-request privacy claim and the illustrative eligibility ranges are deferred as security results. S08, S12, S13 and S22 retain only the claims listed in the register. No byte format, physical hash or implementation validation follows from this surface.

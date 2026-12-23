@@ -50,6 +50,43 @@ def run():
         if not (f <= check_value <= 1 and check_value == 1-(1-f)*(1-c)):
             raise SystemExit("failure arithmetic mismatch")
     check("failure-grid",len(rates)**2==25)
+    # Candidate Appendix B. Verify the arithmetic separately from guard eligibility.
+    r = 52435875175126190479447740508185965837690552500527637822603658699938581184513
+    wide = 2**384
+    check("wide-challenge", Q((wide+r-1)//r,wide) <= Q(2,r))
+    for pm in (0,1):
+        n = 2+pm
+        # Two unused preparation allowances when randomizers are sampled as units.
+        slots = 2 + 2 + n + (8+n) + pm
+        check("bbs-"+str(pm), slots == 16+3*pm and Q(slots+2,r) <= Q(1,2**250))
+        check("ps-"+str(pm), (1-Q(1,r))**pm == 1-Q(pm,r))
+        check("keyed-"+str(pm), n+2+pm == (4,6)[pm] and 0 < (1-Q(1,r))**(n+2+pm))
+    check("ps-issuer-convention", 0 < 1-(1-Q(1,r))**7 <= Q(7,r))
+    check("auxiliary-atom", Q(2,3) + Q(1,3) == 1)
+    # All supported offsets for the illustrated DATE interval.
+    width = 40176
+    n = width.bit_length()-1
+    last = width-2**n+1
+    for v in range(width+1):
+        flag = int(v>=2**n)
+        rem = v - flag*last
+        if not (0 <= rem < 2**n and
+            sum(((rem>>i)&1)*2**i for i in range(n)) + last*flag == v):
+            raise SystemExit("DATE digit reconstruction")
+    check("date-interval", last == 7409 and n == 15)
+    for i in range(1,7):
+        field=range(7)
+        # Affine group over seven elements as a finite sampling check only.
+        vectors=[]
+        for u in field:
+            def numerator(d):
+                return (2+i*d+3*u)%7
+            d=int(numerator(0)==0)
+            if numerator(d)==0:
+                raise SystemExit("auxiliary vector not admitted")
+            vectors.append((d,1,1,u,0,0))
+        check("private-sample-"+str(i), max(law(vectors).values()) == Q(1,7)
+              and all(len({0,(-x)%7})==2 for x in field if x))
 
 if __name__=="__main__":
     run()

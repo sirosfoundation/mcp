@@ -73,10 +73,39 @@ for x in packages:
     d=Path(".lake/packages")/x["name"]
     check(subprocess.check_output(["git","-C",d,"rev-parse","HEAD"],text=True).strip()==x["rev"],x["name"])
     check(not subprocess.check_output(["git","-C",d,"status","--porcelain","--untracked-files=no"]),x["name"],"tracked changes")
-for reg,n in [('Labels',100),('Claims',76),('Matrix',20),('Bounds',4),('Provenance',0),('SurfaceLemmas',0)]:
+for reg,n in [('Labels',97),('Claims',76),('Matrix',20),('Bounds',4),('Provenance',203),('SurfaceLemmas',0)]:
     check(len(rows(reg))==n,reg,n)
-check(rows("PaperGaps")[1]['status']=="paper-only","G02")
-print(f"SOURCE PASS {len(used)} modules, {len(packages)} package pins, no first-party ports")
+gapList=rows("PaperGaps")
+check(len(gapList)==26 and {r["id"] for r in gapList}==
+      {"G01","G02","G03"}|{f"S{i:02}" for i in range(1,24)}, "scope decisions")
+check({r['id']:r['status'] for r in gapList if r['id'].startswith('G')}==
+      dict(G01='RESOLVED',G02='INTERPRETED-BY-REFERENCE',G03='DEFER'),"G02 source decision")
+check(rows('GapDecisions')==[r for r in gapList if r['id'].startswith('S')],"decision export")
+origin = rows("Provenance")
+check(len({r['name'] for r in origin})==203,"source map overlap")
+pins = {"INTERPRETED-BY-REFERENCE":139,"BY-CITATION":16,"PAPER":48}
+for kind,n in pins.items():
+    check(sum(r['source']==kind for r in origin)==n,kind)
+for r in origin:
+    path,ln=r["local_location"].split(":")
+    check(path in map(str,files.values()),"unexpected origin",path)
+    line=Path(path).read_text().splitlines()[int(ln)-1]
+    check(line.startswith(("def ","structure ","abbrev ","inductive ")) and
+        r["name"].endswith("."+line.split()[1]),line,r["name"])
+    if r["source"]=="INTERPRETED-BY-REFERENCE":
+        check(r['old_revision']=='40fe5d30f05f304a9a5926b826bfc3337ccf9577', r['name'])
+        check(0<len(r['old_name'].split())==len(r['old_location'].split())==
+              len(r['source_sha256'].split()) and
+              all(re.fullmatch('[a-f0-9]{64}',v) for v in r['source_sha256'].split()),r['name'])
+    else:
+        check(not r['old_revision'] and r['changes'],r['name'])
+check({r["local_location"] for r in origin}==
+    {str(p)+":"+str(i) for m,p in files.items() if (
+       (m.startswith("CredProofs.Schemes.") and p.stem not in ("Layouts","Allowances"))
+       or m in ("CredProofs.Model.Attempts","CredProofs.Model.Entitled"))
+       for i,line in enumerate(p.read_text().splitlines(),1)
+       if line.startswith(("def ","structure ","abbrev ","inductive "))},"port coverage")
+print(f"SOURCE PASS {len(used)} modules, {len(packages)} package pins, 203 provenance rows")
 
 labels=rows("Labels")
 index=rows("Statements")
@@ -84,13 +113,17 @@ targets=rows("Targets")
 gaps=rows("ProfileGaps")
 matrix=rows("Matrix")
 names={r['name'] for r in index}
-check(len(index)==len(names)>16,"missing or duplicate propositions")
-check(len(set(r['label'] for r in labels))==100,"duplicate label")
+check(len(index)==len(names)==87,"missing or duplicate propositions")
+check(len(set(r['label'] for r in labels))==97,"duplicate label")
 check(not any(r['lean_proof'] for r in labels),"premature proof name")
+check(sum(r["status"]=="in scope" for r in labels)==78,"scope count")
+check(sum(r["review_basis"]=="paper + proposed concrete appendix" for r in index)==26 and
+      all(r["review_basis"]==("paper + proposed concrete appendix" if ".Concrete." in r["module"]
+          else "paper") for r in index),"concrete interpretation markers")
 check({r['label']:r['name'] for r in index if r['kind']=='named'}==
       {r['label']:r['lean_statement'] for r in labels if r['role']=='named claim' and r['status']=='in scope'},"named proposition map")
-check(sum(r['kind']=="named" for r in index)==16,"expected 16 unblocked names")
-check({t["id"] for t in targets if t['status']=='pending-G02'}=={t['id'] for t in gaps}
+check(sum(r['kind']=="named" for r in index)==17,"expected all 17 names")
+check({t["id"] for t in targets if t['id'].startswith('S') and t['id']!='S24'}=={t['id'] for t in gaps}
       =={f"S{i:02}" for i in range(1,24)}, "profile gaps")
 check({r['id'] for r in targets}=={r['id'] for r in rows("Claims")} and len(targets)==76,"target inventory")
 for r in index:
@@ -104,7 +137,7 @@ ops="compose addPredicate replaceCore replacePredicate removePredicate".split()
 props="completeness knowledge issuance privacy".split()
 check({(r['operation'],r['property']) for r in matrix}=={(o,p) for o in ops for p in props},"incomplete matrix")
 check(all(r['decision']=='draft' and r['conjuncts'] for r in matrix),"matrix status")
-print("INDEX PASS 100 source labels, 76 obligations and boundaries, 23 concrete holds")
+print("INDEX PASS 97 source labels, 76 obligations and boundaries, 23 concrete decisions")
 
 with open("Audit/Sanity/Cases.tsv") as src:
     plans=list(csv.DictReader(src,delimiter="\t"))
@@ -112,21 +145,38 @@ check(len(plans)==len(index) and
       {"CredProofs.Paper."+r['name'] for r in plans}==names and
       all(r["positive_case"] and r["premise_or_boundary_to_test"] for r in plans),
       "missing or duplicate planned sanity tests")
-check(all(r['status']=="pending-G02" for r in gaps),"concrete boundary")
-print("SANITY PLAN",len(plans),"entries, no Lean proofs run")
+check(all(r['status']==next(x['status'] for x in gapList if x['id']==r['id'])
+          for r in gaps),"concrete boundary")
+for kind,items in [('narrow',{'S08','S12','S13','S22'}),('defer',{'S06','S23'})]:
+    check({t['id'] for t in targets if t['status']==kind and t['id'].startswith("S")}==items,kind)
+check(all(r['draft'] for r in targets if r['status'] in {'draft','narrow','conditional'}),"unstated target")
+for r in plans:
+    for side,tag in [('positive','POS'),('negative','NEG')]:
+        if not r[side]: continue
+        file,ln=r[side].split(':')
+        lines=Path(file).read_text().splitlines()
+        check(lines[int(ln)-2]==f"-- {tag} {r['name']}" and lines[int(ln)-1].startswith('example'),r['name'],side)
+check(sum(bool(r['negative']) for r in plans)==16,"dropped premise probes")
+check({r['label'] for r in rows("LabelDelta") if r['change']=='removed'}==
+    {'sec:lean-lessons','tab:audit','tab:scope-legend'},"removed labels")
+check(len(rows("LabelDelta"))==100,"label delta coverage")
+check({r['label'] for r in rows("LabelDelta") if r['change']!='removed'}==
+      {r['label'] for r in labels},"delta missing current label")
+check([r for r in gapList if r["id"].startswith("S")]==rows("GapDecisions"),"decision tables diverged")
+print("SANITY LINKS PASS",len(plans),"positive and 16 negative cases. Run the separate test driver to elaborate.")
 
 paper_labels={r["label"] for r in labels}
 source_map={r["tex_file"]:r for r in rows("Sources")}
-check(len(paper_labels)==100 and sum(int(v["labels"]) for v in source_map.values())==100,"paper counts")
+check(len(paper_labels)==97 and sum(int(v["labels"]) for v in source_map.values())==97,"paper counts")
 for row in labels:
     src=source_map[row["tex_file"]]
     check(0<int(row["line"])<=int(src["lines"]),"source location",row["label"])
     if row["status"]=="gap":
         check(not row["lean_statement"],"misleading pending destination",row["label"])
 check({r['label'] for r in rows("Environments")}==
-      {r['label'] for r in index if r['kind']=='named'}|{"prop:after-shows"},"named inventory")
+      {r['label'] for r in index if r['kind']=='named'},"named inventory")
 check({r['claim'] for r in rows("Bounds")}=={'S16','S17','S20','S21'},"attribution row inventory")
-check({r['key'] for r in rows("Obligations")}=={f"U{i:02}" for i in range(1,18)},"role inventory")
+check({r['key'] for r in rows("Obligations")}=={f"U{i:02}" for i in range(1,29)},"role inventory")
 check(len(rows("Vectors"))==0,"R7 vectors are deferred")
 for m in files:
     if m.startswith("CredProofs.Paper."):
@@ -135,4 +185,4 @@ for m in files:
             if r["module"]==m:
                 line=text.splitlines()[int(r["line"])-1].replace('«','').replace('»','')
                 check(r['name'].endswith('.'+line.split()[1]),'declaration location',r['name'])
-print("PAPER PASS 17 named sources, 16 drafts, 1 held, 4 attribution rows pending")
+print("PAPER PASS 17 named sources, 17 drafts, 4 conditional attribution rows")

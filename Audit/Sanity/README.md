@@ -1,8 +1,9 @@
-# Statement review tests
+# R2 statement exercises
 
-The author-approved R0 sequence separates pre-review checks from later proof-bearing Lean examples. No proof occurs in the R2 library. [Cases.tsv](Cases.tsv) records an intended positive exercise and a premise or limit to inspect for **each** closed draft statement. It is a test plan. An entry does not certify satisfiability or claim a counterexample to every possible weaker formulation. For the 20 matrix cases use every constituent listed in [Matrix.tsv](../../Evidence/Matrix.tsv).
+[Cases.tsv](Cases.tsv) maps every draft proposition to an example and describes the question it tests. Run `bash Audit/Sanity/run.sh` after building the library. No module in the statement closure imports these tests.
 
-* Run `lake exe audit` after building the declarations. It checks the source inventory, the compiled definition types, and reduction of the 20 actual dispatch expressions to their recorded conjunctions.
-* Run `python3 Audit/Sanity/finite.py` for small, independently enumerated distributions. These arithmetic checks have no dependency on Lean declarations and are not intended to establish correspondence to them.
-* After independent line review, author approval and the R3 source freeze, write the Lean inhabitation and dropped-premise tests outside the statement import closure. Test admissible classes with real members. Reject vacuous admissions and hypotheses restating the claimed conclusion. Record unsupported cases explicitly.
-* For VII.C and the four concrete rows, [ProfileGaps.tsv](../../Evidence/ProfileGaps.tsv) gives the reason a positive experiment cannot yet be built from the authorized material. No concrete theorem or dropped-premise test is claimed there.
+* Positive cases instantiate the binders and check consistency of the premises, or exercise the resulting proposition on a concrete input. A checked example need not cover every admitted installation. Matrix cases are reductions of the indexed definition, checked separately by the audit.
+* Negative cases keep the other hypotheses and refute the selected conclusion. There are 15 for named claims with removable premises and an extra polynomial-pseudonym test. The two constructive separations have their own positive examples. [Support](Support.lean) checks that the specialization does not depend on a proof of the claim.
+* The [after-shows test](Attribution.lean) drops only the random-order requirement. An empty partner search on a four-word space gives miss probability one against an allowance of three quarters. The positive example realizes the delayed provider by equality of programs.
+* [Issuers](Issuers.lean) exercises a three-element instance of the BBS private supplier. The [finite checks](finite.py) independently verify arithmetic including the BLS order and the full example interval. Neither discharges the general BLS sampler claim.
+* [Check](Check.lean) inspects the stored test declarations and their axiom dependencies. Build or test failures must be investigated without exempting generated declarations.

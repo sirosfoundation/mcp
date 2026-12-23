@@ -1,77 +1,77 @@
 id	anchors	claim	draft	status
-I01	preliminaries:1-79	Signed positions, disclosures and ordered slots	CredProofs.Paper.Def.presentation	draft
-I02	preliminaries:80-152	Security quantifiers	CredProofs.Paper.Def.verification	draft
-I03	preliminaries:153-204	Experiment boundaries	CredProofs.Paper.Def.projections	draft
+I01	preliminaries:1-44	Signed positions, disclosures and ordered slots	CredProofs.Paper.Def.presentation	draft
+I02	preliminaries:45-117	Security quantifiers	CredProofs.Paper.Def.verification	draft
+I03	preliminaries:118-168	Experiment boundaries	CredProofs.Paper.Def.projections	draft
 I04	contracts-opening:1-21 contracts-core:1-35	Credential relation	CredProofs.Paper.Def.core	draft
 I05	contracts-predicates:1-44	Predicate and ordered family relation	CredProofs.Paper.Def.predicate	draft
 I06	contracts:1-68	Installation and explanation	CredProofs.Paper.Def.claim CredProofs.Paper.Def.agreement CredProofs.Paper.Def.explains CredProofs.Paper.Lem.conversion CredProofs.Paper.Lem.assembly	draft
 I07	contracts:28-56 annexes/composition:1-26	Deterministic opening agreement and extension	CredProofs.Paper.Lem.agreement CredProofs.Paper.Lem.extendRecord	draft
-I08	secure-composition:1-60	Honest release and acceptance	CredProofs.Paper.Th.complete CredProofs.Paper.Lem.stages	draft
-I09	secure-composition:62-145 annexes/composition:28-48	Projection and qualification	CredProofs.Paper.Lem.project CredProofs.Paper.Def.projections	draft
-I10	secure-composition:62-145	Knowledge on the original	CredProofs.Paper.Th.knowledge CredProofs.Paper.Th.openings	draft
-I11	secure-composition:146-175	Early issuance and nonce	CredProofs.Paper.Def.issuance	draft
-I12	secure-composition:176-222 annexes/composition:69-84	Issued recovery and attribution	CredProofs.Paper.Th.issue CredProofs.Paper.Lem.forwardLaw	draft
-I13	secure-composition:223-286	Joint visible setup and hiding	CredProofs.Paper.Th.directPrivacy	draft
-I14	secure-composition:223-286	Direct simulation	CredProofs.Paper.Th.directPrivacy	draft
-I15	secure-composition:287-314	Honest extension	CredProofs.Paper.EditRule.attachFailure	draft
-I16	secure-composition:315-337 annexes/composition:39-48	Enlarge the family before attachment	CredProofs.Paper.EditRule.extendKnowledge CredProofs.Paper.EditRule.extendIssuance CredProofs.Paper.Lem.extendRecord	draft
-I17	secure-composition:339-357	Reconstruction	CredProofs.Paper.Lem.rebuild	draft
-I18	secure-composition:358-389	Simulation extension	CredProofs.Paper.EditRule.attachPrivacy	draft
+I08	secure-composition:1-47	Honest release and acceptance	CredProofs.Paper.Th.complete CredProofs.Paper.Lem.stages CredProofs.Paper.Lem.completeProjection	draft
+I09	secure-composition:44-124 annexes/composition:28-48	Supported setup, structured tape and visible-parameter projections	CredProofs.Paper.Lem.project CredProofs.Paper.Def.projections CredProofs.Paper.Lem.completeProjection CredProofs.Paper.Lem.tapeProjection CredProofs.Paper.Lem.visibleProjection	draft
+I10	secure-composition:48-124	Knowledge on the original	CredProofs.Paper.Th.knowledge CredProofs.Paper.Th.openings CredProofs.Paper.Lem.tapeProjection CredProofs.Paper.Lem.visibleProjection	draft
+I11	secure-composition:125-144	Early issuance and nonce	CredProofs.Paper.Def.issuance	draft
+I12	secure-composition:145-195 annexes/composition:69-84	Issued recovery and attribution	CredProofs.Paper.Th.issue CredProofs.Paper.Lem.forwardLaw	draft
+I13	secure-composition:196-251	Joint visible setup and hiding	CredProofs.Paper.Th.directPrivacy	draft
+I14	secure-composition:196-251	Direct simulation	CredProofs.Paper.Th.directPrivacy	draft
+I15	secure-composition:252-279	Honest extension	CredProofs.Paper.EditRule.attachFailure	draft
+I16	secure-composition:252-299 annexes/composition:39-48	Enlarge the family before attachment	CredProofs.Paper.EditRule.extendKnowledge CredProofs.Paper.EditRule.extendIssuance CredProofs.Paper.Lem.extendRecord	draft
+I17	secure-composition:288-318	Reconstruction	CredProofs.Paper.Lem.rebuild	draft
+I18	secure-composition:288-343	Simulation extension	CredProofs.Paper.EditRule.attachPrivacy	draft
 I19	annexes/composition:28-84	Member and perfect specializations	CredProofs.Paper.Lem.members CredProofs.Paper.Lem.wiring CredProofs.Paper.Lem.selection CredProofs.Paper.Lem.memberKnowledge CredProofs.Paper.Lem.memberPrivacy CredProofs.Paper.Lem.perfect CredProofs.Paper.Lem.memberIssue CredProofs.Paper.Lem.memberDirect	draft
-O01	shared-oracle:1-58 annexes/composition:118-133	Sequential report	CredProofs.Paper.Th.ordered	draft
-O02	shared-oracle:17-23 annexes/composition:129-133	Persistent retry example	CredProofs.Paper.Ex.retry	draft
-O03	shared-oracle:45-79	Ordered report bounds	CredProofs.Paper.Th.ordered	draft
-O04	shared-oracle:81-92	Prior-table correction	CredProofs.Paper.Lem.contact	draft
-O05	shared-oracle:94-112	Core first, then family	CredProofs.Paper.Lem.suffix	draft
-O06	shared-oracle:114-168 annexes/recovery:34-50	Replay and same-submission evidence	CredProofs.Paper.Th.replay CredProofs.Paper.Lem.replyTape	draft
-O07	shared-oracle:132-225	Pair recovery with original marginal	CredProofs.Paper.Th.replay	draft
-O08	shared-oracle:244-262	Transfer by verifier agreement	CredProofs.Paper.Lem.decisions	draft
-O14	shared-oracle:244-262	Tree versus pair evidence		boundary
-O09	shared-oracle:263-295	One held credential	CredProofs.Paper.Th.history	draft
-O10	shared-oracle:269-317	Adaptive comparison	CredProofs.Paper.Th.history	draft
-O11	shared-oracle:318-374	Entitled service	CredProofs.Paper.Th.multiuser	draft
-O12	shared-oracle:375-436	Deferred ordinary signing	CredProofs.Paper.Th.multiuser	draft
-O13	shared-oracle:438-455	One auxiliary issuer sample	CredProofs.Paper.Lem.supplement CredProofs.Paper.Lem.supplementCap	draft
-I20	replacement:1-74	One fresh presentation under independent setup	CredProofs.Paper.Reuse.cell	draft
-E01	replacement:75-88	Authentication-independent family	CredProofs.Paper.EditRule.sameFamily CredProofs.Paper.EditRule.changeKnowledge CredProofs.Paper.EditRule.changeIssuance	draft
-E02	replacement:89-102	Selection, deletion and reordering	CredProofs.Paper.EditRule.prices CredProofs.Paper.Lem.selection	draft
-E03	replacement:104-127	Removal and replacement on retained inputs	CredProofs.Paper.EditRule.removeFailure CredProofs.Paper.EditRule.removePrivacy CredProofs.Paper.EditRule.attachFailure CredProofs.Paper.EditRule.attachPrivacy	draft
-E04	replacement:129-174 replacement:206-225	Partial observation transfer	CredProofs.Paper.Lem.optionalTransfer	draft
-E05	replacement:175-225	Retained projection	CredProofs.Paper.Lem.sandwich	draft
-E06	replacement:227-289	Replacement with eligible counterparts	CredProofs.Paper.Th.reuse CredProofs.Paper.Transfer.reliability CredProofs.Paper.Transfer.privacy	draft
-E07	replacement:291-316 annexes/privacy:3-57	Matching only selected positions	CredProofs.Paper.Cor.selected	draft
-E08	replacement:318-342	Refined failure bound	CredProofs.Paper.Cor.fail CredProofs.Paper.Lem.split	draft
-E09	replacement:342-361	Local and joint quantifier separation	CredProofs.Paper.Prop.bit	draft
-E13	replacement:362-369	Visible extension refusal	CredProofs.Paper.Ex.visibleFailure	draft
-E10	replacement:370-385	Coverage separation	CredProofs.Paper.Prop.flag	draft
-E11	replacement:387-395	Honest coverage and adversarial acceptance	CredProofs.Paper.Ex.honestOnly	draft
-E12	replacement:397-406	Setup-dependent request choice	CredProofs.Paper.Ex.labelChoice	draft
-S01	applications:1-17 applications:39-60 annexes/cores:1-71	Scheme inputs and issuance	CredProofs.Paper.Layout.commonRecord	pending-G02
-S04	applications:1-17 applications:39-60 annexes/cores:104-114	Shared DATE and polynomial reader	CredProofs.Paper.Layout.separate CredProofs.Paper.Layout.shared	pending-G02
-S10	applications:62-99 annexes/privacy:58-140	Two fixed-draw comparisons	CredProofs.Paper.Layout.shared	pending-G02
-S11	applications:62-113 annexes/privacy:174-222	Held PS through the earlier BBS comparison		pending-G02
-S14	applications:115-153 annexes/recovery:165-233	Interleaved applications		pending-G02
-S15	applications:154-173 applications:202-214 annexes/recovery:362-377	Attribution under three single-slot laws		pending-G02
-S16	applications:175-227 annexes/recovery:234-249	PS, table row 1		pending-G02
-S17	applications:176-248 annexes/recovery:250-281	BBS, table row 2		pending-G02
-S18	applications:250-299 annexes/privacy:223-240	Keyed enrollment and one-pass comparison		pending-G02
-S19	applications:300-330 annexes/recovery:282-326	Revised keyed reporter	CredProofs.Paper.Layout.commonRecord	pending-G02
-S20	applications:176-201 applications:250-330 annexes/recovery:282-326	Keyed one-slot, table row 3		pending-G02
-S21	applications:331-382 annexes/recovery:327-361	Keyed multi-credential plus typed verification, table row 4		pending-G02
-X02	applications:18-38	Device extension and physical profile		defer
+O01	shared-oracle:1-60 annexes/composition:118-133	Sequential report	CredProofs.Paper.Th.ordered	draft
+O02	shared-oracle:9-40 annexes/composition:129-133	Persistent retry example	CredProofs.Paper.Ex.retry	draft
+O03	shared-oracle:41-91	Ordered report bounds	CredProofs.Paper.Th.ordered	draft
+O04	shared-oracle:92-124	Prior-table correction	CredProofs.Paper.Lem.contact	draft
+O05	shared-oracle:92-133	Core first, then family	CredProofs.Paper.Lem.suffix	draft
+O06	shared-oracle:92-172 annexes/recovery:34-50	Replay and same-submission evidence	CredProofs.Paper.Th.replay CredProofs.Paper.Lem.replyTape	draft
+O07	shared-oracle:134-194	Pair recovery with original marginal	CredProofs.Paper.Th.replay	draft
+O08	shared-oracle:195-210	Transfer by verifier agreement	CredProofs.Paper.Lem.decisions	draft
+O14	shared-oracle:195-210	Tree versus pair evidence		boundary
+O09	shared-oracle:211-234	One held credential	CredProofs.Paper.Th.history	draft
+O10	shared-oracle:211-256	Adaptive comparison	CredProofs.Paper.Th.history	draft
+O11	shared-oracle:257-298	Entitled service	CredProofs.Paper.Th.multiuser	draft
+O12	shared-oracle:299-351	Deferred ordinary signing	CredProofs.Paper.Th.multiuser	draft
+O13	shared-oracle:352-366	One auxiliary issuer sample	CredProofs.Paper.Lem.supplement CredProofs.Paper.Lem.supplementCap	draft
+I20	replacement:1-71	One fresh presentation under independent setup	CredProofs.Paper.Reuse.cell	draft
+E01	replacement:72-92	Authentication-independent family	CredProofs.Paper.EditRule.sameFamily CredProofs.Paper.EditRule.changeKnowledge CredProofs.Paper.EditRule.changeIssuance	draft
+E02	replacement:72-119	Selection, deletion and reordering	CredProofs.Paper.EditRule.prices CredProofs.Paper.Lem.selection	draft
+E03	replacement:93-119	Removal and replacement on retained inputs	CredProofs.Paper.EditRule.removeFailure CredProofs.Paper.EditRule.removePrivacy CredProofs.Paper.EditRule.attachFailure CredProofs.Paper.EditRule.attachPrivacy	draft
+E04	replacement:120-174	Partial observation transfer	CredProofs.Paper.Lem.optionalTransfer	draft
+E05	replacement:175-212	Retained projection	CredProofs.Paper.Lem.sandwich	draft
+E06	replacement:213-269	Replacement with eligible counterparts	CredProofs.Paper.Th.reuse CredProofs.Paper.Transfer.reliability CredProofs.Paper.Transfer.privacy	draft
+E07	replacement:270-292 annexes/privacy:3-57	Matching only selected positions	CredProofs.Paper.Cor.selected	draft
+E08	replacement:293-314	Refined failure bound	CredProofs.Paper.Cor.fail CredProofs.Paper.Lem.split	draft
+E09	replacement:315-337	Local and joint quantifier separation	CredProofs.Paper.Prop.bit	draft
+E13	replacement:333-342	Visible extension refusal	CredProofs.Paper.Ex.visibleFailure	draft
+E10	replacement:343-359	Coverage separation	CredProofs.Paper.Prop.flag	draft
+E11	replacement:356-371	Honest coverage and adversarial acceptance	CredProofs.Paper.Ex.honestOnly	draft
+E12	replacement:365-378	Setup-dependent request choice	CredProofs.Paper.Ex.labelChoice	draft
+S01	applications:1-49 annexes/cores:1-71	Scheme inputs and issuance	CredProofs.Paper.Layout.commonRecord CredProofs.Paper.Issuers.bbsRefusal CredProofs.Paper.Issuers.keyedRefusal	conditional
+S04	applications:28-49 annexes/cores:104-114	Shared DATE and polynomial reader	CredProofs.Paper.Native.date CredProofs.Paper.Native.pm CredProofs.Paper.Layout.separate CredProofs.Paper.Layout.shared	conditional
+S10	applications:50-78 annexes/privacy:58-140	Two fixed-draw comparisons	CredProofs.Paper.Privacy.call CredProofs.Paper.Layout.shared	conditional
+S11	applications:50-92 annexes/privacy:174-222	Held PS through the earlier BBS comparison	CredProofs.Paper.Privacy.held	conditional
+S14	applications:93-108 annexes/recovery:165-233	Interleaved applications	CredProofs.Paper.Prop.afterShows CredProofs.Paper.Th.multiuser	conditional
+S15	applications:109-164 annexes/recovery:165-233 annexes/recovery:362-377	Attribution on the real original under a public service realization	CredProofs.Paper.Prop.afterShows	conditional
+S16	applications:128-192 annexes/recovery:234-249	PS, table row 1	CredProofs.Paper.Prop.afterShows CredProofs.Paper.Issuers.changeLaw	conditional
+S17	applications:128-192 annexes/recovery:250-281	BBS, table row 2	CredProofs.Paper.Prop.afterShows CredProofs.Paper.Issuers.auxiliary CredProofs.Paper.Issuers.bbsRefusal CredProofs.Paper.Issuers.sampler	conditional
+S18	applications:193-231 annexes/privacy:223-240	Keyed enrollment and one-pass comparison	CredProofs.Paper.Privacy.onePass CredProofs.Paper.Issuers.keyedRefusal	conditional
+S19	applications:232-252 annexes/recovery:282-326	Revised keyed reporter	CredProofs.Paper.Layout.commonRecord CredProofs.Paper.Prop.afterShows	conditional
+S20	applications:193-252 annexes/recovery:282-326 applications:128-164	Keyed one-slot, table row 3	CredProofs.Paper.Prop.afterShows CredProofs.Paper.Privacy.onePass	conditional
+S21	applications:253-283 annexes/recovery:327-361 applications:128-164	Keyed multi-credential plus typed verification, table row 4	CredProofs.Paper.Prop.afterShows CredProofs.Paper.Issuers.roster	conditional
+X02	applications:11-27	Device extension and physical profile		defer
 X01	annexes/composition:86-117	Reusing an earlier whole extractor		defer
-S02	annexes/cores:22-71	DATE agreement across cores	CredProofs.Paper.Layout.date	pending-G02
-S03	annexes/cores:72-102	Range only, honest	CredProofs.Paper.Layout.date	pending-G02
-S05	annexes/cores:104-154	Disjoint layout, honest	CredProofs.Paper.Layout.separate	pending-G02
-S06	annexes/recovery:1-33	Eligibility changes with the request	CredProofs.Paper.Layout.intervals	pending-G02
-S07	annexes/recovery:34-106 shared-oracle:226-233	Static public profiles		pending-G02
-S08	annexes/recovery:107-132	Static keyed DATE		pending-G02
-S09	annexes/recovery:133-164 shared-oracle:232-243	Static keyed DATE and pseudonym		pending-G02
-E14	annexes/privacy:1-47 replacement:274-289	Exact retained costs	CredProofs.Paper.Lem.realCost CredProofs.Paper.Lem.simulatedCost CredProofs.Paper.Lem.restoreDummy	draft
+S02	annexes/cores:22-71	DATE agreement across cores	CredProofs.Paper.Native.dateAccepted CredProofs.Paper.Native.dateView CredProofs.Paper.Native.date CredProofs.Paper.Layout.date	conditional
+S03	annexes/cores:72-102	Range only, honest	CredProofs.Paper.Native.bbsRate CredProofs.Paper.Native.psRate CredProofs.Paper.Native.sharpRate CredProofs.Paper.Layout.date CredProofs.Paper.Issuers.bbsRefusal CredProofs.Paper.Issuers.keyedRefusal	conditional
+S05	annexes/cores:104-154	Disjoint layout, honest	CredProofs.Paper.Layout.separate CredProofs.Paper.Native.bbsRate CredProofs.Paper.Native.psRate CredProofs.Paper.Native.sharpRate	conditional
+S06	annexes/recovery:1-33	Eligibility changes with the request	CredProofs.Paper.Layout.intervals	defer
+S07	annexes/recovery:34-106 shared-oracle:173-194	Static public profiles	CredProofs.Paper.Recovery.entries CredProofs.Paper.Native.date CredProofs.Paper.Native.pm	conditional
+S08	annexes/recovery:107-132	Static keyed DATE	CredProofs.Paper.Recovery.entries CredProofs.Paper.Layout.commonRecord	narrow
+S09	annexes/recovery:133-164 shared-oracle:173-194	Static keyed DATE and pseudonym	CredProofs.Paper.Recovery.entries CredProofs.Paper.Native.pm CredProofs.Paper.Layout.commonRecord	conditional
+E14	annexes/privacy:1-47 replacement:225-269	Exact retained costs	CredProofs.Paper.Lem.realCost CredProofs.Paper.Lem.simulatedCost CredProofs.Paper.Lem.restoreDummy	draft
 E15	annexes/privacy:48-56	Failure split arithmetic		illustration
-S12	annexes/privacy:141-150 applications:109-113	Direct PS comparator		pending-G02
-S13	annexes/privacy:151-168	Two real PS records		pending-G02
-S22	annexes/privacy:241-264	Fuller keyed report		pending-G02
+S12	annexes/privacy:141-150 applications:50-92	Direct PS comparator	CredProofs.Paper.Privacy.direct	narrow
+S13	annexes/privacy:151-168	Two real PS records	CredProofs.Paper.Privacy.twoReal	narrow
+S22	annexes/privacy:241-264	Fuller keyed report	CredProofs.Paper.Privacy.fuller	narrow
 S24	annexes/privacy:255-263	Earlier capped retry comparison		historical
-S23	annexes/privacy:265-289	Keyed DATE choice after issuance		pending-G02
+S23	annexes/privacy:265-289	Keyed DATE choice after issuance		defer
 X03	annexes/evidence:152-164	Other device and predicate evidence		defer

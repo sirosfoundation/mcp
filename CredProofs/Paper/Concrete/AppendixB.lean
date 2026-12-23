@@ -1,7 +1,7 @@
 import CredProofs.Schemes.Layouts
 
 /-! §§VII.B, B and C.A. Only the paper-specified arithmetic and layouts.
-    Signing, receipt of a proof, admission and extraction are separate gaps. -/
+    Native readers, rates and reporter obligations have separate statements. -/
 namespace CredProofs.Paper.Layout
 open Schemes
 

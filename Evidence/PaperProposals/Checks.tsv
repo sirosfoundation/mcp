@@ -1,0 +1,12 @@
+location	quantity	candidate	basis	verification	outstanding
+annexes/cores:1-71	shared DATE input	one shifted opening, separate tags, same local reply where matched	Date.make, payload, first, Native.dateView	all 40177 interval offsets checked for example	U23 and U25 require native reader linkage for each profile
+annexes/cores:72-102	BBS refusal and success	2/r and ≥1−2⁻²⁵⁰	BBS.response excludes 0 and −x for x≠0 and M≠0	(16+2)/r ≤ 2⁻²⁵⁰	U24, derive individual guard bounds for the genuine wallet
+annexes/cores:72-102	PS refusal and success	0 and 1	PS.issue on units, no PM guard	(1−1/r)^0=1	U24, identify the support of the actual run
+annexes/cores:72-102	keyed refusal, ready and joint success	1/r, (1−1/r)^(n_C+1), (1−1/r)^4	Keyed.issue excludes −x given M≠0, holder shift plus two commitments	n_C+2=4	U24, justify independence on the supported tape
+annexes/cores:72-102	nonce support	one successful execution per fixed 32-byte nonce	Native.psRate, sharpRate, bbsRate with point mass	all three lower bounds strictly positive	U24, supply the provisioned vector for each nonce
+annexes/cores:104-154	disjoint BBS success	≥1−2⁻²⁵⁰	one additional C, one response, one mask	(19+2)/r ≤ 2⁻²⁵⁰	U24, preserve late stops and honest verifier
+annexes/cores:104-154	disjoint PS success	≥1−1/r	unique forbidden mask value	(1−1/r)^1	U24, verify actual public guards with the disjoint vector
+annexes/cores:104-154	disjoint keyed success	(1−1/r)^6	signing, blinded holder, three commitments, mask	n_C+3=6	U24, preserve correlation of public inputs and the actual law
+annexes/recovery:234-249	PS issuer convention	7 independent nonzero coordinates	PS.key, PS.unrestricted	1−(1−1/r)^7 ≤ 7/r	U15, paid once only across conventions
+annexes/recovery:250-281	private pair	2/r refusal, 1/r atom, ≤3/r one-time charge	BBS.selected and supply, Y₀≠0	three-element Lean instance and seven-element enumeration	U18 and U20, general sampler and actual reporter
+applications:109-164	BBS repeated signing	(3+2c)/r	one independent draw and c delayed draws	separate from prior occupancy	U20, U28 and the generic after-shows implication

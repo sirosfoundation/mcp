@@ -65,8 +65,13 @@ run_meta do
     let fields := (line.splitOn "\t").toArray
     if !fields[5]!.isEmpty && !env.contains fields[5]!.toName then
       throwError "missing label destination {fields[5]!}"
-  if env.contains ("CredProofs.Paper.Prop.afterShows".toName) then
-    throwError "G02 deferred concrete claim present"
+  unless entries.contains `CredProofs.Paper.Prop.afterShows do
+    throwError "missing interleaved attribution statement"
+  unless entries.size == 87 do throwError "checkpoint A index count"
+  for line in ((← IO.FS.readFile "Evidence/Provenance.tsv").splitOn "\n").drop 1 do
+    if line.isEmpty then continue
+    let d := ((line.splitOn "\t").toArray[0]!).toName
+    unless env.contains d do throwError "missing source destination {d}"
   IO.println s!"STATEMENTS PASS {entries.size} closed definitions of type Prop and {cases} reduced cases"
 
 /- Inspect direct first-party references in elaborated types and values,
@@ -114,4 +119,12 @@ run_meta do
     let d := row[1]!
     if !d.startsWith "Evidence/" && !env.contains ("CredProofs." ++ d).toName then
       throwError "unknown assumption destination {d}"
-  IO.println "REGISTERS PASS targets and assumption references"
+  let mut mapped := 0
+  for line in ((← IO.FS.readFile "Evidence/Labels.tsv").splitOn "\n").drop 1 do
+    if line.isEmpty then continue
+    let row := (line.splitOn "\t").toArray
+    if row[7]! == "in scope" then
+      if !env.contains row[5]!.toName then throwError "absent label destination {row[0]!} {row[5]!}"
+      mapped := mapped + 1
+  unless mapped == 78 do throwError "scope changed"
+  IO.println s!"REGISTERS PASS targets, assumption references and {mapped} in-scope destinations"

@@ -25,15 +25,17 @@ def removePrivacy : Prop :=
 /-- §IV.E, tab:changes. Identity retention for addition, actual deletion for
     replacement. The bound counts added failure on retained successes only. -/
 def attachFailure : Prop :=
-  ∀ (d : Edit) (F δ : Cost), F ≤ 1 → δ ≤ 1 → d.restriction →
-    probability d.real (fun x => ¬ d.oldAccept x) ≤ F → d.addedFailure δ →
+  ∀ (d : Edit) (z : Added d) (F δ : Cost), F ≤ 1 → δ ≤ 1 → d.restriction →
+    probability d.real (fun x => ¬ d.oldAccept x) ≤ F → z.wired → z.complete δ →
+    d.failure ≤ probability d.real (fun x => ¬ d.oldAccept x) +
+      (1 - probability d.real (fun x => ¬ d.oldAccept x)) * δ ∧
     d.failure ≤ F + (1-F) * δ
 
 /-- §IV.E, tab:changes. The public randomized map appends the simulated pair
     on the whole simulated support, even when a retained component refused. -/
 def attachPrivacy : Prop :=
-  ∀ (d : Edit) (target : Law (d.Kept × d.Extra)) (ε δ : Cost), d.covered →
-    distance d.real d.simulated ≤ ε → d.addedPrivacy δ →
+  ∀ (d : Edit) (z : Added d) (target : Law (d.Kept × d.Extra)) (ε δ : Cost), d.covered →
+    distance d.real d.simulated ≤ ε → z.wired → z.accurate δ →
     sameLaw target ((d.drop <$> d.simulated) >>= d.rebuild) →
     distance d.extended target ≤ ε + δ
 

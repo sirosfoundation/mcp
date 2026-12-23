@@ -19,3 +19,8 @@ The generic models permit parameters that must later be instantiated and checked
 * For time and access, try swapping the nonce draw and an issuance, letting a delayed client act after refusal, or dropping a read from a failed display. Check each resulting law against the explicit fields and transition order.
 * A valid interpretation of replay needs tags, layout, encoding, legitimate prior rows, pair readers and specific issuer or local residual predicates. A loss symbol is never a proof of a small bound.
 * The pure auxiliary examples concern the model. The paper's scheme-specific claims are tracked separately.
+### Scope of the application
+
+VII.C scores the original accepted submission. Failed and suppressed attempts still enter the private nonce trail. The service comparison uses its public projection. Releasing a record makes it eligible for matching only under the entitlement rules. For a keyed holder, a point and vector drawn from two different rows do not suffice. The expanded roster must implement the public program with its own call accounting.
+
+The BBS auxiliary draw is independent of the earlier candidate, conditional on the issuer. Its signature is private to the reporting client. The internal simulator uses the derived pair. The service exposes neither the signature nor a corresponding entitled row. A game revealing that signature would need a separate analysis.

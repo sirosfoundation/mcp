@@ -1,0 +1,7 @@
+run	check	start_utc	elapsed_seconds	limit_bytes	peak_bytes	exit	log_sha256
+AT4	Library build, environment audit and sanity elaboration after standard tag substitution	2026-12-23T16:51:49Z	28	27917287424	1054912512	0	20da7a40e8ba97e7275b94dff67cb2001495d45c22f8fc66048ef2ba34632602
+AF0	Isolated kernel replay, partition 0, 24 modules	2026-12-23T16:52:12Z	44	12884901888	212254720	0	8418f61f151262b356c7065f12b95fe23cb1a670e51ddee2b3a8c7abf4d94909
+AF1	Isolated kernel replay, partition 1, 24 modules	2026-12-23T16:52:12Z	43	12884901888	209195008	0	c8ff370411a073f1a4c81a2f4bd106e197068073aa9391945c3b5b38ac58cca5
+AF2	Isolated kernel replay, partition 2, 24 modules	2026-12-23T16:52:12Z	43	12884901888	208359424	0	bda6d3bfe8ffc873e60b5f77bc725d57466b70000a6cf118b3869a4d476887dc
+AFF	Fresh replay of CredProofs with imported dependencies	2026-12-23T16:52:12Z	159	32212254720	445702144	0	49aff42f931427393f13cdd11df09402a6cf8069692ace514e115841ab80c96e
+AM5	Final class, provenance, source map, trust audit, sanity driver and finite arithmetic	2026-12-23T16:59:51Z	21	12884901888	446398464	0	3fba14f8c9840893de8ee0e9891b061e57c92eb68617bca47a2e9f8061d8eb78

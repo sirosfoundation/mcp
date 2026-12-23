@@ -104,10 +104,11 @@ structure Journal where
   calls : Nat
   stopped : Bool
   visits : List (s.Request × s.Nonce × Table A W)
+  shown : List s.Notice
 
 /-- §V.D, zero balances used and the empty table. -/
 def start : s.Journal :=
-  ⟨fun _ => .unused,fun _ => none,[],[],[],0,0,0,0,0,false,[]⟩
+  ⟨fun _ => .unused,fun _ => none,[],[],[],0,0,0,0,0,false,[],[]⟩
 
 /-- §V.D, history visible to the adaptive strategy. -/
 abbrev Strategy (X : Type) (depth : Nat) := Law (Client s.Action s.Reply X depth)
@@ -177,7 +178,7 @@ def step (b : Limits) (mode : Option s.Simulation) (j : s.Journal)
       | _,_ => none
     let some draw := notice | return (.unavailable,paid)
     let (y,t) ← draw
-    return (.shown y,{paid with table := t, visits := j.visits ++ [(q,n,j.table)]})
+    return (.shown y,{paid with table := t, visits := j.visits ++ [(q,n,j.table)], shown := j.shown ++ [y]})
 
 end Service
 end CredProofs.Model

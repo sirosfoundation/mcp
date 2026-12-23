@@ -1,64 +1,88 @@
-name	positive_case	premise_or_boundary_to_test
-Layout.date	J=(1,2), slot 0	Swap the two signed positions
-Layout.separate	J=(1,2,3) with S=(1,2)	Replace coefficient 2 with the DATE slot
-Layout.shared	J=(1,2) with S=(1,0)	Reverse S and check the second coordinate changes
-Layout.intervals	Records with values 1 and 2 at position 3	Use signed position 2 instead of slot 1
-Layout.commonRecord	One row with point and vector	Two rows each matching only one field
-Lem.conversion	One message read twice by two roles	Give the second role fresh independent coins
-Lem.assembly	Singleton core and two copies of the same selected bit	Compare values at the wrong index
-Lem.agreement	Same signed message and opening	Constant map for noninjective blinding
-Lem.extendRecord	Add a true duplicate predicate at one commitment	Move to a different signed row
-Lem.project	Independent setup with one fair bit per local parameter	Correlate the parameters or omit the original tape
-Lem.selection	Two one-bit rules with independent parameters	Choose the role before knowing its layout
-Lem.memberPrivacy	Two constant local views	Common mask reused across two allegedly independent local simulations
-Lem.perfect	Unit commitment and infallible unit proof	One supported local refusal
-Lem.forwardLaw	One issuer refusal then two successful identical requests	Drop a successful duplicate
-Lem.contact	Disjoint empty and occupied tags	Query the single occupied address with unit probability
-Lem.suffix	Core and suffix each return a unit value	Omit coverage at one reachable post-core state
-Lem.replyTape	One existing address, one new address and repeated verification	Overwrite an old word on verification
-Lem.decisions	Distinct read orders with identical acceptance	Claim equality of query order
-Lem.supplement	A disjoint auxiliary vector and no signing refusal	Choose the recovered candidate as the auxiliary row
-Lem.supplementCap	One ordinary query before zero-budget service	Charge the extra query for every display
-Lem.realCost	Two selected equal coordinates and one unselected bit	Change a selected opening's message
-Lem.simulatedCost	Identical conditional predicate simulator on both sides	Drop the visible input or change the kernel
-Lem.restoreDummy	Unit parameters and proof	Correlate the core simulation with a hidden prior
-Lem.split	Coincident failure indicators	Count the same failure twice
-Th.complete	Unit preparation, proof and verifier	Allow release to fail after both local successes
-Th.knowledge	Unit setup, one true role and deterministic extractor	Use the defective checker at a noncovered malicious input
-Th.openings	Unit authenticated vector with one actual opening	Omit the submitted commitment test
-Th.issue	A successful issued vector followed by a matching presentation	Allow a policy-excluded but valid vector and drop forgery
-Th.directPrivacy	Fair hidden xor commitment and constant proofs	Make the message visible without charging hiding
-Lem.rebuild	Common identity map on a fair bit	Use opposite constant maps on the two worlds
-EditRule.removeFailure	Project a successful pair onto its first check	Choose a smaller input with no old extension
-EditRule.removePrivacy	Drop the second bit of identical views	Use different projections in the two worlds
-EditRule.attachFailure	A fresh independent refusal bit	Condition the new check on a hidden old success event
-EditRule.attachPrivacy	Append a fresh refusal bit while preserving the original bit	Hide retained results on failure
-EditRule.sameFamily	Keep the same ordered member algorithms	Change the context delivered to a predicate
-EditRule.changeKnowledge	New core with one previously qualified true member	Assume admissibility without checking the new projection
-EditRule.changeIssuance	New issuer and one honest vector	Reuse the old issuer budget for an uncovered new signing program
-EditRule.extendKnowledge	Retained true member plus duplicate member	Assume the new member verifies without local qualification
-EditRule.extendIssuance	Two honest members agreeing on one logged coordinate	Treat different rows as one successful issue
-EditRule.prices	Two identical fees in a permuted list	Repeat an occurrence while assuming injectivity
-Prop.bit	Constant commitment and a fresh independent coin	Give the local simulator the private opening
-Prop.flag	Every old key requires true and both new values are valid	Restrict only issuance while leaving verification unchanged
-Ex.visibleFailure	A fresh fair refusal leaves the first bit visible	Suppress the first proof whenever the new proof refuses
-Ex.honestOnly	Old key requires true, new key equals the bit	Have the predicate genuinely check the authenticated bit
-Ex.labelChoice	A one-bit label and a fixed public request	Copy the revealed label
-Ex.retry	Same two-read strategy after a recorded refusal	Restart on an empty table
-Lem.stages	Draw independent unit parameters at each stage	Resample a different commitment for the second stage
-Lem.wiring	Two repeated members with independent parameters	Use a residual parameter in the challenged position
-Lem.members	One true member with a unit reader	Run its reader on a different prover tape
-Lem.memberKnowledge	One role reading one position with a unit credential	Use no binding check on a conflicting opening
-Lem.memberIssue	One allowed stateful signing request and one true member	Deny the projection access to the actual return state
-Lem.memberDirect	Two fresh simulated members at a constant dummy	Make their outputs depend on the real opening
-Th.ordered	A single call with an unchanged cache	Erase a cell on a stopped presentation
-Th.replay	One verifier address with two replies and full acceptance	Reuse the first incompatible local acceptance as a valid partner
-Th.history	One held credential with two adaptive requests	Average over fresh credentials separately on each round
-Th.multiuser	One reservation, one show and two corruptions of that slot	Promote an unreleased honest-only row
-Lem.optionalTransfer	Total identity projection	Drop all real mass and omit the missing-mass term
-Lem.sandwich	Exact constant simulated core with a matching retained view	Insert a different core after reconstruction
-Transfer.reliability	A new true core and an unchanged always-passing member	Let the new domain include a failing uncovered predicate input
-Transfer.privacy	Two old and new eligible inputs at a common request	Use the hidden flag example without coverage
-Th.reuse	Two valid credentials at one public input and one fixed simulator each	Choose an unavailable old counterpart
-Cor.selected	One shared selected slot, one unused perfectly hidden slot	Expose the changed unused message through its commitment
-Cor.fail	Two concurrent failures driven by one opening	Replace the conditional core bound by an unconditional rate
+name	positive_case	premise_or_boundary_to_test	negative	positive
+Layout.date	J=(1,2), slot 0	Swap the two signed positions		Audit/Sanity/Small.lean:9
+Layout.separate	J=(1,2,3) with S=(1,2)	Replace coefficient 2 with the DATE slot		Audit/Sanity/Small.lean:11
+Layout.shared	J=(1,2) with S=(1,0)	Reverse S and check the second coordinate changes		Audit/Sanity/Small.lean:16
+Layout.intervals	Records with values 1 and 2 at position 3	Use signed position 2 instead of slot 1		Audit/Sanity/Small.lean:20
+Layout.commonRecord	One row with point and vector	Two rows each matching only one field		Audit/Sanity/Small.lean:24
+Prop.afterShows	Three addresses, one actual issuance, valid delayed reporter	Drop uniform replay order. Miss 1 exceeds 3/4 with four replies.	Audit/Sanity/Attribution.lean:238	Audit/Sanity/Attribution.lean:189
+Recovery.entries	Two public predicates and one credential read	Keyed collection adds M paid reads		Audit/Sanity/Attribution.lean:184
+Issuers.changeLaw	Explicit finite field and nonzero units	Unrestricted and conditioned draws differ		Audit/Sanity/Issuers.lean:95
+Issuers.auxiliary	Three equiprobable admissible vectors	A fixed vector does not justify the atom allowance		Audit/Sanity/Issuers.lean:61
+Issuers.bbsRefusal	Admitted nonzero numerator at order 3	Check zero exponent and zero denominator		Audit/Sanity/Issuers.lean:65
+Issuers.keyedRefusal	Nonzero holder numerator	Keyed rejection is the denominator event		Audit/Sanity/Issuers.lean:69
+Issuers.roster	Funded bundle and cached release	Deny partial release and never sign again for cached credentials		Audit/Sanity/Issuers.lean:75
+Issuers.sampler	Order 3 with nonzero disclosure generator	Test both branches of the disclosure choice		Audit/Sanity/Issuers.lean:100
+Native.date	Two actual range responses at distinct challenges	Check the common first message		Audit/Sanity/Native.lean:12
+Native.pm	Two ordered nonzero coefficients	Drop distinct challenges and recover zero	Audit/Sanity/Native.lean:40	Audit/Sanity/Native.lean:34
+Native.dateAccepted	Unit-width range and invertible last coefficient	A zero final weight invalidates the opening formula		Audit/Sanity/Native.lean:20
+Native.dateView	Identical local tape and word	Distinct digests need distinct addresses		Audit/Sanity/Native.lean:26
+Native.psRate	One mask drawn over three elements	An abort remains in the output		Audit/Sanity/Native.lean:81
+Native.sharpRate	Six independent three-element trials	Never condition on signing success		Audit/Sanity/Native.lean:86
+Native.bbsRate	Zero-failure audit instance	Per-guard charges must be justified on actual traces		Audit/Sanity/Native.lean:94
+Privacy.call	Source law and one common reconstruction	Changing the law on a prior contact costs its probability		Audit/Sanity/Privacy.lean:43
+Privacy.held	Reached two-turn observer with a single initial credential	Resampling the credential changes the quantifier		Audit/Sanity/Privacy.lean:49
+Privacy.direct	Two equally distributed conditional calls	Charge a prior contact before public postprocessing		Audit/Sanity/Privacy.lean:58
+Privacy.twoReal	A single marked projection	Retain original aborts		Audit/Sanity/Privacy.lean:64
+Privacy.onePass	Late mask refusal with earlier writes	Suppressing contact must not reset the prior		Audit/Sanity/Privacy.lean:76
+Privacy.fuller	Common prefix and same continuation	The fuller record retains suppression information		Audit/Sanity/Privacy.lean:87
+Lem.conversion	One message read twice by two roles	Give the second role fresh independent coins		Audit/Sanity/Composition.lean:48
+Lem.assembly	Singleton core and two copies of the same selected bit	Compare values at the wrong index		Audit/Sanity/Composition.lean:52
+Lem.agreement	Same signed message and opening	Constant map for noninjective blinding		Audit/Sanity/Composition.lean:57
+Lem.extendRecord	Add a true duplicate predicate at one commitment	Move to a different signed row		Audit/Sanity/Composition.lean:63
+Lem.project	Independent setup with one fair bit per local parameter	Correlate the parameters or omit the original tape		Audit/Sanity/Composition.lean:69
+Lem.selection	Two one-bit rules with independent parameters	Choose the role before knowing its layout		Audit/Sanity/Members.lean:41
+Lem.memberPrivacy	Two constant local views	Common mask reused across two allegedly independent local simulations		Audit/Sanity/Private.lean:49
+Lem.perfect	Unit commitment and infallible unit proof	One supported local refusal		Audit/Sanity/Composition.lean:73
+Lem.forwardLaw	One issuer refusal then two successful identical requests	Drop a successful duplicate		Audit/Sanity/Composition.lean:44
+Lem.contact	Disjoint empty and occupied tags	Query the single occupied address with unit probability		Audit/Sanity/Small.lean:36
+Lem.suffix	Core and suffix each return a unit value	Omit coverage at one reachable post-core state		Audit/Sanity/Extra.lean:40
+Lem.replyTape	One existing address, one new address and repeated verification	Overwrite an old word on verification		Audit/Sanity/PairTest.lean:108
+Lem.decisions	Distinct read orders with identical acceptance	Claim equality of query order		Audit/Sanity/Small.lean:43
+Lem.supplement	A disjoint auxiliary vector and no signing refusal	Choose the recovered candidate as the auxiliary row		Audit/Sanity/Small.lean:47
+Lem.supplementCap	One ordinary query before zero-budget service	Charge the extra query for every display		Audit/Sanity/ServiceTest.lean:35
+Lem.realCost	Two selected equal coordinates and one unselected bit	Change a selected opening's message		Audit/Sanity/Private.lean:61
+Lem.simulatedCost	Identical conditional predicate simulator on both sides	Drop the visible input or change the kernel		Audit/Sanity/Private.lean:65
+Lem.restoreDummy	Unit parameters and proof	Correlate the core simulation with a hidden prior		Audit/Sanity/Private.lean:69
+Lem.split	Coincident failure indicators	Count the same failure twice		Audit/Sanity/Extra.lean:18
+Th.complete	Unit preparation, proof and verifier	Allow release to fail after both local successes	Audit/Sanity/Scalar.lean:18	Audit/Sanity/Scalar.lean:13
+Th.knowledge	Unit setup, one true role and deterministic extractor	Use the defective checker at a noncovered malicious input	Audit/Sanity/ReaderDrops.lean:17	Audit/Sanity/Composition.lean:11
+Th.openings	Unit authenticated vector with one actual opening	Omit the submitted commitment test		Audit/Sanity/Composition.lean:17
+Th.issue	A successful issued vector followed by a matching presentation	Allow a policy-excluded but valid vector and drop forgery	Audit/Sanity/ReaderDrops.lean:41	Audit/Sanity/Composition.lean:32
+Th.directPrivacy	Fair hidden xor commitment and constant proofs	Make the message visible without charging hiding	Audit/Sanity/Hidden.lean:31	Audit/Sanity/Private.lean:43
+Lem.rebuild	Common identity map on a fair bit	Use opposite constant maps on the two worlds	Audit/Sanity/Scalar.lean:28	Audit/Sanity/Scalar.lean:24
+EditRule.removeFailure	Project a successful pair onto its first check	Choose a smaller input with no old extension		Audit/Sanity/Small.lean:54
+EditRule.removePrivacy	Drop the second bit of identical views	Use different projections in the two worlds		Audit/Sanity/Small.lean:60
+EditRule.attachFailure	A fresh independent refusal bit	Condition the new check on a hidden old success event		Audit/Sanity/Small.lean:70
+EditRule.attachPrivacy	Append a fresh refusal bit while preserving the original bit	Hide retained results on failure		Audit/Sanity/Small.lean:74
+EditRule.sameFamily	Keep the same ordered member algorithms	Change the context delivered to a predicate		Audit/Sanity/Composition.lean:80
+EditRule.changeKnowledge	New core with one previously qualified true member	Assume admissibility without checking the new projection		Audit/Sanity/Members.lean:61
+EditRule.changeIssuance	New issuer and one honest vector	Reuse the old issuer budget for an uncovered new signing program		Audit/Sanity/Members.lean:65
+EditRule.extendKnowledge	Retained true member plus duplicate member	Assume the new member verifies without local qualification		Audit/Sanity/Members.lean:53
+EditRule.extendIssuance	Two honest members agreeing on one logged coordinate	Treat different rows as one successful issue		Audit/Sanity/Members.lean:57
+EditRule.prices	Two identical fees in a permuted list	Repeat an occurrence while assuming injectivity		Audit/Sanity/Small.lean:77
+Lem.completeProjection	Independent setup at a supported point	Dropping support need not preserve admissible inputs		Audit/Sanity/Composition.lean:89
+Lem.tapeProjection	Projection on the original role and tape	Changing the tape changes the trial		Audit/Sanity/Composition.lean:82
+Lem.visibleProjection	Same challenged coordinate and public complement	Check order and independent parameters		Audit/Sanity/Composition.lean:86
+Prop.bit	Constant commitment and a fresh independent coin	Give the local simulator the private opening		Audit/Sanity/Finite.lean:17
+Prop.flag	Every old key requires true and both new values are valid	Restrict only issuance while leaving verification unchanged		Audit/Sanity/Finite.lean:56
+Ex.visibleFailure	A fresh fair refusal leaves the first bit visible	Suppress the first proof whenever the new proof refuses		Audit/Sanity/Fixed.lean:10
+Ex.honestOnly	Old key requires true, new key equals the bit	Have the predicate genuinely check the authenticated bit		Audit/Sanity/Small.lean:28
+Ex.labelChoice	A one-bit label and a fixed public request	Copy the revealed label		Audit/Sanity/Fixed.lean:46
+Ex.retry	Same two-read strategy after a recorded refusal	Restart on an empty table		Audit/Sanity/Fixed.lean:26
+Lem.stages	Draw independent unit parameters at each stage	Resample a different commitment for the second stage		Audit/Sanity/Extra.lean:28
+Lem.wiring	Two repeated members with independent parameters	Use a residual parameter in the challenged position		Audit/Sanity/Members.lean:33
+Lem.members	One true member with a unit reader	Run its reader on a different prover tape		Audit/Sanity/Members.lean:44
+Lem.memberKnowledge	One role reading one position with a unit credential	Use no binding check on a conflicting opening		Audit/Sanity/Members.lean:46
+Lem.memberIssue	One allowed stateful signing request and one true member	Deny the projection access to the actual return state		Audit/Sanity/Members.lean:49
+Lem.memberDirect	Two fresh simulated members at a constant dummy	Make their outputs depend on the real opening		Audit/Sanity/Private.lean:55
+Th.ordered	A single call with an unchanged cache	Erase a cell on a stopped presentation	Audit/Sanity/OracleTests.lean:84	Audit/Sanity/OracleTests.lean:62
+Th.replay	One verifier address with two replies and full acceptance	Reuse the first incompatible local acceptance as a valid partner	Audit/Sanity/PairTest.lean:169	Audit/Sanity/PairTest.lean:135
+Th.history	One held credential with two adaptive requests	Average over fresh credentials separately on each round	Audit/Sanity/OracleTests.lean:32	Audit/Sanity/OracleTests.lean:28
+Th.multiuser	One reservation, one show and two corruptions of that slot	Promote an unreleased honest-only row	Audit/Sanity/ServiceTest.lean:56	Audit/Sanity/ServiceTest.lean:42
+Lem.optionalTransfer	Total identity projection	Drop all real mass and omit the missing-mass term	Audit/Sanity/Scalar.lean:39	Audit/Sanity/Scalar.lean:33
+Lem.sandwich	Exact constant simulated core with a matching retained view	Insert a different core after reconstruction	Audit/Sanity/Hidden.lean:37	Audit/Sanity/Private.lean:104
+Transfer.reliability	A new true core and an unchanged always-passing member	Let the new domain include a failing uncovered predicate input		Audit/Sanity/Private.lean:72
+Transfer.privacy	Two old and new eligible inputs at a common request	Use the hidden flag example without coverage		Audit/Sanity/Private.lean:78
+Th.reuse	Two valid credentials at one public input and one fixed simulator each	Choose an unavailable old counterpart	Audit/Sanity/Hidden.lean:44	Audit/Sanity/Private.lean:84
+Cor.selected	One shared selected slot, one unused perfectly hidden slot	Expose the changed unused message through its commitment	Audit/Sanity/Extra.lean:60	Audit/Sanity/Private.lean:94
+Cor.fail	Two concurrent failures driven by one opening	Replace the conditional core bound by an unconditional rate	Audit/Sanity/Hidden.lean:55	Audit/Sanity/Private.lean:98

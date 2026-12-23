@@ -7,7 +7,7 @@ import CredProofs.Theory.Oracle.History
 import CredProofs.Theory.Oracle.Multiuser
 import CredProofs.Theory.Oracle.Supplement
 
-/-! Section V and Appendix C. Retain the actual observer, cache, stopping rule and journal of each experiment. -/
+/-! Section V and App. D. Retain the actual observer, cache, stopping rule and journal of each experiment. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Proved
 
 theorem Th.history : Paper.Th.history :=

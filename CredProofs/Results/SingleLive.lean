@@ -1,6 +1,6 @@
 import CredProofs.Results.SinglePaid
 
-/-! §VII.C. All real reservations carry a returned signature. Earlier disclosures extend the successful ledger. -/
+/-! §VII.B. All real reservations carry a returned signature. Earlier disclosures extend the successful ledger. -/
 namespace CredProofs.Results.SingleLive
 open OracleComp ENNReal Schemes Primitives
 

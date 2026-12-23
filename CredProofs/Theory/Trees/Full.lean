@@ -2,7 +2,7 @@ import CredProofs.Theory.Trees.CostAverage
 import CredProofs.Theory.Trees.CostRoot
 import CredProofs.Theory.Trees.Extraction
 
-/-! §C.C. The named multi-round extractor meets its frozen success and expected-cost bounds. -/
+/-! App. D.C. The named multi-round extractor meets its frozen success and expected-cost bounds. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding ENNReal

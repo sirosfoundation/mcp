@@ -1,6 +1,6 @@
 import CredProofs.Security.Holders.Charge
 
-/-! §VII.D. When release is funded, the latent holder roster can be drawn first. The post-release cache replaces that roster. -/
+/-! §VII.C. When release is funded, the latent holder roster can be drawn first. The post-release cache replaces that roster. -/
 namespace CredProofs.Security.Holders.Unseal
 open OracleComp ENNReal Schemes Primitives
 

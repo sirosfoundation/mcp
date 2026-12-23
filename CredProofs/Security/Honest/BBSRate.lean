@@ -3,7 +3,7 @@ import CredProofs.Security.Honest.Responses
 import CredProofs.Security.Honest.Book
 import CredProofs.Security.Issuer.Refusal
 
-/-! Appendix B. Charge BBS signing, opening, word, response and pseudonym guards in the actual attempt. -/
+/-! App. C. Charge BBS signing, opening, word, response and pseudonym guards in the actual attempt. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Honest.BBSRate
 open OracleComp ENNReal Schemes Primitives
 

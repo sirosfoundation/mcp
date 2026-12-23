@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Full
 
-/-! §V.B and Appendix C. The linked multi-round proof uses the fixed tape and the product cost, including failed runs. -/
+/-! §V.B and App. D. The linked multi-round proof uses the fixed tape and the product cost, including failed runs. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Theory.Oracle.Rounds
 open OracleComp ENNReal Model Primitives
 

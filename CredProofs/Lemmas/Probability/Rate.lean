@@ -1,7 +1,7 @@
 import CredProofs.Lemmas.Probability.Independent
 import CredProofs.Lemmas.Probability.Events
 
-/-! Appendix B. Exact probabilities through a continuation and independent checks, with explicit support. -/
+/-! App. C. Exact probabilities through a continuation and independent checks, with explicit support. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Lemmas.Probability.Rate
 open OracleComp ENNReal MeasureTheory
 

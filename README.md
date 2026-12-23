@@ -1,6 +1,6 @@
 # Credential proofs · paper-first development
 
-**R3 statement freeze · `freeze-520852fb`.** Mathematical source is paper revision `520852fb46ec406a158fa22d053f1ad6bf719d83`. This is a separate development tree. Earlier proof editions and paper citations are unchanged. [Section IV with Appendix A](CredProofs/Results/IV.lean) and [Section VI with Appendix D](CredProofs/Results/VI.lean) have checked proofs. The [case theorem](CredProofs/Theory/Reuse/Matrix.lean) treats all 20 cells. The [progress table](Evidence/Progress.md) summarizes coverage. The [proof index](Evidence/Proofs.tsv) identifies each implementation and its exact statement.
+**R3 statement freeze · `freeze-20a2cb0`.** The mathematical source is paper revision `20a2cb00a1f53414e1f76ae8663ceab6cef3c1fd`. This is a separate development tree. Earlier proof editions and paper citations are unchanged. Checked proofs cover [IV and Appendix B](CredProofs/Results/IV.lean), [V and Appendix D](CredProofs/Results/V.lean), [VI and Appendix E](CredProofs/Results/VI.lean) and [VII and Appendix C](CredProofs/Results/VII.lean). The [case theorem](CredProofs/Theory/Reuse/Matrix.lean) treats all 20 cells. The [progress table](Evidence/Progress.md) distinguishes the 107 registered propositions from the scheme-specific realizations. The [proof index](Evidence/Proofs.tsv) identifies each implementation and its exact statement.
 
 ### Read in paper order
 
@@ -28,7 +28,7 @@ The [statement closure](Evidence/Freeze.md) stays independent of the proofs. [Pr
 From the repository root with the pinned toolchain and dependencies, run
 
 ```sh
-lake build CredProofs CredProofs.Results.VI audit
+lake build CredProofs CredProofs.Results.VII audit
 lake env .lake/build/bin/audit
 bash Audit/Sanity/run.sh
 bash Audit/replay.sh

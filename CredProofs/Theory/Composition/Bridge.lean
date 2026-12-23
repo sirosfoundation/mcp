@@ -1,9 +1,9 @@
-import CredProofs.Paper.Generic.AppendixA
+import CredProofs.Paper.Generic.Bridge
 import CredProofs.Theory.Composition.Openings
 import CredProofs.Theory.Composition.Projection
 import CredProofs.Theory.Composition.Issuance
 
-/-! Appendix A.C. Optional translation through an earlier opening reader on a common sample. -/
+/-! App. B.C. Optional translation through an earlier opening reader on a common sample. App. B (composition), annexes/composition.tex. -/
 namespace CredProofs.Theory.Composition.Bridge
 open OracleComp ENNReal Model Model.Installation Primitives
 

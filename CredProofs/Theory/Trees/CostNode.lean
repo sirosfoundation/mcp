@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.CostCollect
 
-/-! §C.C. Lookup costs and success probabilities of a branching tree node. -/
+/-! App. D.C. Lookup costs and success probabilities of a branching tree node. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding MeasureTheory ENNReal

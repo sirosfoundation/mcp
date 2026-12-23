@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Success
 
-/-! §C.C. The table bound in the units of the frozen socket statement. -/
+/-! App. D.C. The table bound in the units of the frozen socket statement. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding ENNReal

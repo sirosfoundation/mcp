@@ -1,6 +1,6 @@
 import CredProofs.Security.Holders.Sequence
 
-/-! §VII.D. Replace an ordered batch one draw at a time. Stop on the first refusal and keep every earlier success. -/
+/-! §VII.C. Replace an ordered batch one draw at a time. Stop on the first refusal and keep every earlier success. -/
 namespace CredProofs.Security.Holders.Charge
 open OracleComp ENNReal Schemes Primitives
 

@@ -1,6 +1,6 @@
 import CredProofs.Security.Predicates.Weights
 
-/-! Appendix B. The last nonzero weight fixes the total blinding. Each first message is independent of its own challenge. -/
+/-! App. C. The last nonzero weight fixes the total blinding. Each first message is independent of its own challenge. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Predicates.Interval
 open OracleComp ENNReal Schemes Primitives
 

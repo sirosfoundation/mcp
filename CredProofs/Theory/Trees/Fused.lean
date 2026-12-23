@@ -1,6 +1,6 @@
-import CredProofs.Paper.Generic.AppendixC
+import CredProofs.Paper.Generic.Recovery
 
-/-! §C.C. The positional run as one handler. -/
+/-! App. D.C. The positional run as one handler. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec

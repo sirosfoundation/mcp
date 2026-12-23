@@ -1,6 +1,6 @@
 import CredProofs.Results.SingleLive
 
-/-! §VII.C–D. One credential per slot. Every charged comparison is on the earlier table. Use the delayed-issuance theorem from §V.D. -/
+/-! §VII.B–C. One credential per slot. Every charged comparison is on the earlier table. Use the delayed-issuance theorem from §V.D. -/
 namespace CredProofs.Results.Singles
 open OracleComp ENNReal Schemes Primitives
 

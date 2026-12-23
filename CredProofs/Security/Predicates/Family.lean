@@ -2,7 +2,7 @@ import CredProofs.Security.Predicates.Digits
 import CredProofs.Security.Predicates.Polynomial
 import CredProofs.Schemes.Layouts
 
-/-! §VII.B. The two native returns use the original points, even when both predicates read the same slot. -/
+/-! §VII.A. The two native returns use the original points, even when both predicates read the same slot. -/
 namespace CredProofs.Security.Predicates.Family
 open OracleComp ENNReal Schemes Primitives
 

@@ -2,7 +2,7 @@ import CredProofs.Schemes.Installation
 import CredProofs.Security.Issuer.Extra
 import CredProofs.Lemmas.Probability.Separated
 
-/-! §VII.C–D. Inserting a successful sample before the other rows. Test coincidence against a fixed earlier output. -/
+/-! §VII.B–C. Inserting a successful sample before the other rows. Test coincidence against a fixed earlier output. -/
 namespace CredProofs.Security.Issuer.Prepended
 open OracleComp ENNReal Schemes Primitives
 

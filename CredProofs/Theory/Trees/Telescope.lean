@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Step
 
-/-! §C.C. The success of a proof's root node. -/
+/-! App. D.C. The success of a proof's root node. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding ENNReal

@@ -1,6 +1,6 @@
 import CredProofs.Security.Honest.Wide
 
-/-! Appendix B. Combine all BBS refusal charges, including a two-residue upper bound for decoding. -/
+/-! App. C. Combine all BBS refusal charges, including a two-residue upper bound for decoding. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Honest.Book
 open OracleComp ENNReal Schemes Primitives
 

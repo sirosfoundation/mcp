@@ -1,7 +1,7 @@
 import CredProofs.Security.Issuer.Views
 import CredProofs.Theory.Oracle.Multiuser
 
-/-! §VII.C. The single-credential delayed operator charges direct refusals and identifies the successful ledger. -/
+/-! §VII.B. The single-credential delayed operator charges direct refusals and identifies the successful ledger. -/
 namespace CredProofs.Results.SinglePaid
 open OracleComp ENNReal Schemes Primitives
 

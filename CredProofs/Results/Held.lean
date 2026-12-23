@@ -2,7 +2,7 @@ import CredProofs.Security.Privacy.Held
 import CredProofs.Paper.Concrete.Privacy
 import CredProofs.Theory.Oracle.History
 
-/-! §VII.B. Use the generic history theorem at a fixed credential before taking the joint average. -/
+/-! §VII.A. Use the generic history theorem at a fixed credential before taking the joint average. -/
 namespace CredProofs.Results.Held
 open OracleComp ENNReal Schemes Primitives
 

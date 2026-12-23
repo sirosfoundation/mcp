@@ -1,6 +1,6 @@
 import CredProofs.Schemes.Readers
 
-/-! §VII.D. Repeat the ordered reads against the resulting table, with prior cells and repeated keys allowed. -/
+/-! §VII.C. Repeat the ordered reads against the resulting table, with prior cells and repeated keys allowed. -/
 namespace CredProofs.Security.Credential.Collection
 open OracleComp ENNReal Schemes Primitives
 

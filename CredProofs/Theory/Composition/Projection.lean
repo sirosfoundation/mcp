@@ -1,5 +1,5 @@
 import CredProofs.Paper.Generic.Independent
-import CredProofs.Paper.Generic.AppendixA
+import CredProofs.Paper.Generic.Bridge
 
 /-! §IV.B. Restore the actual prover tape before either local reader runs. -/
 namespace CredProofs.Theory.Composition.Projection

@@ -1,6 +1,6 @@
 import CredProofs.Security.Issuer.Prepended
 
-/-! §VII.C. The auxiliary failure is charged on the original experiment. It need not be independent of the switched continuation. -/
+/-! §VII.B. The auxiliary failure is charged on the original experiment. It need not be independent of the switched continuation. -/
 namespace CredProofs.Security.Issuer.Comparison
 open OracleComp ENNReal Schemes Primitives
 

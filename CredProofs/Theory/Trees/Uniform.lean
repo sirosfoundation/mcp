@@ -1,6 +1,6 @@
-import CredProofs.Paper.Generic.AppendixC
+import CredProofs.Paper.Generic.Recovery
 
-/-! §C.C. Positional answers from a uniform vector are uniform answers. -/
+/-! App. D.C. Positional answers from a uniform vector are uniform answers. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec AnswerTape

@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Fused
 
-/-! §C.C. Invariants of the fused positional run. -/
+/-! App. D.C. Invariants of the fused positional run. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec

@@ -1,6 +1,6 @@
 import CredProofs.Security.Holders.Funding
 
-/-! §VII.D. Replace display alone. Signatures are drawn at enrollment and are still returned together on first release. -/
+/-! §VII.C. Replace display alone. Signatures are drawn at enrollment and are still returned together on first release. -/
 namespace CredProofs.Security.Holders.Middle
 open OracleComp ENNReal Schemes Primitives
 

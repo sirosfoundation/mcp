@@ -1,6 +1,6 @@
 import CredProofs.Security.Holders.Batch
 
-/-! Appendix C.E. Bound a delayed atomic release, including a partial series of successful calls ending in refusal. -/
+/-! App. D.E. Bound a delayed atomic release, including a partial series of successful calls ending in refusal. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Security.Holders.Funding
 open OracleComp ENNReal Schemes Primitives
 

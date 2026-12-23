@@ -2,7 +2,7 @@ import CredProofs.Security.Honest.Trial
 import CredProofs.Security.Honest.Points
 import CredProofs.Security.Issuer.Refusal
 
-/-! Appendix B. Account separately for signing, openings, holder and the optional mask. -/
+/-! App. C. Account separately for signing, openings, holder and the optional mask. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Honest.KeyedRate
 open OracleComp ENNReal Schemes Primitives
 

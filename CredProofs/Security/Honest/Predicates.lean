@@ -1,7 +1,7 @@
 import CredProofs.Security.Honest.Mask
 import CredProofs.Security.Predicates.Interval
 
-/-! Appendix B. The two native verification checks use the same prepared front as the credential. -/
+/-! App. C. The two native verification checks use the same prepared front as the credential. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Honest.Predicates
 open OracleComp ENNReal Schemes Primitives
 

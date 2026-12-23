@@ -1,7 +1,7 @@
 import CredProofs.Security.Issuer.Active
 import CredProofs.Security.Holders.Middle
 
-/-! §VII.D. Record the display cost on the actual journal. No charge for a blocked show or earlier corruption. -/
+/-! §VII.C. Record the display cost on the actual journal. No charge for a blocked show or earlier corruption. -/
 namespace CredProofs.Security.Issuer.Ledger
 open OracleComp ENNReal Schemes Primitives
 

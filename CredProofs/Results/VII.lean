@@ -11,7 +11,7 @@ import CredProofs.Results.Predicates
 import CredProofs.Results.Rates
 import CredProofs.Results.Recovery
 
-/-! Section VII with Appendix B. This registry states the conditional after-shows theorem. -/
+/-! Section VII with App. C. This registry states the conditional after-shows theorem. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Proved
 
 theorem Prop.afterShows : Paper.Prop.afterShows :=

@@ -1,6 +1,6 @@
 import CredProofs.Schemes.Layouts
 
-/-! §VII and Appendix B. Fix the order at each signed position and keep the interval examples separate. -/
+/-! §VII and App. C. Fix the order at each signed position and keep the interval examples separate. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Layouts
 open OracleComp ENNReal Schemes Primitives
 

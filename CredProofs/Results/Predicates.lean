@@ -2,7 +2,7 @@ import CredProofs.Security.Predicates.Interval
 import CredProofs.Security.Predicates.Family
 import CredProofs.Paper.Concrete.Native
 
-/-! §VII.B. The predicate readers are independent of credential authentication. Installation tags still separate queries. -/
+/-! §VII.A. The predicate readers are independent of credential authentication. Installation tags still separate queries. -/
 namespace CredProofs.Results.Predicates
 open OracleComp ENNReal Schemes Primitives
 

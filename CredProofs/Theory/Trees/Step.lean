@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Count
 
-/-! §C.C. The success of a node: one round, averaged. -/
+/-! App. D.C. The success of a node: one round, averaged. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding ENNReal

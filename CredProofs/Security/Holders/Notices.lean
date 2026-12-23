@@ -1,6 +1,6 @@
 import CredProofs.Security.Holders.Update
 
-/-! §VII.D. Register at most once per holder. All simulated displays depend on the enrolled request and the current table. -/
+/-! §VII.C. Register at most once per holder. All simulated displays depend on the enrolled request and the current table. -/
 namespace CredProofs.Security.Holders.Notices
 open OracleComp ENNReal Schemes Primitives
 

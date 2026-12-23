@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.CollectCostWeights
 
-/-! §C.C. Weighting lines of challenge vectors at a fixed round position. -/
+/-! App. D.C. Weighting lines of challenge vectors at a fixed round position. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open ENNReal

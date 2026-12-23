@@ -1,9 +1,9 @@
 import CredProofs.Paper.Generic.Transfer
-import CredProofs.Paper.Generic.AppendixD
+import CredProofs.Paper.Generic.Privacy
 import CredProofs.Theory.Composition.Attachment
 import CredProofs.Theory.Reuse.Views
 
-/-! §VI.C and Appendix D. A new core can contribute failures only on retained successes. -/
+/-! §VI.C and App. E. A new core can contribute failures only on retained successes. App. E (privacy), annexes/privacy.tex. -/
 namespace CredProofs.Theory.Reuse.Failure
 open OracleComp ENNReal Model Model.Installation Primitives
 
@@ -45,18 +45,6 @@ theorem reliability_of_covered_projections : Paper.Transfer.reliability := by
   exact (prEvent_le_prEvent_add_measureETVDist
     (new.kept y) (old.kept x) (f.rejects ms q) Measurable.of_discrete).trans
       (add_le_add ((retained_le old.installation x.key _ _).trans (earlier _ _ _ yes)) gap)
-
-private theorem factor {U B : Type} (p : ProbComp U) (f : U → ProbComp B)
-    (test pass : B → Prop) (δ : ℝ≥0∞)
-    (bound : ∀ x ∈ support p, Pr{let t ← f x}[test t] ≤ Pr{let t ← f x}[pass t] * δ) :
-    Pr{let t ← p >>= f}[test t] ≤ Pr{let t ← p >>= f}[pass t] * δ := by
-  rw [prEvent_bind_eq_tsum,prEvent_bind_eq_tsum,← ENNReal.tsum_mul_right]
-  refine tsum_le_tsum fun x => ?_
-  rw [mul_assoc]
-  by_cases hx : x ∈ support p
-  · exact mul_le_mul' le_rfl (bound x hx)
-  · have zero := not_not.mp (mt (mem_support_iff_prEvent_ne_zero p x).mpr hx)
-    simp only [zero,zero_mul,le_refl]
 
 theorem additional_on_retained_success (s : Installation f a) k x w δ
     (h : s.fixedFailure k x w δ) :

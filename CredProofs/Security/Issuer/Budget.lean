@@ -1,6 +1,6 @@
 import CredProofs.Security.Issuer.Stage
 
-/-! §VII.C–D. Preserve the actual number of charged signing and keyed verification requests, including on early stops. -/
+/-! §VII.B–C. Preserve the actual number of charged signing and keyed verification requests, including on early stops. -/
 namespace CredProofs.Security.Issuer.Budget
 open OracleComp ENNReal Schemes Primitives
 

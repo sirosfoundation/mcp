@@ -1,7 +1,7 @@
 import CredProofs.Security.Issuer.Ledger
 import CredProofs.Theory.Oracle.Visits
 
-/-! §VII.D. Replace the displays on the eager path using the history charge of §V.D. -/
+/-! §VII.C. Replace the displays on the eager path using the history charge of §V.D. -/
 namespace CredProofs.Results.ServiceVisits
 open OracleComp ENNReal Schemes Primitives
 

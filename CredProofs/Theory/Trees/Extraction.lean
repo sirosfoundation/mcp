@@ -2,7 +2,7 @@ import CredProofs.Theory.Trees.LayoutBound
 import CredProofs.Theory.Trees.Outputs
 import CredProofs.Theory.Trees.Restricted
 
-/-! §C.C. The named multi-round extractor's success bound, optionally restricted to winning outputs. -/
+/-! App. D.C. The named multi-round extractor's success bound, optionally restricted to winning outputs. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding ENNReal MeasureTheory

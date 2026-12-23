@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Children
 
-/-! §C.C. The witness produced by a multi-round tree node. -/
+/-! App. D.C. The witness produced by a multi-round tree node. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding

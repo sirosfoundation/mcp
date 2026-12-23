@@ -1,7 +1,7 @@
 import CredProofs.Lemmas.Algebra
 import CredProofs.Schemes.Pseudonym
 
-/-! §VII.B and Appendix B. Keep the signed coefficient order and the actual scope point. -/
+/-! §VII.A and App. C. Keep the signed coefficient order and the actual scope point. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Predicates.Polynomial
 open OracleComp ENNReal Schemes Primitives
 

@@ -1,7 +1,7 @@
 import CredProofs.Security.Holders.Paid
 import CredProofs.Security.Issuer.History
 
-/-! §VII.D. Identify the actual controller, including all verification and signing charges. -/
+/-! §VII.C. Identify the actual controller, including all verification and signing charges. -/
 namespace CredProofs.Security.Issuer.Multiple
 open OracleComp ENNReal Schemes Primitives
 

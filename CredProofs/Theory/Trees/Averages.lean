@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Faithful
 
-/-! §C.C. Averaging the accepted centre over the eager table. -/
+/-! App. D.C. Averaging the accepted centre over the eager table. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding ENNReal MeasureTheory

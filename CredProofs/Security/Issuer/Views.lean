@@ -1,6 +1,6 @@
 import CredProofs.Security.Issuer.Single
 
-/-! §VII.C. Restore the visits for the cost and project the same state and log for the reporter. -/
+/-! §VII.B. Restore the visits for the cost and project the same state and log for the reporter. -/
 namespace CredProofs.Security.Issuer.Views
 open OracleComp ENNReal Schemes Primitives
 

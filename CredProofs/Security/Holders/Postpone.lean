@@ -3,7 +3,7 @@ import CredProofs.Security.Holders.Fixed
 import CredProofs.Security.Holders.Reservation
 import CredProofs.Security.Holders.Notices
 
-/-! §VII.D, Appendix C.E. Delayed signing for an adaptive controller with multiple credentials per holder and persistent public table. -/
+/-! §VII.C, App. D.E. Delayed signing for an adaptive controller with multiple credentials per holder and persistent public table. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Security.Holders.Postpone
 open OracleComp ENNReal Schemes Primitives
 

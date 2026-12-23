@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Valid
 
-/-! §C.C. The leaves of a node's output. -/
+/-! App. D.C. The leaves of a node's output. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding

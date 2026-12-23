@@ -4,7 +4,7 @@ import CredProofs.Theory.Composition.Issuance
 import CredProofs.Lemmas.Probability.Distance
 import CredProofs.Lemmas.Probability.Bind
 
-/-! §VI.A. Keep the family game. Recheck admissions for the chosen core and its own issuer. -/
+/-! §VI.A. Keep the suite game. Recheck admissions for the chosen core and its own issuer. -/
 namespace CredProofs.Theory.Reuse.Edits
 open OracleComp ENNReal Model Model.Installation Primitives
 

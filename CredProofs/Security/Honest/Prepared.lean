@@ -1,7 +1,7 @@
 import CredProofs.Security.Honest.Guards
 import CredProofs.Schemes.HonestCores
 
-/-! Appendix B. Account independently for the nonzero holder and each commitment point, at arbitrary vector width. -/
+/-! App. C. Account independently for the nonzero holder and each commitment point, at arbitrary vector width. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Honest.Prepared
 open OracleComp ENNReal Schemes Primitives
 

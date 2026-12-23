@@ -1,7 +1,7 @@
 import CredProofs.Theory.Trees.Outputs
 import CredProofs.Theory.Trees.LayoutBound
 
-/-! §C.C. From average root-node costs to the fixed-tape extractor cost. -/
+/-! App. D.C. From average root-node costs to the fixed-tape extractor cost. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding ENNReal MeasureTheory

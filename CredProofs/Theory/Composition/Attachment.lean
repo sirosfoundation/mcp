@@ -7,17 +7,7 @@ namespace CredProofs.Theory.Composition.Attachment
 open OracleComp ENNReal Model Model.Installation Primitives
 
 open Lemmas.Probability.Distance
-private theorem factor {U B : Type} (p : ProbComp U) (f : U → ProbComp B)
-    (test pass : B → Prop) (δ : ℝ≥0∞)
-    (bound : ∀ x ∈ support p, Pr{let t ← f x}[test t] ≤ Pr{let t ← f x}[pass t] * δ) :
-    Pr{let t ← p >>= f}[test t] ≤ Pr{let t ← p >>= f}[pass t] * δ := by
-  rw [prEvent_bind_eq_tsum,prEvent_bind_eq_tsum,← ENNReal.tsum_mul_right]
-  refine tsum_le_tsum fun x => ?_
-  rw [mul_assoc]
-  by_cases hx : x ∈ support p
-  · exact mul_le_mul' le_rfl (bound x hx)
-  · have zero := not_not.mp (mt (mem_support_iff_prEvent_ne_zero p x).mpr hx)
-    simp only [zero,zero_mul,le_refl]
+open Lemmas.Probability.Bind
 
 private theorem affine (a δ : ℝ≥0∞) (ha : a ≤ 1) (hδ : δ ≤ 1) :
     a + (1 - a) * δ = a * (1 - δ) + δ := by

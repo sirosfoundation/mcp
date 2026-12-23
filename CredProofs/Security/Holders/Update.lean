@@ -1,6 +1,6 @@
 import CredProofs.Security.Holders.Pending
 
-/-! §VII.D. Refreshing a single holder or slot preserves all other pending draws. -/
+/-! §VII.C. Refreshing a single holder or slot preserves all other pending draws. -/
 namespace CredProofs.Security.Holders.Update
 open OracleComp ENNReal Schemes Primitives
 

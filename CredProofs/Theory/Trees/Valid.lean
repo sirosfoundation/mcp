@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Node
 
-/-! §C.C. A node of the tree extractor on a table: its outputs. -/
+/-! App. D.C. A node of the tree extractor on a table: its outputs. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding

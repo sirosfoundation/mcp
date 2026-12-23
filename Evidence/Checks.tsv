@@ -65,3 +65,8 @@ R542	PASS exact types, 16 named implementations, 70 proofs, approved axioms and 
 R663	Exact implementation of Prop.afterShows, all four service profiles	2026-12-23T22:23:16Z	1	12884901888	314773504	0	9c18840996244aaf556709136deef63f8a19fa3a730454a006e62dbd10a7798b
 R664	Section VII aggregate build and both generic and concrete audits	2026-12-23T22:24:32Z	40	12884901888	2411171840	0	67f1e8971cb5d1807e36b394564e1eafae4f1303c745a15808908e1beee26701
 R665	176 individual proof replays and fresh Results.VII closure	2026-12-23T22:25:03Z	723	12884901888	1053450240	0	7b9e19c253b446edffcfde5a7efcab1c151318c19350c21a769456ef7d233918
+R676	FAIL missing probability import in the proof of conditional completeness	2026-12-23T22:47:40Z	3	12884901888	1025884160	1	1a9b5d5dbdbf7ff6b695abcf8cfee30d988a6bacfdaaf842f532e577641a5b8f
+R677	FAIL needed to unfold probability and remove two unused simp arguments	2026-12-23T22:48:52Z	2	12884901888	811012096	1	93aa75e015689023e617c206f753c434893de8ca2f209a053e49741e94696b9b
+R678	PASS build of all four sections including the first-failure partition	2026-12-23T22:49:11Z	31	12884901888	2496733184	0	65f94df828dde6de82d3056ba26cfd247f39e4f6c94ef357b657d493fc6c267c
+R679	PASS 107 exact implementations including 17 headline theorems, freeze and trust audit	2026-12-23T22:50:03Z	28	12884901888	607793152	0	421003a7067b1e7dbe7b1751cc4b1f9601d39ad3bf39ce5952cf75a93ddc9b92
+R680	PASS 176 individual proof modules plus a fresh Results.VII closure	2026-12-23T22:50:13Z	544	15032385536	1064861696	0	db9da0363b2c7dac3a3ee8438cdb1f02fbc63f16715416b5c3534f959f3fd3f0

@@ -1,7 +1,7 @@
 import CredProofs.Schemes.Installation
 import CredProofs.Lemmas.Probability.Events
 
-/-! §VII.C–D. Freshness tests act on the prior trail. Replay and original execution retain the same random phase. -/
+/-! §VII.B–C. Freshness tests act on the prior trail. Replay and original execution retain the same random phase. -/
 namespace CredProofs.Security.Issuer.Prefix
 open OracleComp ENNReal Schemes Primitives
 

@@ -1,6 +1,6 @@
 import CredProofs.Theory.Composition.Privacy
 
-/-! Appendix D. Refresh an opening at every selected position where the values agree. The public commitment parameters are kept. -/
+/-! App. E. Refresh an opening at every selected position where the values agree. The public commitment parameters are kept. App. E (privacy), annexes/privacy.tex. -/
 namespace CredProofs.Theory.Reuse.Refresh
 open OracleComp ENNReal Model Model.Installation Primitives
 

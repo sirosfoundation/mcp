@@ -1,4 +1,4 @@
-import CredProofs.Paper.Generic.AppendixC
+import CredProofs.Paper.Generic.Recovery
 import CredProofs.Theory.Reuse.Coins
 import CredProofs.Lemmas.Probability.Events
 

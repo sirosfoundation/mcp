@@ -1,7 +1,7 @@
 import CredProofs.Security.Privacy.Once
 import CredProofs.Paper.Concrete.Privacy
 
-/-! §VII.D. Charge prior contact once for the combined attempt. -/
+/-! §VII.C. Charge prior contact once for the combined attempt. -/
 namespace CredProofs.Results.Once
 open OracleComp ENNReal Schemes Primitives
 

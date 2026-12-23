@@ -1,7 +1,7 @@
 import CredProofs.Schemes.HonestCores
 import CredProofs.Lemmas.Algebra
 
-/-! Appendix B. Verify the actual issued pair and the randomized presentation at every mask and word. -/
+/-! App. C. Verify the actual issued pair and the randomized presentation at every mask and word. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Honest.Pairing
 open OracleComp ENNReal Schemes Primitives
 

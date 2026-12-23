@@ -1,7 +1,7 @@
 import CredProofs.Lemmas.Algebra
 import CredProofs.Schemes.Date
 
-/-! Appendix B. Positive binary weights including the final truncated interval. -/
+/-! App. C. Positive binary weights including the final truncated interval. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Predicates.Weights
 open OracleComp ENNReal Schemes Primitives
 

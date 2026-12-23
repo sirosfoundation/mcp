@@ -1,7 +1,7 @@
 import CredProofs.Security.Layouts
-import CredProofs.Paper.Concrete.AppendixB
+import CredProofs.Paper.Concrete.Cores
 
-/-! Appendix B. Each layout result is a specialisation of the corresponding position calculation. -/
+/-! App. C. Each layout result is a specialisation of the corresponding position calculation. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Results.Layouts
 open OracleComp ENNReal Schemes Primitives
 

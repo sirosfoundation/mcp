@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Path
 
-/-! §C.C. The challenge labelling each child of a valid node. -/
+/-! App. D.C. The challenge labelling each child of a valid node. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding

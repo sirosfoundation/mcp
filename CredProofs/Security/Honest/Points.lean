@@ -1,6 +1,6 @@
 import CredProofs.Security.Honest.Pairing
 
-/-! Appendix B. The two blinded signing equations and the keyed holder and validity challenges. -/
+/-! App. C. The two blinded signing equations and the keyed holder and validity challenges. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Honest.Points
 open OracleComp ENNReal Schemes Primitives
 

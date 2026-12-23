@@ -1,6 +1,6 @@
 import CredProofs.Security.Issuer.Prepended
 
-/-! §VII.C–D. Terminal projections shared by the two controller arguments. The reader keeps the actual prefix. -/
+/-! §VII.B–C. Terminal projections shared by the two controller arguments. The reader keeps the actual prefix. -/
 namespace CredProofs.Security.Issuer.Stage
 open OracleComp ENNReal Schemes Primitives
 

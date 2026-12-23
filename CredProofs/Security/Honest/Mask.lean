@@ -1,7 +1,7 @@
 import CredProofs.Security.Honest.Prepared
 import CredProofs.Security.Predicates.Polynomial
 
-/-! Appendix B. The first independent coefficient makes the mask point uniform conditionally on the other one. -/
+/-! App. C. The first independent coefficient makes the mask point uniform conditionally on the other one. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Honest.Mask
 open OracleComp ENNReal Schemes Primitives
 

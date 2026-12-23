@@ -1,6 +1,6 @@
 import CredProofs.Paper.Generic.Composition
 import CredProofs.Paper.Generic.Independent
-import CredProofs.Paper.Generic.AppendixA
+import CredProofs.Paper.Generic.Bridge
 import CredProofs.Theory.Composition.Openings
 import CredProofs.Lemmas.Probability.Independent
 import CredProofs.Theory.Composition.Completeness

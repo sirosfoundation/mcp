@@ -1,4 +1,4 @@
-import CredProofs.Paper.Generic.AppendixC
+import CredProofs.Paper.Generic.Recovery
 
 /-! §V.B. Read positions in chronological order. Each miss takes its own word and later occurrences retain the first one. -/
 namespace CredProofs.Theory.Oracle.Tape

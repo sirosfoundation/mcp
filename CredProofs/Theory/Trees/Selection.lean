@@ -1,7 +1,7 @@
 import CredProofs.Theory.Trees.Prefix
 import CredProofs.Theory.Trees.Averages
 
-/-! §C.C. Selected reruns agree on the statement and first message. -/
+/-! App. D.C. Selected reruns agree on the statement and first message. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding ENNReal

@@ -3,7 +3,7 @@ import CredProofs.Schemes.Visible
 import CredProofs.Schemes.Relations
 import CredProofs.Lemmas.Probability.Bind
 
-/-! §VII.C. The auxiliary signing request has one random free coordinate and an admitted nonzero message base. -/
+/-! §VII.B. The auxiliary signing request has one random free coordinate and an admitted nonzero message base. -/
 namespace CredProofs.Security.Issuer.Supply
 open OracleComp ENNReal Schemes Primitives
 

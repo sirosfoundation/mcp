@@ -1,7 +1,7 @@
 import CredProofs.Security.Issuer.Report
 import CredProofs.Results.Recovery
 
-/-! §VII.C–D. Apply the replay bound and the reporter comparison to the same unfiltered prefix. -/
+/-! §VII.B–C. Apply the replay bound and the reporter comparison to the same unfiltered prefix. -/
 namespace CredProofs.Results.Attribution
 open OracleComp ENNReal Schemes Primitives
 

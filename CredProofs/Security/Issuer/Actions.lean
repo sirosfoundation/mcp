@@ -1,6 +1,6 @@
 import CredProofs.Security.Issuer.Roster
 
-/-! §VII.D. Track the real responses to signing, registration, reservation, oracle and verification calls. -/
+/-! §VII.C. Track the real responses to signing, registration, reservation, oracle and verification calls. -/
 namespace CredProofs.Security.Issuer.Actions
 open OracleComp ENNReal Schemes Primitives
 

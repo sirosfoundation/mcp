@@ -1,7 +1,7 @@
 import CredProofs.Security.Honest.Trial
 import CredProofs.Security.Honest.Pairing
 
-/-! Appendix B. Exact PS acceptance for the complete signed attempt. -/
+/-! App. C. Exact PS acceptance for the complete signed attempt. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Honest.PSRate
 open OracleComp ENNReal Schemes Primitives
 

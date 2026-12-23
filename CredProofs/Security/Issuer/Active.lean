@@ -1,6 +1,6 @@
 import CredProofs.Security.Issuer.Actions
 
-/-! §VII.D. Support of the complete eager holder program, with all four verifier reads on either decision. -/
+/-! §VII.C. Support of the complete eager holder program, with all four verifier reads on either decision. -/
 namespace CredProofs.Security.Issuer.Active
 open OracleComp ENNReal Schemes Primitives
 

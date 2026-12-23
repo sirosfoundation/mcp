@@ -1,7 +1,7 @@
 import CredProofs.Theory.Trees.Bound
 import CredProofs.Theory.Trees.Tape
 
-/-! §C.C. Prefix: frozen-coin reruns agree up to the fork position. -/
+/-! App. D.C. Prefix: frozen-coin reruns agree up to the fork position. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding

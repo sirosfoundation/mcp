@@ -6,7 +6,7 @@ import CredProofs.Theory.Reuse.Visible
 import CredProofs.Theory.Reuse.Masked
 import CredProofs.Theory.Reuse.Label
 
-/-! Section VI and Appendix D. Read each reuse case with its original hypotheses. -/
+/-! Section VI and App. E. Read each reuse case with its original hypotheses. App. E (privacy), annexes/privacy.tex. -/
 namespace CredProofs.Proved
 
 theorem Cor.fail : Paper.Cor.fail :=

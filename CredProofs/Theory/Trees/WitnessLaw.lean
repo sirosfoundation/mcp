@@ -1,6 +1,6 @@
-import CredProofs.Paper.Generic.AppendixC
+import CredProofs.Paper.Generic.Recovery
 
-/-! §C.C. Success of each supported return at the original statement. -/
+/-! App. D.C. Success of each supported return at the original statement. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec ENNReal

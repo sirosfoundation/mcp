@@ -1,6 +1,6 @@
 import CredProofs.Security.Holders.Update
 
-/-! §VII.D. Reveal all active credentials in exactly the slot order used by the issuer. No sampling with replacement. -/
+/-! §VII.C. Reveal all active credentials in exactly the slot order used by the issuer. No sampling with replacement. -/
 namespace CredProofs.Security.Holders.Sequence
 open OracleComp ENNReal Schemes Primitives
 

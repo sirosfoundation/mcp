@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Leaves
 
-/-! §C.C. The success of a node: one round. -/
+/-! App. D.C. The success of a node: one round. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding ENNReal

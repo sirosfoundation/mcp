@@ -1,7 +1,7 @@
 import CredProofs.Schemes.Attempts
 import CredProofs.Lemmas.Probability.Rate
 
-/-! Appendix B. Guard-to-success bounds retain the refusal outcomes. Positivity supplies a supported successful run. -/
+/-! App. C. Guard-to-success bounds retain the refusal outcomes. Positivity supplies a supported successful run. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Honest.Guards
 open OracleComp ENNReal Schemes Primitives
 

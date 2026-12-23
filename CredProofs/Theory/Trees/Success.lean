@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Telescope
 
-/-! §C.C. The tree algorithm on a table: success. -/
+/-! App. D.C. The tree algorithm on a table: success. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding ENNReal

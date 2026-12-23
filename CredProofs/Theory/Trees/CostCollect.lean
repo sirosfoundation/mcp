@@ -1,7 +1,7 @@
 import CredProofs.Theory.Trees.CostBind
 import CredProofs.Theory.Trees.CollectCostWeights
 
-/-! §C.C. The expected lookup count of the actual collector. -/
+/-! App. D.C. The expected lookup count of the actual collector. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding MeasureTheory ProbabilityTheory ENNReal

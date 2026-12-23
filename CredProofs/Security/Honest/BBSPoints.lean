@@ -1,6 +1,6 @@
 import CredProofs.Security.Honest.Points
 
-/-! Appendix B. Reconstruct the BBS prefix and the pairing decision from an actual issued signature. -/
+/-! App. C. Reconstruct the BBS prefix and the pairing decision from an actual issued signature. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Honest.BBSPoints
 open OracleComp ENNReal Schemes Primitives
 

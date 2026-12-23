@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Node
 
-/-! §C.C. Expected lookup counts through a randomized child. -/
+/-! App. D.C. Expected lookup counts through a randomized child. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding MeasureTheory ENNReal

@@ -1,6 +1,6 @@
 import CredProofs.Security.Issuer.Stage
 
-/-! §VII.C–D. Count the occupied table before each actual display, with a separate allocation for verification attempts. -/
+/-! §VII.B–C. Count the occupied table before each actual display, with a separate allocation for verification attempts. -/
 namespace CredProofs.Security.Issuer.History
 open OracleComp ENNReal Schemes Primitives
 

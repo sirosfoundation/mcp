@@ -2,7 +2,7 @@ import CredProofs.Theory.Trees.Witness
 import CredProofs.Theory.Trees.Selection
 import CredProofs.Theory.Trees.WitnessLaw
 
-/-! §C.C. Soundness of every output of the named tree extractor. -/
+/-! App. D.C. Soundness of every output of the named tree extractor. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding ENNReal MeasureTheory

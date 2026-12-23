@@ -1,6 +1,6 @@
 import CredProofs.Security.Issuer.Multiple
 
-/-! §VII.D. Track a real reservation, its holder draw, all admitted credentials and each entitled row. -/
+/-! §VII.C. Track a real reservation, its holder draw, all admitted credentials and each entitled row. -/
 namespace CredProofs.Security.Issuer.Roster
 open OracleComp ENNReal Schemes Primitives
 

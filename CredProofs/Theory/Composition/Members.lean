@@ -1,8 +1,8 @@
 import CredProofs.Paper.Generic.Members
-import CredProofs.Paper.Generic.AppendixA
+import CredProofs.Paper.Generic.Bridge
 import CredProofs.Lemmas.Probability.Independent
 
-/-! §IV.B, IV.E and Appendix A.B. Choose readers before the common experiment. -/
+/-! §IV.B, IV.E and App. B.B. Choose readers before the common experiment. App. B (composition), annexes/composition.tex. -/
 namespace CredProofs.Theory.Composition.Members
 open OracleComp ENNReal Model Model.Installation Primitives
 
@@ -100,8 +100,8 @@ theorem gather_all {n : Nat} {X : Fin n → Type} (x : ∀ i, X i) :
     simp only [ih]
     exact congrArg some (funext fun i => by cases i using Fin.cases <;> rfl)
 
-/-- Appendix A.B. The submitted parameter is the one on the auxiliary tape
-    because the family check requires this equality. Local acceptance alone
+/-- App. B.B. The submitted parameter is the one on the auxiliary tape
+    because the suite check requires this equality. Local acceptance alone
     does not identify it with the honestly sampled parameter. -/
 theorem submitted_parameter_eq_tape_of_family_accepts {c : Commitment} {N L : Nat}
     (f : Family c L N) (ms : f.Members) (i : Fin f.count)

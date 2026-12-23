@@ -1,4 +1,4 @@
-import CredProofs.Paper.Generic.AppendixC
+import CredProofs.Paper.Generic.Recovery
 import CredProofs.Lemmas.Probability.Events
 
 /-! §V.D. Evaluate the exceptional row on the independent genuine candidate. The conditional comparison uses each successful auxiliary draw. -/

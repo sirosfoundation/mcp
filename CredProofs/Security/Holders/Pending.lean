@@ -1,6 +1,6 @@
 import CredProofs.Security.Holders.Middle
 
-/-! §VII.D. Conditional product of all unreleased signatures, retaining keys, slot labels and cached releases. -/
+/-! §VII.C. Conditional product of all unreleased signatures, retaining keys, slot labels and cached releases. -/
 namespace CredProofs.Security.Holders.Pending
 open OracleComp ENNReal Schemes Primitives
 

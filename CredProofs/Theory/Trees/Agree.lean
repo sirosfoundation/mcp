@@ -1,7 +1,7 @@
 import CredProofs.Theory.Trees.Success
 import CredProofs.Theory.Trees.Prefix
 
-/-! §C.C. Agreement of outputs through a round of a tree proof. -/
+/-! App. D.C. Agreement of outputs through a round of a tree proof. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding

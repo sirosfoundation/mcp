@@ -3,7 +3,7 @@ import CredProofs.Results.Singles
 import CredProofs.Results.ServiceVisits
 import CredProofs.Security.Holders.Postpone
 
-/-! §VII.C–D. The four interleaved experiments retain the real issuer, public state and table. Each uses its own profile cap. -/
+/-! §VII.B–C. The four interleaved experiments retain the real issuer, public state and table. Each uses its own profile cap. -/
 namespace CredProofs.Results.AfterShows
 open OracleComp ENNReal Schemes Primitives
 

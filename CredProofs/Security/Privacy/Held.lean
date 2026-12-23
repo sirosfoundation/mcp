@@ -1,6 +1,6 @@
 import CredProofs.Security.Privacy.Source
 
-/-! §VII.B. Price the persistent prior cells before the fresh draw, retaining the actual completed report. -/
+/-! §VII.A. Price the persistent prior cells before the fresh draw, retaining the actual completed report. -/
 namespace CredProofs.Security.Privacy.Held
 open OracleComp ENNReal Schemes Primitives
 

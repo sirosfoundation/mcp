@@ -1,5 +1,5 @@
 import CredProofs.Paper.Generic.SharedOracle
-import CredProofs.Paper.Generic.AppendixC
+import CredProofs.Paper.Generic.Recovery
 import CredProofs.Lemmas.Probability.Bind
 import CredProofs.Lemmas.Probability.Distance
 

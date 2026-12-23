@@ -1,6 +1,6 @@
-import CredProofs.Paper.Generic.AppendixC
+import CredProofs.Paper.Generic.Recovery
 
-/-! §C.C. Restricting the success event to a chosen public output test. -/
+/-! App. D.C. Restricting the success event to a chosen public output test. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding ENNReal MeasureTheory

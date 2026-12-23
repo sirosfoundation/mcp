@@ -1,6 +1,6 @@
 import CredProofs.Security.Honest.Trial
 
-/-! Appendix B. Count zero residues by the quotient of a raw word. -/
+/-! App. C. Count zero residues by the quotient of a raw word. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Honest.Wide
 open OracleComp ENNReal Schemes Primitives
 

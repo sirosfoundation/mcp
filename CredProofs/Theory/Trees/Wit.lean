@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Agree
 
-/-! §C.C. A tree proof's leaves on an eager table. -/
+/-! App. D.C. A tree proof's leaves on an eager table. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding

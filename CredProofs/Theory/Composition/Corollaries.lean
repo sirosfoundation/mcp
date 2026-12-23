@@ -4,7 +4,7 @@ import CredProofs.Theory.Composition.Knowledge
 import CredProofs.Theory.Composition.Issuance
 import CredProofs.Theory.Composition.Privacy
 
-/-! Appendix A.B. Independent-setup consequences for an installation qualified by members. -/
+/-! App. B.B. Independent-setup consequences for an installation qualified by members. App. B (composition), annexes/composition.tex. -/
 namespace CredProofs.Theory.Composition.Corollaries
 open OracleComp ENNReal Model Model.Installation Primitives
 

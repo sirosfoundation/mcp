@@ -1,6 +1,6 @@
 import CredProofs.Security.Holders.Funding
 
-/-! Appendix C.E. Counts and terminal rows for every response of the delayed controller. -/
+/-! App. D.E. Counts and terminal rows for every response of the delayed controller. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Security.Holders.Paid
 open OracleComp ENNReal Schemes Primitives
 

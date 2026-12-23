@@ -1,6 +1,6 @@
 import CredProofs.Security.Honest.Predicates
 
-/-! Appendix B. Account for an attempted issuance followed by the nonce and the two status tests. -/
+/-! App. C. Account for an attempted issuance followed by the nonce and the two status tests. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Honest.Trial
 open OracleComp ENNReal Schemes Primitives
 

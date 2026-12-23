@@ -4,7 +4,7 @@ import CredProofs.Schemes.FullReport
 import CredProofs.Lemmas.Probability.OptionalProjection
 import CredProofs.Lemmas.Probability.Events
 
-/-! §VII.B. Price the earlier observation and missing projection once, then apply the same continuation. -/
+/-! §VII.A. Price the earlier observation and missing projection once, then apply the same continuation. -/
 namespace CredProofs.Security.Privacy.Source
 open OracleComp ENNReal Schemes Primitives
 

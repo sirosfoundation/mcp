@@ -1,7 +1,7 @@
 import CredProofs.Security.Issuer.Extra
 import CredProofs.Paper.Concrete.Issuers
 
-/-! §VII.C–D. The issuer conditions are checked for the stated laws. -/
+/-! §VII.B–C. The issuer conditions are checked for the stated laws. -/
 namespace CredProofs.Results.Issuers
 open OracleComp ENNReal Schemes Primitives
 

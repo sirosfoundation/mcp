@@ -1,6 +1,6 @@
-import CredProofs.Paper.Generic.AppendixA
+import CredProofs.Paper.Generic.Bridge
 
-/-! §III.C and Appendix A.A. Compare every occurrence, including repeated slots. -/
+/-! §III.C and App. B.A. Compare every occurrence, including repeated slots. App. B (composition), annexes/composition.tex. -/
 namespace CredProofs.Theory.Composition.Openings
 open OracleComp ENNReal Model Model.Installation Primitives
 

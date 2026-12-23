@@ -1,7 +1,7 @@
 import CredProofs.Theory.Trees.CostNode
 import CredProofs.Theory.Trees.CollectCostLines
 
-/-! §C.C. Average lookup cost of a tree node over its centre. -/
+/-! App. D.C. Average lookup cost of a tree node over its centre. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding ENNReal

@@ -2,7 +2,7 @@ import CredProofs.Schemes.Residuals
 import CredProofs.Schemes.Readers
 import CredProofs.Schemes.Layouts
 
-/-! §VII.D. Separate the two challenge differences and keep the holder and vector in one successful row. -/
+/-! §VII.C. Separate the two challenge differences and keep the holder and vector in one successful row. -/
 namespace CredProofs.Security.Credential.Holder
 open OracleComp ENNReal Schemes Primitives
 

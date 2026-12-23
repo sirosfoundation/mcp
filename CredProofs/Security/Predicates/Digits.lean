@@ -1,6 +1,6 @@
 import CredProofs.Security.Predicates.Weights
 
-/-! §VII.B. Each digit gives two linear equations. A nonbinary digit returns the nonzero relation computed by the reader. -/
+/-! §VII.A. Each digit gives two linear equations. A nonbinary digit returns the nonzero relation computed by the reader. -/
 namespace CredProofs.Security.Predicates.Digits
 open OracleComp ENNReal Schemes Primitives
 

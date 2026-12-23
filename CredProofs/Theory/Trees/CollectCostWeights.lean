@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Collect
 
-/-! §C.C. The expected cost of sampling distinct children. Weighted by the centre's success. -/
+/-! App. D.C. The expected cost of sampling distinct children. Weighted by the centre's success. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open ENNReal

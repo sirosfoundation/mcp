@@ -1,6 +1,6 @@
-import CredProofs.Paper.Generic.AppendixC
+import CredProofs.Paper.Generic.Recovery
 
-/-! §C.C. Selecting a compatible list with bounded exclusions. -/
+/-! App. D.C. Selecting a compatible list with bounded exclusions. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 namespace Socket

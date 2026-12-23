@@ -1,6 +1,6 @@
 import CredProofs.Security.Issuer.History
 
-/-! §VII.C. Denied direct requests have the same visible result even when a keyed issuer charges for the call. -/
+/-! §VII.B. Denied direct requests have the same visible result even when a keyed issuer charges for the call. -/
 namespace CredProofs.Security.Issuer.Single
 open OracleComp ENNReal Schemes Primitives
 

@@ -11,24 +11,93 @@ open OracleComp ENNReal Model Model.Installation Primitives
 
 open Lemmas.Probability.Bind Lemmas.Probability.Independent
 
+private theorem initial (h : Honest) (E : h.Prepared → Prop) :
+    probability h.run (fun z => E z.1) = probability h.prepare E := by
+  have law : Prod.fst <$> h.run =ᵈ h.prepare := by
+    simp only [Honest.run,map_bind,map_pure]
+    apply EvalDistEq.trans _ (show (h.prepare >>= pure) =ᵈ h.prepare by rw [bind_pure])
+    refine EvalDistEq.bind_right h.prepare fun p => ?_
+    exact (EvalDistEq.bind_right (h.head p) fun v =>
+      EvalDistEq.bind_const (h.rest p v) (pure p)).trans (EvalDistEq.bind_const _ _)
+  simpa only [probability,prEvent_map] using law.prEvent_eq E
+
+/-- §IV.A. The first failure events already include all preceding successes. -/
 theorem failure_le_prep_add_core_add_family : Paper.Th.complete := by
   intro h prep head rest r
-  unfold Honest.failure Honest.run probability
-  rw [add_assoc]
-  refine (prob_bind_le_bad_add h.prepare _ (fun p => ¬ h.prepared p) _ (head + rest) ?_).trans
-    (add_le_add r.1 le_rfl)
-  intro p hp hp'
-  obtain ⟨hhead,hr⟩ := r.2 p hp (not_not.mp hp')
-  refine (prob_bind_le_bad_add (h.head p) _ (fun v => ¬ h.headOK p v) _ rest ?_).trans
-    (add_le_add hhead le_rfl)
-  intro v hv hv'
-  obtain ⟨bound,ok⟩ := hr v hv (not_not.mp hv')
-  have he : (do let y ← h.rest p v; pure (p,v,y)) =
-      (fun y => (p,v,y)) <$> h.rest p v := by
-    simp only [map_eq_bind_pure_comp, Function.comp_def]
-  rw [he,prEvent_map]
-  exact (prEvent_mono_of_support _ _ (fun y => ¬ h.restOK p v y)
-    (fun y hy no yes => no (ok y hy yes))).trans bound
+  let first := fun z : h.Prepared × h.AfterCore × h.Result => ¬ h.prepared z.1
+  let second := fun z : h.Prepared × h.AfterCore × h.Result =>
+    h.prepared z.1 ∧ ¬ h.headOK z.1 z.2.1
+  let third := fun z : h.Prepared × h.AfterCore × h.Result =>
+    h.prepared z.1 ∧ h.headOK z.1 z.2.1 ∧ ¬ h.restOK z.1 z.2.1 z.2.2
+  have a : probability h.run first ≤ prep := (initial h (fun p => ¬ h.prepared p)).trans_le r.1
+  have b : probability h.run second ≤ head :=
+    r.2.1.trans ((mul_le_mul' le_rfl (prEvent_le_one _)).trans (mul_one _).le)
+  have c : probability h.run third ≤ rest :=
+    r.2.2.1.trans ((mul_le_mul' le_rfl (prEvent_le_one _)).trans (mul_one _).le)
+  unfold Honest.failure
+  refine (prob_mono h.run (F := fun z => (first z ∨ second z) ∨ third z) ?_).trans
+    ((prEvent_or_le _ _ _).trans (add_le_add ((prEvent_or_le _ _ _).trans (add_le_add a b)) c))
+  rintro ⟨p,v,y⟩ hz fail
+  unfold Honest.run possible at hz
+  erw [mem_support_bind_iff] at hz
+  obtain ⟨p',hp,hz⟩ := hz
+  erw [mem_support_bind_iff] at hz
+  obtain ⟨v',hv,hz⟩ := hz
+  erw [mem_support_bind_iff] at hz
+  obtain ⟨y',hy,hz⟩ := hz
+  have eq := eq_of_mem_support_pure _ hz
+  cases eq
+  by_cases ready : h.prepared p
+  · by_cases pass : h.headOK p v
+    · exact .inr ⟨ready,pass,fun hr => fail (r.2.2.2 p hp ready v hv pass y hy hr)⟩
+    · exact .inl (.inr ⟨ready,pass⟩)
+  · exact .inl (.inl ready)
+
+private theorem always_one {X : Type} (x : Law X) :
+    Pr{let _ ← x}[True] = 1 := by
+  rw [← not_false_eq_true,prEvent_not_eq_one_sub,prEvent_false,tsub_zero]
+
+/-- §IV.A. Pointwise component bounds suffice by averaging on each prefix.
+    The two product inequalities do not require dividing by the chance of success. -/
+theorem requirements_of_pointwise (h : Honest) (prep head rest : Cost)
+    (start : probability h.prepare (fun p => ¬ h.prepared p) ≤ prep)
+    (step : ∀ p, possible h.prepare p → h.prepared p →
+      probability (h.head p) (fun v => ¬ h.headOK p v) ≤ head ∧
+      ∀ v, possible (h.head p) v → h.headOK p v →
+        probability (h.rest p v) (fun r => ¬ h.restOK p v r) ≤ rest ∧
+        ∀ r, possible (h.rest p v) r → h.restOK p v r → h.releasedAndAccepted p v r) :
+    h.requirements prep head rest := by
+  refine ⟨start,?_,?_,fun p hp a v hv b => ((step p hp a).2 v hv b).2⟩
+  · rw [mul_comm,← initial h h.prepared]
+    unfold probability Honest.run
+    refine factor h.prepare _ _ _ head fun p hp => ?_
+    let tail : Law (h.Prepared × h.AfterCore × h.Result) := do
+      let v ← h.head p
+      return (p,v,← h.rest p v)
+    have dropped (E : h.Prepared → h.AfterCore → Prop) :
+        Pr{let z ← tail}[E z.1 z.2.1] = Pr{let v ← h.head p}[E p v] := by
+      have same : (fun z => (z.1,z.2.1)) <$> tail =ᵈ (fun v => (p,v)) <$> h.head p := by
+        simp only [tail,map_eq_bind_pure_comp,Function.comp_def,bind_assoc,pure_bind]
+        exact EvalDistEq.bind_right _ fun v => EvalDistEq.bind_const _ _
+      simpa only [prEvent_map] using same.prEvent_eq (fun z => E z.1 z.2)
+    rw [dropped (fun p v => h.prepared p ∧ ¬ h.headOK p v),dropped (fun p _ => h.prepared p)]
+    by_cases ok : h.prepared p
+    · simp only [ok,true_and,always_one,one_mul]
+      exact (step p hp ok).1
+    · simp only [ok,false_and,prEvent_false,zero_mul,le_refl]
+  · rw [mul_comm]
+    unfold probability Honest.run
+    refine factor h.prepare _ _ _ rest fun p hp => ?_
+    refine factor (h.head p) _ _ _ rest fun v hv => ?_
+    have e : (do let y ← h.rest p v; pure (p,v,y)) = (fun y => (p,v,y)) <$> h.rest p v := by
+      simp only [map_eq_bind_pure_comp, Function.comp_def]
+    rw [e,prEvent_map,prEvent_map]
+    by_cases a : h.prepared p
+    · by_cases b : h.headOK p v
+      · simp only [a,b,true_and,always_one,one_mul]
+        exact ((step p hp a).2 v hv b).1
+      · simp only [b,false_and,and_false,prEvent_false,zero_mul,le_refl]
+    · simp only [a,false_and,prEvent_false,zero_mul,le_refl]
 
 variable {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
   {a : Authentication c.Message I L}
@@ -65,7 +134,7 @@ theorem staged_failure_eq_and_le_of_requirements : Paper.Lem.stages := by
 
 theorem requirements_of_component_completeness : Paper.Lem.completeProjection := by
   intro c I L N f a s k x w C F ok head rest
-  constructor
+  apply requirements_of_pointwise
   · apply le_of_eq
     apply prEvent_eq_zero_of_forall_mem_support
     intro p hp

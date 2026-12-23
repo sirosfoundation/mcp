@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Inv
 
-/-! §C.C. The positional run with its coins on the fixed tape. -/
+/-! App. D.C. The positional run with its coins on the fixed tape. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding

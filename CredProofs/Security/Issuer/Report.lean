@@ -2,7 +2,7 @@ import CredProofs.Security.Issuer.Budget
 import CredProofs.Security.Issuer.Prefix
 import CredProofs.Security.Issuer.Comparison
 
-/-! §VII.C–D. Compare the reporter after the same phase, averaging over real draws before the auxiliary row is inserted. -/
+/-! §VII.B–C. Compare the reporter after the same phase, averaging over real draws before the auxiliary row is inserted. -/
 namespace CredProofs.Security.Issuer.Report
 open OracleComp ENNReal Schemes Primitives
 

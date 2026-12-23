@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Inv
 
-/-! §C.C. Query bounds and the positions of an accepted run. -/
+/-! App. D.C. Query bounds and the positions of an accepted run. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec

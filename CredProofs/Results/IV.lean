@@ -3,7 +3,7 @@ import CredProofs.Theory.Composition.Bridge
 import CredProofs.Theory.Composition.Corollaries
 import CredProofs.Theory.Composition.Extension
 
-/-! Section IV and Appendix A. Each name below proves the frozen proposition as stated. -/
+/-! Section IV and App. B. Each name below proves the frozen proposition as stated. App. B (composition), annexes/composition.tex. -/
 namespace CredProofs.Proved
 
 theorem Th.complete : Paper.Th.complete :=

@@ -1,7 +1,7 @@
 import CredProofs.Security.Issuer.Supply
 import CredProofs.Lemmas.Probability.Events
 
-/-! §VII.C. Compare the extra signed row with the independent pre-switch candidate. No adaptive view contains the returned signature. -/
+/-! §VII.B. Compare the extra signed row with the independent pre-switch candidate. No adaptive view contains the returned signature. -/
 namespace CredProofs.Security.Issuer.Extra
 open OracleComp ENNReal Schemes Primitives
 

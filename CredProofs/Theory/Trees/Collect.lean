@@ -2,7 +2,7 @@ import CredProofs.Theory.Trees.Select
 import CredProofs.Theory.Trees.Stopping
 import CredProofs.Theory.Trees.Counting
 
-/-! §C.C. Collecting children on a table. -/
+/-! App. D.C. Collecting children on a table. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding

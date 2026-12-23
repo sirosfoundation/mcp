@@ -1,8 +1,8 @@
 import CredProofs.Paper.Generic.Transfer
-import CredProofs.Paper.Generic.AppendixD
+import CredProofs.Paper.Generic.Privacy
 import CredProofs.Theory.Composition.Privacy
 
-/-! §VI.B and Appendix D. Keep every predicate parameter, response and refusal. Delay only the independent core coins. -/
+/-! §VI.B and App. E. Keep every predicate parameter, response and refusal. Delay only the independent core coins. App. E (privacy), annexes/privacy.tex. -/
 namespace CredProofs.Theory.Reuse.Views
 open OracleComp ENNReal Model Model.Installation Primitives
 

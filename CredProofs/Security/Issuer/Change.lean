@@ -1,7 +1,7 @@
 import CredProofs.Security.Issuer.Units
 import CredProofs.Security.Honest.Guards
 
-/-! §VII.C. Count exclusion once for the whole seven-coordinate draw and preserve arbitrary downstream sampling. -/
+/-! §VII.B. Count exclusion once for the whole seven-coordinate draw and preserve arbitrary downstream sampling. -/
 namespace CredProofs.Security.Issuer.Change
 open OracleComp ENNReal Schemes Primitives
 

@@ -1,6 +1,6 @@
 import CredProofs.Security.Holders.Pending
 
-/-! §VII.D. Direct calls, explicit reads and four-look-up verification do not inspect pending credentials. -/
+/-! §VII.C. Direct calls, explicit reads and four-look-up verification do not inspect pending credentials. -/
 namespace CredProofs.Security.Holders.Fixed
 open OracleComp ENNReal Schemes Primitives
 

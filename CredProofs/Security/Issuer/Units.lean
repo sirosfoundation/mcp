@@ -2,7 +2,7 @@ import CredProofs.Schemes.Supply
 import CredProofs.Lemmas.Probability.Rate
 import CredProofs.Lemmas.Probability.OptionalProjection
 
-/-! §VII.C. Restrict each independent coordinate before changing to the nonzero issuer law. -/
+/-! §VII.B. Restrict each independent coordinate before changing to the nonzero issuer law. -/
 namespace CredProofs.Security.Issuer.Units
 open OracleComp ENNReal Schemes
 

@@ -3,7 +3,7 @@ import CredProofs.Schemes.OnePass
 import CredProofs.Schemes.Supply
 import CredProofs.Lemmas.Probability.Independent
 
-/-! §VII.D. A prior address fixes one coordinate before the draw. Keep both tables even when the last stage refuses. -/
+/-! §VII.C. A prior address fixes one coordinate before the draw. Keep both tables even when the last stage refuses. -/
 namespace CredProofs.Security.Privacy.Once
 open OracleComp ENNReal Schemes Primitives
 

@@ -2,7 +2,7 @@ import CredProofs.Schemes.Multiple
 import CredProofs.Lemmas.Probability.Events
 import CredProofs.Lemmas.Probability.Refresh
 
-/-! §VII.D, Appendix C.E. A release scans active slots in order. A cached reply neither charges a call nor adds a row. -/
+/-! §VII.C, App. D.E. A release scans active slots in order. A cached reply neither charges a call nor adds a row. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Security.Holders.Batch
 open OracleComp ENNReal Schemes Primitives
 

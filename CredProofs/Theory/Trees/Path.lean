@@ -1,6 +1,6 @@
 import CredProofs.Theory.Trees.Wit
 
-/-! §C.C. Agreement of leaves with a common path prefix. -/
+/-! App. D.C. Agreement of leaves with a common path prefix. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec Rewinding

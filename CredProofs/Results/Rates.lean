@@ -3,7 +3,7 @@ import CredProofs.Security.Honest.KeyedRate
 import CredProofs.Security.Honest.BBSRate
 import CredProofs.Paper.Concrete.Native
 
-/-! Appendix B. Acceptance rates of the specified algorithms. -/
+/-! App. C. Acceptance rates of the specified algorithms. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Results.Rates
 open OracleComp ENNReal Schemes Primitives
 

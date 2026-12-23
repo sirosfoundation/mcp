@@ -1,6 +1,6 @@
 import CredProofs.Security.Holders.Unseal
 
-/-! §VII.D. Charge one term per active slot on first release. No charge for a blocked release or a cached answer. -/
+/-! §VII.C. Charge one term per active slot on first release. No charge for a blocked release or a cached answer. -/
 namespace CredProofs.Security.Holders.Release
 open OracleComp ENNReal Schemes Primitives
 

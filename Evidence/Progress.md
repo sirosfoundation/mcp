@@ -1,14 +1,16 @@
 # Paper proof progress
 
-The approved source is `freeze-520852fb`. [Index](Proofs.tsv) and [receipts](Checks.tsv) cover completed sections. Every statement implementation has passed section audit and fresh replay. Counts exclude the 21 interfaces.
+The approved source is `freeze-20a2cb0`. The [index](Proofs.tsv) uses the current appendix labels. [Receipts](Checks.tsv) R678–680 cover the revised source, strict audit and replay. Earlier receipts identify the corresponding results before the change of paper revision. Counts exclude the 21 interfaces.
 
-| Package | Proved | Named results | Checks |
+| Package | Proved | Named results | Earlier receipts |
 |---|---:|---:|---|
-| IV and A | 34/34 | 5/5 | R456–458 |
-| VI and D | 23/23 | 7/7 | R485–486, R488 |
-| V and C | 13/13 | 4/4 | R540–542 |
-| VII and B | 37/37 | 1/1 | R663–665 |
+| IV and B | 34/34 | 5/5 | R456–458 |
+| VI and E | 23/23 | 7/7 | R485–486, R488 |
+| V and D | 13/13 | 4/4 | R540–542 |
+| VII and C | 37/37 | 1/1 | R663–665 |
 | Total | 107/107 | 17/17 | |
+
+Completeness now partitions rejection by the first failure. The proof applies the two bounds conditional on reaching their stages and separately recovers these hypotheses from pointwise bounds. It also covers prefixes of probability zero.
 
 Proofs for all conjuncts in 20/20 [matrix entries](Matrix.tsv). Each entry retains its own premises, including renewed qualification of surviving readers after removal.
 

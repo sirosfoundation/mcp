@@ -1,7 +1,7 @@
 import CredProofs.Theory.Trees.Bound
 import CredProofs.Theory.Trees.Uniform
 
-/-! §C.C. The positional run preserves the live acceptance probability. -/
+/-! App. D.C. The positional run preserves the live acceptance probability. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Model.Trees
 
 open OracleComp OracleSpec ENNReal

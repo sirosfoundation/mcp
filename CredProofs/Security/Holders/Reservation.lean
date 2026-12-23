@@ -1,6 +1,6 @@
 import CredProofs.Security.Holders.Update
 
-/-! §VII.D. Bind the input to the holder point before checking admission. An unsuccessful attempt consumes the slot. -/
+/-! §VII.C. Bind the input to the holder point before checking admission. An unsuccessful attempt consumes the slot. -/
 namespace CredProofs.Security.Holders.Reservation
 open OracleComp ENNReal Schemes Primitives
 

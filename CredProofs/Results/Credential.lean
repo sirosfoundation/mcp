@@ -2,7 +2,7 @@ import CredProofs.Security.Credential.Collection
 import CredProofs.Security.Credential.Holder
 import CredProofs.Paper.Concrete.Native
 
-/-! §VII.D. The two credential challenges and the ordered oracle calls have separate obligations. -/
+/-! §VII.C. The two credential challenges and the ordered oracle calls have separate obligations. -/
 namespace CredProofs.Results.Credential
 open OracleComp ENNReal Schemes Primitives
 

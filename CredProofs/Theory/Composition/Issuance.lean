@@ -1,6 +1,6 @@
 import CredProofs.Paper.Generic.Composition
 import CredProofs.Paper.Generic.Members
-import CredProofs.Paper.Generic.AppendixA
+import CredProofs.Paper.Generic.Bridge
 import CredProofs.Theory.Composition.Knowledge
 
 /-! §IV.C. The actual issuer interaction is common to the run and its forwarding client. -/

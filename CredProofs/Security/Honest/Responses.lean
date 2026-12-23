@@ -1,6 +1,6 @@
 import CredProofs.Security.Honest.Wide
 
-/-! Appendix B. An independent mask in each response coordinate prices the nonzero guards. -/
+/-! App. C. An independent mask in each response coordinate prices the nonzero guards. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Security.Honest.Responses
 open OracleComp ENNReal Schemes Primitives
 

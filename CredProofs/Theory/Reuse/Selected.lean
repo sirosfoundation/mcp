@@ -1,7 +1,7 @@
 import CredProofs.Theory.Reuse.Refresh
 import CredProofs.Theory.Reuse.Views
 
-/-! §VI.B and Appendix D. Agreement concerns the positions read by the family. Commitment parameters remain visible. -/
+/-! §VI.B and App. E. Agreement concerns the positions read by the suite. Commitment parameters remain visible. App. E (privacy), annexes/privacy.tex. -/
 namespace CredProofs.Theory.Reuse.Selected
 open OracleComp ENNReal Model Model.Installation Primitives
 

@@ -1,5 +1,5 @@
 import CredProofs.Paper.Generic.SharedOracle
-import CredProofs.Paper.Generic.AppendixC
+import CredProofs.Paper.Generic.Recovery
 
 /-! §V.D. Execute a bounded adaptive strategy, retaining the final journal even on a stop. -/
 namespace CredProofs.Theory.Oracle.Journal

@@ -1,7 +1,7 @@
 import CredProofs.Security.Honest.Guards
 import CredProofs.Paper.Concrete.Native
 
-/-! Appendix B. Conditional mask results for the three showing interfaces. -/
+/-! App. C. Conditional mask results for the three showing interfaces. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Results.Guards
 open OracleComp ENNReal Schemes Primitives
 

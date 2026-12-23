@@ -1,0 +1,14 @@
+section	statement	theorem	registry	location
+V	CredProofs.Paper.Lem.decisions	CredProofs.Theory.Oracle.Contact.decisions	-	CredProofs/Theory/Oracle/Contact.lean:11
+V	CredProofs.Paper.Lem.contact	CredProofs.Theory.Oracle.Contact.contact	-	CredProofs/Theory/Oracle/Contact.lean:15
+V	CredProofs.Paper.Ex.retry	CredProofs.Theory.Oracle.Contact.retry	-	CredProofs/Theory/Oracle/Contact.lean:34
+V	CredProofs.Paper.Lem.historyAt	CredProofs.Theory.Oracle.History.fixed	-	CredProofs/Theory/Oracle/History.lean:58
+V	CredProofs.Paper.Th.history	CredProofs.Theory.Oracle.History.history	CredProofs.Proved.Th.history	CredProofs/Theory/Oracle/History.lean:62
+V	CredProofs.Paper.Lem.supplementCap	CredProofs.Theory.Oracle.Journal.supplementary	-	CredProofs/Theory/Oracle/Journal.lean:199
+V	CredProofs.Paper.Th.multiuser	CredProofs.Theory.Oracle.Multiuser.multiuser	CredProofs.Proved.Th.multiuser	CredProofs/Theory/Oracle/Multiuser.lean:74
+V	CredProofs.Paper.Lem.suffix	CredProofs.Theory.Oracle.Ordered.suffix	-	CredProofs/Theory/Oracle/Ordered.lean:12
+V	CredProofs.Paper.Th.ordered	CredProofs.Theory.Oracle.Ordered.ordered	CredProofs.Proved.Th.ordered	CredProofs/Theory/Oracle/Ordered.lean:54
+V	CredProofs.Paper.Th.replay	CredProofs.Theory.Oracle.Partners.replay	CredProofs.Proved.Th.replay	CredProofs/Theory/Oracle/Partners.lean:41
+V	CredProofs.Paper.Lem.multiRound	CredProofs.Theory.Oracle.Rounds.multiple_rounds	-	CredProofs/Theory/Oracle/Rounds.lean:9
+V	CredProofs.Paper.Lem.supplement	CredProofs.Theory.Oracle.Supplement.independent_supplement	-	CredProofs/Theory/Oracle/Supplement.lean:50
+V	CredProofs.Paper.Lem.replyTape	CredProofs.Theory.Oracle.Tape.reply_tape	-	CredProofs/Theory/Oracle/Tape.lean:216

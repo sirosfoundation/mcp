@@ -278,8 +278,9 @@ print("PAPER PASS 17 named sources, 17 drafts, 4 conditional attribution rows")
 # account for every other source file, including shared import-only modules.
 proofs=rows('Proofs')
 byStatement={r['name']:r for r in index}
-check(len(proofs)==len({r['statement'] for r in proofs})==57, 'Sections IV and VI coverage')
-check(sum(r['section']=='IV' for r in proofs)==34 and sum(r['section']=='VI' for r in proofs)==23, 'section counts')
+check(len(proofs)==len({r['statement'] for r in proofs})==70, 'Sections IV to VI coverage')
+check(sum(r['section']=='IV' for r in proofs)==34 and sum(r['section']=='VI' for r in proofs)==23 and
+      sum(r['section']=='V' for r in proofs)==13, 'section counts')
 proven={r['statement'] for r in proofs}
 check(all('CredProofs.Paper.'+name in proven for r in rows("Matrix") for name in r["conjuncts"].split()),
       'matrix proofs')
@@ -305,7 +306,12 @@ for mod,p in project.items():
     deps=re.findall(r'(?m)^import ([A-Za-z0-9_.]+) *$',code)
     check(len(deps)==len(re.findall(r'\bimport\b',code)) and deps,p,'proof import syntax')
     imports[mod]=[]
-    external = mod == 'CredProofs.Lemmas.Probability.Variation'
+    approved = {
+        'CredProofs.Lemmas.Probability.Variation':
+          ['VCVio.OracleComp.EvalDist.Sum', 'VCVio.EvalDist.MeasureTVDist.Bind'],
+        'CredProofs.Lemmas.Probability.Sampling':
+          ['VCVio.OracleComp.Constructions.WithoutReplacement.Exchangeable']}
+    external = mod in approved
     for dep in deps:
         if dep.split('.')[0] in {'Lean','Mathlib','VCVio'}:
             check(external and l=='a',p,'external proof import',dep)
@@ -313,10 +319,10 @@ for mod,p in project.items():
             check(dep in project and permit(l,layer(dep)),p,'invalid proof import',dep)
             imports[mod].append(dep)
     if external:
-        check(deps==['VCVio.OracleComp.EvalDist.Sum', 'VCVio.EvalDist.MeasureTVDist.Bind'],
+        check(deps==approved[mod],
               p,'P1 dependency boundary')
         check(not re.sub(r'(?m)^import .+$','',code).strip(),p,'import-only module')
-root='CredProofs.Results.VI'
+root='CredProofs.Results.V'
 linked=closure(root)
 check(used | linked==set(project),'unaccounted source',sorted(set(project)-used-linked))
 check(all(layer(n) not in {'3','c'} for n in linked),'no concrete dependencies in generic results')

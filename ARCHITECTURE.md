@@ -1,6 +1,6 @@
 # Developing a credential or predicate against the specification
 
-Use `import Spec` to state a provider's obligations. It exposes the algorithms, games and security conditions. No credential implementation, proof of composition or certificate of a native predicate is available through this import.
+Use `import Spec` to state a provider's obligations. It exposes the algorithms, games and security conditions. Start with [the policy guide](Spec/README.md) to choose which clients and readers the claim covers. No credential implementation, proof of composition or certificate of a native predicate is available through this import.
 
 The repository keeps the previously checked Lean sources in place. The new directories separate the mathematical statement from its proof and connect the two back to those sources. The original aggregation root is [Verification.lean](Verification.lean). It has no new dependencies.
 
@@ -16,7 +16,7 @@ The repository keeps the previously checked Lean sources in place. The new direc
 | Check the actual signer positions and predicate inputs | [Implementation examples](Vectors/README.md) | [Ordered lookup](Applications/Vectors/Wiring.lean) and [values and commitments](Applications/Vectors/Selection.lean) |
 | Study the same-submission argument | [Recovery](Spec/Presentation/Recovery.lean) | [The union bound](Proofs/Recovery/Join.lean) and [the two routes](Proofs/Recovery/Routes.lean) |
 | Check the actual issuer game | [Issuance](Spec/Credential/Issuance.lean) | [Connection to the stateful issuer](Bridges/ExistingDefinitions/Issuance.lean) |
-| Compare the five operations | [Assumptions](Evidence/Architecture/Assumptions.md) | [All 20 entries](Evidence/Architecture/Operations.tsv) |
+| Compare the five operations | [Assumptions](Evidence/Architecture/Assumptions.md) | [Decisive lemmas](Guide/Reuse.md) and [all 20 entries](Evidence/Architecture/Operations.tsv) |
 | Study native DATE and polynomial pseudonym readers | [Native interface](Spec/Predicate/Native.lean) | [Reader qualification](Applications/DatePm/Readers.lean) and the [three application comparisons](Bridges/ApplicationCorrespondence/OriginalTypes.lean) |
 
 ## Work with the interface alone
@@ -51,7 +51,7 @@ A core provider supplies a verification relation on a message vector, the creden
 ## How to read the layers
 
 1. [Spec](Spec.lean) contains data and propositions. Statements such as `Spec.Composition` are obligations indexed by an installation. Arbitrary choices of fields do not make those propositions true.
-2. [Proofs](Proofs.lean) derives the finite-role comparison and issuance bound, the honest completeness and privacy rules, and the projection and reconstruction guarantees. It also assembles native certificates. Its only first-party inputs are `Spec` and other generic proofs.
+2. [Proofs](Proofs.lean) gives generic bound calculations for readers, issuance, honest execution and changes of observation. Applying these bounds to a protocol requires the [installation lemmas](Guide/Reuse.md). It also assembles native certificates. Its only first-party inputs are `Spec` and other generic proofs.
 3. [Applications](Applications.lean) connects the native reader interface to BBS, PS and the typed keyed BBS# extension. The native guarantee starts with compatible evidence. Each application still supplies its own method for obtaining evidence and accounting for its failures.
 4. [Bridges](Bridges.lean) connects the new vocabulary to the original library. It includes the three application comparisons. To use only the independent-setup route, import `Bridges.Composition.Endpoints` or `Bridges.Reuse.Endpoints` directly.
 

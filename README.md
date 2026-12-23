@@ -2,12 +2,12 @@
 
 A standalone Lean 4 library for two questions. What must a credential core and its predicate family establish to work together? Which security arguments can be reused when either changes?
 
-**Local development edition.** The [draft guide](Guide/Paper.md) follows `3951da40`. Its paper citation stays at `40fe5d30`. Both the original proofs and the earlier separated edition remain available as comparison points.
+**Development edition · `d5a8d5af`.** Start here to read the proofs. The [draft guide](Guide/Paper.md) follows `3951da40`. The paper continues to cite `40fe5d30` through submission. The choice of a canonical edition remains open. Any freeze decision requires a build on a clean machine and a fresh kernel replay.
 
 | I want to… | Start here | First command |
 |---|---|---|
-| Follow a paper claim | [Section guide](Guide/Paper.md) and [20 reuse cells](Evidence/Architecture/Assumptions.md) | `python3 Guide/find.py --cell replaceCore privacy` |
-| Develop a credential core or predicate | [Provider guide](ARCHITECTURE.md) and [specification](Spec.lean) | `lake build +Spec` |
+| Follow a paper claim | [Section guide](Guide/Paper.md) and [installation lemmas for all 20 cells](Guide/Reuse.md) | `python3 Guide/find.py --cell replaceCore privacy` |
+| Develop a credential core or predicate | [Provider guide](ARCHITECTURE.md) and [choosing a policy](Spec/README.md) | `lake build +Spec` |
 | Read the reusable arguments | [Generic proofs](Proofs.lean) and [concrete bridges](Bridges.lean) | `lake build +Proofs` |
 | Compare an implementation with Lean | [Test vectors and JSON input](Vectors/README.md) | `lake build +Applications.Vectors.Selection` |
 | Review the evidence | [Review checklist](Guide/Review.md) and [audit guide](Evidence/Composition/README.md) | `bash Audit/Composition/Edition.sh` |
@@ -16,7 +16,7 @@ A standalone Lean 4 library for two questions. What must a credential core and i
 
 Start with [the independent-setup endpoint](Bridges/Composition/Endpoints.lean). It uses the [common composition argument](Proofs/Composition/Readers.lean) after checking the [installed clients](Bridges/Composition/Clients.lean). For a change to that system see the [four edit endpoints](Bridges/Reuse/Endpoints.lean). For completeness or privacy alone under core replacement use [the two separate statements](Bridges/Reuse/Core.lean).
 
-The [original references](Paper) have the same types as their source theorems and point to them directly. The new derivations prove the earlier statements through the generic layer. The [route audit](Audit/Composition/Routes.lean) distinguishes these two kinds of evidence.
+The [original references](Paper) have the same types as their source theorems and point to them directly. The development derivations combine generic bound calculations with installation lemmas from the original library and the bridges. The [cell guide](Guide/Reuse.md) names the decisive steps. The [route audit](Audit/Composition/Routes.lean) checks how those derivations reach the earlier statements.
 
 ## Shared-oracle applications
 

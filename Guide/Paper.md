@@ -19,7 +19,7 @@ A cell lookup prints the original theorem, registered reference, current endpoin
 
 ## I–III · Model and provider obligations
 
-Read [the checklist](../Evidence/Architecture/Assumptions.md), then [the games](../Spec/Foundations/Games.lean), [credential](../Spec/Credential/Core.lean), [family](../Spec/Predicate/Family.lean) and [presentation](../Spec/Presentation/Algorithms.lean). A singleton is a family. A family can qualify through its members or under a [direct joint game](../Spec/Predicate/Joint.lean). A joint certificate need not cover a selected subset.
+Read [the checklist](../Evidence/Architecture/Assumptions.md), then [the policy guide](../Spec/README.md), [the games](../Spec/Foundations/Games.lean), [credential](../Spec/Credential/Core.lean), [family](../Spec/Predicate/Family.lean) and [presentation](../Spec/Presentation/Algorithms.lean). A singleton is a family. A family can qualify through its members or under a [direct joint game](../Spec/Predicate/Joint.lean). A joint certificate need not cover a selected subset.
 
 * **Core.** Check one authenticated message vector, disclosures and openings to the selected commitments. DATE decides its own interval condition.
 * **Family.** Check the ordered signed positions, public input and the actual opening relation. A position may occur in multiple predicates. An individual predicate selection is injective.
@@ -47,14 +47,16 @@ The shared-oracle experiments have separate state and cost arguments. Follow [or
 
 ## VI · Which argument survives an edit?
 
-Each entry below is a sufficient route for one fresh typed presentation under independent setup. Column headers link to the new combined endpoints. The [allowances and conditions](../Evidence/Architecture/Assumptions.md) and [machine-checked crosswalk](../Evidence/Composition/Matrix.tsv) record the exact versions.
+Each entry below is a sufficient route for one fresh typed presentation under independent setup. The [cell guide](Reuse.md) pairs each generic bound calculation with the decisive installation lemmas or provider premises. Column headers link to the combined endpoints. See the [allowances and conditions](../Evidence/Architecture/Assumptions.md) and [checked routes](../Evidence/Composition/Matrix.tsv).
 
 | Property | [Compose](../Bridges/Composition/Endpoints.lean) | [Add predicate](../Bridges/Reuse/Endpoints.lean) | [Replace core](../Bridges/Reuse/Endpoints.lean) | [Replace predicate](../Bridges/Reuse/Endpoints.lean) | [Remove predicate](../Bridges/Reuse/Endpoints.lean) |
 |---|---|---|---|---|---|
 | Completeness | Core and family | Earlier success then new check | Retained rejection plus new core | Project then add | Project |
-| Knowledge | Readers and one comparison | Retained openings plus new reader | Family and new core | Retained openings plus new reader | Retained reader required |
-| Issuance attribution | Issued clients and actual forger | Same row plus new reader | Same family, new issuer proof | Same row plus new reader | Retained issued client |
+| Knowledge | Readers and one comparison | Retained openings plus new reader | Family and new core | Retained openings plus new reader | Qualify the retained system again |
+| Issuance attribution | Issued clients and actual forger | Same row plus new reader | Same family, new issuer proof | Same row plus new reader | Check the retained reader on the issuance prefix |
 | Privacy | Core, family and public hiding | Restore added part | Compare retained laws, restore core | Project then restore | Project |
+
+**Removal and knowledge.** [The proof](Reuse.md#remove-a-predicate) starts with a reader qualified for the remaining predicates and core. It only discards openings from the reader's output. Knowledge for the larger system cannot supply that qualification on its own.
 
 For VI.C, [failureAlone and privacyAlone](../Bridges/Reuse/Core.lean) expose **separate** conclusions. For each valid new input supply a valid old counterpart for the same request. The earlier witness is for the comparison only. The failure bound pays old failure, the change in the real retained view and new core failure. The privacy bound pays old privacy, the changes in the real and simulated projections, and new core privacy. No previous authentication proof licenses a new one. The [partial projection lemma](../Lib/Socket/Credential/OptionalTransfer.lean) covers a separate case with optional output.
 

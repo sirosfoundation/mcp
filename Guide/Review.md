@@ -1,6 +1,6 @@
 # Review the connection between the paper and the implementation
 
-Read [the paper guide](Paper.md) for the numerical statements. Use this checklist when reviewing an installation or considering a change of proof edition.
+Read [the paper guide](Paper.md) and [the 20 cells](Reuse.md) for the numerical statements and the original lemmas they use. Use this checklist when reviewing an installation or considering a change of proof edition.
 
 ## Which direction is proved?
 
@@ -26,4 +26,6 @@ Read [the paper guide](Paper.md) for the numerical statements. Use this checklis
 
 ## Status
 
-The generic proof layer now covers initial composition as well as edits in the independent-setup model. The specification remains a connected presentation of the installed definitions. The original library remains essential for concrete sampling laws, projections, stateful issuance, native applications and the historical theorem references. A future choice of canonical sources requires a separate review of this edition.
+Use `d5a8d5af` as the development reading edition. The paper keeps `40fe5d30` through submission. The specification presents the installed definitions. The independent-setup results combine generic calculations with concrete sampling, projection, reader and issuer lemmas. See [the policy requirements](../Spec/README.md) before interpreting a knowledge bound.
+
+Before deciding whether to freeze this edition, build on a clean machine and run a fresh kernel replay with [the full driver](../Audit/Composition/Edition.sh) using `--fresh`. Keep the toolchain and dependency revisions pinned. Record the source revision, build and replay results, and any failures. The earlier segmentation fault remains unexplained.

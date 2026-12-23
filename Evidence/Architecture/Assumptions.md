@@ -16,7 +16,7 @@ A family can contain one predicate. A proof for the family as a whole can exploi
 
 The independent-setup route gives the reader the corresponding prover's tape under its declared policy. A public reader need not be a transcript-only algorithm. The actual issuer state and successful log remain with the challenger. The early issuance specialization ignores proof setup. A more general prefix requires the stated joint exposure law.
 
-For an operation-by-operation map, see the [current route table](../Composition/Matrix.tsv). For core replacement, [failureAlone and privacyAlone](../../Bridges/Reuse/Core.lean) expose the separate hypotheses. A proof of one property need not provide the other.
+For each cell see the [generic calculation and installation lemmas](../../Guide/Reuse.md) and the [current route table](../Composition/Matrix.tsv). For core replacement, [failureAlone and privacyAlone](../../Bridges/Reuse/Core.lean) expose the separate hypotheses. A proof of one property need not provide the other.
 
 ## What is reused
 
@@ -32,6 +32,7 @@ The table gives sufficient bounds in the independent-setup model for **one fresh
 
 * **Earlier honest system.** F bounds its failure probability and P bounds its simulation error. The initial row assumes perfect completeness. The addition and predicate-replacement rows require F and γ at most one. They apply on existing commitments.
 * **Credential and predicate costs.** α, c and δ refer to the installed credential's knowledge, failure and privacy. ε, γ and σ are the individual predicate costs. The sums charge every occurrence, even if a member is selected twice. η is the direct family knowledge allowance. τ is an opening-reader bound for the retained system, including the credential.
+* **Removal requires requalification.** The knowledge entry assumes τ for the remaining system. [Forgetting openings](../../Proofs/Recovery/Forget.lean) only weakens the required output. The issued route also needs that reader guarantee for the actual prefix client.
 * **Installation costs.** β covers one eligible final comparison. Earlier charges included in τ remain. u is the advantage of the derived issuer client, with its documented access and query cap. The exact conclusion bounds the failure of a recovered record and also bounds unsupported acceptance by inclusion. In the typed issuer game the matching item is a logged vector with valid authentication. Equality to the particular signature bytes issued is a stronger requirement.
 * **Honest coverage.** μ covers the real predicate projection change. The selective bound charges the public commitment vector distance once and both local simulation errors for each affected predicate. Unpaid roles retain their selected messages and auxiliary inputs. ν covers the simulated projection change. The earlier witness must be valid at the same request. For dropping or changing a predicate, coverage preserves the retained request and witness including the key. Honest coverage supplies no knowledge bound on malicious inputs.
 

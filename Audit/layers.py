@@ -76,9 +76,12 @@ for m,p in files.items():
         else:
             check(name in files and permit(l,layer(name)),p,"invalid import",name)
             imports[m].append(name)
+memo={}
 def closure(m,trail=()):
     check(m not in trail,"cycle",m)
-    return {m}.union(*(closure(n,trail+(m,)) for n in imports[m]))
+    if m not in memo:
+        memo[m]={m}.union(*(closure(n,trail+(m,)) for n in imports[m]))
+    return memo[m]
 used=closure("CredProofs.Statements")
 check(used==set(files),"unreachable",sorted(set(files)-used))
 check(all(layer(n) not in {"3","c"} for m in files if layer(m)=="g" for n in closure(m)), "generic closure")
@@ -278,9 +281,13 @@ print("PAPER PASS 17 named sources, 17 drafts, 4 conditional attribution rows")
 # account for every other source file, including shared import-only modules.
 proofs=rows('Proofs')
 byStatement={r['name']:r for r in index}
-check(len(proofs)==len({r['statement'] for r in proofs})==70, 'Sections IV to VI coverage')
+check(len(proofs)==len({r['statement'] for r in proofs})==107 and
+      {r['statement'] for r in proofs}=={r['name'] for r in index if r['kind']!='interface'},
+      'all paper statements')
+check(all((r['section']=='VII')==('.Concrete.' in byStatement[r['statement']]['module']) for r in proofs),
+      'concrete statements of Section VII')
 check(sum(r['section']=='IV' for r in proofs)==34 and sum(r['section']=='VI' for r in proofs)==23 and
-      sum(r['section']=='V' for r in proofs)==13, 'section counts')
+      sum(r['section']=='V' for r in proofs)==13 and sum(r['section']=='VII' for r in proofs)==37, 'section counts')
 proven={r['statement'] for r in proofs}
 check(all('CredProofs.Paper.'+name in proven for r in rows("Matrix") for name in r["conjuncts"].split()),
       'matrix proofs')
@@ -297,7 +304,7 @@ for row in proofs:
 for mod,p in project.items():
     if mod in files: continue
     l=layer(mod)
-    check(l in ['a','b','e'], mod,'proof stage')
+    check(l in ['a','b','d','e'], mod,'proof stage')
     code=p.read_text()
     check(len(code.splitlines())<=300,p,'split proof')
     code=re.sub(r'/\-.*?\-/|--[^\n]*', '',code,flags=re.S)
@@ -307,6 +314,7 @@ for mod,p in project.items():
     check(len(deps)==len(re.findall(r'\bimport\b',code)) and deps,p,'proof import syntax')
     imports[mod]=[]
     approved = {
+        'CredProofs.Lemmas.Algebra': ['Mathlib.Data.Nat.Size','Mathlib.Tactic.Module'],
         'CredProofs.Lemmas.Probability.Variation':
           ['VCVio.OracleComp.EvalDist.Sum', 'VCVio.EvalDist.MeasureTVDist.Bind'],
         'CredProofs.Lemmas.Probability.Sampling':
@@ -324,6 +332,11 @@ for mod,p in project.items():
         check(not re.sub(r'(?m)^import .+$','',code).strip(),p,'import-only module')
 root='CredProofs.Results.V'
 linked=closure(root)
-check(used | linked==set(project),'unaccounted source',sorted(set(project)-used-linked))
+full=closure('CredProofs.Results.VII')
+check(used | full==set(project),'unaccounted source',sorted(set(project)-used-full))
+check(linked<=full,'all generic results still reached')
+for m in project:
+    if layer(m)=='d':
+        check(all(layer(n) not in {'g','b','c','e'} for n in closure(m)),m,'security boundary')
 check(all(layer(n) not in {'3','c'} for n in linked),'no concrete dependencies in generic results')
 print(f"THEORY PASS {len(proofs)} results, {len(project)-len(used)} proof and support modules")

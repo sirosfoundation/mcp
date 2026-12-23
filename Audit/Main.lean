@@ -25,3 +25,8 @@ def main : IO Unit := do
   IO.print d.stdout
   IO.eprint d.stderr
   if d.exitCode != 0 then throw (IO.userError "theorem inventory check failed")
+
+  let e ← IO.Process.output {cmd := "lean", args := #["-j4","-DwarningAsError=true","Audit/Concrete.lean"]}
+  IO.print e.stdout
+  IO.eprint e.stderr
+  if e.exitCode != 0 then throw (IO.userError "complete theorem audit failed")

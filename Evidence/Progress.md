@@ -1,13 +1,28 @@
 # Paper proof progress
 
-The approved source is `freeze-520852fb`. The [implementation index](Proofs.tsv) records proofs against the frozen statements. Counts exclude the 21 interfaces. The earlier review inventory retains its original decision fields.
+The approved source is `freeze-520852fb`. [Index](Proofs.tsv) and [receipts](Checks.tsv) cover completed sections. Every statement implementation has passed section audit and fresh replay. Counts exclude the 21 interfaces.
 
 | Package | Proved | Named results | Checks |
 |---|---:|---:|---|
 | IV and A | 34/34 | 5/5 | R456–458 |
 | VI and D | 23/23 | 7/7 | R485–486, R488 |
 | V and C | 13/13 | 4/4 | R540–542 |
-| VII and B | 0/37 | 0/1 | Pending |
-| Total | 70/107 | 16/17 | [Receipts](Checks.tsv) |
+| VII and B | 37/37 | 1/1 | R663–665 |
+| Total | 107/107 | 17/17 | |
 
-All conjuncts have proofs for **20 of 20** [reuse cases](Matrix.tsv). Each case keeps its own premises, including renewed qualification of retained readers after removal. The 20 cases are specializations of one indexed definition.
+Proofs for all conjuncts in 20/20 [matrix entries](Matrix.tsv). Each entry retains its own premises, including renewed qualification of surviving readers after removal.
+
+## Attribution after earlier shows
+
+| Check | Stage | Targeted receipts |
+|---|---|---|
+| Prior table, accounting and issuer comparison | Checked under stage premises | R613–624 |
+| One credential per slot, all three profiles | Stage proved | R630–634 |
+| Multiple credentials, budget on stopped batches and cached releases | Checked | R637, R640, R642 |
+| Multiple credentials, eager path and four verifier reads | Checked | R644–645, R647 |
+| Multiple credentials, replace displays using the actual journal | Checked | R649, R651 |
+| Multiple credentials, defer signing until first release | Checked, including partial refusals on release | R654–655, R657, R659–660, R662 |
+| End-to-end conditional theorem | Passed, including fresh replay | R663–665 |
+| Realizations U18–U33 | Pending after the theorem | |
+
+The rates and replay calculations are complete. Each realization requires its own algorithms and discharges. The 107 statements alone give no assurance that all the installation hypotheses hold.

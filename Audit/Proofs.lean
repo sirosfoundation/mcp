@@ -29,6 +29,7 @@ run_meta do
   for line in ((← IO.FS.readFile "Evidence/Proofs.tsv").splitOn "\n").drop 1 do
     if line.isEmpty then continue
     let fields := (line.splitOn "\t").toArray
+    if fields[0]! == "VII" then continue
     let s := fields[1]!.toName
     let t := fields[2]!.toName
     if targets.contains s then throwError "duplicate result {s}"

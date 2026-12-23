@@ -62,3 +62,6 @@ R488	PASS exact statements, 12 aliases and axiom inventory with the locator corr
 R540	PASS Section V and Appendix C combined build and audit driver	2026-12-23T21:17:28Z	10	12884901888	1917714432	0	159279954fed3d783babed9c9fe37e21bd9d0135de32c314adf3125a67cb3418
 R541	PASS all 99 proof modules individually and fresh replay from Results.V	2026-12-23T21:17:38Z	403	13958643712	1059217408	0	9c93bf6b98f5d74cd48416933fda33cf5ef1f307e1d1ebd9a17adb9056d1a04d
 R542	PASS exact types, 16 named implementations, 70 proofs, approved axioms and frozen source	2026-12-23T21:17:38Z	19	10737418240	602660864	0	d1ef05a1bc4c09c567f88881b6f10620d410cdbadba85f88ccafe38ca0d2fde6
+R663	Exact implementation of Prop.afterShows, all four service profiles	2026-12-23T22:23:16Z	1	12884901888	314773504	0	9c18840996244aaf556709136deef63f8a19fa3a730454a006e62dbd10a7798b
+R664	Section VII aggregate build and both generic and concrete audits	2026-12-23T22:24:32Z	40	12884901888	2411171840	0	67f1e8971cb5d1807e36b394564e1eafae4f1303c745a15808908e1beee26701
+R665	176 individual proof replays and fresh Results.VII closure	2026-12-23T22:25:03Z	723	12884901888	1053450240	0	7b9e19c253b446edffcfde5a7efcab1c151318c19350c21a769456ef7d233918

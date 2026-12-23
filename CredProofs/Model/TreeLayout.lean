@@ -1,5 +1,3 @@
--- Copyright (c) 2026 The SIROS Foundation
--- SPDX-License-Identifier: Apache-2.0
 import CredProofs.Model.TreeRun
 
 /-! §V and §C.C. Linked, not stated in paper. See Evidence/Provenance.tsv. -/

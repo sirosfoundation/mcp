@@ -7,7 +7,7 @@ open Model Primitives
 namespace Lem
 
 /-- §VI.B, lem:optional-transfer, eq:optional-transfer. Only the real source
-    is charged for its unavailable outputs. Domination is on all events. -/
+    pays the unavailability allowance ζ (binder ρ). Domination is on all events. -/
 def optionalTransfer : Prop :=
   ∀ {A B C : Type} (x y : Law A) (cut : A → Option B) (p q : Law B)
     (x' y' : Law C) (k : B → Law C) (ε ρ α β : Cost),
@@ -19,7 +19,7 @@ def optionalTransfer : Prop :=
       distance p q ≤ ε + ρ ∧ distance x' y' ≤ ε + ρ + α + β
 
 /-- §VI.B, lem:sandwich, eq:view. The lower bound holds for every simulator.
-    The upper bound requires the new core's own local simulator. -/
+    The paper’s proj is s.retain. The upper bound requires the new core simulator. -/
 def sandwich : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
     {a : Authentication c.Message I L} (s : Installation f a) k x w,

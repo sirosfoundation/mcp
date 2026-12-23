@@ -34,17 +34,6 @@ def replay : Prop :=
       (tips : Cost) * κ + probability trials e.issuerEvent + probability trials e.localEvent ∧
     mean trials r.executions ≤ 1 + (tips : Cost)
 
-/-- §V.C, th:history, eq:history. Choose one simulation rule for every
-    admissible coupling of public information with a held credential. -/
-def history : Prop :=
-  ∀ {A W : Type} {o : Oracle A W} (h : History o) (pub : Law h.Public)
-    (b : h.Simulator) (loss : h.Public → h.Request → Table A W → Cost)
-    (law : Law (h.Public × h.Credential)),
-    sameLaw (Prod.fst <$> law) pub →
-    (∀ g w, possible law (g,w) → ∀ q t, h.reachable g w q t →
-      distance (h.showReal g w q t) (b g q t) ≤ loss g q t) →
-    distance (h.real law) (h.simulated b pub) ≤ h.charge loss law
-
 /-- §V.D, th:multiuser, eq:multiuser. A strategy receives only service replies.
     The signing cap and ledger agreement also apply to a halted public client. -/
 def multiuser : Prop :=
@@ -77,3 +66,20 @@ def historyAt : Prop :=
       mean real (fun t => (t.2.map fun r => loss g r.chosen.1 r.prior).sum)
 
 end CredProofs.Paper.Lem
+
+namespace CredProofs.Paper.Th
+open Primitives Model
+
+/-- §V.C, th:history, eq:history. Compare each fixed pair, then average over each
+    admissible coupling of public information with a held credential. -/
+def history : Prop :=
+  Lem.historyAt ∧
+  ∀ {A W : Type} {o : Oracle A W} (h : History o) (pub : Law h.Public)
+    (b : h.Simulator) (loss : h.Public → h.Request → Table A W → Cost)
+    (law : Law (h.Public × h.Credential)),
+    sameLaw (Prod.fst <$> law) pub →
+    (∀ g w, possible law (g,w) → ∀ q t, h.reachable g w q t →
+      distance (h.showReal g w q t) (b g q t) ≤ loss g q t) →
+    distance (h.real law) (h.simulated b pub) ≤ h.charge loss law
+
+end CredProofs.Paper.Th

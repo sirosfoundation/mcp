@@ -7,7 +7,7 @@ namespace CredProofs.Model
 open Primitives
 variable {A W : Type} {o : Oracle A W}
 
-/-- §V.D, finite service budgets (s,c,u,k) and per-show table growth. -/
+/-- §V.D, finite service budgets (s,c,q_ro,k) and per-show table growth. -/
 structure Limits where
   direct : Nat
   corrupt : Nat

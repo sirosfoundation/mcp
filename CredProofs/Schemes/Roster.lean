@@ -40,7 +40,7 @@ def verify {A W Q : Type} (o : Oracle A W) (addr : Q → Fin 4 → A)
   let (d,t₄) ← o.step t₃ (addr q 3)
   return (some (judge q ![a,b,c,d]),t₄,left-1)
 
-/-- §VII.D, S21, a holder key is sampled at most once. -/
+/-- §VII.D, S21, the key h_id is sampled at most once per holder. -/
 def register {G : Type} (unit : Law H) (publish : H → G) (a : Account n H Sig) :
     Law (Option G × Account n H Sig) := do
   if a.key.isSome then return (none,a)

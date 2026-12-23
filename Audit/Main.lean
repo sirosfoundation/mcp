@@ -3,6 +3,10 @@ import Lean
 /-! Local driver. Audit the source layout and the actual elaborated interface. -/
 
 def main : IO Unit := do
+  let pin ← IO.Process.output {cmd := "python3", args := #["Audit/freeze.py"]}
+  IO.print pin.stdout
+  IO.eprint pin.stderr
+  if pin.exitCode != 0 then throw (IO.userError "statement freeze check failed")
   let a ← IO.Process.output {cmd := "python3", args := #["Audit/layers.py"]}
   IO.print a.stdout
   IO.eprint a.stderr

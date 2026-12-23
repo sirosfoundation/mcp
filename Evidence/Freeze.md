@@ -1,0 +1,13 @@
+# Statement freeze for manuscript 7b11d992
+
+The approved source is `8508b9aeb945bc019efded38153b8ff41ac9098d`. The paper revision is `7b11d99243130e4bed22da44c339080318241b19`. Tag `freeze-7b11d992` adds the audit without editing a single statement input. The approval covers the definitions and conditions of the claims. It supplies no proofs or concrete implementations. The earlier review tables are kept as snapshots.
+
+The [manifest](Statements.sha256) has SHA-256 `af6daf3d460732c704d9cdcb65c4b17d715327dfff4e1359a07a08c6892a634b`. The identifier above is the hash of the manifest bytes, including the final newline. The project keeps the pinned Lean compiler and package revisions. The statement root imports exactly 82 first-party modules including the root itself. The 82 sources, Lean toolchain file, Lake manifest and Lake configuration all match the approved Git blobs. Third-party declarations belong to the pinned libraries.
+
+Run `lake build CredProofs audit` followed by `lake env .lake/build/bin/audit`. The driver runs [the checker](../Audit/freeze.py) first. It invokes [the inventory](../Audit/Freeze.lean) on the actual statement closure and compares a newly computed manifest byte for byte. It rejects a changed reference manifest before comparison. It has no update mode. No proofs are needed to run it.
+
+Each declaration has two SHA-256 values over the UTF-8 compact JSON of the elaborated type and of the body or constructor data. The type record includes the declaration name and universe parameters. The inventory includes generated definitions, theorems, inductives, constructors and recursor computation rules. It retains binder annotations and metadata. Unsupported syntax metadata, missing declarations, forbidden constants and unexpected output fail the check. Source hashes also protect comments and whitespace. The ordinary audit still checks imports, provenance, closed propositions, matrix reductions, dependencies and axioms.
+
+[Receipts](Checks.tsv) R375–R377 record the initial inventory and the independent recomputation by the ordinary audit. Three comparator controls, each mutating one digit in a disposable in-memory copy, rejected a changed source digest for Model/Early.lean and changed type and body digests for Th.issue. R371 records fresh kernel replay on the unchanged statement sources.
+
+A change request must identify the item, its reason and the exact proposed diff. Obtain a separate approval before editing anything covered by this freeze. This also applies to formatting and documentation inside the source files. Retain the original tag and report any revised pin separately.

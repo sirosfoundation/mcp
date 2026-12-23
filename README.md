@@ -1,6 +1,6 @@
-# Credential proofs · statement review draft
+# Credential proofs · reviewed statements
 
-**R3 revisions · local candidate awaiting independent review.** Mathematical source is paper revision `7b11d99243130e4bed22da44c339080318241b19`. This is a separate development tree. Earlier proof editions and paper citations are unchanged. No security property has been proved in this tree.
+**R3 statement freeze · `freeze-7b11d992`.** Mathematical source is paper revision `7b11d99243130e4bed22da44c339080318241b19`. This is a separate development tree. Earlier proof editions and paper citations are unchanged. No security property has been proved in this tree.
 
 ### Read in paper order
 
@@ -34,4 +34,4 @@ bash Audit/Sanity/run.sh
 bash Audit/replay.sh
 ```
 
-[Mathematical clarification check](Evidence/R3/Math/Response.md) covers the current statement candidate. [G1–G8 recheck](Evidence/R3/Recheck/Response.md) describes its parent, [statement changes](Evidence/R3/Recheck/DeclarationDelta.tsv) and remaining work. The [first R3 response](Evidence/R3/Response.md) records the preceding candidate. [Checkpoint A](Evidence/Checkpoint-A.md) describes the earlier revision. [Review protocol](Guide/Review.md) describes the next decision. There is no approved statement freeze in this edition.
+[Mathematical clarification check](Evidence/R3/Math/Response.md) covers the current statement candidate. [G1–G8 recheck](Evidence/R3/Recheck/Response.md) describes its parent, [statement changes](Evidence/R3/Recheck/DeclarationDelta.tsv) and remaining work. The [first R3 response](Evidence/R3/Response.md) records the preceding candidate. [Checkpoint A](Evidence/Checkpoint-A.md) describes the earlier revision. [Review protocol](Guide/Review.md) describes the next decision. [Statement freeze](Evidence/Freeze.md) identifies the approved source and its integrity checks. The review registers preserve their pre-decision status verbatim.

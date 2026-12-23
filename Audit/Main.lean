@@ -1,0 +1,13 @@
+import Lean
+
+/-! Local driver. Audit the source layout and the actual elaborated interface. -/
+
+def main : IO Unit := do
+  let a ← IO.Process.output {cmd := "python3", args := #["Audit/layers.py"]}
+  IO.print a.stdout
+  IO.eprint a.stderr
+  if a.exitCode != 0 then throw (IO.userError "source audit failed")
+  let b ← IO.Process.output {cmd := "lean", args := #["-j4","-DwarningAsError=true","Audit/Surface.lean"]}
+  IO.print b.stdout
+  IO.eprint b.stderr
+  if b.exitCode != 0 then throw (IO.userError "environment audit failed")

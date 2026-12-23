@@ -1,0 +1,64 @@
+name	module	line	kind	label	claims	status
+CredProofs.Paper.Layout.date	CredProofs.Paper.Concrete.AppendixB	9	support		S02 S03	unreviewed
+CredProofs.Paper.Layout.separate	CredProofs.Paper.Concrete.AppendixB	12	support		S04 S05	unreviewed
+CredProofs.Paper.Layout.shared	CredProofs.Paper.Concrete.AppendixB	18	support		S04 S10	unreviewed
+CredProofs.Paper.Layout.intervals	CredProofs.Paper.Concrete.AppendixB	25	support		S06	unreviewed
+CredProofs.Paper.Layout.commonRecord	CredProofs.Paper.Concrete.AppendixB	30	support		S01 S19	unreviewed
+CredProofs.Paper.Lem.conversion	CredProofs.Paper.Generic.AppendixA	13	support		I06	unreviewed
+CredProofs.Paper.Lem.assembly	CredProofs.Paper.Generic.AppendixA	23	support		I06	unreviewed
+CredProofs.Paper.Lem.agreement	CredProofs.Paper.Generic.AppendixA	34	support		I07	unreviewed
+CredProofs.Paper.Lem.extendRecord	CredProofs.Paper.Generic.AppendixA	46	support		I07 I16	unreviewed
+CredProofs.Paper.Lem.project	CredProofs.Paper.Generic.AppendixA	59	support		I09	unreviewed
+CredProofs.Paper.Lem.selection	CredProofs.Paper.Generic.AppendixA	78	support		I19 E02	unreviewed
+CredProofs.Paper.Lem.memberPrivacy	CredProofs.Paper.Generic.AppendixA	84	support		I19	unreviewed
+CredProofs.Paper.Lem.perfect	CredProofs.Paper.Generic.AppendixA	93	support		I19	unreviewed
+CredProofs.Paper.Lem.forwardLaw	CredProofs.Paper.Generic.AppendixA	103	support		I12	unreviewed
+CredProofs.Paper.Lem.contact	CredProofs.Paper.Generic.AppendixC	12	support		O04	unreviewed
+CredProofs.Paper.Lem.suffix	CredProofs.Paper.Generic.AppendixC	19	support		O05	unreviewed
+CredProofs.Paper.Lem.replyTape	CredProofs.Paper.Generic.AppendixC	32	support		O06	unreviewed
+CredProofs.Paper.Lem.decisions	CredProofs.Paper.Generic.AppendixC	38	support		O08	unreviewed
+CredProofs.Paper.Lem.supplement	CredProofs.Paper.Generic.AppendixC	46	support		O13	unreviewed
+CredProofs.Paper.Lem.supplementCap	CredProofs.Paper.Generic.AppendixC	64	support		O13	unreviewed
+CredProofs.Paper.Lem.realCost	CredProofs.Paper.Generic.AppendixD	10	support		E14	unreviewed
+CredProofs.Paper.Lem.simulatedCost	CredProofs.Paper.Generic.AppendixD	20	support		E14	unreviewed
+CredProofs.Paper.Lem.restoreDummy	CredProofs.Paper.Generic.AppendixD	26	support		E14	unreviewed
+CredProofs.Paper.Lem.split	CredProofs.Paper.Generic.AppendixD	32	support		E08	unreviewed
+CredProofs.Paper.Th.complete	CredProofs.Paper.Generic.Composition	13	named	th:complete	I08	unreviewed
+CredProofs.Paper.Th.knowledge	CredProofs.Paper.Generic.Composition	19	named	th:knowledge	I10	unreviewed
+CredProofs.Paper.Th.openings	CredProofs.Paper.Generic.Composition	29	support		I10	unreviewed
+CredProofs.Paper.Th.issue	CredProofs.Paper.Generic.Composition	40	named	th:issue	I12	unreviewed
+CredProofs.Paper.Th.directPrivacy	CredProofs.Paper.Generic.Composition	55	named	th:direct-privacy	I13 I14	unreviewed
+CredProofs.Paper.Lem.rebuild	CredProofs.Paper.Generic.Composition	68	named	lem:rebuild	I17	unreviewed
+CredProofs.Paper.EditRule.removeFailure	CredProofs.Paper.Generic.Edits	12	support		E03	unreviewed
+CredProofs.Paper.EditRule.removePrivacy	CredProofs.Paper.Generic.Edits	20	support		E03	unreviewed
+CredProofs.Paper.EditRule.attachFailure	CredProofs.Paper.Generic.Edits	27	support		I15 E03	unreviewed
+CredProofs.Paper.EditRule.attachPrivacy	CredProofs.Paper.Generic.Edits	34	support		I18 E03	unreviewed
+CredProofs.Paper.EditRule.sameFamily	CredProofs.Paper.Generic.Edits	42	support		E01	unreviewed
+CredProofs.Paper.EditRule.changeKnowledge	CredProofs.Paper.Generic.Edits	48	support		E01	unreviewed
+CredProofs.Paper.EditRule.changeIssuance	CredProofs.Paper.Generic.Edits	63	support		E01	unreviewed
+CredProofs.Paper.EditRule.extendKnowledge	CredProofs.Paper.Generic.Edits	80	support		I16	unreviewed
+CredProofs.Paper.EditRule.extendIssuance	CredProofs.Paper.Generic.Edits	93	support		I16	unreviewed
+CredProofs.Paper.EditRule.prices	CredProofs.Paper.Generic.Edits	109	support		E02	unreviewed
+CredProofs.Paper.Prop.bit	CredProofs.Paper.Generic.Limits	10	named	prop:bit	E09	unreviewed
+CredProofs.Paper.Prop.flag	CredProofs.Paper.Generic.Limits	25	named	prop:flag	E10	unreviewed
+CredProofs.Paper.Ex.visibleFailure	CredProofs.Paper.Generic.Limits	45	support		E13	unreviewed
+CredProofs.Paper.Ex.honestOnly	CredProofs.Paper.Generic.Limits	55	support		E11	unreviewed
+CredProofs.Paper.Ex.labelChoice	CredProofs.Paper.Generic.Limits	62	support		E12	unreviewed
+CredProofs.Paper.Ex.retry	CredProofs.Paper.Generic.Limits	71	support		O02	unreviewed
+CredProofs.Paper.Lem.stages	CredProofs.Paper.Generic.Members	14	support		I08	unreviewed
+CredProofs.Paper.Lem.wiring	CredProofs.Paper.Generic.Members	23	support		I19	unreviewed
+CredProofs.Paper.Lem.members	CredProofs.Paper.Generic.Members	29	support		I19	unreviewed
+CredProofs.Paper.Lem.memberKnowledge	CredProofs.Paper.Generic.Members	37	support		I19	unreviewed
+CredProofs.Paper.Lem.memberIssue	CredProofs.Paper.Generic.Members	52	support		I19	unreviewed
+CredProofs.Paper.Lem.memberDirect	CredProofs.Paper.Generic.Members	71	support		I19	unreviewed
+CredProofs.Paper.Th.ordered	CredProofs.Paper.Generic.SharedOracle	13	named	th:ordered	O01 O03	unreviewed
+CredProofs.Paper.Th.replay	CredProofs.Paper.Generic.SharedOracle	23	named	th:replay	O06 O07	unreviewed
+CredProofs.Paper.Th.history	CredProofs.Paper.Generic.SharedOracle	39	named	th:history	O09 O10	unreviewed
+CredProofs.Paper.Th.multiuser	CredProofs.Paper.Generic.SharedOracle	50	named	th:multiuser	O11 O12	unreviewed
+CredProofs.Paper.Lem.optionalTransfer	CredProofs.Paper.Generic.Transfer	11	named	lem:optional-transfer	E04	unreviewed
+CredProofs.Paper.Lem.sandwich	CredProofs.Paper.Generic.Transfer	23	named	lem:sandwich	E05	unreviewed
+CredProofs.Paper.Transfer.reliability	CredProofs.Paper.Generic.Transfer	38	support		E06	unreviewed
+CredProofs.Paper.Transfer.privacy	CredProofs.Paper.Generic.Transfer	49	support		E06	unreviewed
+CredProofs.Paper.Th.reuse	CredProofs.Paper.Generic.Transfer	65	named	th:reuse	E06	unreviewed
+CredProofs.Paper.Cor.selected	CredProofs.Paper.Generic.Transfer	71	named	cor:selected	E07	unreviewed
+CredProofs.Paper.Cor.fail	CredProofs.Paper.Generic.Transfer	82	named	cor:fail	E08	unreviewed

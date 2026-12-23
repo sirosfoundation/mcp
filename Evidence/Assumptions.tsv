@@ -1,0 +1,22 @@
+reference	declaration_or_object	supplier	paper	used_by	qualification
+U01	Primitives.Commitment.Binding	commitment	II.A	I10 I12 I16	One allowed final comparison client, distinct opening messages
+U01	Primitives.Commitment.PublicHiding	commitment	IV.D eq:hiding	I14 E07	Joint law with u visible
+U01	Primitives.Commitment.BlinderInjective	commitment	A.A	I07	Only for equality of randomizers
+U02	Model.Installation.coreTrial	core	III.A IV.B	I10 I12	Knowledge under the actual projected prover class, verifier key used only in scoring
+U03	Model.Family.game	family	III.B IV.B	I10 I12 E01	Joint or per occurrence. Smaller family after removal needs independent qualification
+U04	Model.Installation.aligned	installation	III.C	I06 I08	Registration, request validity, supported context
+U05	Model.Installation.closes	installation	IV.B eq:project	I09 I10	Admissibility of the two projections, readers and final comparison client
+U06	Model.Early.forge	issuer	IV.C eq:issuance	I11 I12	Early, setup-independent wallet and actual forwarding against successful replies
+U07	Model.Installation.corePrivate	core	IV.D eq:local	I14 E05 E06	A single standalone simulator over the relevant supported inputs
+U07	Model.Installation.familyPrivate	family	IV.D eq:local	I14	Applicable to every valid opening, not required for retaining old simulated family views
+U08	Model.Side.covers	installation	VI.C eq:coverage	E06 E07 E08	Common honest request with possibly different issuer or credential
+U08	Model.Edit.restriction	installation	IV.E VI.A	I15 E03	Projection law and preservation of old success on retained tests
+U09	Model.Ordered.persistent	installation	V.A	O03 O05	Preserve old answers on stops and releases
+U10	Model.Replay.layout	installation	V.B	O07	Legitimate phase one, finite nonce and answer charges
+U10	Model.Replay.faithful	installation	V.B	O07	Sequential query tape and correct cache behavior
+U10	Model.Replay.resolves	core, family, installation	V.B	O07	Conditional deterministic compatible-pair resolution or priced residual tests
+U11	Model.History.reachable	privacy	V.C	O10	One public simulator on each actually reached request and table
+U12	Model.Service.splitting	issuer	V.D	O12	Public refusal and conditional-success law at each admitted request
+U12	Model.Service.displayBound	installation	V.D	O12	Every supported fixed credential and live prior. Charge along the real path
+U13–U16	Evidence/ProfileGaps.tsv	profile providers	VII, B–D	S01–S23	No concrete provider obligations inferred from a price or a layout
+U17	Evidence/Vectors.tsv	implementation	VIII	R7	Deferred

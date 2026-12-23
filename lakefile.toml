@@ -1,0 +1,20 @@
+name = "credentialProofs"
+version = "0.1.0"
+defaultTargets = ["CredProofs"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+warningAsError = true
+
+[[require]]
+name = "VCVio"
+git = "https://github.com/Verified-zkEVM/VCVio"
+rev = "1527575657c5805f3cbe75c5ebd9e177825f90bb"
+
+[[lean_lib]]
+name = "CredProofs"
+
+[[lean_exe]]
+name = "audit"
+root = "Audit.Main"

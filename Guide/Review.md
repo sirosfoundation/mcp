@@ -1,0 +1,18 @@
+# Independent review handoff
+
+The source and claim map is pinned to one draft. [Sources.tsv](../Evidence/Sources.tsv) records hashes and activation status. [Environments.tsv](../Evidence/Environments.tsv) records the source spans of the 17 named results. Use the paper text at those locations and the new surface only. No library from a previous edition is needed to read the statements. Later draft changes need explicit review.
+
+## Decisions for the reader
+
+1. Read the actual quantifiers of each declaration. Judge admissibility, knowledge and privacy separately. A type-correct proposition can still express a weaker or stronger claim than the paper. A valid local installation is distinct from an assumption of security for the installed verifier.
+2. Check IV.A at two levels. `Th.complete` is the conditional staged bound. `Lem.stages` and `Lem.conversion` tie it to the typed, total commitment-preparation case. For IV.B compare `Lem.project` and the stronger `Th.openings`. IV.C makes the signer success test on the full vector, and keeps wallet state visible to its extractor. The original signed response itself need not be recovered.
+3. Check V.B in particular. The final prover only receives its own attempted reads. The law of complete tapes, accurate trace and cache, address multiplicity, incompatibility and local resolution are separate obligations. The public pair result carries residual events explicitly. It supplies neither a bounded tree result nor a keyed application. The ordered and adaptive statements use public transition laws. Implementing those laws with a particular transcript remains an installation obligation.
+4. Read the VI matrix with its entire conjunction for each case. Honest edits are stated at the level of laws at covered inputs. Projection, conditional calls, eligible old counterparts and use of a common simulation rule must be justified by the installation. Adversarial edits instead use a separate final family qualification. In particular `removePredicate` for knowledge or attribution re-applies composition. It does not derive the smaller family's security from a joint-only certificate.
+5. Check the conditional premises for V.D at every reached live display and every supported signing draw. The strategy never receives the private journal. The service comparison includes the nonce trail for freshness scoring. It treats one credential per slot. The stronger keyed multi-credential controller remains outside this surface.
+6. Review [the missing operations](../Evidence/ProfileGaps.tsv) separately. A reference to an implementation in the paper does not authorize an algorithm choice in the new library. VII.C has no replacement theorem defined by assuming its conclusion.
+
+## Review mechanics
+
+* [Statement list](../Evidence/Statements.tsv) and [matrix](../Evidence/Matrix.tsv) are the review queue. [Test cases](../Audit/Sanity/Cases.tsv) list a finite positive exercise and an adversarial or boundary variation for each draft. [The gap register](../Evidence/PaperGaps.tsv) preserves author decisions.
+* Library sum and product types with named patterns encode the service alternatives, profile choices and five-by-four matrix. This avoids generating local unsafe constructor-index overrides in the pinned compiler. The original compiler settings and the rejection of unsafe declarations are retained. The audit independently reduces every matrix entry to its expected proposition.
+* Reviewer findings should specify the paper span, Lean name, mismatch, direction and required author decision. Until that review and approval, there is no statement freeze, no proof-bearing example and no proof port. A later clean release replay is a separate gate.

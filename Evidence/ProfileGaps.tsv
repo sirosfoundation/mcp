@@ -1,0 +1,24 @@
+id	paper	paper_defined_part	unresolved_operations	status
+S01	applications:1-17 applications:39-60 annexes/cores:1-71	keyedTest, faithful	BBS PS Sharp	pending-G02
+S02	annexes/cores:22-71	rangeOnly	DATE Oracle	pending-G02
+S03	annexes/cores:72-102	rangeOnly, rangeInput	BBS PS Sharp DATE Oracle	pending-G02
+S04	applications:1-17 applications:39-60 annexes/cores:104-114	disjoint	DATE PM Oracle	pending-G02
+S05	annexes/cores:104-154	disjoint, separateInput, keyedRate	BBS PS Sharp DATE PM Oracle	pending-G02
+S06	annexes/recovery:1-33	meets	Sharp DATE	pending-G02
+S07	annexes/recovery:34-106 shared-oracle:226-233	public count expressions	BBS PS DATE PM Scoring	pending-G02
+S08	annexes/recovery:107-132	sameRow	Sharp DATE Scoring	pending-G02
+S09	annexes/recovery:133-164 shared-oracle:232-243	sameRow	Sharp DATE PM Scoring	pending-G02
+S10	applications:62-99 annexes/privacy:58-140	heldFee, overlap	BBS PS DATE PM Oracle	pending-G02
+S11	applications:62-113 annexes/privacy:174-222	History.charge	BBS PS DATE PM Oracle	pending-G02
+S12	annexes/privacy:141-150 applications:109-113	overlap	PS DATE PM Oracle	pending-G02
+S13	annexes/privacy:151-168	overlap	PS DATE PM Oracle	pending-G02
+S14	applications:115-153 annexes/recovery:165-233	Service.step	BBS PS Sharp DATE PM Oracle Scoring	pending-G02
+S15	applications:154-173 applications:202-214 annexes/recovery:362-377	four budget rows	BBS PS Sharp DATE PM Oracle Scoring	pending-G02
+S16	applications:175-227 annexes/recovery:234-249	Profile.total	PS DATE PM Oracle Scoring	pending-G02
+S17	applications:176-248 annexes/recovery:250-281	Profile.total	BBS DATE PM Oracle Scoring	pending-G02
+S18	applications:250-299 annexes/privacy:223-240	keyedTest, sameRow	Sharp DATE PM Oracle	pending-G02
+S19	applications:300-330 annexes/recovery:282-326	sameRow	Sharp Scoring	pending-G02
+S20	applications:176-201 applications:250-330 annexes/recovery:282-326	Profile.total	Sharp DATE PM Oracle Scoring	pending-G02
+S21	applications:331-382 annexes/recovery:327-361	Profile.total	Sharp DATE PM Oracle Scoring Ledger	pending-G02
+S22	annexes/privacy:241-264	keyedRate	Sharp DATE PM Oracle	pending-G02
+S23	annexes/privacy:265-289	rangeOnly	Sharp DATE Oracle	pending-G02

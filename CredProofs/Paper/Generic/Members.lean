@@ -1,0 +1,82 @@
+import CredProofs.Model.Members
+import CredProofs.Model.Stages
+import CredProofs.Model.Early
+import CredProofs.Model.Retained
+
+/-! §IV and Appendix A.B. Canonical specialization of the block argument.
+    Each reader sees precisely the other coordinates, the common parameter
+    and its prover tape. No old family or issuer theorem is assumed. -/
+namespace CredProofs.Paper.Lem
+open Model Model.Installation Primitives
+
+/-- §IV.A, eq:completeness. The staged experiment scores the actual
+    independent program, with all component results still present. -/
+def stages : Prop :=
+  ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
+    {a : Authentication c.Message I L} (s : Installation f a) k x w,
+    s.eligible k x w →
+    (s.stages k x w).failure = s.failure k x w ∧
+    ∀ C F, (s.stages k x w).requirements 0 C F → s.failure k x w ≤ C + F
+
+/-- §A.B, eq:project. The canonical occurrence projections themselves
+    must satisfy both split/merge laws and acceptance and witness transport. -/
+def wiring : Prop :=
+  ∀ {c : Commitment} {L N : Nat} (f : Family c L N) (ms : f.Members),
+    (f.blocks ms).wired
+
+/-- §A.B, projection onto individual members only needs class closure
+    and the individual projected knowledge bounds. -/
+def members : Prop :=
+  ∀ {c : Commitment} {L N : Nat} (f : Family c L N) (ms : f.Members)
+    (q : (f.game ms).Rules) (rules : (i : Fin f.count) → (f.memberGame ms i).Rules)
+    (δ : Fin f.count → Cost), (f.blocks ms).closes q rules →
+    (∀ i, (f.memberGame ms i).Knowledge (rules i) (δ i)) →
+    (f.game ms).Knowledge q (∑ i, δ i)
+
+/-- §A.B, eq:knowledge. Pay each selected member once and binding once. -/
+def memberKnowledge : Prop :=
+  ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
+    {a : Authentication c.Message I L} (s : Installation f a) (key : I → a.Key)
+    (b : s.Classes key) (rules : (s.trial key).Rules)
+    (qs : (i : Fin f.count) → (f.memberGame s.members i).Rules)
+    (C B : Cost) (δ : Fin f.count → Cost),
+    (s.coreTrial key).Knowledge b.core C → c.Binding b.binding B →
+    (f.blocks s.members).closes b.family qs →
+    (∀ i, (f.memberGame s.members i).Knowledge (qs i) (δ i)) →
+    (∀ (T : Type) (t : Law T) (p : s.Writer T), rules.writer T t p →
+      s.closes key b t p (fun e => rules.reader T t p (s.ordinary key e))) →
+    (s.trial key).Knowledge rules (C + (∑ i, δ i) + B)
+
+/-- §A.B, eq:issuance. The member classes must cover the actual issuance
+    projections, independently of any admission for presentation alone. -/
+def memberIssue : Prop :=
+  ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
+    {a : Authentication c.Message I L} {s : Installation f a} (g : Early s)
+    (T : Type) (cap : Nat) (w : g.Wallet T cap) (b : s.Classes g.key)
+    (reader : g.Extract T → Prop)
+    (client : Early.Forger (c := c) (a := a) T cap → Prop)
+    (qs : (i : Fin f.count) → (f.memberGame s.members i).Rules)
+    (C B : Cost) (δ : Fin f.count → Cost),
+    (s.coreTrial g.key).Knowledge b.core C → c.Binding b.binding B →
+    (f.blocks s.members).closes b.family qs →
+    (∀ i, (f.memberGame s.members i).Knowledge (qs i) (δ i)) →
+    s.closes g.key b (g.marginal w) (g.writer w) (fun e =>
+      reader (s.joint g.key e) ∧ client (g.forward w (s.joint g.key e))) →
+    ∃ e : g.Extract T, reader e ∧ client (g.forward w e) ∧
+      g.unsupported w ≤ g.miss w e ∧
+      g.miss w e ≤ C + (∑ i, δ i) + B + g.forge (g.forward w e)
+
+/-- §A.B, eq:privacy. Independent member simulations at the same actual
+    inputs and fresh slot coins, with one public dummy for the joint view. -/
+def memberDirect : Prop :=
+  ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
+    {a : Authentication c.Message I L} (s : Installation f a) (d : c.Message)
+    (head : s.core.Simulator) (sim : (i : Fin f.count) → (s.members i).Simulator)
+    (eligible : s.Simulator → Prop) (C : Cost) (δ : Fin f.count → Cost),
+    c.PublicHiding → s.corePrivate head C →
+    (∀ i u x w, possible c.setup u → f.localRelation u i x w →
+      distance ((s.members i).real u x w) ((s.members i).simulated (sim i) u x) ≤ δ i) →
+    eligible (s.dummy d head (f.byMember s.members sim)) →
+    ∃ b, eligible b ∧ s.Accurate b (C + ∑ i, δ i)
+
+end CredProofs.Paper.Lem

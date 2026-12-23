@@ -1,12 +1,12 @@
 import CredProofs.Model.Projection
 import CredProofs.Model.Ordered
 
-/-! §IV.E, §V.A and Appendix A.A. The added predicate consumes existing
-    commitments. The earlier success supplies one row, not a new sign call. -/
+/-! §IV.E, §V.A and App. B.A. The added predicate consumes existing
+    commitments. The earlier success supplies one row, not a new sign call. App. B (composition), annexes/composition.tex. -/
 namespace CredProofs.Model
 open Primitives Installation
 
-/-- §A.A, an extra predicate operating on existing slots. -/
+/-- App. B.A, an extra predicate operating on existing slots. -/
 structure Extra (c : Commitment) (Context : Type) (L N : Nat) where
   predicate : Predicate c.Message Context L
   input : predicate.Input
@@ -16,20 +16,20 @@ namespace Extra
 variable {c : Commitment} {I : Type} {L N : Nat}
     {f : Family c L N} (p : Extra c f.Context L N)
 
-/-- §A.A, a member's actual independent return. -/
+/-- App. B.A, a member's actual independent return. -/
 structure Returned where
   values : Fin p.predicate.arity → c.Message
   coins : Fin p.predicate.arity → c.Coin
   auxiliary : p.predicate.Auxiliary
 
-/-- §A.A, combine request domain checks and the predicate's own opening test. -/
+/-- App. B.A, combine request domain checks and the predicate's own opening test. -/
 def valid (u : c.Parameter) (q : f.Request) (C : Fin N → c.Word) (r : p.Returned) : Prop :=
   Function.Injective p.slots ∧
   p.predicate.supported (q.positions ∘ p.slots) p.input q.context ∧
   p.predicate.holds (q.positions ∘ p.slots) p.input r.values r.auxiliary ∧
   ∀ i, C (p.slots i) = c.commit u (r.values i) (r.coins i)
 
-/-- §A.A, compare against this very successful opening, without a new credential. -/
+/-- App. B.A, compare against this very successful opening, without a new credential. -/
 def conflict {a : Authentication c.Message I L} (u : c.Parameter) (q : f.Request)
     (e : Evidence f a) (r : p.Returned) : Prop :=
   ∃ i, c.conflict u ((e.1.messages (q.positions (p.slots i)),e.2 (p.slots i)),

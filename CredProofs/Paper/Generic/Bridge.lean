@@ -4,8 +4,8 @@ import CredProofs.Model.Extensions
 import CredProofs.Model.Early
 import CredProofs.Model.Retained
 
-/-! Appendix A. These obligations connect projected games to their original
-    public parameters, submitted values and tape. -/
+/-! App. B. These obligations connect projected games to their original
+    public parameters, submitted values and tape. App. B (composition), annexes/composition.tex. -/
 namespace CredProofs.Paper.Lem
 open Model Model.Installation Primitives
 
@@ -30,7 +30,7 @@ def assembly : Prop :=
     (succeeds (opens k u x C) (combine (some v,some ws)) ∨
       succeeds (c.conflict u) (firstConflict x.2 (some v,some ws)))
 
-/-- §A.A, eq:agreement. Shared values suffice. Identical coins require the
+/-- App. B.A, eq:agreement. Shared values suffice. Identical coins require the
     separate local injectivity property. -/
 def agreement : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
@@ -42,7 +42,7 @@ def agreement : Prop :=
       succeeds (c.conflict u) (firstConflict q (some v,some ws))) ∧
     (comparisons q v ws).length = ∑ i, (f.member i).arity
 
-/-- §A.A, adding one member preserves the same successful row given actual
+/-- App. B.A, adding one member preserves the same successful row given actual
     predicate evidence, or yields a conflicting opening on one of its slots. -/
 def extendRecord : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
@@ -55,7 +55,7 @@ def extendRecord : Prop :=
         (e.1.messages ∘ x.2.positions ∘ p.slots) r.auxiliary) ∨
     p.conflict u x.2 e r
 
-/-- §IV.B and §A.B, eq:project. Include the projected writer's actual output
+/-- §IV.B and App. B.B, eq:project. Include the projected writer's actual output
     and same local reader, not just the public setup. -/
 def project : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
@@ -74,13 +74,13 @@ def project : Prop :=
       let l ← s.readBoth e h v
       return ((h.1,h.2.2),(h.1,(z.1.2,z.2.1),z.2.2.2),l.2))
 
-/-- §A.B, qualification of an ordered family from independent occurrences,
-    including an empty family or repeated rule with separate parameters. -/
+/-- App. B.B, qualification of an ordered suite from independent occurrences,
+    including an empty suite or repeated rule with separate parameters. -/
 def selection : Prop :=
   ∀ (g : Challenge) {n : Nat} (b : Selection.Blocks g n) (q : g.Rules)
     (δ : Fin n → Cost), b.qualifies q δ → g.Knowledge q (∑ i, δ i)
 
-/-- §A.B, member-wise bounds use the local statement and opening fixed
+/-- App. B.B, member-wise bounds use the local statement and opening fixed
     before each independent parameter draw. -/
 def memberPrivacy : Prop :=
   ∀ {c : Commitment} {L N : Nat} (f : Family c L N) (ms : f.Members)
@@ -90,7 +90,7 @@ def memberPrivacy : Prop :=
     ∀ u (x : f.Input) v, possible c.setup u → f.WellFormed x.1 → f.relation u x v →
       distance (f.view ms u x v) (f.simulation ms (f.byMember ms sim) u x) ≤ ∑ i, δ i
 
-/-- §A.B, total preparation and successful local execution at every supported input. -/
+/-- App. B.B, total preparation and successful local execution at every supported input. -/
 def perfect : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
     {a : Authentication c.Message I L} (s : Installation f a),
@@ -100,7 +100,7 @@ def perfect : Prop :=
       (s.members i).failure () u x w = 0) →
     s.Reliable 0
 
-/-- §A.B, actual successful log retained on the same origin when forwarding. -/
+/-- App. B.B, actual successful log retained on the same origin when forwarding. -/
 def forwardLaw : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
     {a : Authentication c.Message I L} {s : Installation f a} (g : Early s)
@@ -118,8 +118,8 @@ end CredProofs.Paper.Lem
 namespace CredProofs.Paper.Lem
 open Model Model.Converter Primitives
 
-/-- §A.C, app:bridge. This optional comparison uses an actual earlier
-    opening reader, independently of the direct family route. -/
+/-- App. B.C, app:bridge. This optional comparison uses an actual earlier
+    opening reader, independently of the direct suite route. -/
 def bridgeKnowledge : Prop :=
   ∀ {c : Commitment} {L N : Nat} {f : Family c L N} {ms : f.Members}
     (old new : Side f ms) (d : Converter old new) ko kn
@@ -134,7 +134,7 @@ def bridgeKnowledge : Prop :=
       closed old new d ko kn t p a b binding (q.reader T t p)) →
     (new.installation.openedTrial kn).Knowledge q (C + E + B)
 
-/-- §A.C, app:bridge, pay for the actual new issuer client at the wallet cap. -/
+/-- App. B.C, app:bridge, pay for the actual new issuer client at the wallet cap. -/
 def bridgeIssue : Prop :=
   ∀ {c : Commitment} {L N : Nat} {f : Family c L N} {ms : f.Members}
     (old new : Side f ms) (d : Converter old new) ko (g : Early new.installation)

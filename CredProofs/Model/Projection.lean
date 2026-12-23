@@ -1,7 +1,7 @@
 import CredProofs.Model.Independent
 
 /-! §IV.B, eq:project. The challenger samples one part of the public
-parameters. The projected prover supplies the rest on its own tape. -/
+parameters. The projected prover supplies the rest on its own tape. App. B (composition), annexes/composition.tex. -/
 namespace CredProofs.Model
 open Primitives
 variable {c : Commitment} {I : Type} {L N : Nat}
@@ -9,7 +9,7 @@ variable {c : Commitment} {I : Type} {L N : Nat}
 namespace Family
 variable (f : Family c L N) (ms : f.Members)
 
-/-- §IV.B, the family game makes no call to an authentication relation. -/
+/-- §IV.B, the suite game makes no call to an authentication relation. -/
 def game : Challenge where
   Public := c.Parameter × f.Parameters ms
   Output := c.Parameter × f.Input × f.Answers ms
@@ -19,7 +19,7 @@ def game : Challenge where
     f.verify ms h.2 h.1 z.2.1 z.2.2
   valid h z w := f.relation h.1 z.2.1 w
 
-/-- §A.B, each member challenger supplies only its own proof parameter. -/
+/-- App. B.B, each member challenger supplies only its own proof parameter. -/
 def memberGame (i : Fin f.count) : Challenge where
   Public := (ms i).Parameter
   Output := c.Parameter × f.LocalInput i × Option (ms i).Proof
@@ -41,15 +41,15 @@ abbrev Submission := Statement f I × s.Packet
 /-- §IV.B, common deterministic submitted request and presentation. -/
 abbrev Writer (T : Type) := s.Parameters → T → s.Submission
 
-/-- §IV.B, family proof parameters on the core prover's tape are public samples. -/
+/-- §IV.B, suite proof parameters on the core prover's tape are public samples. -/
 abbrev CoreTape (T : Type) := c.Parameter × f.Parameters s.members × T
 
-/-- §IV.B, core proof parameters on the family prover's tape are public samples. -/
+/-- §IV.B, core proof parameters on the suite prover's tape are public samples. -/
 abbrev FamilyTape (T : Type) := s.core.Parameter × T
 
 variable {T : Type}
 
-/-- §IV.B, eq:project, distribution of (u, family parameters, t). -/
+/-- §IV.B, eq:project, distribution of (u, suite parameters, t). -/
 def coreTape (t : Law T) : Law (s.CoreTape T) := do
   let u ← c.setup
   let h ← f.setup s.members
@@ -60,7 +60,7 @@ def familyTape (t : Law T) : Law (s.FamilyTape T) := do
   let h ← s.core.setup
   return (h, ← t)
 
-/-- §IV.B, the family checks that the projected parameter matches its challenge. -/
+/-- §IV.B, the suite checks that the projected parameter matches its challenge. -/
 def projectFamily (p : s.Writer T) : (f.game s.members).Writer (s.FamilyTape T) :=
   fun h v =>
     let z := p (h.1,v.1,h.2) v.2

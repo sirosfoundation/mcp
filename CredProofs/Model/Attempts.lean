@@ -1,6 +1,6 @@
 import CredProofs.Model.Service
 
-/-! §VII.C, S14. Private history for one-slot experiments. See Evidence/Provenance.tsv for the source and changes. -/
+/-! §VII.B, S14. Private history for one-slot experiments. See Evidence/Provenance.tsv for the source and changes. -/
 namespace CredProofs.Model.Attempts
 open CredProofs.Primitives
 noncomputable section
@@ -8,10 +8,10 @@ noncomputable section
 open CredProofs.Model
 variable {A W P : Type} {o : Oracle A W} (s : Service o)
 
-/-- §VII.C, S14, Private history for one-slot experiments · Audit. -/
+/-- §VII.B, S14, Private history for one-slot experiments · Audit. -/
 abbrev Audit (Packet : Type) := s.Journal × List Packet
 
-/-- §VII.C, S14, apply either the direct gate or signer-side admission. -/
+/-- §VII.B, S14, apply either the direct gate or signer-side admission. -/
 def attempt (b : Limits) (atSigner : Bool) (ready : s.Request → s.Secret → Bool)
     (j : s.Journal) (a : s.Action) : Law (s.Reply × s.Journal) := do
   match a with
@@ -32,7 +32,7 @@ def attempt (b : Limits) (atSigner : Bool) (ready : s.Request → s.Secret → B
     return (.enrolled q r.isSome,{t with cells := Function.update t.cells i cell})
   | _ => return ← s.step b none j a
 
-/-- §VII.C, S14, project one public reply, keeping the audit private. -/
+/-- §VII.B, S14, project one public reply, keeping the audit private. -/
 def observeStep (b : Limits) (atSigner : Bool) (ready : s.Request → s.Secret → Bool)
     (bare : s.Notice → Option P) (u : Audit s P) (a : s.Action) :
     Law (s.Reply × Audit s P) := do
@@ -42,17 +42,17 @@ def observeStep (b : Limits) (atSigner : Bool) (ready : s.Request → s.Secret �
     | _ => u.2
   return (r,j,saved)
 
-/-- §VII.C, S14, private nonce and bare-packet audit of the actual service. -/
+/-- §VII.B, S14, private nonce and bare-packet audit of the actual service. -/
 def play {X : Type} {d : Nat} (b : Limits) (atSigner : Bool)
     (ready : s.Request → s.Secret → Bool) (bare : s.Notice → Option P)
     (strategy : s.Strategy X d) : Law (X × Audit s P) :=
   interact (observeStep s b atSigner ready bare) d (s.start,[]) strategy
 
-/-- §VII.C, S14, exclude every attempted nonce and every released bare packet. -/
+/-- §VII.B, S14, exclude every attempted nonce and every released bare packet. -/
 def fresh (u : Audit s P) (n : s.Nonce) (p : P) : Prop :=
   n ∉ u.1.trail ∧ p ∉ u.2
 
-/-- §VII.C, S14, only approved public data enter display simulation. -/
+/-- §VII.B, S14, only approved public data enter display simulation. -/
 def simulation {Public : Type} (reveal : s.Request → Public)
     (grant : s.Request → Law Bool)
     (showAt : Public → s.Nonce → Table A W → Law (s.Notice × Table A W)) :
@@ -60,7 +60,7 @@ def simulation {Public : Type} (reveal : s.Request → Public)
   ready := grant
   notice := fun m => showAt (reveal m)
 
-/-- §VII.C, S14, enroll by a public refusal coin and sign lazily on first corruption. -/
+/-- §VII.B, S14, enroll by a public refusal coin and sign lazily on first corruption. -/
 def delayedStep (b : Limits) (atSigner : Bool) (ready : s.Request → s.Secret → Bool)
     (sim : s.Simulation) (j : s.Journal) (a : s.Action) : Law (s.Reply × s.Journal) := do
   match a with
@@ -75,7 +75,7 @@ def delayedStep (b : Limits) (atSigner : Bool) (ready : s.Request → s.Secret �
     return (.enrolled q false,bad)
   | _ => s.step b (some sim) j a
 
-/-- §VII.C, S14, a failed lazy signing call halts the public client. -/
+/-- §VII.B, S14, a failed lazy signing call halts the public client. -/
 def comparison {X : Type} (b : Limits) (atSigner : Bool)
     (ready : s.Request → s.Secret → Bool) (sim : s.Simulation) :
     (d : Nat) → s.Journal → s.Strategy X d → Law (Option X × s.Journal)

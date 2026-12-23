@@ -7,32 +7,32 @@ import CredProofs.Schemes.Supply
 import CredProofs.Schemes.Multiple
 import CredProofs.Schemes.Provider
 
-/-! §VII.C–D, Appendix C. The controller acts on a sampled registration.
+/-! §VII.B–C, App. D. The controller acts on a sampled registration.
     The public signing experiment is compared at the service boundary,
-    before the replay continuation. No comparison of loss events is input. -/
+    before the replay continuation. No comparison of loss events is input. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Schemes
 open Model Primitives
 noncomputable section
 
-/-- §C.E, per freshly disclosed credential. PS never refuses admitted signing. -/
+/-- App. D.E, per freshly disclosed credential. PS never refuses admitted signing. -/
 def Profile.lazyRate (p : Profile) (r : Nat) : Cost :=
   match p with
   | .ps => 0
   | .bbs => 2 / r
   | .keyed | .multiple => 1 / r
 
-/-- §C.E, the extra BBS signature is requested once before Phase 1. -/
+/-- App. D.E, the extra BBS signature is requested once before Phase 1. -/
 def Profile.extraCall (p : Profile) : Nat :=
   match p with
   | .bbs => 1
   | _ => 0
 
-/-- §VII.C–D, expanded calls. Four table reads for each allowed verification
+/-- §VII.B–C, expanded calls. Four table reads for each allowed verification
     are included in the multiple-credential row only. -/
 def Profile.limits (p : Profile) (b : Counts) : Limits :=
   ⟨b.direct,b.corrupt,b.reads,b.shows,p.growth⟩
 
-/-- §VII.D, chronological signing rows, call counts and the single report.
+/-- §VII.C, chronological signing rows, call counts and the single report.
     The provider scores at the actual key, which need not be public. -/
 structure Receipt (Key Row Out : Type) where
   key : Key
@@ -41,7 +41,7 @@ structure Receipt (Key Row Out : Type) where
   log : List Row
   output : Option Out
 
-/-- §VII.C–D, one public strategy chosen before sampling. The key type is
+/-- §VII.B–C, one public strategy chosen before sampling. The key type is
     the admissible key space, e.g. seven nonzero coordinates for PS.
     The compiler must realize the public call and audit laws separately
     for each profile, including atomic roster releases and verification. -/
@@ -76,16 +76,16 @@ structure Installation {A W : Type} {o : Oracle A W} (game : Replay A W o) where
 namespace Installation
 variable {A W : Type} {o : Oracle A W} {game : Replay A W o} (x : Installation game)
 
-/-- §VII.C–D, publication goes through the group image of the key. -/
+/-- §VII.B–C, publication goes through the group image of the key. -/
 def publish (k : x.Key) := x.registration.publish k
 
-/-- §VII.C–D, every public request is scored and signed on the same row.
+/-- §VII.B–C, every public request is scored and signed on the same row.
     Rejection before signing produces no credential. -/
 def issue (k : x.Key) (q : x.base.Request) : Law (Option x.base.Credential) :=
   if x.admission (x.publish k) q then x.registration.sign k (x.row q)
   else pure none
 
-/-- §VII.C, the issuer and the wallet share one registration. -/
+/-- §VII.B, the issuer and the wallet share one registration. -/
 def service (k : x.Key) : Service o :=
   {x.base with admitted := x.admission (x.publish k), issue := x.issue k, display := x.showAt k}
 
@@ -94,7 +94,7 @@ def service (k : x.Key) : Service o :=
 def simulation (k : x.Key) (a : x.Aux) : (x.service k).Simulation :=
   ⟨fun _ => x.registration.ready,x.notice (x.publish k) a⟩
 
-/-- §VII.C–D, a service with one credential per slot. Keyed direct calls
+/-- §VII.B–C, a service with one credential per slot. Keyed direct calls
     are forwarded even on signer-side rejection. -/
 def single (p : Profile) (b : Counts) (k : x.Key) (mode : Option (x.service k).Simulation) :
     (n : Nat) → (x.service k).Journal → (x.service k).Strategy game.State n →
@@ -116,7 +116,7 @@ def single (p : Profile) (b : Counts) (k : x.Key) (mode : Option (x.service k).S
       if t.stopped then return (none,t)
       else single p b k mode n t (next reply)
 
-/-- §VII.D, the two runs share a single public program. The challenger
+/-- §VII.C, the two runs share a single public program. The challenger
     performs typed verification, including all reads on rejection. -/
 def run (p : Profile) (b : Counts) (k : x.Key) (mode : Option x.Aux) :
     Law ((Option game.State × x.base.Journal) × Nat) := do
@@ -133,23 +133,23 @@ def run (p : Profile) (b : Counts) (k : x.Key) (mode : Option x.Aux) :
     return ((v,⟨j.cells,j.table,j.entitled,j.successes,j.trail,j.direct,j.corrupt,j.reads,
       j.displays,j.calls,j.stopped,j.visits,j.shown⟩),0)
 
-/-- §VII.C, real pre-challenge program, starting empty. -/
+/-- §VII.B, real pre-challenge program, starting empty. -/
 def eager (p : Profile) (b : Counts) (k : x.Key) :=
   Prod.fst <$> x.run p b k none
 
-/-- §VII.C, post-nonce state after erasing all private service data.
+/-- §VII.B, post-nonce state after erasing all private service data.
     The entitled log belongs to the scorer alone. -/
 def phase (k : x.Key) (v : Option game.State) (t : Table A W)
     (log : List x.base.Request) : Phase A W game.Issuer game.State game.Row :=
   ⟨x.publish k,v.getD x.halted,t,log.map x.row⟩
 
-/-- §VII.C, both private histories belong to the same real run. -/
+/-- §VII.B, both private histories belong to the same real run. -/
 def prior (p : Profile) (b : Counts) := do
   let k ← x.keys
   let (v,j) ← x.eager p b k
   return (x.phase k v j.table j.entitled,j.trail.map x.nonce,j.shown.filterMap x.released)
 
-/-- §VII.C, draw after the actual prefix. Keep every failure. -/
+/-- §VII.B, draw after the actual prefix. Keep every failure. -/
 def freshUnsupported (p : Profile) (b : Counts) : Cost :=
   probability (X := (game.Context × game.Run) × List game.Nonce × List x.Bare) (do
     let (h,l) ← x.prior p b
@@ -158,20 +158,20 @@ def freshUnsupported (p : Profile) (b : Counts) : Cost :=
       Entitled.freshList z.2.1 z.2.2 z.1.1.2.1 (x.strip z.1.2.1) ∧
       game.accepts z.1.1 z.1.2 ∧ ¬ ∃ e, game.explainsOriginal z.1.1 z.1.2 e
 
-/-- §C.E, price the relevant cover before sampling a blinding. -/
+/-- App. D.E, price the relevant cover before sampling a blinding. -/
 def price (r : Nat) (k : x.Key) (q : x.base.Request) (n : x.base.Nonce)
     (t : Table A W) : Cost := (x.count (x.publish k) q n t : Cost)/r
 
-/-- §VII.C, expected sum on the eager path with the sampled issuer. -/
+/-- §VII.B, expected sum on the eager path with the sampled issuer. -/
 def exposure (p : Profile) (b : Counts) (r : Nat) : Cost :=
   mean x.keys fun k => mean (x.eager p b k) fun z =>
     (z.2.visits.map fun v => x.price r k v.1 v.2.1 v.2.2).sum
 
-/-- §C.E, only provider rows are available for the winning test. -/
+/-- App. D.E, only provider rows are available for the winning test. -/
 def wins (w : Receipt x.Key game.Row x.Out) : Prop :=
   succeeds (x.registration.win w.key w.log) w.output
 
-/-- §C.E, actual delayed signing program. First refusal halts and is charged.
+/-- App. D.E, actual delayed signing program. First refusal halts and is charged.
     The report sees the public transcript and replay attempts, never the
     log, underlying issuer secret, or honest reservation contents. -/
 def switched (p : Profile) (b : Counts) (sh : W → Law (List W)) :
@@ -186,20 +186,20 @@ def switched (p : Profile) (b : Counts) (sh : W → Law (List W)) :
   let z ← ({game with first := pure h} : Replay A W o).trials sh
   return receipt (x.report (x.publish k) z.1.1.2.1 z.1.2 z.2)
 
-/-- §C.E, single public reporter plus real-prefix local tests. -/
+/-- App. D.E, single public reporter plus real-prefix local tests. -/
 def residual (e : game.Reader) (sh : W → Law (List W)) : Cost :=
   probability x.provider x.wins + probability (game.trials sh) e.localEvent
 
-/-- §VII.D, decomposition on the same provider sample. -/
+/-- §VII.C, decomposition on the same provider sample. -/
 def event (i : Fin 5) (w : Receipt x.Key game.Row x.Out) : Prop :=
   succeeds (fun y => x.registration.tests w.key w.log y i) w.output
 
-/-- §VII.D, pair, the two local terms and the two core terms. -/
+/-- §VII.C, pair, the two local terms and the two core terms. -/
 def split : Cost :=
   let risk := fun i => probability x.provider (x.event i)
   risk 0 + (risk 1 + risk 2) + (risk 3 + risk 4)
 
-/-- §VII.C–D, public signing and verification budgets, including failed attempts. -/
+/-- §VII.B–C, public signing and verification budgets, including failed attempts. -/
 def bounded (p : Profile) (b : Counts) : Prop :=
   ∀ z, possible x.provider z → z.calls ≤ p.signing b ∧ z.checks ≤ p.checks b
 

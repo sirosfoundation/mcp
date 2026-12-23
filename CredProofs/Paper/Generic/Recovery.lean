@@ -3,13 +3,13 @@ import CredProofs.Model.TreeExtraction
 import CredProofs.Model.Extensions
 import CredProofs.Model.Interleaved
 
-/-! §V and Appendix C. Additional conditional statements on observation,
-    costs and successful ledger entries. No private verifier is assumed public. -/
+/-! §V and App. D. Additional conditional statements on observation,
+    costs and successful ledger entries. No private verifier is assumed public. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Paper.Lem
 open CredProofs.Model.Trees
 open CredProofs.Model.Trees.Star Socket
 
-/-- §V.B and Appendix C.C, linked, not stated in paper.
+/-- §V.B and App. D.C, linked, not stated in paper.
     The fixed-tape tree extractor meets both the success and the
     corrected K′ expected-cost bound. -/
 def multiRound : Prop :=
@@ -27,7 +27,7 @@ def contact : Prop :=
     d.consistent m β → distance d.fresh d.ideal ≤ δ →
     distance d.actual (d.merge <$> d.ideal) ≤ δ + (m : Cost) * β
 
-/-- §V.A, ordered credential then family, with possible private state H
+/-- §V.A, ordered credential then suite, with possible private state H
     accompanying the public prefixes X. The suffix includes verification. -/
 def suffix : Prop :=
   ∀ {X H Y : Type} (first : Law (X × H)) (sim : Law X)

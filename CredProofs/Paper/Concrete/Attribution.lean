@@ -1,12 +1,12 @@
 import CredProofs.Schemes.Installation
 import CredProofs.Schemes.Readers
 
-/-! §VII.C–D, Appendix C. The four profiles share the implication.
-    Each installation owes its own actual comparison experiment and reader. -/
+/-! §VII.B–C, App. D. The four profiles share the implication.
+    Each installation owes its own actual comparison experiment and reader. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Paper
 open Model Schemes Primitives
 
-/-- §VII.C–D, prop:after-shows, eq:interleaved-main, tab:three-cores.
+/-- §VII.B–C, prop:after-shows, eq:interleaved-main, tab:three-cores.
     The same prefix law contains the sampled registration, service state,
     actual prior calls and successful entitled rows. Neither private log
     nor freshness exclusions are inputs to replay. -/
@@ -32,7 +32,7 @@ def Prop.afterShows : Prop :=
       game.miss e sh ≤ Profile.ps.total b r (2^256)
         ((width : Cost)/Fintype.card W) (x.residual e sh) (x.exposure .ps b r))
 
-/-- §Appendix C, DATE-only and disjoint profiles.
+/-- App. D, DATE-only and disjoint profiles.
     The public experiments use M=2 or 3. Keyed experiments use M=3 or 4,
     with M charged collection reads, in addition to the M verifier reads. -/
 def Recovery.entries : Prop :=
@@ -54,7 +54,7 @@ def Recovery.entries : Prop :=
         probability (game.trials sh) e.issuerEvent + probability (game.trials sh) e.localEvent ∧
     mean (game.trials sh) game.executions ≤ 1 + (runs : Cost)
 
-/-- §C.C, DATE alone under the keyed profile. Couple a stopped search
+/-- App. D.C, DATE alone under the keyed profile. Couple a stopped search
     to its unbounded tape. Beyond t reruns the reader emits nothing and
     neither limited reporter scores. This is the induced observation,
     not a complexity statement about the tape implementation. -/

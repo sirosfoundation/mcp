@@ -7,8 +7,8 @@ import CredProofs.Paper.Generic.Model
 import CredProofs.Paper.Generic.SharedOracle
 import CredProofs.Paper.Generic.Reuse
 import CredProofs.Paper.Generic.Limits
-import CredProofs.Paper.Generic.AppendixC
-import CredProofs.Paper.Concrete.AppendixB
+import CredProofs.Paper.Generic.Recovery
+import CredProofs.Paper.Concrete.Cores
 import CredProofs.Schemes.Allowances
 
 /-! The candidate surface for R3 review. -/

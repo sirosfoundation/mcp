@@ -2,14 +2,14 @@ import CredProofs.Schemes.Roster
 import CredProofs.Schemes.Allowances
 import CredProofs.Model.Interleaved
 
-/-! §VII.D and §C.E. Finite, adaptive, typed multi-holder service.
+/-! §VII.C and App. D.E. Finite, adaptive, typed multi-holder service.
     Only the challenger interprets Sign and OVerify. The controller does
-    not receive a journal, an issuer scalar or the verification replies. -/
+    not receive a journal, an issuer scalar or the verification replies. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Schemes.Multiple
 open Model Primitives
 variable {A W : Type} {o : Oracle A W} (s : Service o)
 
-/-- §VII.D, parameters of the public interface fixed before registration. -/
+/-- §VII.C, parameters of the public interface fixed before registration. -/
 structure Port (Q : Type) where
   holders : Nat
   Point : Type
@@ -20,7 +20,7 @@ structure Port (Q : Type) where
 
 variable {Q X : Type} (p : Port s Q)
 
-/-- §VII.D, one entry per holder and per credential index. The bit
+/-- §VII.C, one entry per holder and per credential index. The bit
     remembers spent enrollment slots, including rejected requests. -/
 structure State where
   journal : s.Journal
@@ -28,11 +28,11 @@ structure State where
   used : Fin p.holders → Fin s.slots → Bool
   checks : Nat
 
-/-- §C.E, no preloaded records or table. -/
+/-- App. D.E, no preloaded records or table. -/
 def start : State s p :=
   ⟨s.start,fun _ => ⟨none,none,fun _ => none⟩,fun _ _ => false,0⟩
 
-/-- §VII.D, shared-holder actions. Registration precedes vector selection. -/
+/-- §VII.C, shared-holder actions. Registration precedes vector selection. -/
 inductive Move where
   | direct (q : s.Request)
   | register (u : Fin p.holders)
@@ -42,7 +42,7 @@ inductive Move where
   | corrupt (u : Fin p.holders)
   | verify (q : Q)
 
-/-- §VII.D, controller receives a bit only from a funded OVerify. -/
+/-- §VII.C, controller receives a bit only from a funded OVerify. -/
 inductive Answer where
   | signed (sig : Option s.Credential)
   | registered (point : p.Point)
@@ -53,20 +53,20 @@ inductive Answer where
   | verified (b : Bool)
   | unavailable
 
-/-- §C.E, only the interpreter receives the provisioned challenger. -/
+/-- App. D.E, only the interpreter receives the provisioned challenger. -/
 structure Access where
   allowed : s.Request → Bool
   sign : s.Request → Law (Option s.Credential)
   display : s.Request → s.Secret → s.Credential → s.Nonce → Table A W →
     Law (s.Notice × Table A W)
 
-/-- §VII.D, charge every forwarded request and log every success. -/
+/-- §VII.C, charge every forwarded request and log every success. -/
 def call (live : Access s) (j : s.Journal) (q : s.Request) :
     Law (Option s.Credential × s.Journal) := do
   let y ← live.sign q
   return (y,{j with calls := j.calls+1,successes := if y.isSome then j.successes ++ [q] else j.successes})
 
-/-- §C.E, materialize pending signatures in index order. Nothing is
+/-- App. D.E, materialize pending signatures in index order. Nothing is
     released on a failed signing call, and no later calls are made. -/
 def fill (live : Access s) (j : s.Journal) :
     Roster.Bundle s.slots (s.Request × Option s.Credential) →
@@ -80,7 +80,7 @@ def fill (live : Access s) (j : s.Journal) :
     let (rest,j'') ← fill live j' xs
     return (rest.map (fun v => (i,q,y)::v),j'')
 
-/-- §VII.D, a first successful release uses the entire credential budget
+/-- §VII.C, a first successful release uses the entire credential budget
     required by this holder. Repeats use the cache and add no rows. -/
 def release (live : Access s) (b : Counts) (z : State s p) (u : Fin p.holders) :
     Law (Answer s p × State s p) := do
@@ -96,7 +96,7 @@ def release (live : Access s) (b : Counts) (z : State s p) (u : Fin p.holders) :
   let paid := {j' with corrupt := j'.corrupt + ys.length, entitled := j'.entitled ++ ys.map (fun y => y.2.1)}
   return (.released h ys.reverse,{z with journal := paid,accounts := Function.update z.accounts u account})
 
-/-- §VII.D, the two modes differ only in reservation and display and
+/-- §VII.C, the two modes differ only in reservation and display and
     in the time at which hidden credential signatures are requested. -/
 def step (live : Access s) (b : Counts) (judge : Q → (Fin 4 → W) → Bool) (sim : Option s.Simulation)
     (z : State s p) (a : Move s p) : Law (Answer s p × State s p) := do
@@ -153,10 +153,10 @@ def step (live : Access s) (b : Counts) (judge : Q → (Fin 4 → W) → Bool) (
     let done := {paid with table := t,visits := j.visits ++ [(q,n,j.table)],shown := j.shown ++ [v]}
     return (.shown v,{z with journal := done})
 
-/-- §C.E, the adaptive program has only the typed response alphabet. -/
+/-- App. D.E, the adaptive program has only the typed response alphabet. -/
 abbrev Program (X : Type) (n : Nat) := Law (Client (Move s p) (Answer s p) X n)
 
-/-- §C.E, all replies, failures and calls refer to this run. -/
+/-- App. D.E, all replies, failures and calls refer to this run. -/
 def execute (live : Access s) (b : Counts) (judge : Q → (Fin 4 → W) → Bool) (sim : Option s.Simulation) :
     (n : Nat) → State s p → Program s p X n → Law (Option X × State s p)
   | 0,z,program => (fun x => (some x,z)) <$> program

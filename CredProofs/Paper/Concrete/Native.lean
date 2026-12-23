@@ -3,13 +3,13 @@ import CredProofs.Schemes.Residuals
 import CredProofs.Schemes.HonestCores
 import CredProofs.Schemes.Layouts
 
-/-! §VII and Appendix B. Native reader implications and honest execution.
+/-! §VII and App. C. Native reader implications and honest execution.
     The same m is used by the sign, wallet, and success predicates.
-    Profile-specific tape decompositions are separate obligations. -/
+    Profile-specific tape decompositions are separate obligations. App. C (cores), annexes/cores.tex. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Paper.Native
 open Schemes
 
-/-- §B.A, the accepted range pair yields an interval opening or a
+/-- App. C.A, the accepted range pair yields an interval opening or a
     tested nontrivial relation on the same point. -/
 def date : Prop :=
   ∀ {F G : Type} [Field F] [DecidableEq F] [AddCommGroup G] [Module F G]
@@ -17,7 +17,7 @@ def date : Prop :=
     Date.compatible lo hi point g h a b →
     Date.explains g h point lo hi (Date.read lo hi a b)
 
-/-- §B.A–C, the local pseudonym reader returns ordered coefficient
+/-- App. C.A–C, the local pseudonym reader returns ordered coefficient
     openings and the original public polynomial value. -/
 def pm : Prop :=
   ∀ {F G : Type} [Field F] [AddCommGroup G] [Module F G]
@@ -25,7 +25,7 @@ def pm : Prop :=
     Pseudonym.first g h scope z C nym a = Pseudonym.first g h scope z C nym b →
     a.1 ≠ b.1 → Pseudonym.image g h scope z (Pseudonym.recover a b) = (C,nym)
 
-/-- §B.A–B, the honest DATE program works with each installation's
+/-- App. C.A–B, the honest DATE program works with each installation's
     own reply. Its reconstructed query does not depend on that reply.
     The final weight must remain invertible in the scalar field. -/
 def dateAccepted : Prop :=
@@ -38,7 +38,7 @@ def dateAccepted : Prop :=
     Date.accepts lo hi ((m : F) • g + ρ • h) g decode w (play (decode w)) ∧
     Date.first g h (play (decode w)) = Date.first g h (play 0)
 
-/-- §B.A, successful native DATE presentations on a common opening,
+/-- App. C.A, successful native DATE presentations on a common opening,
     digest, nonce and tape. Distinct tagged addresses reconstruct from the
     final transcripts. The native views agree on equal decoded replies. -/
 def dateView : Prop :=
@@ -59,7 +59,7 @@ def dateView : Prop :=
     (decode w = decode v →
       (payload (decode w),play (decode w)) = (payload (decode v),play (decode v)))
 
-/-- §VII.B and §C.B, both actual readers use the original commitments.
+/-- §VII.A and App. D.B, both actual readers use the original commitments.
     At a shared slot the openings agree or their difference is a tested
     nonzero relation. A DATE exception remains a separate alternative. -/
 def joint : Prop :=
@@ -79,7 +79,7 @@ def joint : Prop :=
       ∃ i, l.coefficients i = l.date ∧
         ∃ e, Date.compareOpening (v i) d = some e ∧ e ≠ 0 ∧ e.1 • g + e.2 • h = 0
 
-/-- §B.B–C, PS has no signing stop and tests the ordinary pseudonym
+/-- App. C.B–C, PS has no signing stop and tests the ordinary pseudonym
     mask exactly once if present. A point nonce gives the support case. -/
 def psGuardRate : Prop :=
   ∀ {F : Type} [Fintype F] (draw : Law F) (s : Showing) (m : Fin 6 → Nat)
@@ -90,7 +90,7 @@ def psGuardRate : Prop :=
       (1 - (Fintype.card F : Cost)⁻¹)^pm.toNat ∧
     ∃ z, possible (s.run m nonce) z ∧ Wallet.success m s.valid z
 
-/-- §B.B–C, one forbidden exponent, one holder shift, n commitments
+/-- App. C.B–C, one forbidden exponent, one holder shift, n commitments
     and, when present, one ordinary mask. The two widths give exponents
     four and six. No retry or conditioning on signing success. -/
 def sharpGuardRate : Prop :=
@@ -102,7 +102,7 @@ def sharpGuardRate : Prop :=
       keyedRate (Fintype.card F) n pm ∧
     ∃ z, possible (s.run m nonce) z ∧ Wallet.success m s.valid z
 
-/-- §B.B–C, unconditioned failure includes refusal and all prover stops. -/
+/-- App. C.B–C, unconditioned failure includes refusal and all prover stops. -/
 def bbsGuardRate : Prop :=
   ∀ (s : Showing) (m : Fin 6 → Nat) (nonce : Law s.N) (pm : Bool)
     {T : Type} (audit : Law T) (out : T → s.Observation)
@@ -113,7 +113,7 @@ def bbsGuardRate : Prop :=
 
 open Honest
 
-/-- §B.B–C, support and singleton-log success for PS. All mask draws,
+/-- App. C.B–C, support and singleton-log success for PS. All mask draws,
     the real signature and all verifier equations are inside ps. -/
 def psRate : Prop :=
   ∀ {F G H T N D : Type} [Field F] [Fintype F] [DecidableEq F]
@@ -127,7 +127,7 @@ def psRate : Prop :=
     probability run (success m) = (1 - (Fintype.card F : Cost)⁻¹)^pm.toNat ∧
     ∃ z, possible run z ∧ success m z
 
-/-- §B.B, ready keyed holder, arbitrary commitment width, before
+/-- App. C.B, ready keyed holder, arbitrary commitment width, before
     issuance risk or the optional pseudonym mask is included. -/
 def preparedRate : Prop :=
   ∀ {F G : Type} [Field F] [Fintype F] [AddCommGroup G] [Module F G]
@@ -137,7 +137,7 @@ def preparedRate : Prop :=
     probability (prepared field H g h v m) id =
       (1 - (Fintype.card F : Cost)⁻¹)^(n+1)
 
-/-- §B.B–C, actual keyed signing draw and the distinct holder and
+/-- App. C.B–C, actual keyed signing draw and the distinct holder and
     validity challenges, with no conditioning on success. -/
 def sharpRate : Prop :=
   ∀ {F G N D : Type} [Field F] [Fintype F] [DecidableEq F]
@@ -151,7 +151,7 @@ def sharpRate : Prop :=
     probability run (success m) = keyedRate (Fintype.card F) (width pm) pm ∧
     ∃ z, possible run z ∧ success m z
 
-/-- §B.B–C, the field-size expression and its BLS specialization. No
+/-- App. C.B–C, the field-size expression and its BLS specialization. No
     guard oracle or caller-supplied distribution over accepting tapes. -/
 def bbsRate : Prop :=
   ∀ {F G H T N D : Type} [Field F] [Fintype F] [DecidableEq F]
@@ -168,7 +168,7 @@ def bbsRate : Prop :=
     (Fintype.card F = scalarOrder →
       failure ≤ ((2 : Cost)^250)⁻¹ ∧ ∃ z, possible run z ∧ success m z)
 
-/-- §VII.B, changing the date need not change the scoped pseudonym.
+/-- §VII.A, changing the date need not change the scoped pseudonym.
     Both records must meet the independently supplied eligibility rule. -/
 def matched : Prop :=
   ∀ {F G : Type} [Field F] [AddCommGroup G] [Module F G]
@@ -177,7 +177,7 @@ def matched : Prop :=
     let u := Pseudonym.change z date m
     u 1 = date ∧ m ≠ u ∧ Pseudonym.matched ok z scope m u
 
-/-- §VII.D, §C.C, the two distinct challenge pairs on one honest
+/-- §VII.C, App. D.C, the two distinct challenge pairs on one honest
     preparation give the same tag, holder scalar, vector and blindings.
     This checks the honest branch of the reader only. -/
 def keyedReturn : Prop :=
@@ -192,7 +192,7 @@ def keyedReturn : Prop :=
     let v := play (decode a') (decode c')
     Readers.readCore A u.1 v.1 u.2 v.2 = .inl (tag,e,h,m,ρ)
 
-/-- §VII.D, §C.E, a valid recovered tag not winning the pair test
+/-- §VII.C, App. D.E, a valid recovered tag not winning the pair test
     has a *single* successful row. Raw equality needs faithful encoding
     on both sides. A difference otherwise witnesses a collision. -/
 def loggedHolder : Prop :=
@@ -212,7 +212,7 @@ def loggedHolder : Prop :=
       (sameRow log (v.holder • H) m ∨
         ∃ r ∈ log, r.1 = v.holder • H ∧ ∃ i, Readers.collision enc (m i) (r.2 i)))
 
-/-- §C.C, four keyed collection reads followed by the verifier reads.
+/-- App. D.C, four keyed collection reads followed by the verifier reads.
     This is exact word equality, including on an already occupied table. -/
 def collection : Prop :=
   ∀ {A W : Type} (o : Primitives.Oracle A W) (t : Primitives.Table A W)

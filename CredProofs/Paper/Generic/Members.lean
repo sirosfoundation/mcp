@@ -4,9 +4,9 @@ import CredProofs.Model.Contracts
 import CredProofs.Paper.Generic.Model
 import CredProofs.Model.Retained
 
-/-! §IV and Appendix A.B. Canonical specialization of the block argument.
+/-! §IV and App. B.B. Canonical specialization of the block argument.
     A member receives the common parameter from the challenger and sees
-    the other member coordinates on the projected prover tape. No old family or issuer theorem is assumed. -/
+    the other member coordinates on the projected prover tape. No old suite or issuer theorem is assumed. App. B (composition), annexes/composition.tex. -/
 namespace CredProofs.Paper.Lem
 open Model Model.Installation Primitives
 
@@ -30,7 +30,7 @@ def vectorExplains : Prop :=
     (∃ row ∈ log.map g.encode, Def.explains (a := a) (f := f) (g.key t.1) h.1 row z.1 z.2.1) ↔
       ∃ r, g.recovered w h t log r
 
-/-- §IV.A, the failure of the independent family is at most the sum
+/-- §IV.A, the failure of the independent suite is at most the sum
     of failure bounds for its individual selected occurrences. -/
 def memberComplete : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
@@ -39,13 +39,13 @@ def memberComplete : Prop :=
       (s.members i).failure () u x w ≤ δ i) →
     s.familyComplete (∑ i, δ i)
 
-/-- §A.B, eq:project. The canonical occurrence projections themselves
+/-- App. B.B, eq:project. The canonical occurrence projections themselves
     must satisfy both split/merge laws and acceptance and witness transport. -/
 def wiring : Prop :=
   ∀ {c : Commitment} {L N : Nat} (f : Family c L N) (ms : f.Members),
     (f.blocks ms).wired
 
-/-- §A.B, projection onto individual members only needs class closure
+/-- App. B.B, projection onto individual members only needs class closure
     and the individual projected knowledge bounds. -/
 def members : Prop :=
   ∀ {c : Commitment} {L N : Nat} (f : Family c L N) (ms : f.Members)
@@ -54,7 +54,7 @@ def members : Prop :=
     (∀ i, (f.memberGame ms i).Knowledge (rules i) (δ i)) →
     (f.game ms).Knowledge q (∑ i, δ i)
 
-/-- §A.B, eq:knowledge. Pay each selected member once and binding once. -/
+/-- App. B.B, eq:knowledge. Pay each selected member once and binding once. -/
 def memberKnowledge : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
     {a : Authentication c.Message I L} (s : Installation f a) (key : I → a.Key)
@@ -68,7 +68,7 @@ def memberKnowledge : Prop :=
       s.closes key b t p (fun e => rules.reader T t p (s.ordinary key e))) →
     (s.trial key).Knowledge rules (C + (∑ i, δ i) + B)
 
-/-- §A.B, eq:issuance. The member classes must cover the actual issuance
+/-- App. B.B, eq:issuance. The member classes must cover the actual issuance
     projections, independently of any admission for presentation alone. -/
 def memberIssue : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
@@ -87,7 +87,7 @@ def memberIssue : Prop :=
       g.unsupported w ≤ g.miss w e ∧
       g.miss w e ≤ C + (∑ i, δ i) + B + g.forge (g.forward w e)
 
-/-- §A.B, eq:privacy. Independent member simulations at the same actual
+/-- App. B.B, eq:privacy. Independent member simulations at the same actual
     inputs and fresh slot coins, with one public dummy for the joint view. -/
 def memberDirect : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
@@ -101,7 +101,7 @@ def memberDirect : Prop :=
     ∃ b, eligible b ∧ s.honestSetup b ∧ s.Accurate b (C + ∑ i, δ i)
 
 
-/-- §A.B, component bounds together. Independent setup and presentation
+/-- App. B.B, component bounds together. Independent setup and presentation
     draws at fixed openings are built into Family.view and Family.byMember.
     The privacy implication without perfect completeness is memberDirect. -/
 def memberPerfect : Prop :=

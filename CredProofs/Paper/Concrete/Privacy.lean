@@ -1,13 +1,13 @@
 import CredProofs.Schemes.Comparison
 import CredProofs.Schemes.Supply
 
-/-! §VII.B and Appendix D. The two retained profiles are parameterized by
+/-! §VII.A and App. E. The two retained profiles are parameterized by
     their retained data. For DATE alone R is Unit. For overlap it includes
-    the pseudonym response and the full reply word. -/
+    the pseudonym response and the full reply word. App. D (recovery), annexes/recovery.tex. App. E (privacy), annexes/privacy.tex. -/
 namespace CredProofs.Paper.Privacy
 open Schemes Model Primitives
 
-/-- §VII.B, eq:tagged-reuse. Only the source simulator uses the BBS pair.
+/-- §VII.A, eq:tagged-reuse. Only the source simulator uses the BBS pair.
     The public PS reconstruction includes verification on the prior table. -/
 def call : Prop :=
   ∀ {A W G D R Digest B : Type} {o : Oracle A W} (h : History o)
@@ -18,7 +18,7 @@ def call : Prop :=
     b.consistentDraw r g w q t s.retained →
     distance (h.showReal g w q t) (b.simulation g q t) ≤ heldFee r (b.prior g q t).card
 
-/-- §VII.B, eq:held-reuse. Sample the issuance once and integrate over
+/-- §VII.A, eq:held-reuse. Sample the issuance once and integrate over
     the requests and tables of the real history. -/
 def held : Prop :=
   ∀ {A W G D R Digest B : Type} {o : Oracle A W} (h : History o)
@@ -28,7 +28,7 @@ def held : Prop :=
     distance (h.real joint) (h.simulated b.simulation (Prod.fst <$> joint)) ≤
       Held.exposure h joint r b.prior
 
-/-- §D.B, S12. A direct fixed-input comparison can be averaged when the
+/-- App. E.B, S12. A direct fixed-input comparison can be averaged when the
     same cover works for all draws. Projection to public outputs is arbitrary. -/
 def direct : Prop :=
   ∀ {K T X Y : Type} (keys : Law K) (draw : K → Law T) (hit : K → T → Prop)
@@ -39,7 +39,7 @@ def direct : Prop :=
     distance (keys >>= fun k => (draw k >>= real k) >>= observe k)
       (keys >>= fun k => (draw k >>= sim k) >>= observe k) ≤ (m : Cost) / r
 
-/-- §D.B, S13. Compare both marked laws through a common reconstruction
+/-- App. E.B, S13. Compare both marked laws through a common reconstruction
     of the two retained predicate distributions. Keep actual refusals. -/
 def twoReal : Prop :=
   ∀ {A W B Z P : Type} (s : Source B Z) (q : Law Z) (t : Table A W)
@@ -51,7 +51,7 @@ def twoReal : Prop :=
     probability left (fun z => mark t keys z = none) ≤ (m : Cost)/r →
     distance left right ≤ heldFee r m
 
-/-- §VII.D, §C.E and §D.C. Each occupied tagged cell fixes one of two
+/-- §VII.C, App. D.E and App. E.C. Each occupied tagged cell fixes one of two
     uniform opening coordinates. The list and the pin map are fixed
     before the empty draw. The conditional kernel accounts for any real
     randomness left after sampling that attempt. -/
@@ -73,7 +73,7 @@ def onePass : Prop :=
     probability law (OnePass.contact table) ≤ (old.length : Cost) / Fintype.card F ∧
     distance (law >>= real) (OnePass.simulate law table) ≤ (old.length : Cost)/Fintype.card F
 
-/-- §D.C, S22. Equality of both prefix laws and conditional pseudonym laws
+/-- App. E.C, S22. Equality of both prefix laws and conditional pseudonym laws
     suffices for the entire fuller record at a common initial cache. -/
 def fuller : Prop :=
   ∀ {A B W P Q F N X : Type} (t : Table B W) (name : N)

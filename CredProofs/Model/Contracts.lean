@@ -13,8 +13,8 @@ def Installation.coreComplete (δ : Cost) : Prop :=
   ∀ k u x v, possible c.setup u → a.registered x.issuer k →
     coreRelation a k u x v → s.core.failure k u x v ≤ δ
 
-/-- §IV.A, the family contract is conditional on the common public parameter.
-    Family setup and coins are sampled inside the experiment. -/
+/-- §IV.A, the suite contract is conditional on the common public parameter.
+    Suite setup and coins are sampled inside the experiment. -/
 def Installation.familyComplete (δ : Cost) : Prop :=
   ∀ u x v, possible c.setup u → f.WellFormed x.1 → f.relation u x v →
     probability (f.view s.members u x v)

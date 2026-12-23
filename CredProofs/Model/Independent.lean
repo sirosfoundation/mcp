@@ -2,7 +2,7 @@ import CredProofs.Model.Presentation
 import CredProofs.Foundations.Independent
 
 /-! §§II.C, III.C and IV. The independent program shows even the outcomes of
-    components which fail. Its simulator samples setup before learning x. -/
+    components which fail. Its simulator samples setup before learning x. App. B (composition), annexes/composition.tex. -/
 namespace CredProofs.Model
 open Primitives
 variable {c : Commitment} {I : Type} {L N : Nat}
@@ -10,7 +10,7 @@ variable {c : Commitment} {I : Type} {L N : Nat}
 namespace Family
 variable (f : Family c L N) (ms : f.Members)
 
-/-- §III.B, ordered public parameters of the family. -/
+/-- §III.B, ordered public parameters of the suite. -/
 abbrev Parameters := (i : Fin f.count) → (ms i).Parameter
 
 /-- §IV.D, retained local results, including each separate failure. -/
@@ -30,24 +30,24 @@ def verify (h : f.Parameters ms) (u : c.Parameter) (x : f.Input)
     (ys : f.Answers ms) : Prop :=
   ∀ i, (ms i).accepts () (h i) u (f.project x.1 x.2 i) (ys i)
 
-/-- §IV.D, local real family output with setup. -/
+/-- §IV.D, local real suite output with setup. -/
 def view (u : c.Parameter) (x : f.Input) (w : f.Witness) :
     Law (f.Parameters ms × f.Answers ms) := do
   let h ← f.setup ms
   return (h, ← f.present ms h u x w)
 
-/-- §IV.D, a joint family simulator may correlate its members' outputs. -/
+/-- §IV.D, a joint suite simulator may correlate its members' outputs. -/
 structure Simulator where
   setup : Law (f.Parameters ms)
   run : f.Parameters ms → c.Parameter → f.Input → Law (f.Answers ms)
 
-/-- §IV.D, local simulated family output with setup. -/
+/-- §IV.D, local simulated suite output with setup. -/
 def simulation (a : f.Simulator ms) (u : c.Parameter) (x : f.Input) :
     Law (f.Parameters ms × f.Answers ms) := do
   let h ← a.setup
   return (h, ← a.run h u x)
 
-/-- §A.B, build the family simulator from the selected local algorithms. -/
+/-- App. B.B, build the suite simulator from the selected local algorithms. -/
 def byMember (a : (i : Fin f.count) → (ms i).Simulator) : f.Simulator ms where
   setup := independent f.count (fun i => (a i).setup)
   run h u x := independent f.count fun i => (a i).run (h i) u (f.project x.1 x.2 i)

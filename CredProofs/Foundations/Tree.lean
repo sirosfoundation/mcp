@@ -4,4 +4,4 @@ import VCVio.OracleComp.Constructions.SampleableType
 import VCVio.CryptoFoundations.Rewinding.FixedTape
 import VCVio.CryptoFoundations.Rewinding.Eager
 
-/-! §C.C, external dependencies of the linked tree experiment. -/
+/-! App. D.C, external dependencies of the linked tree experiment. App. D (recovery), annexes/recovery.tex. -/

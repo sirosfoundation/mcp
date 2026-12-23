@@ -1,8 +1,8 @@
 import CredProofs.Paper.Generic.Edits
 import CredProofs.Paper.Generic.Members
 import CredProofs.Paper.Generic.Transfer
-import CredProofs.Paper.Generic.AppendixA
-import CredProofs.Paper.Generic.AppendixD
+import CredProofs.Paper.Generic.Bridge
+import CredProofs.Paper.Generic.Privacy
 
 /-! §VI, tab:changes. The 20 cases are explicit. Proving one case can require
     several separately meaningful claims. No case imports a scheme proof. -/
@@ -40,7 +40,7 @@ def Property.privacy : Property := (true,true)
 attribute [match_pattern] Property.completeness Property.knowledge Property.issuance Property.privacy
 
 /-- §VI, tab:changes. In particular removal knowledge and issuance apply
-    composition with a newly qualified surviving family. No subset theorem. -/
+    composition with a newly qualified surviving suite. No subset theorem. -/
 def cell : Operation → Property → Prop
   | .compose, .completeness => Th.complete ∧ Lem.stages
   | .compose, .knowledge => Th.knowledge ∧ Th.openings ∧ Lem.assembly

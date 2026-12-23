@@ -4,7 +4,7 @@ import CredProofs.Model.Attachment
 
 /-! §IV.E and §VI.A. The honest rules apply at one fixed eligible input with
     a covered old counterpart. A security rule about *adversarial* submissions
-    instead quantifies over the allowed writers for the final family. -/
+    instead quantifies over the allowed writers for the final suite. -/
 namespace CredProofs.Paper.EditRule
 open Model Primitives
 
@@ -59,13 +59,13 @@ def instantiate : Prop :=
     d.restriction ∧ z.wired ∧ sameLaw d.extended (p.display s x w v) ∧
       sameLaw (p.simulate s x b h) (d.simulated >>= d.rebuild)
 
-/-- §VI.A, eq:project. The family challenge is independent of authentication.
+/-- §VI.A, eq:project. The suite challenge is independent of authentication.
     Its admissibility class stays fixed in both installations. -/
 def sameFamily : Prop :=
   ∀ {c : Commitment} {L N : Nat} {f : Family c L N} {ms : f.Members}
     (old new : Side f ms), f.game old.installation.members = f.game new.installation.members
 
-/-- §VI.A, tab:changes. One family assessment can precede the choice of a
+/-- §VI.A, tab:changes. One suite assessment can precede the choice of a
     credential implementation, whose actual projection must be admissible. -/
 def changeKnowledge : Prop :=
   ∀ {c : Commitment} {L N : Nat} (f : Family c L N) (ms : f.Members)
@@ -98,7 +98,7 @@ def changeIssuance : Prop :=
       g.unsupported w ≤ g.miss w e ∧ g.miss w e ≤ C + F + B + g.forge (g.forward w e)
 
 /-- §IV.E and §VI.A, tab:changes. The two projections are onto the retained
-    family as one block and the extra member, at the final adversary class. -/
+    suite as one block and the extra member, at the final adversary class. -/
 def extendKnowledge : Prop :=
   ∀ {c : Commitment} {I : Type} {L N : Nat} {f : Family c L N}
     {a : Authentication c.Message I L} (s : Installation f a) (key : I → a.Key)

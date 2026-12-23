@@ -2,17 +2,17 @@ import CredProofs.Schemes.Readers
 import CredProofs.Schemes.Allowances
 import CredProofs.Schemes.Supply
 
-/-! Appendix B. Success refers to one run, including the signing draw.
-    The installation must identify the branch guards on the actual run. -/
+/-! App. C. Success refers to one run, including the signing draw.
+    The installation must identify the branch guards on the actual run. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Schemes
 open Primitives
 noncomputable section
 
-/-- §B.B–C, BLS12-381 scalar order used for the numerical BBS allowance. -/
+/-- App. C.B–C, BLS12-381 scalar order used for the numerical BBS allowance. -/
 def scalarOrder : Nat :=
   52435875175126190479447740508185965837690552500527637822603658699938581184513
 
-/-- §B.B–C, the three one-attempt experiments can have different types. -/
+/-- App. C.B–C, the three one-attempt experiments can have different types. -/
 structure Showing where
   A : Type
   W : Type
@@ -28,14 +28,14 @@ structure Showing where
 namespace Showing
 variable (s : Showing)
 
-/-- §B.B–C, the registration is fixed before sampling. -/
+/-- App. C.B–C, the registration is fixed before sampling. -/
 abbrev Observation := Wallet.View s.A s.W (Fin 6 → Nat) s.Sig s.N s.P
 
-/-- §B.B–C, one enrolled vector and fresh nonce law. -/
+/-- App. C.B–C, one enrolled vector and fresh nonce law. -/
 def run (m : Fin 6 → Nat) (nonce : Law s.N) :=
   Wallet.one s.start m s.sign nonce s.wallet s.verify
 
-/-- §B.B–C, exact forbidden-scalar tests on one common tape. Additional
+/-- App. C.B–C, exact forbidden-scalar tests on one common tape. Additional
     independent masks and replies may be drawn by the continuation.
     Borrowing a successful transcript in place of a failed run is excluded. -/
 def guards {F : Type} {n : Nat} (m : Fin 6 → Nat) (nonce : Law s.N)
@@ -44,7 +44,7 @@ def guards {F : Type} {n : Nat} (m : Fin 6 → Nat) (nonce : Law s.N)
   ∀ tape z, possible (play tape) z →
     (Wallet.success m s.valid z ↔ ∀ i, tape i ≠ bad i)
 
-/-- §B.B–C, two forbidden exponents, uniform commitment and response
+/-- App. C.B–C, two forbidden exponents, uniform commitment and response
     guards, possible preparation stops and one wide challenge. The proof
     must justify each charge on the actual unfiltered service program. -/
 def bbsGuards (m : Fin 6 → Nat) (nonce : Law s.N) (pm : Bool)

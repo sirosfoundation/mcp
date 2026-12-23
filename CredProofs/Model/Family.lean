@@ -2,7 +2,7 @@ import CredProofs.Primitives.Authentication
 import CredProofs.Primitives.Commitment
 import CredProofs.Primitives.Noninteractive
 
-/-! §§II.A, III.B and A.A. The family has no key or credential parameter. -/
+/-! §§II.A, III.B and App. B.A. The suite has no key or credential parameter. App. B (composition), annexes/composition.tex. -/
 namespace CredProofs.Model
 open Primitives
 
@@ -28,7 +28,7 @@ structure Request where
 def selected (q : f.Request) (i : Fin f.count) : Fin (f.member i).arity → Fin L :=
   q.positions ∘ q.slots i
 
-/-- §A.A, distinctness holds within a member, with no cross-member restriction. -/
+/-- App. B.A, distinctness holds within a member, with no cross-member restriction. -/
 def WellFormed (q : f.Request) : Prop :=
   (q.disclosed.map Prod.fst).Nodup ∧ Function.Injective q.positions ∧
   (∀ j, q.positions j ∉ q.disclosed.map Prod.fst) ∧
@@ -59,7 +59,7 @@ def localRelation (u : c.Parameter) (i : Fin f.count)
   (f.member i).holds x.indices x.argument w.values w.auxiliary ∧
   ∀ h, x.chosen h = c.commit u (w.values h) (w.coins h)
 
-/-- §III.B, the family is jointly qualified on the public question and vector. -/
+/-- §III.B, the suite is jointly qualified on the public question and vector. -/
 abbrev Input := f.Request × (Fin N → c.Word)
 
 /-- §III.B, one witness per proof occurrence, with independent auxiliary types. -/
@@ -76,7 +76,7 @@ abbrev MemberSystem (i : Fin f.count) :=
 /-- §III.B, member interfaces can have distinct parameter and proof types. -/
 abbrev Members := (i : Fin f.count) → f.MemberSystem i
 
-/-- §III.B, the family view used when a joint guarantee is available. -/
+/-- §III.B, the suite view used when a joint guarantee is available. -/
 abbrev Protocol := System c.Parameter Unit f.Input f.Witness
 
 end Family

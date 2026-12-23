@@ -1,14 +1,14 @@
 import CredProofs.Schemes.Accounting
 
-/-! §VII.C–D, Appendix C. Inputs to the service, replay and public
+/-! §VII.B–C, App. D. Inputs to the service, replay and public
     reporting reductions. None bounds replay miss, unsupported acceptance,
-    the change in terminal state or the probability of a reporter win. -/
+    the change in terminal state or the probability of a reporter win. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Schemes.Installation
 open Model Primitives
 noncomputable section
 variable {A W : Type} {o : Oracle A W} {game : Replay A W o} (x : Installation game)
 
-/-- §VII.C–D, actual eager prefix, admission and signing policy. The first
+/-- §VII.B–C, actual eager prefix, admission and signing policy. The first
     projection keeps the entitled ledger intact, including duplicates. -/
 def policy (p : Profile) (b : Counts) : Prop :=
   x.registration.fits p ∧
@@ -22,25 +22,25 @@ def policy (p : Profile) (b : Counts) : Prop :=
   ∀ k, possible x.keys k → ∀ q, x.admission (x.publish k) q = true →
     ∀ a, possible (x.issue k q) (some a) → game.issued (x.publish k) (x.row q)
 
-/-- §C.E, only BBS has an auxiliary issuer call. Refusal and maximum
+/-- App. D.E, only BBS has an auxiliary issuer call. Refusal and maximum
     atom concern that independent draw, with the key fixed. -/
 def supply (p : Profile) (r : Nat) : Prop :=
   p = Profile.bbs → ∀ k, possible x.keys k →
     x.registration.supplied k r (fun m =>
       x.row (x.request m) = m ∧ x.admission (x.publish k) (x.request m) = true)
 
-/-- §VII.C–D, displays reached on this particular eager program. -/
+/-- §VII.B–C, displays reached on this particular eager program. -/
 def live (p : Profile) (b : Counts) (k : x.Key) (q : x.base.Request)
     (n : x.base.Nonce) (t : Table A W) : Prop :=
   ∃ z, possible (x.eager p b k) z ∧ (q,n,t) ∈ z.2.visits
 
-/-- §VII.D, registration may precede several credential requests. -/
+/-- §VII.C, registration may precede several credential requests. -/
 def enrolled (p : Profile) (q : x.base.Request) (h : x.base.Secret) : Prop :=
   if p = Profile.multiple then
     possible x.port.fresh h ∧ ∃ m, q = x.port.bindRow (x.port.point h) m
   else ∃ m, possible (x.base.enroll m) (q,h)
 
-/-- §V.D and §C.E, the display comparison holds at every reached table,
+/-- §V.D and App. D.E, the display comparison holds at every reached table,
     including calls following rejections and for every supported credential. -/
 def shows (p : Profile) (b : Counts) (r : Nat) : Prop :=
   ∀ k, possible x.keys k →
@@ -59,7 +59,7 @@ def shows (p : Profile) (b : Counts) (r : Nat) : Prop :=
         ∀ n t, x.live p b k q n t →
         distance (s.display q h sig n t) ((x.simulation k a).notice q n t) ≤ x.price r k q n t
 
-/-- §V.B and §VII.C–D, replay layout conditional only on the ordinary
+/-- §V.B and §VII.B–C, replay layout conditional only on the ordinary
     provenance and capacity of the first phase. Both are derived from
     the real service. This does not assume the post-challenge bound. -/
 def wiring [Fintype W] [Fintype game.Nonce] (_ : Installation game)
@@ -69,7 +69,7 @@ def wiring [Fintype W] [Fintype game.Nonce] (_ : Installation game)
       ∀ m ∈ h.entitled, game.issued h.issuer m) →
   game.layout ⟨p.cells b,p.anticipated,1,width⟩
 
-/-- §C.E, on a real terminal and its actual replay evidence, the issuer
+/-- App. D.E, on a real terminal and its actual replay evidence, the issuer
     event gives a report. Adding a BBS row preserves its score unless the
     report names that vector. For keyed profiles all five tests travel
     with the one report. No bound on a probability is assumed. -/
@@ -82,7 +82,7 @@ def survives (p : Profile) (b : Counts) (e : game.Reader) (sh : W → Law (List 
       x.report (x.publish k) t.1.1.2.1 t.1.2 t.2 = some out ∧
       x.registration.win k h.entitled out
 
-/-- §C.E, equality of provider and compiled laws. Neither oracle budget
+/-- App. D.E, equality of provider and compiled laws. Neither oracle budget
     is a hypothesis. Both counts come from the program trace. -/
 def reporter (p : Profile) (b : Counts) (sh : W → Law (List W)) : Prop :=
   x.provider = x.switched p b sh

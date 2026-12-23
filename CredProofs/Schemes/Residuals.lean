@@ -1,13 +1,13 @@
 import CredProofs.Schemes.Keyed
 
-/-! §VII.D, Appendix C. Keyed reporter alternatives. See Evidence/Provenance.tsv for the source and changes. -/
+/-! §VII.C, App. D. Keyed reporter alternatives. See Evidence/Provenance.tsv for the source and changes. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Schemes.Residuals
 open CredProofs.Primitives
 noncomputable section
 
 variable {F G : Type} [Field F] [AddCommGroup G] [Module F G]
 
-/-- §VII.D, Appendix C, authentication, recovered holder secret, signed vector and openings. -/
+/-- §VII.C, App. D, authentication, recovered holder secret, signed vector and openings. -/
 structure Candidate (F G : Type) where
   tag : G
   exponent : F
@@ -15,18 +15,18 @@ structure Candidate (F G : Type) where
   values : Fin 6 → F
   openings : Fin 2 → F × F
 
-/-- §VII.D, Appendix C, Keyed reporter alternatives · Core. -/
+/-- §VII.C, App. D, Keyed reporter alternatives · Core. -/
 abbrev Core (F G : Type) :=
   -- Authenticated candidate, issuer scalar, or holder and vector with zero numerator.
   Candidate F G ⊕ F ⊕ (F × (Fin 6 → F))
 
-/-- §VII.D, Appendix C, the same tested report on one issuer ledger. -/
+/-- §VII.C, App. D, the same tested report on one issuer ledger. -/
 structure Returned (F G : Type) where
   core : Option (Core F G)
   wired : List (Fin 2 × (F × F) × List G)
   dateRelation : Option (F × F)
 
-/-- §VII.D, Appendix C, pair, binding, DATE, issuer and numerator tests on the same returned value. -/
+/-- §VII.C, App. D, pair, binding, DATE, issuer and numerator tests on the same returned value. -/
 def tests (issuerBase holderBase issuer B : G) (Y : Fin 6 → G)
     (g b : G) (x : F) (log : List (G × (Fin 6 → F))) (z : Returned F G) :
     Fin 5 → Prop :=
@@ -44,7 +44,7 @@ def tests (issuerBase holderBase issuer B : G) (Y : Fin 6 → G)
     Keyed.numerator B Y (point h) m = 0
   ![pair,conflict,date,scalar,zero]
 
-/-- §VII.D, Appendix C, single union on the reporter experiment. -/
+/-- §VII.C, App. D, single union on the reporter experiment. -/
 def bundled (p : Fin 5 → Prop) : Prop := ∃ i, p i
 
 end

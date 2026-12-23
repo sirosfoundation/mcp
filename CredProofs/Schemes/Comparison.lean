@@ -4,13 +4,13 @@ import CredProofs.Schemes.Direct
 import CredProofs.Schemes.OnePass
 import CredProofs.Schemes.FullReport
 
-/-! §VII.B and Appendix D. The auxiliary credential is confined to the source
-    comparison. The target installation sees a public rule, including on refusal. -/
+/-! §VII.A and App. E. The auxiliary credential is confined to the source
+    comparison. The target installation sees a public rule, including on refusal. App. E (privacy), annexes/privacy.tex. -/
 namespace CredProofs.Schemes
 open Primitives Model
 noncomputable section
 
-/-- §D.B, a BBS source observation, a partial projection and the unsuppressed
+/-- App. E.B, a BBS source observation, a partial projection and the unsuppressed
     predicate law. A genuine pseudonym stop lives inside the latter law. -/
 structure Source (B Z : Type) where
   actual : Law B
@@ -20,7 +20,7 @@ structure Source (B Z : Type) where
   error : Cost
   missing : Cost
 
-/-- §D.B, event domination is required on both sides. Only a missing real
+/-- App. E.B, event domination is required on both sides. Only a missing real
     projection incurs a separate charge. -/
 def Source.supports {B Z : Type} (s : Source B Z) (model : Law Z) : Prop :=
   distance s.actual s.simulated ≤ s.error ∧
@@ -28,7 +28,7 @@ def Source.supports {B Z : Type} (s : Source B Z) (model : Law Z) : Prop :=
   (∀ E, probability s.actual (fun b => succeeds E (s.cut b)) ≤ probability s.retained E) ∧
   (∀ E, probability s.simulated (fun b => succeeds E (s.cut b)) ≤ probability model E)
 
-/-- §VII.B, one reconstruction program shared by every supported credential.
+/-- §VII.A, one reconstruction program shared by every supported credential.
     The digest may depend on the freshly revealed commitments. -/
 structure Transfer {A W : Type} {o : Oracle A W} (h : History o)
     (G D R Digest : Type) where
@@ -44,23 +44,23 @@ namespace Transfer
 variable {A W G D R Digest : Type} {o : Oracle A W} {h : History o}
     (b : Transfer h G D R Digest)
 
-/-- §D.B, the same postprocessing acts on real and simulated predicate inputs. -/
+/-- App. E.B, the same postprocessing acts on real and simulated predicate inputs. -/
 def kernel (g : h.Public) (q : h.Request) (t : Table A W)
     (p : Option (Visible.Atom G D R W)) : Law (Report h.Packet (Table A W)) :=
   letI := o.equal
   Visible.rebuild g q t b.digest b.extend p >>= Visible.visible (b.verify g q)
 
-/-- §VII.B, the target simulator has no source issuer point or hidden signing draw. -/
+/-- §VII.A, the target simulator has no source issuer point or hidden signing draw. -/
 def simulation : h.Simulator :=
   fun g q t => b.model g q >>= b.kernel g q t
 
-/-- §D.B, constrain every produced list of cells to the stated address scope.
+/-- App. E.B, constrain every produced list of cells to the stated address scope.
     A cover of this union is fixed before sampling the front. -/
 def scope : Prop :=
   ∀ g q d a z, possible (b.extend g q d a) z →
     ∀ cell ∈ z.2, b.canAsk g q d cell.1
 
-/-- §D.B, keep the wallet and verifier tables on both sides. A difference
+/-- App. E.B, keep the wallet and verifier tables on both sides. A difference
     requires contact at an occupied address for some recomputed digest.
     Each fixed occupied address constrains a fresh blinding, before
     sampling that blinding. This is a local coupling, with no total TV
@@ -74,7 +74,7 @@ def consistentDraw (r : Nat) (g : h.Public) (w : h.Credential) (q : h.Request)
       ∃ a ∈ y.2.2, (t a).isSome ∧ ∃ d, b.canAsk g q d a) ∧
     ∀ a ∈ b.prior g q t, probability z (fun y => a ∈ y.2.2) ≤ (r : Cost)⁻¹
 
-/-- §D.B, a source comparison is needed for each supported key, signing
+/-- App. E.B, a source comparison is needed for each supported key, signing
     draw and reached request. The public rule is fixed outside these quantifiers. -/
 def hypotheses {B : Type} (r : Nat) (joint : Law (h.Public × h.Credential))
     (src : h.Public → h.Credential → h.Request → Source B (Option (Visible.Atom G D R W))) :
@@ -86,7 +86,7 @@ def hypotheses {B : Type} (r : Nat) (joint : Law (h.Public × h.Credential))
     b.consistentDraw r g w q t s.retained
 end Transfer
 
-/-- §D.B, the marking operation distinguishes a prior hit from a genuine stop. -/
+/-- App. E.B, the marking operation distinguishes a prior hit from a genuine stop. -/
 def mark {A W P : Type} (t : Table A W) (keys : P → List A) (y : Option P × Table A W) :
     Option (Option P × Table A W) :=
   match y.1 with

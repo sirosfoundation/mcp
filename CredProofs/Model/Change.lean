@@ -7,7 +7,7 @@ open Primitives Installation
 variable {c : Commitment} {L N : Nat} {f : Family c L N}
   {ms : f.Members}
 
-/-- §VI.C, one core at a shared family and commitment scheme. -/
+/-- §VI.C, one core at a shared suite and commitment scheme. -/
 structure Side (f : Family c L N) (ms : f.Members) where
   Issuer : Type
   auth : Authentication c.Message Issuer L
@@ -45,7 +45,7 @@ def keptSim (sim : d.installation.Simulator) (v : d.Input q) : Law (f.Retained m
 def covers (new : Side f ms) (matchInputs : ∀ q, d.Input q → new.Input q → Prop) : Prop :=
   ∀ q (y : new.Input q), new.valid y → ∃ x : d.Input q, d.valid x ∧ matchInputs q x y
 
-/-- §VI.C, cor:selected. Matching only positions actually opened by the family. -/
+/-- §VI.C, cor:selected. Matching only positions actually opened by the suite. -/
 def selected (new : Side f ms) (q : f.Request) (x : d.Input q) (y : new.Input q) : Prop :=
   x.witness.auxiliary = y.witness.auxiliary ∧
   ∀ i j, x.witness.messages (f.selected q i j) = y.witness.messages (f.selected q i j)

@@ -1,7 +1,7 @@
 import CredProofs.Model.Independent
 
-/-! §VI.B–C, eq:view. A comparison fixes the family, not the issuer or
-    authentication. Its common output type contains every predicate proof. -/
+/-! §VI.B–C, eq:view. A comparison fixes the suite, not the issuer or
+    authentication. Its common output type contains every predicate proof. App. E (privacy), annexes/privacy.tex. -/
 namespace CredProofs.Model
 open Primitives
 noncomputable section
@@ -39,7 +39,7 @@ def corePrivate (b : s.core.Simulator) (δ : Cost) : Prop :=
     coreRelation a k u x v →
     distance (s.core.real u x v) (s.core.simulated b u x) ≤ δ
 
-/-- §IV.D, eq:local, joint family simulation on every valid opening. -/
+/-- §IV.D, eq:local, joint suite simulation on every valid opening. -/
 def familyPrivate (b : f.Simulator s.members) (δ : Cost) : Prop :=
   ∀ u x v, possible c.setup u → f.WellFormed x.1 → f.relation u x v →
     distance (f.view s.members u x v) (f.simulation s.members b u x) ≤ δ
@@ -68,7 +68,7 @@ def additional (k : a.Key) (x : Statement f I) (w : Witness f a) : Cost :=
 def Reliable (F : Cost) : Prop :=
   ∀ k x w, s.eligible k x w → s.failure k x w ≤ F
 
-/-- §D.A, keep setup and the entire commitment vector. -/
+/-- App. E.A, keep setup and the entire commitment vector. -/
 def front (x : Statement f I) (w : Witness f a) :=
   (fun z : s.View => (z.1.1,z.2.1)) <$> s.real x w
 

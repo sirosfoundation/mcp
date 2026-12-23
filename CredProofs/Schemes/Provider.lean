@@ -3,13 +3,13 @@ import CredProofs.Schemes.Relations
 import CredProofs.Schemes.Supply
 import CredProofs.Schemes.Allowances
 
-/-! §VII.C–D, Appendix C.E. One registration fixes the type of the
+/-! §VII.B–C, App. D.E. One registration fixes the type of the
     credential, the law of each fresh signature, the public key image,
-    the simulator input and the score before the issuer key is drawn. -/
+    the simulator input and the score before the issuer key is drawn. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Schemes
 noncomputable section
 
-/-- §VII.C–D. The last two indices restrict the service and auxiliary
+/-- §VII.B–C. The last two indices restrict the service and auxiliary
     response types. The BBS domain is total on public keys by construction.
     The public row encoder need only round-trip the auxiliary support. -/
 inductive Provider (K I Row Out : Type) : Type → Type → Type 1 where
@@ -33,7 +33,7 @@ inductive Provider (K I Row Out : Type) : Type → Type → Type 1 where
 namespace Provider
 variable {K I Row Out Sig Aux : Type} (rule : Provider K I Row Out Sig Aux)
 
-/-- §VII.C–D, a key law may be concentrated at a single nonzero key.
+/-- §VII.B–C, a key law may be concentrated at a single nonzero key.
     Signing randomness remains uniform on the appropriate domain. -/
 def fits (p : Profile) : Prop :=
   match Sig, Aux, rule with
@@ -45,14 +45,14 @@ def fits (p : Profile) : Prop :=
     (p = .keyed ∨ p = .multiple) ∧ Function.Bijective sk ∧ uniform d ∧
       U ≠ H ∧ U ≠ 0 ∧ H ≠ 0 ∧ b ≠ 0 ∧ Function.Injective row
 
-/-- §VII.C–D, scalar order used for signing, sampling and display costs. -/
+/-- §VII.B–C, scalar order used for signing, sampling and display costs. -/
 def order : Nat :=
   match Sig, Aux, rule with
   | _, _, @Provider.ps _ _ _ _ F _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => Fintype.card F
   | _, _, @Provider.bbs _ _ _ _ F _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => Fintype.card F
   | _, _, @Provider.sharp _ _ _ _ F _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => Fintype.card F
 
-/-- §VII.C–D, the sole key image available to the controller, simulator,
+/-- §VII.B–C, the sole key image available to the controller, simulator,
     post-nonce strategy and reporter. -/
 def publish (k : K) : I :=
   match Sig, Aux, rule with
@@ -60,7 +60,7 @@ def publish (k : K) : I :=
   | _, _, @Provider.bbs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ sk _ h _ _ _ _ _ enc _ _ _ => enc (Relations.bbsKey h (sk k))
   | _, _, @Provider.sharp _ _ _ _ _ _ _ _ _ _ _ _ sk _ U _ _ _ _ _ enc _ _ => enc (Relations.sharpKey U (sk k))
 
-/-- §VII.C–D, a fresh invocation of the selected issuer on the recorded
+/-- §VII.B–C, a fresh invocation of the selected issuer on the recorded
     values. The public pairing parameters and keyed row parser also score
     the final report. -/
 def sign (k : K) (m : Row) : Law (Option Sig) :=
@@ -73,7 +73,7 @@ def sign (k : K) (m : Row) : Law (Option Sig) :=
   | _, _, @Provider.sharp _ _ _ _ _ _ _ _ _ _ _ _ sk d _ _ B Y _ _ _ row _ =>
     Keyed.issue d B Y (sk k).val (row m).1 (row m).2
 
-/-- §C.E, no secret input. BBS reserves two distinct field atoms for
+/-- App. D.E, no secret input. BBS reserves two distinct field atoms for
     refusal. Keyed registration uses the public one-atom coin. -/
 def ready : Law Bool :=
   match Sig, Aux, rule with
@@ -81,7 +81,7 @@ def ready : Law Bool :=
   | _, _, @Provider.bbs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ d _ _ _ _ _ _ _ _ _ _ => (fun e => decide (e ≠ 0 ∧ e ≠ -1)) <$> d
   | _, _, @Provider.sharp _ _ _ _ _ _ _ _ _ _ _ _ _ d _ _ _ _ _ _ _ _ _ => Keyed.readyCoin d
 
-/-- §C.E, the extra row and its derived pair are confined to the provider.
+/-- App. D.E, the extra row and its derived pair are confined to the provider.
     On a BBS refusal neither is released. Other profiles have no extra row. -/
 def auxiliary (k : K) : Law (Option (Option Row × Aux)) :=
   match Sig, Aux, rule with
@@ -92,7 +92,7 @@ def auxiliary (k : K) : Law (Option (Option Row × Aux)) :=
     let a := BBS.supply d (Relations.messageBase P Q Y dom) (sk k).val
     (fun z => z.1.map (fun pair => (z.2.head?.map pack,pair))) <$> a.report (fun pair => pure pair)
 
-/-- §C.E, the sampler and signing law are those of the one-time linked
+/-- App. D.E, the sampler and signing law are those of the one-time linked
     sample. The installation checks admission and the actual encoding on
     its support. Coincidence is scored on the pre-switch candidate. -/
 def supplied (k : K) (r : Nat) (admitted : Row → Prop) : Prop :=
@@ -105,7 +105,7 @@ def supplied (k : K) (r : Nat) (admitted : Row → Prop) : Prop :=
     ∀ out, probability a.vector (fun m => BBS.coincidence m (some (vec (read out).1))) ≤ (r : Cost)⁻¹
   | _, _, _ => True
 
-/-- §VII.C–D, public signing forgery or the five keyed alternatives.
+/-- §VII.B–C, public signing forgery or the five keyed alternatives.
     Public freshness uses encoded-vector equality on successful rows. -/
 def tests (k : K) (log : List Row) (out : Out) : Fin 5 → Prop :=
   match Sig, Aux, rule with
@@ -122,7 +122,7 @@ def tests (k : K) (log : List Row) (out : Out) : Fin 5 → Prop :=
     Residuals.tests U H (Relations.sharpKey U (sk k)) B Y g b
       (sk k).val (log.map row) (read out)
 
-/-- §VII.D, keyed scoring tests share a single report, key and ledger. -/
+/-- §VII.C, keyed scoring tests share a single report, key and ledger. -/
 def win (k : K) (log : List Row) (out : Out) : Prop :=
   Residuals.bundled (rule.tests k log out)
 

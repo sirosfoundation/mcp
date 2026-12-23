@@ -3,11 +3,11 @@ import CredProofs.Schemes.Transcripts
 import CredProofs.Schemes.Roster
 import CredProofs.Schemes.Visible
 
-/-! §VII.C–D. Distributional obligations, separate from the provider events. -/
+/-! §VII.B–C. Distributional obligations, separate from the provider events. App. C (cores), annexes/cores.tex. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Paper.Issuers
 open Schemes
 
-/-- §VII.C, S16. The issuer vector is drawn once. Transport is necessary
+/-- §VII.B, S16. The issuer vector is drawn once. Transport is necessary
     only when changing the key law, and assumes the same conditional program. -/
 def changeLaw : Prop :=
   ∀ {F X : Type} [Field F] [Fintype F] [Fintype Fˣ]
@@ -16,14 +16,14 @@ def changeLaw : Prop :=
     distance (PS.unrestricted full >>= run) (PS.key unit >>= run) ≤
       PS.keyFee (Fintype.card F)
 
-/-- §VII.C, S17. One pre-service sample and an independent pre-switch
+/-- §VII.B, S17. One pre-service sample and an independent pre-switch
     candidate. No independence is asserted of the post-switch report. -/
 def auxiliary : Prop :=
   ∀ {F G : Type} [Zero G] (r : Nat) (b : BBS.Auxiliary F G)
     (prior : Law (Option (Fin 6 → F))),
     0 < r → b.eligible r → b.bad prior ≤ 3 / r
 
-/-- §B.B, S03. For every admitted nonzero numerator, two different
+/-- App. C.B, S03. For every admitted nonzero numerator, two different
     exponent values cause BBS refusal. -/
 def bbsRefusal : Prop :=
   ∀ {F G : Type} [Field F] [Fintype F] [DecidableEq F] [Zero G] [DecidableEq G]
@@ -31,7 +31,7 @@ def bbsRefusal : Prop :=
     uniform draw → x ≠ 0 → B m ≠ 0 →
     probability (BBS.draw draw B x m) (· = none) = 2 / Fintype.card F
 
-/-- §B.B–C, S03/S05. The typed keyed signer permits exponent zero.
+/-- App. C.B–C, S03/S05. The typed keyed signer permits exponent zero.
     The policy, holder check and numerator test precede this call. -/
 def keyedRefusal : Prop :=
   ∀ {F G : Type} [Field F] [Fintype F] [DecidableEq F] [AddCommGroup G]
@@ -40,7 +40,7 @@ def keyedRefusal : Prop :=
     uniform draw → x ≠ 0 → P ≠ 0 → Keyed.numerator B Y P m ≠ 0 →
     probability (Keyed.issue draw B Y x P m) (· = none) = (Fintype.card F : Cost)⁻¹
 
-/-- §VII.D, S21. Deny an over-cap disclosure atomically, including the key.
+/-- §VII.C, S21. Deny an over-cap disclosure atomically, including the key.
     An empty roster of a registered, undisclosed holder still releases its key. -/
 def roster : Prop :=
   ∀ {n : Nat} {H Sig : Type} (a : Roster.Account n H Sig) (credit : Nat) (h : H),
@@ -52,7 +52,7 @@ def roster : Prop :=
       z.1 = some (h,xs.reverse) ∧ z.2.2 = (credit-xs.length,xs.map Prod.fst) ∧
       Roster.drain z.2.1 z.2.2.1 = (z.1,z.2.1,z.2.2.1,[]))
 
-/-- §VII.C, Appendix C, S17. The nonzero generator at the disclosed
+/-- §VII.B, App. D, S17. The nonzero generator at the disclosed
     coordinate forces at least one of the two choices to work. At the BLS
     scalar order this supplies the auxiliary premise, separately from any
     switching and replay argument. -/
@@ -63,7 +63,7 @@ def sampler : Prop :=
     uniform d → x ≠ 0 → Y 0 ≠ 0 →
     (BBS.supply d (Relations.messageBase P Q Y dom) x).eligible (Fintype.card F)
 
-/-- §C.E, the extra row is private to the signing client. A successful
+/-- App. D.E, the extra row is private to the signing client. A successful
     response gives the linked pair at the actual public key. The only
     value sent on to the simulator is that pair. -/
 def linkedSample : Prop :=
@@ -81,7 +81,7 @@ def linkedSample : Prop :=
         ∃ pair m, z = (some pair,[m]) ∧ possible a.vector m ∧
           a.admitted m ∧ Visible.linked x pair
 
-/-- §VII.D, the point is registered before signing. Compare success of the
+/-- §VII.C, the point is registered before signing. Compare success of the
     actual exponent draw, on this admissible row, with the public coin. -/
 def registeredCoin : Prop :=
   ∀ {F G : Type} [Field F] [Fintype F] [DecidableEq F] [AddCommGroup G]

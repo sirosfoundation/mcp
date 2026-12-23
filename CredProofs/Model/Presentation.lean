@@ -32,7 +32,7 @@ def coreRelation {Context : Type} (a : Authentication c.Message I L)
   ∀ j, x.commitments j = c.commit u (v.messages (x.positions j)) (v.coins j)
 
 /-- §III.C, an installation specifies the components, the supported requests
-    and the context checks. Family membership is fixed before sampling. -/
+    and the context checks. Suite membership is fixed before sampling. -/
 structure Installation (f : Family c L N) (a : Authentication c.Message I L) where
   contextOK : I → f.Request → Prop
   core : System c.Parameter a.Key (CoreInput c I f.Context L N) (CoreWitness c a N)

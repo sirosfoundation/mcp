@@ -2,7 +2,7 @@ import CredProofs.Model.Partners
 import CredProofs.Schemes.Separate
 import CredProofs.Schemes.Transcripts
 
-/-! §VII.A, Appendix C. Compatible pairs and credential readers. See Evidence/Provenance.tsv for the source and changes. -/
+/-! §VII.A, App. D. Compatible pairs and credential readers. See Evidence/Provenance.tsv for the source and changes. App. D (recovery), annexes/recovery.tex. -/
 namespace CredProofs.Schemes.Readers
 open CredProofs.Primitives
 noncomputable section
@@ -10,14 +10,14 @@ noncomputable section
 open CredProofs.Model
 variable {A W F : Type} {o : Oracle A W}
 
-/-- §VII.A, Appendix C, Compatible pairs and credential readers · compatible. -/
+/-- §VII.A, App. D, Compatible pairs and credential readers · compatible. -/
 def compatible (decode : W → F) (u v : W) : Prop := decode u ≠ decode v
 
-/-- §VII.A, Appendix C, Compatible pairs and credential readers · collision. -/
+/-- §VII.A, App. D, Compatible pairs and credential readers · collision. -/
 def collision {Raw : Type} (enc : Raw → F) (u v : Raw) : Prop :=
   u ≠ v ∧ enc u = enc v
 
-/-- §VII.A, Appendix C, the assembled return refers to the original packet. -/
+/-- §VII.A, App. D, the assembled return refers to the original packet. -/
 def originalReport (r : Replay A W o) (read : r.Reader) (s : r.Trial) :
     r.Issuer × r.Nonce × r.Packet × Option r.Evidence :=
   let x := s.1.1
@@ -29,34 +29,34 @@ def originalReport (r : Replay A W o) (read : r.Reader) (s : r.Trial) :
     read.localRead i (r.transcript y.1 i) a (r.transcript z.1 i) b
   (x.1.issuer,x.2.1,y.1,read.assemble x.1.issuer x.2.1 y.1 part)
 
-/-- §VII.A, Appendix C, Compatible pairs and credential readers · experiment. -/
+/-- §VII.A, App. D, Compatible pairs and credential readers · experiment. -/
 def experiment (r : Replay A W o) (read : r.Reader) (shuffle : W → Law (List W)) :=
   (fun t => (t.1,originalReport r read t,r.executions t)) <$> r.trials shuffle
 
 variable {F G A W : Type} [Field F] [AddCommGroup G] [Module F G] {L N : Nat}
 
-/-- §VII.A, Appendix C, Compatible pairs and credential readers · keys. -/
+/-- §VII.A, App. D, Compatible pairs and credential readers · keys. -/
 def keys (holder validity date : A) := [holder,validity,date]
 
-/-- §VII.A, Appendix C, collect and re-read on the same table. -/
+/-- §VII.A, App. D, collect and re-read on the same table. -/
 def collect (o : Oracle A W) (t : Table A W) (addresses : List A) := do
   let (words,u) ← Wallet.visit o t addresses
   let (checked,v) ← Wallet.visit o u addresses
   return (words,checked,v)
 
-/-- §VII.A, Appendix C, Compatible pairs and credential readers · diff. -/
+/-- §VII.A, App. D, Compatible pairs and credential readers · diff. -/
 def diff {V : Type} [AddCommGroup V] [Module F V] (p q : F × V) : V :=
   (p.1-q.1)⁻¹ • (p.2-q.2)
 
-/-- §VII.A, Appendix C, Compatible pairs and credential readers · Secrets. -/
+/-- §VII.A, App. D, Compatible pairs and credential readers · Secrets. -/
 abbrev Secrets (F : Type) (L N : Nat) := F × F × F × F × (Fin L → F) × (Fin N → F)
 
-/-- §VII.A, Appendix C, Compatible pairs and credential readers · Readout. -/
+/-- §VII.A, App. D, Compatible pairs and credential readers · Readout. -/
 abbrev Readout (F G : Type) (L N : Nat) :=
   -- Authenticated tag with witnesses, issuer scalar, or zero numerator.
   (G × F × F × (Fin L → F) × (Fin N → F)) ⊕ F ⊕ (F × (Fin L → F))
 
-/-- §VII.A, Appendix C, take the holder difference separately and keep the issuer and identity alternatives. -/
+/-- §VII.A, App. D, take the holder difference separately and keep the issuer and identity alternatives. -/
 def readCore [DecidableEq F] (a : G) (u v : F × F)
     (p q : F × Secrets F L N) : Readout F G L N :=
   let (e,b,c,shift,m,ρ) := diff p q
@@ -66,10 +66,10 @@ def readCore [DecidableEq F] (a : G) (u v : F × F)
   else .inl ((c/b) • a,e,h,m,ρ)
 
 variable {A W : Type}
-/-- §VII.A, Appendix C, pseudonym first in the typed collection pass. -/
+/-- §VII.A, App. D, pseudonym first in the typed collection pass. -/
 def allKeys (pm holder validity date : A) := pm :: keys holder validity date
 
-/-- §VII.A, Appendix C, Compatible pairs and credential readers · readTwice. -/
+/-- §VII.A, App. D, Compatible pairs and credential readers · readTwice. -/
 def readTwice (o : Oracle A W) (t : Table A W) (pm holder validity date : A) :=
   collect o t (allKeys pm holder validity date)
 

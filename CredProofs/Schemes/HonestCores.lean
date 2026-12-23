@@ -1,15 +1,15 @@
 import CredProofs.Schemes.Honest
 
-/-! Appendix B. Success marginals for fresh tagged queries. Each proof
+/-! App. C. Success marginals for fresh tagged queries. Each proof
     uses its own mask and word. The first message on the wallet side
-    is evaluated before the response, by setting the challenge to zero. -/
+    is evaluated before the response, by setting the challenge to zero. App. C (cores), annexes/cores.tex. -/
 namespace CredProofs.Schemes.Honest
 noncomputable section
 variable {F G H T N D : Type} [Field F] [AddCommGroup G] [Module F G]
     [AddCommGroup H] [Module F H] [AddCommGroup T] [Module F T]
     {pm : Bool} (u : Request F G N D pm) (d : Coins F N) (m : Fin 6 → Nat)
 
-/-- §B.B–C, PS signing, randomization and verifier. -/
+/-- App. C.B–C, PS signing, randomization and verifier. -/
 def ps (e : G → H → T) (base : G) (bp : H) (key : Fˣ × (Fin 6 → Fˣ)) :=
   let v := encode F m
   let sk := (key.1.val,fun i => (key.2 i).val)
@@ -29,12 +29,12 @@ def ps (e : G → H → T) (base : G) (bp : H) (key : Fˣ × (Fin 6 → Fˣ)) :=
     return ⟨a ≠ 0 ∧ y.released,Relations.psCheck e bp pk v sig ∧ y.verified ∧
       PS.accepts decode a (decode (F := F) w) w ∧ addr (decode w) = addr 0⟩
 
-/-- §B.A, nonzero-response policy for this particular BBS profile. -/
+/-- App. C.A, nonzero-response policy for this particular BBS profile. -/
 def nonzero {n : Nat} (a : BBS.Response F n) : Prop :=
   a.1 ≠ 0 ∧ a.2.1 ≠ 0 ∧ a.2.2.1 ≠ 0 ∧
     (∀ i, a.2.2.2.1 i ≠ 0) ∧ (∀ i, a.2.2.2.2 i ≠ 0)
 
-/-- §B.B–C, fresh-exponent BBS. The signed point includes the domain and
+/-- App. C.B–C, fresh-exponent BBS. The signed point includes the domain and
     all six coordinates. Verifier reconstruction uses the disclosed part
     and precisely the five hidden responses. -/
 def bbs [DecidableEq F] [DecidableEq G] (e : G → H → T) (bp : H)
@@ -62,13 +62,13 @@ def bbs [DecidableEq F] [DecidableEq G] (e : G → H → T) (bp : H)
       Relations.bbsCheck e bp pk M v sig ∧ y.verified ∧ addr c = addr 0 ∧
       BBS.checks decode w e pk bp a b t f.commitments c (respond c)⟩
 
-/-- §B.B, prepared holder before any optional pseudonym mask is tested. -/
+/-- App. C.B, prepared holder before any optional pseudonym mask is tested. -/
 def prepared {n : Nat} (field : Law F) (H g h : G) (key : Fˣ) (m : Fin n → F) : Law Prop := do
   let t ← field
   let ρ ← vector field n
   return (Separate.keyedReady (fun i => m i • g + ρ i • h) ((key.val+t) • H))
 
-/-- §B.B–C, keyed extension. The holder and validity responses share the
+/-- App. C.B–C, keyed extension. The holder and validity responses share the
     same shift and credentials, but get separately sampled wide words. -/
 def keyed [DecidableEq F] [DecidableEq G] (I H B : G) (Y : Fin 6 → G)
     (x holder : Fˣ) :=

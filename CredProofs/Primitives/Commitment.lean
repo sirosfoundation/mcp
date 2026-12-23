@@ -1,6 +1,6 @@
 import CredProofs.Foundations.Law
 
-/-! §II.A and IV.D. The public parameter is itself part of the view. -/
+/-! §II.A and IV.D. The public parameter is itself part of the view. App. B (composition), annexes/composition.tex. -/
 namespace CredProofs.Primitives
 
 /-- §II.A, commitment vocabulary and actual sampling operations. -/
@@ -49,7 +49,7 @@ def visible (v : c.Message) : Law (c.Parameter × c.Word) := do
 /-- §IV.D, eq:hiding, equality with setup visible. -/
 def PublicHiding : Prop := ∀ v w, sameLaw (c.visible v) (c.visible w)
 
-/-- §III.C, App. A.A. This stronger algebraic property is used only when
+/-- §III.C, App. B.A. This stronger algebraic property is used only when
     a conclusion requires identical randomness at equal values. -/
 def BlinderInjective (u : c.Parameter) : Prop :=
   ∀ v, Function.Injective (c.commit u v)

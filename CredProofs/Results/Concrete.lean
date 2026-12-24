@@ -1,4 +1,6 @@
 import CredProofs.Results.VII
+import CredProofs.Results.BbsApplication
+import CredProofs.Results.PsApplication
 import CredProofs.Results.KeyedLaw
 import CredProofs.Results.PublicAttribution
 import CredProofs.Results.PublicRuns
@@ -27,6 +29,29 @@ export Security.Concrete.Supplier (supplied auxiliary)
 export Security.Concrete.PublicService (psLaw bbsLaw)
 export Security.Concrete.ReadyService (keyed point)
 export Security.Concrete.Repeat (exercise)
+
+namespace Public
+export Results.RegisteredReplay (bound)
+export Security.Concrete.PublicGame (identity prior)
+export Security.Concrete.PublicSlots (decision complete)
+export Security.Concrete.PublicBridge (policy layout supply survives)
+export Security.Concrete.ThreeNotice (verified growth)
+
+namespace Bbs
+export Results.BbsApplication (display afterDraw)
+export Security.Concrete.BbsScoring (score issued)
+export Security.Concrete.BbsRead (credential)
+export Security.Concrete.BbsDisplay (prior)
+export Security.Concrete.BbsLive (sampled fixed)
+end Bbs
+
+namespace Ps
+export Results.PsApplication (display afterDraw sampled)
+export Security.Concrete.PsPort (issued)
+export Security.Concrete.PsRead (credential)
+export Security.Concrete.PsDisplay (prior)
+end Ps
+end Public
 
 namespace Keyed
 export Security.Concrete.SharpTwo (sampled exercise)

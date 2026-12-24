@@ -13,7 +13,7 @@ while IFS= read -r path; do
     count=$((count+1))
 done < <(LC_ALL=C comm -23 <(find CredProofs -type f -name '*.lean' | LC_ALL=C sort) \
     <(awk -F '\t' '$1 == "file" && $2 ~ /^CredProofs\// {print $2}' Evidence/Statements.sha256 | LC_ALL=C sort))
-test "$count" = 253
+test "$count" = 282
 "$tool" -v --fresh CredProofs.Results.VII
 
 "$tool" -v --fresh CredProofs.Results.Concrete

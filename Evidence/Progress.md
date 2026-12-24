@@ -62,3 +62,14 @@ R782 built the initial modules. The source audit rejected two local recursion-li
 ## Statement change 7
 
 The pre-change keyed checkpoint remains at 3bc5fb694b49c6d0505875e59765094a8d318895. The proof branch now uses [the CR-7 manifest](Statements.sha256). The BBS exception tests do not name a prospective new authentication. Prepended.loss uses the optional candidate supplied by the revised rule and treats each exception independently of the signing log. R848 passed the nonempty-log cases. R851–854 checked the rebased build, all three revised proof modules and a fresh replay of Results.Concrete. All [352 inputs](R5/Inputs853.sha256) agreed. The two keyed rows and the 107 registered propositions remain checked. The public installations are still in progress.
+
+## Public issuance applications
+
+| Scope | Checked | Remaining |
+|---|---|---|
+| U18, U20 | BbsApplication.afterDraw uses the real supplier, the two exceptions and the fresh authentication score at each nonzero key law. The pre-switch candidate is absent on exceptions. | Issuer and local advantages remain symbolic. |
+| U19 | PsApplication.afterDraw and sampled use the PS issuer, signature and native score without a BBS premise. | Direct single-request comparison and held transfer are separate results. |
+| U23–25 | PublicSlots.complete and RegisteredReplay.bound join the real predicates and original challenge words. ThreeReads.settled preserves zero, two or three reads. | The online attribution examples use the overlap layout. The disjoint layout needs its own concrete reader comparison. |
+| U27–29 | PublicGame.identity, PublicMounted.shows and PublicCase.registered apply the actual guards and issued records. BbsDisplay.prior and PsDisplay.prior preserve real responses, including on refusal. | The earlier keyed rows are unchanged. Public comparisons for held records and fuller observations remain separate. |
+
+The BBS presentation uses the two unit draws in the pinned experiment. The signing exponent remains a full-field draw with explicit refusal. PS tests its pseudonym mask before issuing any display query. R897 passed the combined audit of 6,550 declarations in 363 modules. R898 replayed all 30 new or revised modules and matched [381 inputs](R5/Inputs897.sha256). The port register has 690 source links for 600 destinations. The approval and presentation history of the frozen statements is unchanged.

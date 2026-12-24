@@ -93,7 +93,7 @@ namespace CredProofs
 open Model Model.Installation Primitives
 
 open Model.Examples Model.Examples.Separation in
-/-- A single pair of installations satisfies the positive and negative
+/-- §VI.D. A single pair of installations satisfies the positive and negative
     clauses simultaneously. All knowledge games use unrestricted rules. -/
 def Paper.«Prop».knowledgeSeparation : Prop :=
   (∀ n : Bool,

@@ -8,11 +8,13 @@ import sys
 
 PIN = "55036246e6fb46c6ceae88dbda29eef7e2fa4b1f"
 PAPER = "7389141eefb5542734408deb66890bb81534f6a2"
-MANIFEST = Path("Evidence/Statements-CR9.sha256")
+MANIFEST = Path("Evidence/Statements-CR9-release.sha256")
 LEGACY_DIGEST = "24a28c1be2c8876beb72638fbaee0d5bf8e2682ad9795a2bf60fd45c8379cce7"
 CR8_DIGEST = "b734e58faaca318ecf4070d6d65ab1bfd692ca84520f59d6b0b9377c16f4b60b"
 
-DIGEST = "c840ffc53480e015268e93cb9822bbf28236a42cdc160a9ab95eac67684bdaab"
+PREPROOF_DIGEST = "c840ffc53480e015268e93cb9822bbf28236a42cdc160a9ab95eac67684bdaab"
+
+DIGEST = "b8396fb85e808328b04ad7975d68ca942c568345eb4fe6dcb5744ea6f2a42988"
 
 def require(ok, message):
     if not ok:
@@ -65,6 +67,19 @@ def check():
             "CR-8 statement record changed")
     want = MANIFEST.read_bytes()
     require(sha256(want).hexdigest() == DIGEST, "manifest hash changed")
+    initial = Path("Evidence/Statements-CR9.sha256").read_bytes()
+    require(sha256(initial).hexdigest() == PREPROOF_DIGEST, "pre-proof manifest changed")
+    prior = Path("Evidence/Statements-CR8.sha256").read_bytes()
+    def pairs(data):
+        return {r for r in data.splitlines() if r.startswith(b"decl\t")}
+    require(len(pairs(prior)) == 2630 and pairs(prior) < pairs(initial),
+            "earlier kernel pair changed")
+    require(len(pairs(initial)) == 2646 and pairs(initial) == pairs(want),
+            "annotation changed a kernel pair")
+    a,b = initial.splitlines(),want.splitlines()
+    require(len(a) == len(b) and [x.split(b"\t")[1] for x,y in zip(a,b) if x != y] ==
+            [b"CredProofs/Model/Examples.lean",b"CredProofs/Paper/Generic/Limits.lean"],
+            "unexpected annotation delta")
     result = subprocess.run(["lean", "-j4", "-DwarningAsError=true", "Audit/Freeze.lean"],
                             stdout=subprocess.PIPE, check=True)
     got = compute(result.stdout.split(b"\n")[:-1]) if result.stdout.endswith(b"\n") else None

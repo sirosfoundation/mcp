@@ -123,4 +123,23 @@ example : premises% (fun h : Lem.multiRound => show
     · intro a; cases a <;> decide
     · intro a b; cases a <;> cases b <;> rfl
 
+open Model.Examples.Separation in
+-- POS Prop.knowledgeSeparation
+example (u : Bool) : instance% (fun h : Prop.knowledgeSeparation =>
+    h.2.2.2.2.2.2.2.2.1 (u,(),fun _ => ())) := by
+  constructor
+  · have ok : f.WellFormed (request true) :=
+      ⟨List.nodup_nil,Function.injective_id,by simp [request],
+        fun _ => ⟨fun (i j : Fin 1) _ => Subsingleton.elim i j,trivial⟩⟩
+    refine ⟨⟨rfl,ok,trivial⟩,⟨(),rfl,?_,?_,?_⟩,fun _ => ⟨(),rfl,trivial⟩⟩
+    · cases u <;> rfl
+    · intro d hd
+      cases hd
+    · intro j
+      cases u <;> rfl
+  · rintro ⟨w,ok⟩
+    have auth0 : w.messages 0 = false := ok.1
+    have claim1 : w.messages 0 = true := ok.2.2 (0 : Fin 1)
+    exact Bool.noConfusion (auth0.symm.trans claim1)
+
 end Sanity

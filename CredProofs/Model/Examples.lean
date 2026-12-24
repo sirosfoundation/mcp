@@ -151,7 +151,7 @@ def unrestricted (g : Challenge) : g.Rules :=
 
 namespace Separation
 
-/-- The public parameter and commitment determine the bit. Only binding
+/-- §VI.D. The public parameter and commitment determine the bit. Only binding
     is claimed. An honest opening has no private randomness. -/
 def c : Commitment where
   Message := Bool
@@ -162,6 +162,7 @@ def c : Commitment where
   fresh := pure ()
   commit u b _ := u ^^ b
 
+/-- §VI.D. One selected signed coordinate must contain the bit one. -/
 def f : Family c 1 1 where
   Context := Bool
   count := 1
@@ -172,10 +173,11 @@ def f : Family c 1 1 where
     supported := fun _ _ _ => True
     holds := fun _ _ v _ => v 0 = true }
 
+/-- §VI.D. Each public context requests that same slot without disclosing it. -/
 def request (n : Bool) : f.Request :=
   ⟨[],id,n,fun _ _ => 0,fun _ => ()⟩
 
-/-- The predicate verifier accepts every present proof. Refusal still fails. -/
+/-- §VI.D. The predicate verifier accepts every present proof. Refusal still fails. -/
 def ms : f.Members :=
   fun _ => {
     Parameter := Unit
@@ -184,13 +186,15 @@ def ms : f.Members :=
     prove := fun _ _ _ _ => pure (some ())
     check := fun _ _ _ _ _ => True }
 
+/-- §VI.D. The old relation forces one. The new relation authenticates the key bit. -/
 def auth (b : Bool) := authentication c (maskedAuth b)
 
-/-- The core obtains the authenticated bit from the submitted commitment. -/
+/-- §VI.D. The core obtains the authenticated bit from the submitted commitment. -/
 def decode (b : Bool) (u : Bool) (z : CoreInput c Bool Bool 1 1) :
     CoreWitness c (auth b) 1 :=
   ⟨fun _ => u ^^ z.commitments 0, (), fun _ => ()⟩
 
+/-- §VI.D. The core verifier checks the decoded opening and authentication relation. -/
 def side (b : Bool) : Side f ms where
   Issuer := Bool
   auth := auth b
@@ -202,28 +206,33 @@ def side (b : Bool) : Side f ms where
     prove := fun _ _ _ _ => pure (some ())
     check := fun k _ u z _ => coreRelation (auth b) k u z (decode b u z) }
 
+/-- §VI.D. Attach the same predicate implementation on either side. -/
 abbrev inst (b : Bool) := (side b).installation
 
+/-- §VI.D. The common honest vector contains one. -/
 def good (b : Bool) : Witness f (auth b) := ⟨fun _ => true,(),fun _ => ()⟩
 
-/-- Only the authentication type changes. The request, key, credential,
+/-- §VI.D. Only the authentication type changes. The request, key, credential,
     entire message vector and each auxiliary witness are preserved. -/
 def prior {q : f.Request} (y : (side true).Input q) : (side false).Input q :=
   ⟨y.issuer,y.key,⟨y.witness.messages,y.witness.credential,y.witness.auxiliary⟩⟩
 
+/-- §VI.D. The core always returns the unit proof. -/
 def coreSim (b : Bool) : (inst b).core.Simulator where
   setup := pure ()
   run _ _ _ := pure (some ())
 
+/-- §VI.D. On valid inputs the public dummy one equals the committed value. -/
 def sim (b : Bool) : (inst b).Simulator :=
   (inst b).dummy true (coreSim b)
     { setup := pure (fun _ => ()), run := fun _ _ _ => pure (fun _ => some ()) }
 
-/-- The verifier uses the public issuer bit as its verification key. -/
+/-- §VI.D. The verifier uses the public issuer bit as its verification key. -/
 abbrev whole (b : Bool) := (inst b).trial id
+/-- §VI.D. The new core in its own local knowledge game. -/
 abbrev component := (inst true).coreTrial id
 
-/-- One writer, fixed before the public setup, for every reader. -/
+/-- §VI.D. One writer, fixed before the public setup, for every reader. -/
 def submit : (whole true).Writer Unit :=
   fun pp _ => ((false,request true),(fun _ => c.commit pp.1 false ()),some (),fun _ => some ())
 

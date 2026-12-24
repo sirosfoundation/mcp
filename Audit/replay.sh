@@ -11,7 +11,7 @@ while IFS= read -r path; do
     "$tool" -v "$module"
     echo "REPLAY PASS $module"
     count=$((count+1))
-done < <(awk -F '\t' '$1 == "file" && $2 ~ /^CredProofs\// {print $2}' Evidence/Statements-CR8.sha256 | LC_ALL=C sort)
+done < <(awk -F '\t' '$1 == "file" && $2 ~ /^CredProofs\// {print $2}' Evidence/Statements-CR9-release.sha256 | LC_ALL=C sort)
 test "$count" = 87
 "$tool" -v --fresh CredProofs
 

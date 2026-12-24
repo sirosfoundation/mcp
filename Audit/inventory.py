@@ -23,7 +23,7 @@ def belongs(n,k):
 emissions = defaultdict(list)
 owner, edges = {}, {}
 lines = Path(sys.argv[1]).read_text().splitlines()
-require(lines.count("INVENTORY 9017") == 1, "incomplete dump")
+require(lines.count("INVENTORY 9061") == 1, "incomplete dump")
 for line in lines:
     if not line.startswith("ENTRY\t"):
         continue
@@ -32,7 +32,7 @@ for line in lines:
     emissions[n].append(m)
     deps = {d[1:] for d in ds if d}
     require(owner.setdefault(n,o) == o and edges.setdefault(n,deps) == deps, n)
-require(len(owner) == 8802 and sum(map(len,emissions.values())) == 9017, "module entries")
+require(len(owner) == 8845 and sum(map(len,emissions.values())) == 9061, "module entries")
 require(all(o in emissions[n] for n,o in owner.items()), "unresolved owner")
 def reach(seeds):
     seen = set(seeds)

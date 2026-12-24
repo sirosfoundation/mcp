@@ -33,7 +33,7 @@ CredProofs.Model.Trees.Star.posAnswer.eq_1	CredProofs.Theory.Trees.Bound	2	CredP
 CredProofs.Model.Trees.Star.posImpl.eq_1	CredProofs.Theory.Trees.Fused	2	CredProofs.Theory.Trees.Fused,CredProofs.Theory.Trees.Uniform
 CredProofs.Model.Trees.Star.posImpl.eq_2	CredProofs.Theory.Trees.Fused	2	CredProofs.Theory.Trees.Fused,CredProofs.Theory.Trees.Uniform
 CredProofs.Model.Trees.Star.runOut.congr_simp	CredProofs.Theory.Trees.Prefix	2	CredProofs.Theory.Trees.Faithful,CredProofs.Theory.Trees.Prefix
-CredProofs.Primitives.Challenge.run.eq_1	CredProofs.Theory.Growing.Bits	4	CredProofs.Theory.Composition.Knowledge,CredProofs.Theory.Composition.Members,CredProofs.Theory.Growing.Bits,CredProofs.Theory.Reuse.Masked
+CredProofs.Primitives.Challenge.run.eq_1	CredProofs.Theory.Growing.Bits	5	CredProofs.Theory.Composition.Knowledge,CredProofs.Theory.Composition.Members,CredProofs.Theory.Growing.Bits,CredProofs.Theory.Reuse.Masked,CredProofs.Theory.Reuse.Separation
 CredProofs.Primitives.Oracle.consistent.eq_1	CredProofs.Applied.PsClear	2	CredProofs.Applied.PsClear,CredProofs.Security.Concrete.CacheVisits
 CredProofs.Primitives.Oracle.lookup.eq_1	CredProofs.Security.Concrete.Four	3	CredProofs.Security.Concrete.Four,CredProofs.Security.Credential.Collection,CredProofs.Theory.Oracle.Contact
 CredProofs.Primitives.Oracle.step.eq_1	CredProofs.Security.Concrete.Four	3	CredProofs.Security.Concrete.Four,CredProofs.Security.Credential.Collection,CredProofs.Theory.Oracle.Contact

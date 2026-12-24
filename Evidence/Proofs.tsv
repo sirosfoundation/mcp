@@ -45,6 +45,7 @@ VI	CredProofs.Paper.Cor.fail	CredProofs.Theory.Reuse.Failure.conditional_failure
 VI	CredProofs.Paper.Prop.flag	CredProofs.Theory.Reuse.Flag.separation	CredProofs.Proved.Prop.flag	CredProofs/Theory/Reuse/Flag.lean:114
 VI	CredProofs.Paper.Ex.labelChoice	CredProofs.Theory.Reuse.Label.label_choice	-	CredProofs/Theory/Reuse/Label.lean:55
 VI	CredProofs.Paper.Ex.honestOnly	CredProofs.Theory.Reuse.Masked.honest_only	-	CredProofs/Theory/Reuse/Masked.lean:31
+VI	CredProofs.Paper.Prop.knowledgeSeparation	CredProofs.Theory.Reuse.Separation.knowledgeSeparation	-	CredProofs/Theory/Reuse/Separation.lean:190
 VI	CredProofs.Paper.Th.reuse	CredProofs.Theory.Reuse.Matrix.reuse	CredProofs.Proved.Th.reuse	CredProofs/Theory/Reuse/Matrix.lean:13
 VI	CredProofs.Paper.Prop.bit	CredProofs.Theory.Reuse.Opening.separation	CredProofs.Proved.Prop.bit	CredProofs/Theory/Reuse/Opening.lean:52
 VI	CredProofs.Paper.Lem.optionalTransfer	CredProofs.Theory.Reuse.Optional.optional_transfer_of_event_domination	CredProofs.Proved.Lem.optionalTransfer	CredProofs/Theory/Reuse/Optional.lean:11

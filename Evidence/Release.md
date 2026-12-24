@@ -1,10 +1,10 @@
-# Evidence review for paper e7bf661
+# Evidence review for paper 7389141e
 
-[CR-8](CR8.md) records the checked local refactor, the new [manifest](Statements-CR8.sha256) and the [dependency table](Dependencies.tsv). The four concrete attribution rows have the same statements and proofs. The generic result uses a decomposition premise with three unconditional discharge proofs. There are now 110 registered results, including the original 17 headline aliases. The earlier tags retain the original sources. The [current comparison](LabelDelta-e7bf661.tsv) links the paper to the endpoint of the [historical comparison](LabelDelta.tsv). Of 100 labels on 99 source lines, 93 retain the same span digest and six have revised text. The new label `tab:notation` is outside the formal scope. All 17 named mathematical environments and the labelled equations retain their exact source text. The earlier published checkpoint starts at `b4d139c6`. The paper source at the revision below still links to the older artifact.
+[CR-9](CR9.md) records the new [knowledge separation](../CredProofs/Theory/Reuse/Separation.lean#L190), both statement manifests and the [run receipts](CR9Checks.tsv). The [proof registry](Proofs.tsv) contains 111 results. All 17 headline aliases and the 40 Section VII results are retained. The [comparison](LabelDelta-7389141.tsv) records 95 identical label spans and five changed spans by digest. All 100 labels, the text of the 17 named mathematical environments and the labelled equations carry over. [CR-8](CR8.md) retains the prior registration and program checks, with its own [paper comparison](LabelDelta-e7bf661.tsv).
 
 ## Paper links
 
-[ProofLinks.tsv](ProofLinks.tsv) covers all seven proof link macros in active sources at `e7bf6611886bc1edf741c93a504858180bcf208f`. The paper source hashes are in [Sources.tsv](Sources.tsv). All 396 macro calls have identical arguments. The 22 occurrences in `annexes/proofs.tex` moved down 73 lines. The map counts 166 core, 164 application, 24 attribution, 14 verification, 2 direct source, 2 holder and 24 audit references. The inactive files are `annexes/contract-review.tex` and `annexes/presentation-insights.tex`.
+[ProofLinks.tsv](ProofLinks.tsv) covers all seven proof link macros in active sources at `7389141eefb5542734408deb66890bb81534f6a2`. The paper source hashes are in [Sources.tsv](Sources.tsv). All 396 macro calls have identical arguments. Compared with e7bf661, 21 macro starts (L058–L078) moved down two lines in `replacement.tex`. L077 and L330 now select the full knowledge separation in §VI.D. The map counts 166 core, 164 application, 24 attribution, 14 verification, 2 direct source, 2 holder and 24 audit references. The inactive files are `annexes/contract-review.tex` and `annexes/presentation-insights.tex`.
 
 | Category | All active occurrences | Flagged for review | Meaning |
 |---|---:|---:|---|
@@ -19,7 +19,7 @@ Read space-separated names and locations in matching order. For an audit link, `
 
 At `applications.tex:221`, the printed application path for `KeyedSplit.lean:42` is missing. The file is in `Attribution/KeyedSplit.lean:42`. The intended macro is `\attrproof{KeyedSplit}{42}`. This accounts for 259 distinct printed locators and 258 resolved locators. The `original` column preserves the printed path.
 
-R1127 confirmed that all 268 distinct current declaration names occur in the compiled concrete root and have the indicated owning modules. Source inspection located all 654 named references on the indicated lines. The mathematical correspondence is a reading of the statements. These checks do not prove equivalence of the two libraries, their games or their program classes.
+R1191 confirmed that all 268 distinct current declaration names occur in the compiled concrete root and have the indicated owning modules. Source inspection located all 654 named references on the indicated lines. The mathematical correspondence is a reading of the statements. These checks do not prove equivalence of the two libraries, their games or their program classes.
 
 ## Acceptance and release
 

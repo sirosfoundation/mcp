@@ -3,9 +3,9 @@ I01	preliminaries:1-43	Signed positions, disclosures and ordered slots	CredProof
 I02	preliminaries:44-93	Security quantifiers	CredProofs.Paper.Def.verification	draft
 I03	preliminaries:94-125	Experiment boundaries	CredProofs.Paper.Def.projections	draft
 I04	contracts-opening:1-15 contracts-core:1-24	Credential relation	CredProofs.Paper.Def.core	draft
-I05	contracts-predicates:1-36	Predicate and ordered suite relation	CredProofs.Paper.Def.predicate	draft
-I06	contracts:1-51	Installation and explanation	CredProofs.Paper.Def.claim CredProofs.Paper.Def.agreement CredProofs.Paper.Def.explains CredProofs.Paper.Lem.conversion CredProofs.Paper.Lem.assembly	draft
-I07	contracts:1-51 annexes/composition:1-26	Deterministic opening agreement and extension	CredProofs.Paper.Lem.agreement CredProofs.Paper.Lem.extendRecord	draft
+I05	contracts-predicates:1-34	Predicate and ordered suite relation	CredProofs.Paper.Def.predicate	draft
+I06	contracts:1-41	Installation and explanation	CredProofs.Paper.Def.claim CredProofs.Paper.Def.agreement CredProofs.Paper.Def.explains CredProofs.Paper.Lem.conversion CredProofs.Paper.Lem.assembly	draft
+I07	contracts:1-41 annexes/composition:1-26	Deterministic opening agreement and extension	CredProofs.Paper.Lem.agreement CredProofs.Paper.Lem.extendRecord	draft
 I08	secure-composition:1-41 annexes/proofs:85-113	Honest release and acceptance	CredProofs.Paper.Th.complete CredProofs.Paper.Lem.stages CredProofs.Paper.Lem.completeProjection CredProofs.Paper.Lem.memberComplete	draft
 I09	secure-composition:43-109 annexes/composition:28-49	Supported setup, structured tape and visible-parameter projections	CredProofs.Paper.Lem.project CredProofs.Paper.Def.projections CredProofs.Paper.Lem.completeProjection CredProofs.Paper.Lem.tapeProjection CredProofs.Paper.Lem.visibleProjection	draft
 I10	secure-composition:43-109 annexes/proofs:115-172	Knowledge on the original	CredProofs.Paper.Th.knowledge CredProofs.Paper.Th.openings CredProofs.Paper.Lem.tapeProjection CredProofs.Paper.Lem.visibleProjection	draft
@@ -34,18 +34,18 @@ O12	shared-oracle:268-310 annexes/proofs:449-532	Deferred ordinary signing	CredP
 O13	shared-oracle:312-326	One auxiliary issuer sample	CredProofs.Paper.Lem.supplement CredProofs.Paper.Lem.supplementCap	draft
 I20	replacement:1-67	One fresh presentation under independent setup	CredProofs.Paper.Reuse.cell CredProofs.Paper.Reuse.Operation CredProofs.Paper.Reuse.Operation.compose CredProofs.Paper.Reuse.Operation.addPredicate CredProofs.Paper.Reuse.Operation.replaceCore CredProofs.Paper.Reuse.Operation.replacePredicate CredProofs.Paper.Reuse.Operation.removePredicate CredProofs.Paper.Reuse.Property CredProofs.Paper.Reuse.Property.completeness CredProofs.Paper.Reuse.Property.knowledge CredProofs.Paper.Reuse.Property.issuance CredProofs.Paper.Reuse.Property.privacy	draft
 E01	replacement:69-80	Authentication-independent suite	CredProofs.Paper.EditRule.sameFamily CredProofs.Paper.EditRule.changeKnowledge CredProofs.Paper.EditRule.changeIssuance	draft
-E02	replacement:69-110	Selection, deletion and reordering	CredProofs.Paper.EditRule.prices CredProofs.Paper.Lem.selection	draft
-E03	replacement:92-110	Removal and replacement on retained inputs	CredProofs.Paper.EditRule.removeFailure CredProofs.Paper.EditRule.removePrivacy CredProofs.Paper.EditRule.attachFailure CredProofs.Paper.EditRule.attachPrivacy	draft
-E04	replacement:112-146 annexes/proofs:536-577	Partial observation transfer	CredProofs.Paper.Lem.optionalTransfer	draft
-E05	replacement:148-173 annexes/proofs:579-601	Retained projection	CredProofs.Paper.Lem.sandwich	draft
-E06	replacement:175-225 annexes/proofs:603-638	Replacement with eligible counterparts	CredProofs.Paper.Th.reuse CredProofs.Paper.Transfer.reliability CredProofs.Paper.Transfer.privacy	draft
-E07	replacement:227-243 annexes/proofs:640-663 annexes/privacy:3-58	Matching only selected positions	CredProofs.Paper.Cor.selected	draft
-E08	replacement:245-258 annexes/proofs:665-699	Refined failure bound	CredProofs.Paper.Cor.fail CredProofs.Paper.Lem.split	draft
-E09	replacement:260-277	Local and joint quantifier separation	CredProofs.Paper.Prop.bit	draft
-E13	replacement:279-283	Visible extension refusal	CredProofs.Paper.Ex.visibleFailure	draft
-E10	replacement:285-298	Coverage separation	CredProofs.Paper.Prop.flag	draft
-E11	replacement:300-309	Honest coverage and adversarial acceptance	CredProofs.Paper.Ex.honestOnly	draft
-E12	replacement:311-321	Setup-dependent request choice	CredProofs.Paper.Ex.labelChoice	draft
+E02	replacement:69-112	Selection, deletion and reordering	CredProofs.Paper.EditRule.prices CredProofs.Paper.Lem.selection	draft
+E03	replacement:94-112	Removal and replacement on retained inputs	CredProofs.Paper.EditRule.removeFailure CredProofs.Paper.EditRule.removePrivacy CredProofs.Paper.EditRule.attachFailure CredProofs.Paper.EditRule.attachPrivacy	draft
+E04	replacement:114-148 annexes/proofs:536-577	Partial observation transfer	CredProofs.Paper.Lem.optionalTransfer	draft
+E05	replacement:150-175 annexes/proofs:579-601	Retained projection	CredProofs.Paper.Lem.sandwich	draft
+E06	replacement:177-227 annexes/proofs:603-638	Replacement with eligible counterparts	CredProofs.Paper.Th.reuse CredProofs.Paper.Transfer.reliability CredProofs.Paper.Transfer.privacy	draft
+E07	replacement:229-245 annexes/proofs:640-663 annexes/privacy:3-58	Matching only selected positions	CredProofs.Paper.Cor.selected	draft
+E08	replacement:247-260 annexes/proofs:665-699	Refined failure bound	CredProofs.Paper.Cor.fail CredProofs.Paper.Lem.split	draft
+E09	replacement:262-279	Local and joint quantifier separation	CredProofs.Paper.Prop.bit	draft
+E13	replacement:281-285	Visible extension refusal	CredProofs.Paper.Ex.visibleFailure	draft
+E10	replacement:287-300	Coverage separation	CredProofs.Paper.Prop.flag	draft
+E11	replacement:302-311	Honest coverage and adversarial acceptance	CredProofs.Paper.Ex.honestOnly CredProofs.Paper.Prop.knowledgeSeparation	draft
+E12	replacement:313-323	Setup-dependent request choice	CredProofs.Paper.Ex.labelChoice	draft
 S01	applications:1-37 annexes/cores:1-71	Scheme inputs and issuance	CredProofs.Paper.Issuers.bbsRefusal CredProofs.Paper.Issuers.keyedRefusal CredProofs.Paper.Native.loggedHolder	conditional
 S04	applications:19-37 annexes/cores:104-114	Shared DATE and polynomial reader	CredProofs.Paper.Native.date CredProofs.Paper.Native.pm CredProofs.Paper.Layout.separate CredProofs.Paper.Layout.shared CredProofs.Paper.Native.joint	conditional
 S10	applications:39-67 annexes/privacy:59-141	Two fixed-draw comparisons	CredProofs.Paper.Privacy.call CredProofs.Paper.Layout.shared CredProofs.Paper.Native.matched CredProofs.Paper.Native.joint	conditional
@@ -67,7 +67,7 @@ S06	annexes/recovery:1-33	Eligibility changes with the request	CredProofs.Paper.
 S07	annexes/recovery:34-106 shared-oracle:165-174	Static public profiles	CredProofs.Paper.Recovery.entries CredProofs.Paper.Native.date CredProofs.Paper.Native.pm	conditional
 S08	annexes/recovery:107-132	Static keyed DATE	CredProofs.Paper.Recovery.entries CredProofs.Paper.Native.keyedReturn CredProofs.Paper.Native.loggedHolder CredProofs.Paper.Recovery.capped	narrow
 S09	annexes/recovery:133-164 shared-oracle:165-174	Static keyed DATE and pseudonym	CredProofs.Paper.Recovery.entries CredProofs.Paper.Native.pm CredProofs.Paper.Native.keyedReturn CredProofs.Paper.Native.joint CredProofs.Paper.Native.collection CredProofs.Paper.Native.loggedHolder	conditional
-E14	annexes/privacy:1-48 replacement:189-225	Exact retained costs	CredProofs.Paper.Lem.realCost CredProofs.Paper.Lem.simulatedCost CredProofs.Paper.Lem.restoreDummy CredProofs.Paper.Lem.coverage	draft
+E14	annexes/privacy:1-48 replacement:191-227	Exact retained costs	CredProofs.Paper.Lem.realCost CredProofs.Paper.Lem.simulatedCost CredProofs.Paper.Lem.restoreDummy CredProofs.Paper.Lem.coverage	draft
 E15	annexes/privacy:49-58	Failure split arithmetic		illustration
 S12	annexes/privacy:142-151 applications:39-80	Direct PS comparator	CredProofs.Paper.Privacy.direct	narrow
 S13	annexes/privacy:152-169	Two real PS records	CredProofs.Paper.Privacy.twoReal CredProofs.Paper.Native.matched	narrow

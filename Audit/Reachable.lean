@@ -12,7 +12,7 @@ run_meta do
       for n in env.header.moduleData[i]!.constNames do
         if let some (.defnInfo d) := env.find? n then
           if d.type == mkSort .zero then todo := n :: todo
-  unless todo.length == 107 do throwError "paper goal count {todo.length}"
+  unless todo.length == 108 do throwError "paper goal count {todo.length}"
   let mut seen : NameSet := {}
   while !todo.isEmpty do
     let n := todo.head!

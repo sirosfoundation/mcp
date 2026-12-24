@@ -41,7 +41,7 @@ for a,b in [('b','3'),('b','c'),('d','g'),('d','b'),('g','3'),('c','a'),('3','g'
     check(not permit(a,b), 'forbidden test', a,b)
 check(permit('g','2') and permit('d','a') and permit('c','g'), "valid edges")
 project = {'.'.join(p.with_suffix('').parts):p for p in Path("CredProofs").rglob("*.lean")}
-locked = {r.split("\t")[1] for r in Path("Evidence/Statements-CR8.sha256").read_text().splitlines()
+locked = {r.split("\t")[1] for r in Path("Evidence/Statements-CR9-release.sha256").read_text().splitlines()
           if r.startswith("file\tCredProofs/")}
 files = {m:path for m,path in project.items() if str(path) in locked}
 check(len(locked)==87 and set(map(str,files.values()))==locked, "statement files")
@@ -149,13 +149,13 @@ def scan():
             d=re.match(r"^(?:noncomputable )?(def|abbrev|structure|inductive) ([^\s(:{]+)",s)
             if d:
                 yield (m,i,'.'.join(stack+[d[2]]).replace("«","").replace("»",""),d[1])
-check(len(seen)==809 and len({r['name'] for r in seen})==809 and
+check(len(seen)==825 and len({r['name'] for r in seen})==825 and
       {rowkey(r)+(r['kind'],) for r in seen}==set(scan()),"full source declaration index")
 provider_goals={"CredProofs.Schemes.Provider."+k+"Decomposes" for k in ("ps","bbs","sharp")}
 check({r['name'] for r in all_rows if r['module'].startswith("CredProofs.Schemes.")}==provider_goals and
       all(r['kind']=="support" and r['module'].startswith("CredProofs.Schemes.Registration.")
           for r in all_rows if r['name'] in provider_goals),"registration support goals")
-check(len(all_rows)==131 and len(interfaces)==21 and
+check(len(all_rows)==132 and len(interfaces)==21 and
       {rowkey(r) for r in all_rows}=={rowkey(r) for r in seen if r['module'].startswith("CredProofs.Paper.") or r["name"] in provider_goals},
       "incomplete paper declaration index")
 check(all(r['name'].startswith(("CredProofs.Paper.Def.","CredProofs.Paper.Reuse.")) and
@@ -166,7 +166,7 @@ targets=rows("Targets")
 gaps=rows("ProfileGaps")
 matrix=rows("Matrix")
 names={r['name'] for r in index}
-check(len(index)==len(names)==110,"missing or duplicate propositions")
+check(len(index)==len(names)==111,"missing or duplicate propositions")
 check(len(set(r['label'] for r in labels))==100,"duplicate label")
 check(not any(r['lean_proof'] for r in labels),"premature proof name")
 check(sum(r["status"]=="in scope" for r in labels)==78 and
@@ -191,7 +191,7 @@ for r in index:
     check(re.search(r'^def .* : Prop :=',path.read_text().splitlines()[int(r['line'])-1]),r["name"],"source line")
 expected={(m,i) for m,p in files.items() if m.startswith("CredProofs.Paper.")
     for i,line in enumerate(p.read_text().splitlines(),1) if re.search(r'^def .* : Prop :=',line)}
-check(len(expected)==107,"original paper proposition coverage")
+check(len(expected)==108,"original paper proposition coverage")
 expected |= {(m,i) for m,p in files.items() if m.startswith("CredProofs.Schemes.Registration.")
              for i,line in enumerate(p.read_text().splitlines(),1)
              if re.fullmatch(r'def Provider\.(ps|bbs|sharp)Decomposes : Prop :=',line)}
@@ -253,6 +253,18 @@ for r in current:
           and r["current"] and re.fullmatch("[a-f0-9]{64}",r["current_sha256"])
           and (r["change"]=="same")==(r["prior_sha256"]==r["current_sha256"]),
           "current span or digest", r["label"])
+previous={r["label"]:r for r in current}
+latest=rows("LabelDelta-7389141")
+check(len(latest)==100 and {r["label"] for r in latest}==set(previous) and
+      {r["label"] for r in latest if r["change"]=="changed"}==
+      {"sec:contract","sec:predicates","sec:composition-contract","sec:replacement","sec:component-reuse"}
+      and sum(r["change"]=="same" for r in latest)==95, "release label delta")
+for r in latest:
+    old=previous[r["label"]]
+    check(r["prior"]==old["current"] and r["prior_sha256"]==old["current_sha256"]
+          and r["current"] and re.fullmatch("[a-f0-9]{64}",r["current_sha256"])
+          and (r["change"]=="same")== (r["prior_sha256"]==r["current_sha256"]),
+          "release span or digest", r["label"])
 check([r for r in gapList if r["id"].startswith("S")]==rows("GapDecisions"),"decision tables diverged")
 print("SANITY LINKS PASS",len(plans),"positive and 16 primary negative cases plus the C17 singleton. Run the separate test driver to elaborate.")
 
@@ -303,12 +315,12 @@ print("PAPER PASS 17 named sources, 17 drafts, 4 conditional attribution rows")
 # account for every other source file, including shared import-only modules.
 proofs=rows('Proofs')
 byStatement={r['name']:r for r in index}
-check(len(proofs)==len({r['statement'] for r in proofs})==110 and
+check(len(proofs)==len({r['statement'] for r in proofs})==111 and
       {r['statement'] for r in proofs}=={r['name'] for r in index if r['kind']!='interface'},
       'all paper statements')
 check(all((r['section']=='VII')==('.Concrete.' in byStatement[r['statement']]['module'] or r['statement'] in provider_goals) for r in proofs),
       'concrete statements of Section VII')
-check(sum(r['section']=='IV' for r in proofs)==34 and sum(r['section']=='VI' for r in proofs)==23 and
+check(sum(r['section']=='IV' for r in proofs)==34 and sum(r['section']=='VI' for r in proofs)==24 and
       sum(r['section']=='V' for r in proofs)==13 and sum(r['section']=='VII' for r in proofs)==40, 'section counts')
 proven={r['statement'] for r in proofs}
 check(all('CredProofs.Paper.'+name in proven for r in rows("Matrix") for name in r["conjuncts"].split()),

@@ -1,5 +1,17 @@
 # Paper proof progress
 
+## CR-9 · Paper 7389141e
+
+| Step | Evidence | Result |
+|---|---|---|
+| 1 of 5 | [Statement review](CR9.md) | 15 example declarations and one closed proposition, all 2,630 previous kernel pairs preserved |
+| 2 of 5 | [One-slot separation](../CredProofs/Theory/Reuse/Separation.lean#L190) | A fixed writer succeeds at every setup and every reader misses with probability one |
+| 3 of 5 | [Clean project build](CR9Checks.tsv) | R1183 passed, 7,741 jobs with pinned external packages cached |
+| 4 of 5 | [Replay, registry and dependencies](CR9Checks.tsv) | 480 modules, three fresh roots, 111 proofs, 17 aliases and 3,069 dependency rows checked |
+| 5 of 5 | [Release record](CR9.md) | 396 paper references, L077 and L330 repointed, local tag `release-7389141` |
+
+## Earlier review · CR-8
+
 The [CR-8 record](CR8.md) describes the local review for paper `e7bf661`. The two local tags identify the statement manifest and release package. Counts in the [index](Proofs.tsv) exclude 21 interfaces. The earlier [CR-7 record](Freeze.md) and [receipts](Checks.tsv) identify the preceding results.
 
 | Step | Evidence | Result |

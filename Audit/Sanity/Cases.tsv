@@ -83,6 +83,7 @@ Prop.bit	Constant commitment and a fresh independent coin	Give the local simulat
 Prop.flag	Every old key requires true and both new values are valid	Restrict only issuance while leaving verification unchanged		Audit/Sanity/Finite.lean:56
 Ex.visibleFailure	Check the projection and abort marginal at the fixed bit	The extended editable installation is a separate R4 obligation		Audit/Sanity/Fixed.lean:10
 Ex.honestOnly	Old key requires true, new key equals the bit	Have the predicate genuinely check the authenticated bit		Audit/Sanity/Small.lean:25
+Prop.knowledgeSeparation	Both public bit setups accept the fixed submission with no witness	Keep the common checker defective and test the actual one-slot verifier at key zero		Audit/Sanity/Small.lean:128
 Ex.labelChoice	A one-bit label and a fixed public request	Copy the revealed label		Audit/Sanity/Fixed.lean:45
 Ex.retry	Same two-read strategy after a recorded refusal	Restart on an empty table		Audit/Sanity/Fixed.lean:25
 Lem.stages	Draw independent unit parameters at each stage	Resample a different commitment for the second stage		Audit/Sanity/Extra.lean:28

@@ -5,6 +5,7 @@ import CredProofs.Theory.Reuse.Flag
 import CredProofs.Theory.Reuse.Visible
 import CredProofs.Theory.Reuse.Masked
 import CredProofs.Theory.Reuse.Label
+import CredProofs.Theory.Reuse.Separation
 
 /-! Section VI and App. E. Read each reuse case with its original hypotheses. App. E (privacy), annexes/privacy.tex. -/
 namespace CredProofs.Proved

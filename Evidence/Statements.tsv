@@ -71,6 +71,7 @@ CredProofs.Paper.Prop.bit	CredProofs.Paper.Generic.Limits	10	named	prop:bit	E09	
 CredProofs.Paper.Prop.flag	CredProofs.Paper.Generic.Limits	25	named	prop:flag	E10	unreviewed	paper
 CredProofs.Paper.Ex.visibleFailure	CredProofs.Paper.Generic.Limits	45	support		E13	unreviewed	paper
 CredProofs.Paper.Ex.honestOnly	CredProofs.Paper.Generic.Limits	63	support		E11	unreviewed	paper
+CredProofs.Paper.Prop.knowledgeSeparation	CredProofs.Paper.Generic.Limits	98	support		E11	unreviewed	paper
 CredProofs.Paper.Ex.labelChoice	CredProofs.Paper.Generic.Limits	72	support		E12	unreviewed	paper
 CredProofs.Paper.Ex.retry	CredProofs.Paper.Generic.Limits	81	support		O02	unreviewed	paper
 CredProofs.Paper.Lem.stages	CredProofs.Paper.Generic.Members	15	support		I08	unreviewed	paper

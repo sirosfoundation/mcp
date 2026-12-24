@@ -10,7 +10,8 @@ markers = [b"si" + b"ros", b"alt" + b"mann", b"pet" + b"er", machine,
            b"192" + b".168.", b"/Us" + b"ers/"]
 manifests = {Path("Evidence/Statements.sha256"): b"LEGACY_DIGEST",
              Path("Evidence/Statements-CR8.sha256"): b"CR8_DIGEST",
-             Path("Evidence/Statements-CR9.sha256"): b"DIGEST"}
+             Path("Evidence/Statements-CR9.sha256"): b"PREPROOF_DIGEST",
+             Path("Evidence/Statements-CR9-release.sha256"): b"DIGEST"}
 def contains(data):
     return any(s.lower() in data.lower() for s in markers)
 

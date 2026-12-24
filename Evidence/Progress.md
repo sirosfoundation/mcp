@@ -1,6 +1,6 @@
 # Paper proof progress
 
-The approved source is `freeze-20a2cb0`. The [index](Proofs.tsv) uses the current appendix labels. [Receipts](Checks.tsv) R678–680 cover the revised source, strict audit and replay. Earlier receipts identify the corresponding results before the change of paper revision. Counts exclude the 21 interfaces.
+The current statement freeze is `freeze-20a2cb0-cr7`. The [freeze record](Freeze.md) identifies the change to the BBS scorer. The [index](Proofs.tsv) uses the current appendix labels. [Receipts](Checks.tsv) R678–680 cover the revised source, strict audit and replay. Earlier receipts identify the corresponding results before the change of paper revision. Counts exclude the 21 interfaces.
 
 | Package | Proved | Named results | Earlier receipts |
 |---|---:|---:|---|
@@ -14,6 +14,10 @@ Completeness now partitions rejection by the first failure. The proof applies th
 
 Proofs for all conjuncts in 20/20 [matrix entries](Matrix.tsv). Each entry retains its own premises, including renewed qualification of surviving readers after removal.
 
+## Concrete results
+
+Read the [realization table](R5/Realizations.tsv) for U18–U33 and the [claims and limits](R5/Realizations.md) for the four services, six replay profiles, costs and observation laws. These are separate applications of the registered propositions. The dated checkpoints below preserve the open questions at each stage.
+
 ## Attribution after earlier shows
 
 | Check | Stage | Targeted receipts |
@@ -25,7 +29,7 @@ Proofs for all conjuncts in 20/20 [matrix entries](Matrix.tsv). Each entry retai
 | Multiple credentials, replace displays using the actual journal | Checked | R649, R651 |
 | Multiple credentials, defer signing until first release | Checked, including partial refusals on release | R654–655, R657, R659–660, R662 |
 | End-to-end conditional theorem | Passed, including fresh replay | R663–665 |
-| Realizations U18–U33 | In progress, see below | R681–725 |
+| Realizations U18–U33 | See the current [per-item record](R5/Realizations.tsv) | R681 onward |
 
 The rates and replay calculations are complete. Each realization requires its own algorithms and discharges. The 107 statements alone give no assurance that all the installation hypotheses hold.
 
@@ -103,3 +107,17 @@ R970 passed the aggregate audit of 7,130 declarations in 399 proof modules. All 
 | U25 | The live three- and four-role games cover the overlapping layout. | Check the separate Appendix D replay specializations for the range and the disjoint suite. |
 
 R995 passed the audit of 7,430 declarations in 412 modules and all 13 dependency checks. R996 passed all 14 changed module replays and a fresh replay of Results.Concrete. All [431 inputs](R5/Inputs995.sha256) agreed. The port register has 774 links for 658 destinations.
+
+## R6 · final application checks
+
+| Step | Evidence | Result |
+|---|---|---|
+| 1 of 3 | DATE-only recovery | Sampled public and keyed issuers, exact successful rows, signer caps and timeout observation. The keyed public search has four separate scores. |
+| 2 of 3 | Disjoint recovery | Three-commitment digests, signed seed positions 2 and 3, sampled public and fixed keyed issuers. The keyed bound charges one event. |
+| 3 of 3 | Integration | [Applications](R5/Realizations.md), [91 theorem locations](R5/Realizations.tsv), [checked inputs](R5/Inputs1031.sha256) and [receipts](Checks.tsv). |
+
+R1030 compiled the full tree. Its additional dependency audit rejected the BBS DATE route because the signing proof referred to the three-slot verifier, making the PM checker reachable. The issuer lemma now returns signature validity directly. The keyed DATE adapter states its two credential tests separately. KeyedDate.same_checks proves equality with the corresponding four-role tests and issuance predicate. The DATE reader requires no PM proof, challenge word or PM oracle read. Its internal adapter retains inert fields for the shared credential algebra.
+
+R1031 passed the unchanged dependency audit for 20 endpoints with 122 required and 39 excluded dependencies. The registry checks covered 107 propositions and 17 headline aliases. The aggregate axiom check covered 7,927 declarations in 432 imported modules. Only the three standard axioms are permitted. R1032 replayed all 22 changed modules since R995 and the entire Results.Concrete root afresh. All 451 inputs agreed. The port index records 807 source links for 688 destinations.
+
+The paper, older editions and statement freeze remain unchanged. No executable implementation, citation migration, export or release rebuild is included.

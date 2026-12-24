@@ -1,4 +1,5 @@
 import CredProofs.Results.VII
+import CredProofs.Results.IssuedRecovery
 import CredProofs.Results.RegisteredRows
 import CredProofs.Results.FullKeyed
 import CredProofs.Security.Concrete.SharpSnapshots
@@ -42,6 +43,19 @@ export Security.Concrete.Repeat (exercise)
 namespace Rows
 export Results.RegisteredRows (ps bbs keyed multiple)
 end Rows
+
+namespace Recovery
+export Security.Concrete.IssuePrefix (funded prior)
+export Security.Concrete.PublicTrial (hides)
+export Results.IssuedRecovery (range limited suite)
+namespace Date
+export Results.SignedDate (ps bbs keyed)
+export Results.DateEntries (capped)
+end Date
+namespace Disjoint
+export Results.SignedSeparate (ps bbs keyed)
+end Disjoint
+end Recovery
 
 namespace Separate
 export Security.Concrete.DisjointFamily (qualified)

@@ -34,9 +34,10 @@ theorem score (nd : ∀ a, s.e a s.bp = 0 → a = 0)
     exact (smul_eq_zero.mp zero).resolve_right (fun h => ne (nd a h))
   · exact w
 
-theorem issued (k : Frˣ) (m : Vector6) (a : G × Fr)
+theorem signed (k : Frˣ) (m : Vector6) (a : G × Fr)
     (out : possible ((registration s).sign k m) (some a)) :
-    (PublicSlots.protocol (BbsPort.inputs s)).issued ((registration s).publish k) m := by
+    Relations.bbsCheck (pairing s) s.bp ((registration s).publish k)
+      (num s ((registration s).publish k)) m a := by
   let k₀ := Relations.bbsKey s.bp k
   let B := num s k₀
   change possible (BBS.draw (draw Fr) B k.val m) (some a) at out
@@ -48,7 +49,12 @@ theorem issued (k : Frˣ) (m : Vector6) (a : G × Fr)
     simp [BBS.response,h] at e
   have ok := Security.Honest.BBSPoints.verify (pairing s) s.bp k B m a 1 1
     (bilinear_pair s) nz eq
-  exact ⟨a,ok.2.2.2.1⟩
+  exact ok.2.2.2.1
+
+theorem issued (k : Frˣ) (m : Vector6) (a : G × Fr)
+    (out : possible ((registration s).sign k m) (some a)) :
+    (PublicSlots.protocol (BbsPort.inputs s)).issued ((registration s).publish k) m :=
+  ⟨a,signed s k m a out⟩
 
 end
 

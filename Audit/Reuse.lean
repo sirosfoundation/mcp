@@ -1,7 +1,7 @@
 import CredProofs.Results.Concrete
 import Lean
 
-/-! §VII and App. E. Inspect elaborated dependencies, including types and values.
+/-! §VII and Apps. D–E. Inspect elaborated dependencies, including types and values.
 Imports alone never satisfy the positive checks. -/
 open Lean in
 run_meta do
@@ -30,7 +30,10 @@ run_meta do
     "CredProofs.Security.Concrete.SharpGame.identity","CredProofs.Security.Concrete.SharpMounted.shows"]
   let service := ["CredProofs.Security.Concrete.PublicGame.identity",
     "CredProofs.Security.Concrete.PublicSlots.complete","CredProofs.Security.Concrete.PublicMounted.shows"]
-  for root in held ++ readers ++ [tagged,pair,full,fresh] ++ rows do
+  let profiles := ["SignedDate.ps","SignedDate.bbs","SignedSeparate.ps","SignedSeparate.bbs",
+    "IssuedRecovery.range","IssuedRecovery.limited","IssuedRecovery.suite"].map fun x =>
+    "CredProofs.Results." ++ x
+  for root in held ++ readers ++ [tagged,pair,full,fresh] ++ rows ++ profiles do
     let mut todo : List Name := [root.toName]
     let mut seen : NameSet := {}
     while !todo.isEmpty do
@@ -56,6 +59,29 @@ run_meta do
       else if root == fresh then ["CredProofs.Results.Held.fuller",
         "CredProofs.Security.Concrete.FirstLaw.fresh","CredProofs.Security.Concrete.LastLaw.fresh",
         "CredProofs.Security.Concrete.FullScore.honest"]
+      else if profiles.contains root then
+        let separate := root.contains "SignedSeparate" || root.endsWith ".suite"
+        let sender := if root.endsWith ".ps" then
+          ["CredProofs.Security.Concrete.SignedPrefix.psValid",
+           "CredProofs.Security.Concrete.AnswerPacket.retained",
+           if separate then "CredProofs.Security.Concrete.DisjointPs.recover"
+           else "CredProofs.Security.Concrete.PsRead.credential"]
+        else if root.endsWith ".bbs" then
+          ["CredProofs.Security.Concrete.SignedPrefix.bbsValid",
+           "CredProofs.Security.Concrete.AnswerPacket.retained",
+           if separate then "CredProofs.Security.Concrete.DisjointBbs.recover"
+           else "CredProofs.Security.Concrete.BbsRead.credential"]
+        else
+          ["CredProofs.Security.Concrete.SignedPrefix.keyedValid",
+           "CredProofs.Security.Concrete.Collected.complete",
+           "CredProofs.Security.Concrete.PublicTrial.hides",
+           if separate then "CredProofs.Security.Concrete.DisjointSharp.recover"
+           else "CredProofs.Security.Concrete.SharpCore.sound"]
+        ["CredProofs.Security.Concrete.IssuePrefix.next","CredProofs.Security.Concrete.Sibling.resolve",
+         if root.endsWith ".limited" then "CredProofs.Results.Recovery.capped"
+         else "CredProofs.Results.Recovery.entries",
+         if separate then "CredProofs.Security.Concrete.DisjointFamily.qualified"
+         else "CredProofs.Security.Concrete.DateOnly.qualified"] ++ sender
       else if rows.contains root then
         ["CredProofs.Proved.Prop.afterShows","CredProofs.Security.Concrete.NativeRead.qualified"] ++
         (if root.endsWith ".ps" then service ++
@@ -75,4 +101,11 @@ run_meta do
         for s in no do
           if n.toString.startsWith s then throwError "{root} uses {n}"
       for s in no do IO.println s!"EXCLUDES {root} {s}"
+    if profiles.contains root && (root.contains "SignedDate" ||
+        (root.contains "IssuedRecovery" && !root.endsWith ".suite")) then
+      for s in ["CredProofs.Security.Concrete.NativeRead.qualified",
+          "CredProofs.Security.Concrete.DisjointFamily.qualified",
+          "CredProofs.Schemes.Pseudonym.accepts"] do
+        if seen.contains s.toName then throwError "{root} uses {s}"
+        IO.println s!"EXCLUDES {root} {s}"
     IO.println s!"CLOSURE PASS {root} {seen.size}"

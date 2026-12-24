@@ -9,7 +9,8 @@ run_meta do
   let held := ["CredProofs.Results.HeldReuse.date","CredProofs.Results.HeldReuse.polynomial"]
   let readers := ["DisjointBbs","DisjointPs","DisjointSharp"].map fun x =>
     "CredProofs.Security.Concrete." ++ x ++ ".recover"
-  let yes := ["CredProofs.Security.Concrete.SourceLaw.privacy",
+  let yes := ["CredProofs.Security.Concrete.AuxiliaryIssuer.existsBoth",
+    "CredProofs.Security.Concrete.SourceLaw.privacy",
     "CredProofs.Security.Concrete.BbsTape.law","CredProofs.Security.Concrete.BbsMissing.missing",
     "CredProofs.Security.Concrete.PsTape.sameCore","CredProofs.Security.Concrete.PsSession.consistent",
     "CredProofs.Security.Privacy.Source.projection","CredProofs.Lemmas.Probability.OptionalProjection.unmask",
@@ -17,8 +18,10 @@ run_meta do
   let no := ["CredProofs.Security.Concrete.PsTape.law","CredProofs.Security.Concrete.PsTape.packet",
     "CredProofs.Security.Concrete.PsDisplay.","CredProofs.Security.Concrete.PublicPrior.bound",
     "CredProofs.Results.Held.direct","CredProofs.Results.Held.twoReal",
-    "CredProofs.Results.DirectPs.","CredProofs.Results.TwoWallets."]
-  for root in held ++ readers do
+    "CredProofs.Security.Concrete.PsFront.","CredProofs.Results.DirectPs.","CredProofs.Results.TwoWallets."]
+  let tagged := "CredProofs.Results.TaggedReuse.tagged"
+  let pair := "CredProofs.Results.TwoWallets.averaged"
+  for root in held ++ readers ++ [tagged,pair] do
     let mut todo : List Name := [root.toName]
     let mut seen : NameSet := {}
     while !todo.isEmpty do
@@ -31,13 +34,20 @@ run_meta do
         if let some i := env.getModuleIdxFor? k then
           if env.header.moduleNames[i.toNat]!.toString.startsWith "CredProofs." then
             todo := k :: todo
-    let need := if held.contains root then yes else
+    let need := if held.contains root then yes else if root == tagged then
+      ["CredProofs.Security.Concrete.AuxiliaryIssuer.existsBoth",
+       "CredProofs.Security.Concrete.SourceLaw.privacy","CredProofs.Results.Held.call",
+       "CredProofs.Lemmas.Probability.OptionalProjection.unmask"]
+      else if root == pair then ["CredProofs.Security.Concrete.AuxiliaryIssuer.existsBoth",
+        "CredProofs.Results.Held.twoReal","CredProofs.Security.Concrete.SourceLaw.privacy",
+        "CredProofs.Security.Concrete.PsRisk.markedFee"]
+      else
       ["CredProofs.Security.Concrete.DisjointFamily.qualified",
        "CredProofs.Security.Concrete.DisjointJoin.attach"]
     for s in need do
       unless seen.contains s.toName do throwError "{root} missing {s}"
       IO.println s!"REQUIRES {root} {s}"
-    if held.contains root then
+    if held.contains root || root == tagged then
       for n in seen do
         for s in no do
           if n.toString.startsWith s then throwError "{root} uses {n}"

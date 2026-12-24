@@ -83,3 +83,13 @@ The BBS presentation uses the two unit draws in the pinned experiment. The signi
 | U27 | The shared reconstruction and marked-wallet laws are checked. | Direct, two-record and fuller keyed observations need separate instantiations. |
 
 R951 passed the 107-statement audit with 7,033 declarations in 390 proof modules. Audit/Reuse.lean checks both held proofs for the BBS whole-view argument and optional projection, excluding the direct PS route, and checks all three disjoint readers. R952 stopped before replay on expansion of the input count in the job launcher. R953 replayed all 28 changed modules and matched [409 inputs](R5/Inputs951.sha256). The port register has 728 links for 620 destinations.
+
+## Public statement refinement
+
+| Scope | Checked | Remaining |
+|---|---|---|
+| U26 | TaggedReuse.tagged, adaptive and HeldReuse.date, polynomial now construct the BBS comparison internally. The hypotheses on the held sessions concern only the PS registration, the record and the observer. | AuxiliaryIssuer.existsBoth gives a proof-only choice of related generators. It grants no authentication or binding guarantee for those generators. |
+| U27, S12 | DirectPs.fixed and averaged give the direct occupied-cell bound. The simulator samples the public marginal. | A common numerical bound before the draw is required for averaging. |
+| U27, S13 | TwoWallets.averaged charges the prior and the missing output once. PsExamples.same and example_pair give exact agreement from empty and an admitted pair with different dates. | The keyed fuller report is separate. |
+
+R970 passed the aggregate audit of 7,130 declarations in 399 proof modules. All seven dependency checks passed, including the new internal auxiliary construction for both histories, the fixed call and the two-record comparison. R971 replayed 12 changed modules and matched [418 inputs](R5/Inputs970.sha256). The port register has 741 links for 630 destinations.

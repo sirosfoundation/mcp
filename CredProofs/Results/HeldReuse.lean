@@ -7,11 +7,9 @@ open OracleComp ENNReal Schemes Primitives
 open Security Security.Concrete Security.Concrete.Scalars Security.Concrete.Registration
 open Schemes.Honest Model Concrete.PsBoard Concrete.PsSession
 noncomputable section
-variable {G H T N D J L E : Type} [AddCommGroup G] [Module Fr G]
+variable {G H T N D : Type} [AddCommGroup G] [Module Fr G]
   [AddCommGroup H] [Module Fr H] [AddCommGroup T] [Module Fr T]
-  [AddCommGroup J] [Module Fr J] [AddCommGroup L] [Module Fr L]
-  [DecidableEq G] (s : PsPort.Config G H T N D) (b : BbsPort.Config G J L N E)
-  (k : Frˣ) (pair : G × G)
+  (s : PsPort.Config G H T N D)
   (schedule : Schedule G H T N D)
 
 variable (m : Vector6)
@@ -23,20 +21,16 @@ def exposed (flag : Bool) :=
     Schemes.Held.exposure game issued scalarOrder (PsCharge.prior s flag)
 
 theorem date
-    (same : b.toSetup = s.toSetup) (link : Visible.linked k.val pair)
-    (nz : BbsPort.num b (k.val • b.bp) m ≠ 0)
     (hh : s.h ≠ 0) (cyc : ∀ y : G, ∃ d : Fr, d • s.h = y)
     (base : s.signBase ≠ 0) (ok : Owners.usable s.scope s.base s.z m) :
     exposed s schedule m false :=
-  TaggedReuse.adaptive s b false k pair schedule IssuerKeys.psKeys m same link nz hh cyc base ok
+  TaggedReuse.adaptive s false schedule IssuerKeys.psKeys m hh cyc base ok
 
 theorem polynomial
-    (same : b.toSetup = s.toSetup) (link : Visible.linked k.val pair)
-    (nz : BbsPort.num b (k.val • b.bp) m ≠ 0)
     (hh : s.h ≠ 0) (cyc : ∀ y : G, ∃ d : Fr, d • s.h = y)
     (base : s.signBase ≠ 0) (ok : Owners.usable s.scope s.base s.z m) :
     exposed s schedule m true :=
-  TaggedReuse.adaptive s b true k pair schedule IssuerKeys.psKeys m same link nz hh cyc base ok
+  TaggedReuse.adaptive s true schedule IssuerKeys.psKeys m hh cyc base ok
 
 end
 

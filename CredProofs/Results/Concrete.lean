@@ -3,6 +3,7 @@ import CredProofs.Security.Concrete.DisjointPs
 import CredProofs.Security.Concrete.DisjointBbs
 import CredProofs.Security.Concrete.DisjointSharp
 import CredProofs.Results.HeldReuse
+import CredProofs.Results.PsExamples
 import CredProofs.Results.BbsApplication
 import CredProofs.Results.PsApplication
 import CredProofs.Results.KeyedLaw
@@ -55,7 +56,18 @@ export Security.Concrete.SourceLaw (privacy)
 export Security.Concrete.BbsMissing (delivery missing)
 export Security.Concrete.PsSession (consistent reached)
 export Security.Concrete.PartialSource (supports)
+export Security.Concrete.AuxiliaryIssuer (existsBoth)
 end Transfer
+
+namespace Direct
+export Results.DirectPs (fixed averaged)
+export Results.PsExamples (exact_at same)
+end Direct
+
+namespace Compared
+export Results.TwoWallets (fixed averaged)
+export Results.PsExamples (example_pair)
+end Compared
 
 namespace Public
 export Results.RegisteredReplay (bound)

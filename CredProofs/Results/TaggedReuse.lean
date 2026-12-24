@@ -1,4 +1,5 @@
 import CredProofs.Results.Held
+import CredProofs.Security.Concrete.AuxiliaryIssuer
 import CredProofs.Security.Concrete.PartialSource
 import CredProofs.Security.Concrete.PsSession
 
@@ -49,7 +50,7 @@ theorem draw (g : PsBoard.Public G H) (x : Witness G) (n : N) (t : Board G H T N
   simp only [comparison,PartialSource.experiment,same]
   exact consistent s pm g n t x schedule ok hh cyc
 
-theorem tagged (g : PsBoard.Public G H) (x : Witness G) (n : N) (t : Board G H T N D)
+theorem taggedWith (g : PsBoard.Public G H) (x : Witness G) (n : N) (t : Board G H T N D)
     (same : b.toSetup = s.toSetup) (link : Visible.linked k.val pair)
     (nz : BbsPort.num b (k.val • b.bp) x.1 ≠ 0)
     (hh : s.h ≠ 0) (cyc : ∀ y : G, ∃ d : Fr, d • s.h = y)
@@ -61,7 +62,7 @@ theorem tagged (g : PsBoard.Public G H) (x : Witness G) (n : N) (t : Board G H T
     (support s b pm k pair g x n same link nz hh cyc ok)
     (zero_add _).le (draw s b pm k pair schedule g x n t same hh cyc ok)
 
-theorem adaptive (p : Law PSKeys) (m : Vector6)
+theorem adaptiveWith (p : Law PSKeys) (m : Vector6)
     (same : b.toSetup = s.toSetup) (link : Visible.linked k.val pair)
     (nz : BbsPort.num b (k.val • b.bp) m ≠ 0)
     (hh : s.h ≠ 0) (cyc : ∀ y : G, ∃ d : Fr, d • s.h = y)
@@ -78,6 +79,29 @@ theorem adaptive (p : Law PSKeys) (m : Vector6)
     obtain ⟨e,he,_⟩ := supported s pm g x p m ok base hx
     exact ⟨support s b pm k pair g x n same link (by rw [he]; exact nz) hh cyc e,
       (zero_add _).le,draw s b pm k pair schedule g x n t same hh cyc e⟩
+
+omit [DecidableEq G] in
+theorem tagged (g : PsBoard.Public G H) (x : Witness G) (n : N) (t : Board G H T N D)
+    (hh : s.h ≠ 0) (cyc : ∀ y : G, ∃ d : Fr, d • s.h = y)
+    (ok : eligible s pm g x) (ht : Oracle.consistent t) :
+    distance (PsWallet.actual s pm g n t x) ((b₀).simulation g n t) ≤
+      heldFee scalarOrder (PsCharge.prior s pm g n t).card := by
+  classical
+  obtain ⟨aux,key,point,same,link,_,_,_,nz,_⟩ :=
+    AuxiliaryIssuer.existsBoth s.toSetup N hh x.1 x.1
+  exact taggedWith s aux pm key point schedule g x n t same link nz hh cyc ok ht
+
+omit [DecidableEq G] in
+theorem adaptive (p : Law PSKeys) (m : Vector6)
+    (hh : s.h ≠ 0) (cyc : ∀ y : G, ∃ d : Fr, d • s.h = y)
+    (base : s.signBase ≠ 0) (ok : Owners.usable s.scope s.base s.z m) :
+    let issued := joint s pm p m
+    distance ((h₀).real issued) ((h₀).simulated (b₀).simulation (Prod.fst <$> issued)) ≤
+      Schemes.Held.exposure (h₀) issued scalarOrder (PsCharge.prior s pm) := by
+  classical
+  obtain ⟨aux,key,point,same,link,_,_,_,nz,_⟩ :=
+    AuxiliaryIssuer.existsBoth s.toSetup N hh m m
+  exact adaptiveWith s aux pm key point schedule p m same link nz hh cyc base ok
 
 end
 

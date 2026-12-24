@@ -1,4 +1,9 @@
 run	check	start_utc	elapsed_seconds	limit_bytes	peak_bytes	exit	log_sha256
+R846	PASS CR-7 statement build and expression inventory	2026-12-24T07:29:31Z	25	15032385536	1116332032	0	9c7e08ea76f4fcd158b56d3a6207e8045f96442b20ee44410818e022e9d1ddf7
+R847	PASS CR-7 kernel replay of each of the 82 modules and fresh root	2026-12-24T07:29:57Z	367	15032385536	1057783808	0	76e64daf059042570c57d61bfcd2a8eb56dfbaa9b11b2737d855057b62cd8f41
+R848	PASS CR-7 sanity suite including a logged BBS candidate and both core exceptions	2026-12-24T07:30:35Z	30	12884901888	467058688	0	d242ec7bb73f9591af5c15a619fe05cb248fd4f8350f2d1997972dd2fff86fe9
+R849	PASS CR-7 manifest generation, source and layer checks	2026-12-24T07:31:43Z	0	12884901888	88764416	0	bdfd5a02445a0e893a639121b678dab4d69ec268355c59ec7a41820030abd954
+R850	PASS CR-7 full statement audit, 2633 constants, 107 propositions, 21 interfaces and 20 cases	2026-12-24T07:32:29Z	25	12884901888	657461248	0	b13248dd2c3aa308789d04e32d98adc30e494e8a8f9729cef0c0f6ead2625995
 AT4	Library build, environment audit and sanity elaboration after standard tag substitution	2026-12-23T16:51:49Z	28	27917287424	1054912512	0	20da7a40e8ba97e7275b94dff67cb2001495d45c22f8fc66048ef2ba34632602
 AF0	Isolated kernel replay, partition 0, 24 modules	2026-12-23T16:52:12Z	44	12884901888	212254720	0	8418f61f151262b356c7065f12b95fe23cb1a670e51ddee2b3a8c7abf4d94909
 AF1	Isolated kernel replay, partition 1, 24 modules	2026-12-23T16:52:12Z	43	12884901888	209195008	0	c8ff370411a073f1a4c81a2f4bd106e197068073aa9391945c3b5b38ac58cca5

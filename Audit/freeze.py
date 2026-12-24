@@ -6,10 +6,10 @@ import re
 import subprocess
 import sys
 
-PIN = "5cf1a52495eb1863f0ab5c3a4d01348f47fbe96c"
+PIN = "3c0b5883d57bb9aad3681ce822a65c72065d78f1"
 PAPER = "20a2cb00a1f53414e1f76ae8663ceab6cef3c1fd"
 MANIFEST = Path("Evidence/Statements.sha256")
-DIGEST = "ab6f7ec29a6c74402a0f79d8985c65bfd14a40aad278a8a201b61acaef713c51"
+DIGEST = "24a28c1be2c8876beb72638fbaee0d5bf8e2682ad9795a2bf60fd45c8379cce7"
 
 def require(ok, message):
     if not ok:
@@ -35,7 +35,7 @@ def compute(lines):
         declarations[name] = (mod, sha256(ty).hexdigest(), sha256(val).hexdigest())
     require(len(modules) == 82 and "CredProofs.Statements" in modules,
             f"unexpected statement closure of {len(modules)} modules")
-    require(len(declarations) == 2631, f"unexpected {len(declarations)} constants")
+    require(len(declarations) == 2633, f"unexpected {len(declarations)} constants")
     out = ["# CredProofs.Statements v1", "# base " + PIN, "# paper " + PAPER,
            "# file<TAB>path<TAB>SHA-256",
            "# decl<TAB>module<TAB>name<TAB>type SHA-256<TAB>value or rules SHA-256"]
@@ -63,7 +63,7 @@ def check():
     got = compute(result.stdout.split(b"\n")[:-1]) if result.stdout.endswith(b"\n") else None
     require(got is not None, "truncated inventory")
     compare(want, got)
-    print(f"FREEZE PASS {PIN} 82 sources, 3 configuration files, 2631 type and body pairs")
+    print(f"FREEZE PASS {PIN} 82 sources, 3 configuration files, 2633 type and body pairs")
 
 if __name__ == "__main__":
     require(len(sys.argv) == 1, "verification takes no arguments")

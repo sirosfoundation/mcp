@@ -1,6 +1,18 @@
 # Statement freeze for manuscript 20a2cb0
 
-The mathematical source is 20a2cb00a1f53414e1f76ae8663ceab6cef3c1fd. The local tag freeze-20a2cb0 seals source commit 5cf1a52495eb1863f0ab5c3a4d01348f47fbe96c. The [manifest](Statements.sha256) has SHA-256 ab6f7ec29a6c74402a0f79d8985c65bfd14a40aad278a8a201b61acaef713c51. Each of its 85 file digests agrees with its committed blob. Earlier tags and the separate citation edition remain unchanged.
+## CR-7 and the public BBS row
+
+The new local tag `freeze-20a2cb0-cr7` seals source `3c0b5883d57bb9aad3681ce822a65c72065d78f1`. The [manifest](Statements.sha256) has SHA-256 `24a28c1be2c8876beb72638fbaee0d5bf8e2682ad9795a2bf60fd45c8379cce7`. The paper revision is unchanged. The earlier tags retain the preceding experiments.
+
+The S17 interpretation now distinguishes three possible public BBS reports. A valid authentication must concern a vector absent from the log. The scorer also tests an issuer-key exception on a reported exponent or a zero message base on a reported vector. Neither exception tests freshness. An auxiliary issuance can suppress an authentication by coincidence. It cannot suppress either exception. The term in the theorem must cover the whole provider event. The PS and keyed scoring rules keep their prior meanings.
+
+All 85 file digests match the source commit. Only Schemes/BBS and Schemes/Provider changed. [The delta](ChangesCR7.tsv) records two new predicates and every change among the old declarations. There are 21 changed type hashes and 30 changed value hashes across 32 previously present declarations, all under Provider. The report type changes the BBS constructor and corresponding dependent eliminators and matches. The keyed constructor type digest changes only in generated binder indices. The strict comparison retains this difference. There is no renaming or proof erasure in the manifest. The hashes for the 107 paper propositions are unchanged, though the meaning of the underlying BBS score has changed.
+
+[Checks R846–R850](Checks.tsv) cover the build, replay of all 82 modules, a fresh root replay, 27 sanity modules, 25 finite checks, provenance and the full audit. RowCoins checks both exceptions with nonempty logs and rejection of a repeated authentication. The audit verifies the 2,633 constants including generated declarations against the new manifest. Release or publication of any statement revision is separate.
+
+## Before CR-7
+
+The mathematical source is 20a2cb00a1f53414e1f76ae8663ceab6cef3c1fd. The local tag freeze-20a2cb0 seals source commit 5cf1a52495eb1863f0ab5c3a4d01348f47fbe96c. The manifest at the preceding tag has SHA-256 ab6f7ec29a6c74402a0f79d8985c65bfd14a40aad278a8a201b61acaef713c51. Each of its 85 file digests agrees with its committed blob. Earlier tags and the separate citation edition remain unchanged.
 
 [Revision details](Repin.md) include all three approved changes. In particular IV.A uses the actual probability of each successful prefix. The ordinary freeze comparison uses the unmodified serialization of all 2,631 declaration types and bodies. Name substitution was confined to the comparison with the older module layout.
 

@@ -73,3 +73,13 @@ The pre-change keyed checkpoint remains at 3bc5fb694b49c6d0505875e59765094a8d318
 | U27–29 | PublicGame.identity, PublicMounted.shows and PublicCase.registered apply the actual guards and issued records. BbsDisplay.prior and PsDisplay.prior preserve real responses, including on refusal. | The earlier keyed rows are unchanged. Public comparisons for held records and fuller observations remain separate. |
 
 The BBS presentation uses the two unit draws in the pinned experiment. The signing exponent remains a full-field draw with explicit refusal. PS tests its pseudonym mask before issuing any display query. R897 passed the combined audit of 6,550 declarations in 363 modules. R898 replayed all 30 new or revised modules and matched [381 inputs](R5/Inputs897.sha256). The port register has 690 source links for 600 destinations. The approval and presentation history of the frozen statements is unchanged.
+
+## Disjoint recovery and held transfer
+
+| Scope | Checked | Remaining |
+|---|---|---|
+| U23–25 | DisjointPs, DisjointBbs and DisjointSharp use the same DisjointFamily.qualified and DisjointJoin.attach at DATE position 1 and PM positions 2 and 3. | The disjoint results consume compatible evidence for the original submission. The live issuer bounds concern overlap. |
+| U26 | TaggedReuse.tagged, HeldReuse.date and HeldReuse.polynomial use one PS issuance, adaptive reads, nonce-specific covers across digests and fresh openings. The joint history includes refusals, both snapshots and the optional decision. | The linked BBS pair and nonzero numerator qualify the auxiliary comparison only. The PS simulator takes neither. |
+| U27 | The shared reconstruction and marked-wallet laws are checked. | Direct, two-record and fuller keyed observations need separate instantiations. |
+
+R951 passed the 107-statement audit with 7,033 declarations in 390 proof modules. Audit/Reuse.lean checks both held proofs for the BBS whole-view argument and optional projection, excluding the direct PS route, and checks all three disjoint readers. R952 stopped before replay on expansion of the input count in the job launcher. R953 replayed all 28 changed modules and matched [409 inputs](R5/Inputs951.sha256). The port register has 728 links for 620 destinations.

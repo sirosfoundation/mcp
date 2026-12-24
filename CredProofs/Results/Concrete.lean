@@ -1,4 +1,8 @@
 import CredProofs.Results.VII
+import CredProofs.Security.Concrete.DisjointPs
+import CredProofs.Security.Concrete.DisjointBbs
+import CredProofs.Security.Concrete.DisjointSharp
+import CredProofs.Results.HeldReuse
 import CredProofs.Results.BbsApplication
 import CredProofs.Results.PsApplication
 import CredProofs.Results.KeyedLaw
@@ -29,6 +33,29 @@ export Security.Concrete.Supplier (supplied auxiliary)
 export Security.Concrete.PublicService (psLaw bbsLaw)
 export Security.Concrete.ReadyService (keyed point)
 export Security.Concrete.Repeat (exercise)
+
+namespace Separate
+export Security.Concrete.DisjointFamily (qualified)
+export Security.Concrete.DisjointJoin (attach)
+namespace Bbs
+export Security.Concrete.DisjointBbs (recover)
+end Bbs
+namespace Ps
+export Security.Concrete.DisjointPs (recover)
+end Ps
+namespace Keyed
+export Security.Concrete.DisjointSharp (recover)
+end Keyed
+end Separate
+
+namespace Transfer
+export Results.TaggedReuse (tagged adaptive)
+export Results.HeldReuse (date polynomial)
+export Security.Concrete.SourceLaw (privacy)
+export Security.Concrete.BbsMissing (delivery missing)
+export Security.Concrete.PsSession (consistent reached)
+export Security.Concrete.PartialSource (supports)
+end Transfer
 
 namespace Public
 export Results.RegisteredReplay (bound)

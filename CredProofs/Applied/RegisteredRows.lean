@@ -77,3 +77,81 @@ theorem multiple
 end
 
 end CredProofs.Applied.RegisteredRows
+
+/-! §VII.C, App. D.E. A real holder already has the issued credentials.
+The entire roster is returned as one reply or credit is insufficient and
+nothing is released. Pending simulated credentials use Batch.granted. -/
+namespace CredProofs.Applied.HolderRelease
+open OracleComp Primitives Model Schemes Schemes.Multiple Security.Holders.Batch
+noncomputable section
+variable {A W Q : Type} {o : Oracle A W}
+    (s : Service o) (p : Port s Q) (live : Access s) (b : Counts)
+    (judge : Q → (Fin 4 → W) → Bool) (z : State s p) (u : Fin p.holders)
+    (h : s.Secret) (xs : List (Signed s))
+
+/-- The issued roster can be read from the account whenever every live
+    cell already contains a credential. It contains each such cell and
+    nothing else, including when there are no live cells. -/
+theorem complete (ready : ∀ i q, (z.accounts u).live i ≠ some (q,none)) :
+    ∃ ys : List (Signed s), roster s (z.accounts u) = saved s ys ∧
+      ∀ i q sig, (i,q,sig) ∈ ys ↔ (z.accounts u).live i = some (q,some sig) := by
+  let atSlot := fun i : Fin s.slots =>
+    ((z.accounts u).live i).bind fun e => e.2.map fun d => (i,e.1,d)
+  refine ⟨(List.finRange _).filterMap atSlot,?_,?_⟩
+  · unfold roster saved
+    generalize List.finRange s.slots = is
+    induction is with
+    | nil => rfl
+    | cons i is ih =>
+      rw [List.filterMap_cons,List.filterMap_cons]
+      rcases e : (z.accounts u).live i with _|⟨q,_|sig⟩
+      · simp [atSlot,e,ih]
+      · exact False.elim (ready i q e)
+      · simp [atSlot,e,ih]
+  · intro i q sig
+    rw [List.mem_filterMap]
+    constructor
+    · rintro ⟨j,_,hj⟩
+      simp only [atSlot,Option.bind_eq_some_iff,Option.map_eq_some_iff,Prod.mk.injEq] at hj
+      obtain ⟨⟨q',opt⟩,e,s',hs,rfl,rfl,rfl⟩ := hj
+      change opt = some s' at hs
+      rw [hs] at e
+      exact e
+    · intro hi
+      refine ⟨i,by simp,?_⟩
+      simp [atSlot,hi]
+
+/-- The list is the roster of that account, in slot order. No selection
+    of a sublist is permitted, even when only part of the list would fit. -/
+theorem atomic (key : (z.accounts u).key = some h)
+    (fresh : (z.accounts u).cached = none)
+    (issued : roster s (z.accounts u) = saved s xs) :
+    step s p live b judge none z (.corrupt u) =
+      if xs.length ≤ b.corrupt - z.journal.corrupt then
+        pure (settle s p z u h z.journal xs)
+      else pure (.unavailable,z) := by
+  change release s p live b z u = _
+  have len : (roster s (z.accounts u)).length = xs.length := by simp [issued,saved]
+  split
+  · rename_i room
+    rw [granted s p live b z u h key fresh (len.le.trans room),issued,filled,map_pure]
+    rfl
+  · rename_i low
+    exact denied s p live b z u h key fresh (by rw [len]; exact Nat.lt_of_not_ge low)
+
+/-- The sealed account returns precisely the same secret and credential
+    bundle on the next call, without an extra signing or entitlement row. -/
+theorem again (key : (z.accounts u).key = some h)
+    (fresh : (z.accounts u).cached = none)
+    (issued : roster s (z.accounts u) = saved s xs)
+    (room : xs.length ≤ b.corrupt - z.journal.corrupt) :
+    (step s p live b judge none z (.corrupt u) >>= fun a =>
+      step s p live b judge none a.2 (.corrupt u)) =
+      pure (settle s p z u h z.journal xs) := by
+  rw [atomic s p live b judge z u h xs key fresh issued,ite_eq_left room,pure_bind]
+  let w := settle s p z u h z.journal xs
+  refine cached s p live b w.2 u h ?_ xs.reverse ?_
+  · simp [w,settle,sealed]
+  · simp [w,settle,sealed]
+end
+end CredProofs.Applied.HolderRelease

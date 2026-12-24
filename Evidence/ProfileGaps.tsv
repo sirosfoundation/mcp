@@ -20,5 +20,5 @@ S18	applications:188-215 annexes/privacy:224-241	Privacy.onePass Issuers.keyedRe
 S19	applications:217-228 annexes/recovery:286-331	Prop.afterShows Native.loggedHolder Native.keyedReturn		U21 U22	INTERPRETED-BY-REFERENCE
 S20	applications:188-228 annexes/recovery:286-331 applications:99-151	Prop.afterShows Privacy.onePass Native.keyedReturn Native.loggedHolder		U21 U28 U29 U32	BY-CITATION
 S21	applications:230-248 annexes/recovery:332-369 applications:99-151	Prop.afterShows Issuers.roster Native.collection Native.loggedHolder		U22 U28 U29 U33	INTERPRETED
-S22	annexes/privacy:242-265	Privacy.fuller	This is the n_C = 2 instance of the rate. The archived capped-retry comparison is separate.	FullKeyed.two, public_exact, acceptance.	INTERPRETED
+S22	annexes/privacy:242-265	Privacy.fuller	The rate varies the commitment count. The profile-specific comparison and simulation remain at width two. The archived capped-retry history stays separate.	FullKeyed.two, public_exact, acceptance. KeyedWidth.report, held, issuedRange, issuedWithMask.	INTERPRETED
 S23	annexes/privacy:266-290		Public count and first-match tally. The result uses the public rule directly. No equivalence to a private evaluator is asserted.	RangeExperiment.same_choice, simulate_empty, markers_exact. RangeIssue.refusal, timed_out, both_rate.	RESOLVED

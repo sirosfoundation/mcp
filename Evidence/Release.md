@@ -1,23 +1,42 @@
 # Release review for paper 20a2cb0
 
-The 107 registered propositions and 17 headline aliases check against [CR-7](Freeze.md). The additional results live in the proof layers. No statement, manuscript file or citation changed. This checkpoint is local. The submission still refers to the earlier artifact.
+The local tag `release-20a2cb0` identifies this revision. The 107 registered propositions and 17 headline aliases check against [CR-7](Freeze.md). The additional results live in the proof layers. The paper and the statement surface have not changed. The earlier published checkpoint starts at `b4d139c6`. The paper source at the revision below still links to the older artifact.
 
 ## Paper links
 
-[ProofLinks.tsv](ProofLinks.tsv) covers the four requested macros in active sources at `20a2cb00a1f53414e1f76ae8663ceab6cef3c1fd`. The paper source hashes are in [Sources.tsv](Sources.tsv). The four counts are 166 core, 164 application, 24 attribution and 14 verification occurrences. The inactive files are `annexes/contract-review.tex` and `annexes/presentation-insights.tex`. Neither contributes any entries.
+[ProofLinks.tsv](ProofLinks.tsv) covers all seven proof link macros in active sources at `20a2cb00a1f53414e1f76ae8663ceab6cef3c1fd`. The paper source hashes are in [Sources.tsv](Sources.tsv). The map counts 166 core, 164 application, 24 attribution, 14 verification, 2 direct source, 2 holder and 24 audit references. The inactive files are `annexes/contract-review.tex` and `annexes/presentation-insights.tex`.
 
-| Category | All active occurrences | Previously flagged | Meaning |
+| Category | All active occurrences | Flagged for review | Meaning |
 |---|---:|---:|---|
-| A | 349 | 13 | The existing development supplies the result, interface, or indicated combination of lemmas. |
-| B | 7 | 7 | The paper makes a mathematical claim. This pass supplies the missing proof outside the frozen statements. |
-| C | 12 | 12 | The text describes a previous artifact. The listed target is the nearest comparison only. |
-| Total | 368 | 32 | Occurrences can repeat a declaration. |
+| A | 348 | 15 | An existing declaration or combination supplies the indicated result or interface. |
+| B | 12 | 12 | A mathematical claim needed an additional proof in the realization layer. |
+| C | 36 | 36 | The paper describes an earlier artifact or audit. A nearby check may cover only part of that description. |
+| Total | 396 | 63 | Repeated references count individually. |
 
-[LinkReview.tsv](LinkReview.tsv) contains the 32 flagged occurrences. Each has one category. The `original` column preserves the locator printed in the paper. At `applications.tex:221`, the application macro for `KeyedSplit.lean:42` points into a directory that lacks the file. The reference declaration is in `Attribution/KeyedSplit.lean:42`, also the target of an attribution macro. This accounts for 241 distinct printed locators and 240 resolved reference locators.
+[LinkReview.tsv](LinkReview.tsv) contains the flagged subset. L001–L368 retain the previous occurrence numbers. L369–L396 cover the remaining three macros. L168, L174 and L301 now identify general rate proofs and move to B. The two holder links also use new B proofs. The two transcript-tree references select the existing [success and expected-cost theorem](../CredProofs/Theory/Trees/Full.lean). The 24 audit references are C.
 
-For each row, read the space-separated current names and locations in matching order. The `check` column gives the reason for the comparison. A definition can supply a typed interface. A joint route uses the listed results together. A specialized route has the stated installation restrictions. [ArtifactNotes.tsv](ArtifactNotes.tsv) gives the C rows and the additional historical comparisons in the text, including the audit macros. They have no effect on the four-macro counts.
+Read space-separated names and locations in matching order. For an audit link, `audit_line` identifies the nearest code in [Audit/Reuse.lean](../Audit/Reuse.lean). Eleven audit references have related checks. The remaining thirteen say `none` and have individual explanations in [ArtifactNotes.tsv](ArtifactNotes.tsv). That file covers every C occurrence plus 13 contextual notes. The original reporter exclusions, named controls and module counts remain specific to the earlier artifact.
 
-R1110 confirmed that all 259 distinct current names occur in the compiled concrete root and have the indicated owning modules. Source inspection located all 611 name occurrences on the indicated lines. The mathematical correspondence is a reading of the statements. These checks do not prove equivalence of the two libraries, their games or their program classes.
+At `applications.tex:221`, the printed application path for `KeyedSplit.lean:42` is missing. The file is in `Attribution/KeyedSplit.lean:42`. The intended macro is `\attrproof{KeyedSplit}{42}`. This accounts for 259 distinct printed locators and 258 resolved locators. The `original` column preserves the printed path.
+
+R1127 confirmed that all 268 distinct current declaration names occur in the compiled concrete root and have the indicated owning modules. Source inspection located all 654 named references on the indicated lines. The mathematical correspondence is a reading of the statements. These checks do not prove equivalence of the two libraries, their games or their program classes.
+
+## Acceptance and release
+
+Write a = 1 − 1/r. A held credential has already passed issuance. The holder blinding and each of the n committed values contribute one factor. The ordinary two-coefficient pseudonym mask contributes one more. A new signing attempt adds a separate factor under the nonzero numerator and key premises.
+
+| Starting point and test | Rate | [Checked results](../CredProofs/Applied/FullKeyed.lean) |
+|---|---|---|
+| Prepared holder, before the mask | a^(n+1) | [Rates.preparedRate](../CredProofs/Applied/Rates.lean) |
+| Held credential, full report with mask | a^(n+2) | KeyedWidth.report and the explicit guard experiment KeyedWidth.held |
+| Fresh signing and range preparation | a^(n+2) | KeyedWidth.issuedRange |
+| Fresh signing, preparation and mask | a^(n+3) | KeyedWidth.issuedWithMask |
+
+The general report starts with a valid held credential. Its first stage must use the specified joint law of independent fresh opening coins and holder blinding, with a generating blinding base. The prefix must release exactly on the nonidentity tests. The last stage must release exactly on a nonzero mask point and the verifier must accept each returned packet on support. The first-stage sample may include private data. No recovery of private coins from the visible report is required. The report retains refusals, both component results, the tables and the optional decision. No empty-table assumption enters the rate proof.
+
+The two signing results use the actual six-message signing trial, a selection of n signed positions, the preparation law and the stated pointwise score conditions. These results vary the commitment count. They provide no automatic verifier correctness theorem for other installations. The registered full-report comparison and simulation remain at width two. Exact public simulation retains both freshness conditions. The [concrete range and separate profiles](../CredProofs/Applied/Rates.lean) check their own honest verifiers.
+
+[HolderRelease.complete, atomic and again](../CredProofs/Applied/RegisteredRows.lean) apply to the real typed service. For an account with an issued credential in every populated cell, list membership is equivalent to the corresponding live entry. An uncached registered holder receives one reply with the secret and every credential when the whole list fits. A zero-length list still releases the secret. Insufficient capacity leaves the state unchanged. A retry of a released account returns the same reply with no further row. This is separate from the [pending-signature transition](../CredProofs/Security/Holders/Batch.lean) and from the archived compiled evaluator.
 
 ## What was added
 
@@ -48,7 +67,7 @@ The asymptotic conclusion assumes polynomial M, negligible mean component, sampl
 | S08 | Interpreted | [BudgetedSearch.prefix_law](../CredProofs/Security/Concrete/BudgetedSearch.lean) and [BudgetedDate.price](../CredProofs/Applied/BudgetedDate.lean) share one original and at most t reruns across three challenges. Four limited tests keep that original. The extra tail is (q₂+7)/(t+1) once. |
 | S12 | Resolved | [DirectPs](../CredProofs/Applied/DirectPs.lean) fixes key, signing draw and nonce before averaging. A pre-draw cover gives m/r for either installed choice. |
 | S13 | Resolved | [TwoWallets](../CredProofs/Applied/TwoWallets.lean) charges m/r plus 2⁻²⁵⁰ once for matching visible data. [PsClear.equal](../CredProofs/Applied/PsClear.lean) gives direct equality at zero cover. |
-| S22 | Interpreted | [FullKeyed](../CredProofs/Applied/FullKeyed.lean) treats the registered two-commitment example. The comparison fixes both prior tables, public simulation uses the required freshness, and the valid held-credential acceptance rate is (1−1/r)⁴. |
+| S22 | Interpreted | [FullKeyed](../CredProofs/Applied/FullKeyed.lean) treats the registered two-commitment example. The comparison fixes both prior tables, public simulation uses the required freshness, and the valid held-credential rate is (1−1/r)⁴. KeyedWidth.report supplies the general rate under the conditions above. |
 | S23 | Resolved | [RangeExperiment](../CredProofs/Security/Concrete/RangeExperiment.lean) retains both signing attempts, even on first refusal, and one display if both succeed. The real choices agree and fresh simulation is exact. |
 
 For S23 the marker-sensitive distance is the key average of (1−1/r)² · (1−(b_K+1)⁻³)ᵗ for a finite pre-draw cover of prior reply words. A signing stop precedes the nonce and keeps the refusal markers. A simulator timeout has no markers. The proof uses the public count and first-match tally. It makes no claim that every internal step agrees with an archived evaluator. The earlier capped-retry history and the four-entry device application remain with the companion artifact.
@@ -57,6 +76,8 @@ For S23 the marker-sensitive distance is the key average of (1−1/r)² · (1−
 
 * [The move](Move.md) has its own control and release commits. The source check matched 46 renames and all 191 changed lines, including two re-export indices. The strict object comparison R1078 failed on 136 generated bodies. The old and new names pair exactly, and all 490 types matched. No exception was added to the comparison.
 * R1080 built the post-move tree from empty first-party output. R1081 replayed each of the 453 modules and the three fresh roots. R1104 verified [473 inputs](R5/Inputs1082.sha256).
-* R1103 built the final root with empty first-party output and pinned dependency caches in 86 seconds. R1105 verified 8,969 declarations in 465 modules against the three permitted axioms. The statement-only index is the remaining module among the 466 files. [Dependencies.tsv](Dependencies.tsv) lists all 33 checked roots, 173 required occurrences and 41 exact or prefix exclusions from [Audit/Reuse.lean](../Audit/Reuse.lean).
-* The final tree has 15 new or edited sources and 12 further modules importing them transitively. R1106, R1107 and R1111 replayed those 27 modules, including every affected application, and replayed the full VII and concrete roots from scratch. The [replay record](R5/ReplayCoverage.tsv) identifies the check for every module. The other 439 modules have the identical transitive inputs already checked at R1081. R1106 matched all [486 final inputs](R5/Inputs1103.sha256).
+* R1103 built the parent checkpoint from empty first-party output with pinned external packages cached. R1105 verified 8,969 declarations in 465 modules. R1106, R1107 and R1111 replayed 27 affected modules plus both full proof roots. R1106 matched all [486 parent inputs](R5/Inputs1103.sha256).
+* R1123 built the release source, then failed on an inferred variable type in the added audit code. R1124 fixed the type and checked all dependencies. R1126 matched [486 release inputs](R5/Inputs1126.sha256) and verified 8,996 declarations in 465 modules against the three permitted axioms. The statement-only index is the remaining module among the 466 files.
+* R1125 replayed the two changed modules and their only downstream index individually and replayed the full concrete proof root from scratch. [ReplayCoverage.tsv](R5/ReplayCoverage.tsv) records the check for every module. The other 463 have identical transitive inputs to their earlier receipts.
+* [Dependencies.tsv](Dependencies.tsv) lists all 42 checked roots, 203 required occurrences, 14 exact exclusions and 27 prefix exclusions. All 247 rows of the earlier dependency record remain intact. [ProofPorts.tsv](ProofPorts.tsv) records 897 source relationships for 775 distinct targets. Several targets draw on more than one earlier argument.
 * [Checks.tsv](Checks.tsv) retains successes and failures with timestamps, limits and log digests. The [source checks](../Audit/layers.py) and [anonymity check](../Audit/anonymity.py) cover the final local tree. A new review archive and independent reproduction are outside this checkpoint.

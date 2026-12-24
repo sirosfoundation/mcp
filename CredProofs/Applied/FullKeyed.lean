@@ -71,3 +71,204 @@ theorem acceptance (v : Frˣ) (ok : Ready s k m v.val sig) (hn : s.H ≠ 0) (hh 
 end
 
 end CredProofs.Applied.FullKeyed
+
+/-! App. E.C. For a held credential there is no issuance draw. Any number
+of commitments can be followed by the ordinary two-coefficient mask. A
+report can retain tables and failures. Its pointwise check must reject a
+failed preparation, and on a good preparation must agree with the mask
+test on every supported continuation. -/
+namespace CredProofs.Applied.KeyedWidth
+open OracleComp ENNReal Schemes Primitives
+open Schemes.Honest Lemmas.Probability.Rate Lemmas.Probability.Events
+noncomputable section
+
+variable {F G : Type} [Field F] [Fintype F] [AddCommGroup G] [Module F G]
+    {n : Nat} (field : Law F) (H g h : G) (v : Fˣ) (m : Fin n → F)
+    {T R : Type} (p : Law T) (gate : T → Prop)
+local notation "a₀" => (1 - (Fintype.card F : Cost)⁻¹)
+
+/-- Only the preparation flag is projected. The continuation receives
+    the original sample, including the actual commitment openings. -/
+theorem factor (next : T → Law R) (accept : R → Prop) (q : Cost)
+    (big : 1 < Fintype.card F) (uf : uniform field) (hn : H ≠ 0) (nz : h ≠ 0)
+    (cyc : ∀ y : G, ∃ d : F, d • h = y)
+    (prep : gate <$> p =ᵈ prepared field H g h v m)
+    (each : ∀ a, possible p a → probability (next a) accept = fee (gate a) * q) :
+    probability (p >>= next) accept = a₀^(n+1) * q := by
+  have law := prep.prEvent_eq id
+  rw [prEvent_map] at law
+  rw [contingent _ _ _ _ _ each]
+  exact congrArg (· * q) (law.trans
+    (Security.Honest.Prepared.prepared_rate field H g h v m big uf hn nz cyc))
+
+open scoped Classical in
+/-- The mask is sampled only after a successful preparation. -/
+def run (stop : T → Law R) (send : T → Pseudonym.Open F → Law R) : Law R :=
+  p >>= fun a => if gate a then masks field >>= send a else stop a
+
+theorem acceptance (scope : G) (z : F) (stop : T → Law R)
+    (send : T → Pseudonym.Open F → Law R) (accept : R → Prop)
+    (big : 1 < Fintype.card F) (uf : uniform field) (hn : H ≠ 0) (nz : h ≠ 0)
+    (cyc : ∀ y : G, ∃ d : F, d • h = y) (ns : scope ≠ 0)
+    (prep : gate <$> p =ᵈ prepared field H g h v m)
+    (early : ∀ a, possible p a → ¬gate a → ∀ r, possible (stop a) r → ¬accept r)
+    (score : ∀ a, possible p a → gate a → ∀ b, possible (masks field) b →
+      ∀ r, possible (send a b) r → (accept r ↔ (Pseudonym.image g h scope z b).2 ≠ 0)) :
+    probability (run field p gate stop send) accept = a₀^(n+2) := by
+  unfold run
+  rw [pow_succ _ (n+1)]
+  refine factor field H g h v m p gate _ accept a₀ big uf hn nz cyc prep ?_
+  intro a ha
+  by_cases ok : gate a
+  · rw [ite_eq_left ok,fee_true ok,one_mul]
+    exact (decide_at _ _ _ _ (score a ha ok)).trans
+      (Security.Honest.Mask.mask g h scope z field uf ns)
+  · rw [ite_eq_right ok,fee_false ok,zero_mul]
+    exact prEvent_eq_zero_of_forall_mem_support _ _ (early a ha ok)
+
+omit [Fintype F] in
+/-- A sufficient way to establish the preparation law. The local sample
+    can include private coins. The proof never asks a public observer to
+    recover these coins from the visible packet. -/
+theorem projection (coins : T → F × (Fin n → F))
+    (fresh : coins <$> p =ᵈ (do return (← field,← vector field n)))
+    (test : ∀ a, possible p a → (gate a ↔ (v.val+(coins a).1) • H ≠ 0 ∧
+      ∀ i, m i • g + (coins a).2 i • h ≠ 0)) :
+    gate <$> p =ᵈ prepared field H g h v m := by
+  let f (z : F × (Fin n → F)) := (v.val+z.1) • H ≠ 0 ∧ ∀ i, m i • g + z.2 i • h ≠ 0
+  have law := fresh.map f
+  rw [← comp_map] at law
+  have eq : gate <$> p = (f ∘ coins) <$> p := by
+    rw [map_eq_bind_pure_comp,map_eq_bind_pure_comp]
+    apply OracleComp.bind_congr_of_forall_mem_support
+    exact fun a ha => congrArg pure (propext (test a ha))
+  rw [eq]
+  simp only [map_bind,map_pure] at law
+  exact law
+
+/-- The full reporter includes both tables even when a component refuses.
+    The first-stage record may include private data needed to construct the
+    second proof. Only the public part need be retained after scoring.
+    No freshness condition is imposed on either table. -/
+theorem report {A B W P Q Front Name Packet : Type}
+    (scope : G) (z : F) (initial : Table B W)
+    (first : Law (Front × Option P × Table A W))
+    (last : Front → Pseudonym.Open F → Law (Option Q × Table B W))
+    (nym : Name) (pack : Name → P → Q → Table A W → Table B W → Packet)
+    (verify : Packet → Bool)
+    (big : 1 < Fintype.card F) (uf : uniform field) (hn : H ≠ 0) (nz : h ≠ 0)
+    (cyc : ∀ y : G, ∃ d : F, d • h = y) (ns : scope ≠ 0)
+    (coins : Front × Option P × Table A W → F × (Fin n → F))
+    (fresh : coins <$> first =ᵈ (do return (← field,← vector field n)))
+    (test : ∀ a, possible first a → (a.2.1.isSome = true ↔ (v.val+(coins a).1) • H ≠ 0 ∧
+      ∀ i, m i • g + (coins a).2 i • h ≠ 0))
+    (guard : ∀ f a t, possible first (f,some a,t) → ∀ b, possible (masks field) b →
+      ∀ r, possible (last f b) r → (r.1.isSome = true ↔ (Pseudonym.image g h scope z b).2 ≠ 0))
+    (honest : ∀ f a t d t', possible (FullReport.display initial first
+        (fun f => masks field >>= last f)) ⟨f,(some a,t),(some d,t')⟩ →
+      verify (pack nym a d t t') = true) :
+    probability (FullReport.report nym pack verify <$>
+        FullReport.display initial first (fun f => masks field >>= last f))
+      (fun r => r.2.2.2 = some true) = a₀^(n+2) := by
+  have prep := projection field H g h v m first (fun a => a.2.1.isSome = true) coins fresh test
+  let both := fun r : FullReport.Record A B W P Q Front =>
+    r.prefixResult.1.isSome = true ∧ r.pmResult.1.isSome = true
+  rw [probability,prEvent_map]
+  refine Eq.trans (pointwise _ _ both ?_) ?_
+  · rintro ⟨f,⟨_|a,t⟩,⟨_|d,t'⟩⟩ hr <;> simp [both,FullReport.report]
+    exact honest f a t d t' hr
+  unfold FullReport.display
+  rw [pow_succ _ (n+1)]
+  refine factor field H g h v m first _ _ both a₀ big uf hn nz cyc prep ?_
+  rintro ⟨f,⟨_|a,t⟩⟩ hs
+  · simp [probability,both,fee]
+  · simp only [Option.isSome_some,ite_true,fee_true (P:=True) trivial,one_mul]
+    refine Eq.trans ?_ (Security.Honest.Mask.mask g h scope z field uf ns)
+    rw [bind_assoc]
+    apply decide_at
+    intro b hb r hr
+    simp only [possible,mem_support_bind_iff,mem_support_pure_iff] at hr
+    obtain ⟨q,hq,rfl⟩ := hr
+    exact (and_iff_right rfl).trans (guard f a t hs b hb q hq)
+
+/-- A score-only instance with both failure outcomes retained. -/
+def masked (scope : G) (z : F) : Law (Option Prop) :=
+  run field (prepared field H g h v m) id (fun _ => pure none)
+    (fun _ b => pure (some ((Pseudonym.image g h scope z b).2 ≠ 0)))
+
+theorem held (scope : G) (z : F)
+    (big : 1 < Fintype.card F) (uf : uniform field) (hn : H ≠ 0) (nz : h ≠ 0)
+    (cyc : ∀ y : G, ∃ d : F, d • h = y) (ns : scope ≠ 0) :
+    probability (masked field H g h v m scope z) (· = some True) = a₀^(n+2) := by
+  unfold masked
+  refine acceptance field H g h v m _ id scope z _ _ _ big uf hn nz cyc ns ?_ ?_ ?_
+  · rw [id_map]
+  · intro _ _ _ r hr
+    simp [eq_of_mem_support_pure _ hr]
+  · intro _ _ _ _ _ r hr
+    simp [eq_of_mem_support_pure _ hr]
+
+/-- A new signing attempt adds one independent factor. The log, issued
+    signature, nonce and wallet status have the original trial type. -/
+theorem withIssuance [DecidableEq F] [DecidableEq G] {N : Type}
+    (B : G) (Y : Fin 6 → G) (x : Fˣ) (raw : Fin 6 → Nat)
+    (nonce : Law N) (wallet : G × F → N → Law Status)
+    (uf : uniform field) (hn : H ≠ 0)
+    (num : Keyed.numerator B Y (v.val • H) (encode F raw) ≠ 0)
+    (price : Cost)
+    (ready : ∀ sig, possible (Keyed.issue field B Y x.val (v.val • H) (encode F raw))
+      (some sig) → ∀ n, probability (wallet sig n) Security.Honest.Predicates.pass = price) :
+    probability (attempt raw (Keyed.issue field B Y x.val (v.val • H) (encode F raw))
+      nonce wallet) (success raw) = a₀ * price := by
+  rw [Security.Honest.Trial.single _ _ _ _ _ ready,Security.Honest.Trial.not_refused,
+    Security.Issuer.Refusal.keyed _ _ _ _ _ _ uf x.ne_zero (smul_ne_zero v.ne_zero hn) num]
+
+section
+variable [DecidableEq F] [DecidableEq G] {N : Type}
+  (B : G) (Y : Fin 6 → G) (x : Fˣ) (raw : Fin 6 → Nat) (nonce : Law N)
+  (pos : Fin n → Fin 6)
+local notation "sign" => Keyed.issue field B Y x.val (v.val • H) (encode F raw)
+local notation "values" => (encode F raw ∘ pos)
+local notation "pass" => Security.Honest.Predicates.pass
+
+/-- App. C.B. Charge signing and the range preparation, without a
+    pseudonym. The verifier must pass precisely on good preparations. -/
+theorem issuedRange (showing : G × F → N → T → Law Status)
+    (big : 1 < Fintype.card F) (uf : uniform field) (hn : H ≠ 0) (nz : h ≠ 0)
+    (cyc : ∀ y : G, ∃ d : F, d • h = y)
+    (num : Keyed.numerator B Y (v.val • H) (encode F raw) ≠ 0)
+    (prep : gate <$> p =ᵈ prepared field H g h v values)
+    (score : ∀ sig, possible sign (some sig) → ∀ j a, possible p a →
+      ∀ r, possible (showing sig j a) r → (pass r ↔ gate a)) :
+    probability (attempt raw sign nonce (fun sig j => p >>= showing sig j)) (success raw) =
+      a₀^(n+2) := by
+  rw [pow_succ' _ (n+1)]
+  apply withIssuance field H v B Y x raw nonce _ uf hn num
+  intro sig hs j
+  have law := prep.prEvent_eq id
+  rw [prEvent_map] at law
+  exact (decide_at _ _ _ gate (score sig hs j)).trans (law.trans
+    (Security.Honest.Prepared.prepared_rate field H g h v values big uf hn nz cyc))
+
+/-- App. C.C. One signing draw and the extra mask both count. -/
+theorem issuedWithMask (scope : G) (z : F) (stop : T → Law Status)
+    (send : G × F → N → T → Pseudonym.Open F → Law Status)
+    (big : 1 < Fintype.card F) (uf : uniform field) (hn : H ≠ 0) (nz : h ≠ 0)
+    (cyc : ∀ y : G, ∃ d : F, d • h = y) (ns : scope ≠ 0)
+    (num : Keyed.numerator B Y (v.val • H) (encode F raw) ≠ 0)
+    (prep : gate <$> p =ᵈ prepared field H g h v values)
+    (early : ∀ a, possible p a → ¬gate a → ∀ r, possible (stop a) r → ¬pass r)
+    (score : ∀ sig, possible sign (some sig) → ∀ j a, possible p a → gate a →
+      ∀ b, possible (masks field) b → ∀ r, possible (send sig j a b) r →
+      (pass r ↔ (Pseudonym.image g h scope z b).2 ≠ 0)) :
+    probability (attempt raw sign nonce (fun sig j => run field p gate stop (send sig j)))
+      (success raw) = a₀^(n+3) := by
+  rw [pow_succ' _ (n+2)]
+  apply withIssuance field H v B Y x raw nonce _ uf hn num
+  intro sig hs j
+  exact acceptance field H g h v values p gate scope z stop (send sig j) pass
+    big uf hn nz cyc ns prep early (score sig hs j)
+end
+
+end
+end CredProofs.Applied.KeyedWidth

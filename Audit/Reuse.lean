@@ -44,7 +44,25 @@ run_meta do
   let raw := "CredProofs.Theory.Composition.Disclosure."
   let newRoots := [growing ++ "fromSiblings",diary ++ "provenance",
     diary ++ "only_on_corruption",raw ++ "raw_injective",raw ++ "raw_allowance"]
-  for root in newRoots ++ appendix ++ held ++ readers ++ [tagged,pair,full,fresh] ++ rows ++ profiles do
+  let width := results ++ "KeyedWidth."
+  let roster := results ++ "HolderRelease."
+  let batch := "CredProofs.Security.Holders.Batch."
+  let prep := "CredProofs.Security.Honest.Prepared.prepared_rate"
+  let mask := "CredProofs.Security.Honest.Mask.mask"
+  let issuing := "CredProofs.Security.Issuer.Refusal.keyed"
+  let tree := "CredProofs.Model.Trees.Socket."
+  let releaseChecks : List (String × List String) := [
+    (width ++ "report", [width ++ "projection",width ++ "factor",prep,mask,
+      "CredProofs.Schemes.FullReport.display","CredProofs.Schemes.FullReport.report"]),
+    (width ++ "held", [width ++ "acceptance",prep,mask]),
+    (width ++ "issuedRange", [width ++ "withIssuance",prep,issuing]),
+    (width ++ "issuedWithMask", [width ++ "withIssuance",width ++ "acceptance",prep,mask,issuing]),
+    (results ++ "FullKeyed.acceptance", [app ++ "FullScore.honest",app ++ "FullRate.release",prep,mask]),
+    (roster ++ "complete", [batch ++ "roster",batch ++ "saved"]),
+    (roster ++ "atomic", [batch ++ "granted",batch ++ "denied",batch ++ "filled"]),
+    (roster ++ "again", [roster ++ "atomic",batch ++ "cached"]),
+    (tree ++ "treeExtractionK'", [tree ++ "treeExtractor_success",tree ++ "treeExtractor_costK'"])]
+  for root in (releaseChecks.map Prod.fst) ++ newRoots ++ appendix ++ held ++ readers ++ [tagged,pair,full,fresh] ++ rows ++ profiles do
     let mut todo : List Name := [root.toName]
     let mut seen : NameSet := {}
     while !todo.isEmpty do
@@ -57,7 +75,8 @@ run_meta do
         if let some i := env.getModuleIdxFor? k then
           if env.header.moduleNames[i.toNat]!.toString.startsWith "CredProofs." then
             todo := k :: todo
-    let need := if held.contains root then yes else if root == tagged then
+    let need : List String := if let some checks := releaseChecks.lookup root then checks
+      else if held.contains root then yes else if root == tagged then
       ["CredProofs.Security.Concrete.AuxiliaryIssuer.existsBoth",
        "CredProofs.Security.Concrete.SourceLaw.privacy","CredProofs.Applied.Held.call",
        "CredProofs.Lemmas.Probability.OptionalProjection.unmask"]
@@ -136,7 +155,7 @@ run_meta do
       else
       ["CredProofs.Security.Concrete.DisjointFamily.qualified",
        "CredProofs.Security.Concrete.DisjointJoin.attach"]
-    for s in need do
+    for (s : String) in need do
       unless seen.contains s.toName do throwError "{root} missing {s}"
       IO.println s!"REQUIRES {root} {s}"
     if root == results ++ "PsClear.equal" then

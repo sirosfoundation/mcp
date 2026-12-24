@@ -11,7 +11,7 @@ CredProofs.Applied.Credential	R1081	same source and transitive local inputs
 CredProofs.Applied.DateEntries	R1081	same source and transitive local inputs
 CredProofs.Applied.DirectPs	R1081	same source and transitive local inputs
 CredProofs.Applied.EntryCost	R1081	same source and transitive local inputs
-CredProofs.Applied.FullKeyed	R1081	same source and transitive local inputs
+CredProofs.Applied.FullKeyed	R1125	edited source
 CredProofs.Applied.Guards	R1081	same source and transitive local inputs
 CredProofs.Applied.Held	R1081	same source and transitive local inputs
 CredProofs.Applied.HeldReuse	R1081	same source and transitive local inputs
@@ -33,7 +33,7 @@ CredProofs.Applied.RangeJoint	R1081	same source and transitive local inputs
 CredProofs.Applied.Rates	R1081	same source and transitive local inputs
 CredProofs.Applied.Recovery	R1081	same source and transitive local inputs
 CredProofs.Applied.RegisteredReplay	R1081	same source and transitive local inputs
-CredProofs.Applied.RegisteredRows	R1111	downstream application
+CredProofs.Applied.RegisteredRows	R1125	edited source
 CredProofs.Applied.ReportCost	R1081	same source and transitive local inputs
 CredProofs.Applied.SeparateEntries	R1081	same source and transitive local inputs
 CredProofs.Applied.ServiceVisits	R1081	same source and transitive local inputs
@@ -114,7 +114,7 @@ CredProofs.Primitives.Authentication	R1081	same source and transitive local inpu
 CredProofs.Primitives.Commitment	R1081	same source and transitive local inputs
 CredProofs.Primitives.Noninteractive	R1081	same source and transitive local inputs
 CredProofs.Primitives.Oracle	R1081	same source and transitive local inputs
-CredProofs.Results.Concrete	R1107	downstream index
+CredProofs.Results.Concrete	R1125	downstream index
 CredProofs.Results.IV	R1106	source changed or added
 CredProofs.Results.V	R1106	source changed or added
 CredProofs.Results.VI	R1107	downstream index

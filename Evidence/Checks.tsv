@@ -495,3 +495,19 @@ R1108	FAIL link audit generator left the diagnostic counter type ambiguous	2026-
 R1109	FAIL typing the target array did not resolve the diagnostic counter type	2026-12-24T10:55:26Z	1	8589934592	423997440	1	04da35b2433520b4469d217571ea5e146f4caf084bead07ee3468bba84748311
 R1110	PASS explicit natural counter, 259 mapped declarations checked against their owning modules	2026-12-24T10:55:38Z	2	8589934592	433500160	0	6e4f38a5e8693fe549247410153ba52ca050b5622c9a2111d6ff346f4ef55843
 R1111	PASS nine downstream application modules after the scope imports, completing all 27 affected replays	2026-12-24T10:59:50Z	17	12884901888	241287168	0	f307b51dcc83287c991d13b1eea2aef28fec37c2f61d86beb4128b5885b6f170
+R1112	FAIL strict compilation found deprecated conditional rewrite names	2026-12-24T11:14:40Z	2	8589934592	407556096	1	f2d070a4fa575ef5b7482d20809926b6a07965c2b5c2ab4bf18e3d1837a94e1b
+R1113	PASS held and signed rate calculations with current rewrite names	2026-12-24T11:15:29Z	2	8589934592	399024128	0	52a338af4edadd35f6775e7d250bf8b19ee180d9b8cd415ca087a52d3dee951c
+R1114	FAIL unresolved oracle namespace at the typed holder step	2026-12-24T11:16:11Z	1	8589934592	410456064	1	a7ea29dc49a83da3921952eafa53ae3cf01f5538eee7c6a47d68ae2e2f463ca9
+R1115	PASS full issue list, denied release and cached step	2026-12-24T11:16:30Z	1	8589934592	396353536	0	b9cfa835c30db24b0c6d09f420efb0d902fc4ad430af7bca1a081539900f02ce
+R1116	PASS repeat of R1113 source after a local generator stopped, excluded from full-report evidence	2026-12-24T11:17:17Z	2	8589934592	402120704	0	a7170eeab05190c9186cebe5624cb62da38113242ee26540215903901a807a30
+R1117	FAIL indicator simplified to True before the intended rewrite	2026-12-24T11:17:41Z	2	8589934592	404221952	1	ab1bab7798a85738887d82b4d002353175e199af06d6eb1d7907fd78d04e1acd
+R1118	PASS full report with mask and verifier on supported packets	2026-12-24T11:17:57Z	2	8589934592	406061056	0	f9643506cad8e50b11a17b217ab2044f7fe6bd454eba46727d54879782aba11f
+R1119	FAIL unused finiteness argument in the projection lemma	2026-12-24T11:18:49Z	2	8589934592	407973888	1	232829ad3aa563d1869e64cfc38d18b04b7bb6f04d9132dd95f7ca5cc85e747d
+R1120	PASS arbitrary width full report with projected opening tape and pointwise guards	2026-12-24T11:19:10Z	2	8589934592	403718144	0	fb333654d65bfb981c541ab177b31404886fdcc01f41adcd2a83c1152d30b7ce
+R1121	FAIL nested pair projection not reduced in roster membership	2026-12-24T11:19:53Z	1	8589934592	399790080	1	8bc64bea89c5b01f001e53d1b4432835e9893753c4a8388248d8852037ecd0fc
+R1122	PASS exact live membership with release, denial and retry	2026-12-24T11:20:07Z	1	8589934592	410705920	0	47161ced8b7e1662e545d6931b20fdd30a9367bc207969e6370b4c45cb7db32f
+R1123	FAIL build succeeded, expanded dependency audit failed at loop variable type	2026-12-24T11:20:42Z	18	17179869184	1632681984	1	78b11ac4ed8614beebc885bf0893fdc92806c0cc0ec288e36b62dad56ecfeda9
+R1124	PASS all 42 dependency roots with explicit string type	2026-12-24T11:21:22Z	2	9663676416	445816832	0	1d7170161696b208f661ca17e220b12099a8b6854fdf570aed599e95da0fea8b
+R1125	PASS two changed modules and downstream index replayed, fresh concrete root	2026-12-24T11:21:33Z	253	15032385536	1069850624	0	d729d38b4d2d65575a7f79634f7a4a96a48e21049ce1177a83754c27645b1b56
+R1126	PASS 486 input matches, 107 statements, 17 aliases, 8996 declarations, 42 dependencies	2026-12-24T11:21:52Z	30	15032385536	663760896	0	924e6a4028e906ceaa1c7bd4e265d7c76ff70df3db7d0a28854d68bf365e4abd
+R1127	PASS all 268 current declaration names and owning modules in the complete link map	2026-12-24T11:24:13Z	1	8589934592	436154368	0	2abcf4ab75d2390020f4fe973a4b897c8881b0a250c7f8a0f00c0bae0ded38b0

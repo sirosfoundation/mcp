@@ -20,7 +20,7 @@ def rows(name):
 layers = {
     'Foundations':'0', 'Primitives':'1', 'Model':'2', 'Schemes':'3',
     'Paper.Generic':'g', 'Paper.Concrete':'c', 'Lemmas':'a', 'Theory':'b',
-    'Security':'d', 'Results':'e', 'Impl':'i', 'Vectors':'v'}
+    'Security':'d', 'Applied':'e', 'Results':'e', 'Impl':'i', 'Vectors':'v'}
 edges = dict(zip("0123gcabdeiv", [
     "0", "01", "012", "0123", "012g", "0123gc", "0a", "012gab",
     "0123ad", "0123gcabde", "0123ai", "iv"]))

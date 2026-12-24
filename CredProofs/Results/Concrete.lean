@@ -1,26 +1,26 @@
-import CredProofs.Results.BudgetedDate
-import CredProofs.Results.RangeJoint
-import CredProofs.Results.PsClear
+import CredProofs.Applied.BudgetedDate
+import CredProofs.Applied.RangeJoint
+import CredProofs.Applied.PsClear
 import CredProofs.Security.Concrete.RangeExample
 import CredProofs.Security.Concrete.RangeExperiment
 import CredProofs.Results.VII
-import CredProofs.Results.IssuedRecovery
-import CredProofs.Results.RegisteredRows
-import CredProofs.Results.FullKeyed
+import CredProofs.Applied.IssuedRecovery
+import CredProofs.Applied.RegisteredRows
+import CredProofs.Applied.FullKeyed
 import CredProofs.Security.Concrete.SharpSnapshots
 import CredProofs.Security.Concrete.DisjointPs
 import CredProofs.Security.Concrete.DisjointBbs
 import CredProofs.Security.Concrete.DisjointSharp
-import CredProofs.Results.HeldReuse
-import CredProofs.Results.PsExamples
-import CredProofs.Results.BbsApplication
-import CredProofs.Results.PsApplication
-import CredProofs.Results.KeyedLaw
-import CredProofs.Results.PublicAttribution
-import CredProofs.Results.PublicRuns
+import CredProofs.Applied.HeldReuse
+import CredProofs.Applied.PsExamples
+import CredProofs.Applied.BbsApplication
+import CredProofs.Applied.PsApplication
+import CredProofs.Applied.KeyedLaw
+import CredProofs.Applied.PublicAttribution
+import CredProofs.Applied.PublicRuns
 import CredProofs.Security.Concrete.Triad
 import CredProofs.Security.Concrete.SharpBridge
-import CredProofs.Results.AppliedReplay
+import CredProofs.Applied.AppliedReplay
 import CredProofs.Security.Concrete.SharpTwo
 import CredProofs.Security.Concrete.Three
 import CredProofs.Security.Concrete.SharpLive
@@ -46,19 +46,19 @@ export Security.Concrete.ReadyService (keyed point)
 export Security.Concrete.Repeat (exercise)
 
 namespace Rows
-export Results.RegisteredRows (ps bbs keyed multiple)
+export Applied.RegisteredRows (ps bbs keyed multiple)
 end Rows
 
 namespace Recovery
 export Security.Concrete.IssuePrefix (funded prior)
 export Security.Concrete.PublicTrial (hides)
-export Results.IssuedRecovery (range limited suite)
+export Applied.IssuedRecovery (range limited suite)
 namespace Date
-export Results.SignedDate (ps bbs keyed)
-export Results.DateEntries (capped)
+export Applied.SignedDate (ps bbs keyed)
+export Applied.DateEntries (capped)
 end Date
 namespace Disjoint
-export Results.SignedSeparate (ps bbs keyed)
+export Applied.SignedSeparate (ps bbs keyed)
 end Disjoint
 end Recovery
 
@@ -77,8 +77,8 @@ end Keyed
 end Separate
 
 namespace Transfer
-export Results.TaggedReuse (tagged adaptive)
-export Results.HeldReuse (date polynomial)
+export Applied.TaggedReuse (tagged adaptive)
+export Applied.HeldReuse (date polynomial)
 export Security.Concrete.SourceLaw (privacy)
 export Security.Concrete.BbsMissing (delivery missing)
 export Security.Concrete.PsSession (consistent reached)
@@ -87,24 +87,24 @@ export Security.Concrete.AuxiliaryIssuer (existsBoth)
 end Transfer
 
 namespace Direct
-export Results.DirectPs (fixed averaged)
-export Results.PsExamples (exact_at same)
+export Applied.DirectPs (fixed averaged)
+export Applied.PsExamples (exact_at same)
 end Direct
 
 namespace Compared
-export Results.TwoWallets (fixed averaged)
-export Results.PsExamples (example_pair)
+export Applied.TwoWallets (fixed averaged)
+export Applied.PsExamples (example_pair)
 end Compared
 
 namespace Public
-export Results.RegisteredReplay (bound)
+export Applied.RegisteredReplay (bound)
 export Security.Concrete.PublicGame (identity prior)
 export Security.Concrete.PublicSlots (decision complete)
 export Security.Concrete.PublicBridge (policy layout supply survives)
 export Security.Concrete.ThreeNotice (verified growth)
 
 namespace Bbs
-export Results.BbsApplication (display afterDraw)
+export Applied.BbsApplication (display afterDraw)
 export Security.Concrete.BbsScoring (score issued)
 export Security.Concrete.BbsRead (credential)
 export Security.Concrete.BbsDisplay (prior)
@@ -112,7 +112,7 @@ export Security.Concrete.BbsLive (sampled fixed)
 end Bbs
 
 namespace Ps
-export Results.PsApplication (display afterDraw sampled)
+export Applied.PsApplication (display afterDraw sampled)
 export Security.Concrete.PsPort (issued)
 export Security.Concrete.PsRead (credential)
 export Security.Concrete.PsDisplay (prior)
@@ -123,11 +123,11 @@ namespace Keyed
 export Security.Concrete.SharpTwo (sampled exercise)
 export Security.Concrete.SharpDisplay (release)
 export Security.Concrete.SharpFrame (again)
-export Results.AppliedReplay (keyed)
-export Results.KeyedApplication (attribution)
-export Results.KeyedLaw (keyLaw)
-export Results.PublicAttribution (reporter unfiltered)
-export Results.PublicRuns (publicRuns)
+export Applied.AppliedReplay (keyed)
+export Applied.KeyedApplication (attribution)
+export Applied.KeyedLaw (keyLaw)
+export Applied.PublicAttribution (reporter unfiltered)
+export Applied.PublicRuns (publicRuns)
 export Security.Concrete.SharpCheck (passes)
 export Security.Concrete.SharpMounted (shows same_input)
 export Security.Concrete.SharpSlots (decision complete)
@@ -135,14 +135,14 @@ export Security.Concrete.SharpBridge (policy layout supply survives)
 export Security.Concrete.SharpTrace (projection)
 export Security.Concrete.SharpSnapshots (snapshots service fresh)
 namespace Full
-export Results.FullKeyed (two public_exact acceptance)
+export Applied.FullKeyed (two public_exact acceptance)
 end Full
 end Keyed
 
 namespace Appendix
-export Results.PsClear (equal direct)
-export Results.BudgetedDate (price)
-export Results.RangeJoint (joint)
+export Applied.PsClear (equal direct)
+export Applied.BudgetedDate (price)
+export Applied.RangeJoint (joint)
 export Security.Concrete.BudgetedSearch (cap prefix_law)
 export Security.Concrete.RangeExample (available fresh excluded table coordinates)
 export Security.Concrete.RangeExperiment (same_choice simulate_empty markers_exact)

@@ -6,7 +6,7 @@ Imports alone never satisfy the positive checks. -/
 open Lean in
 run_meta do
   let env ← getEnv
-  let held := ["CredProofs.Results.HeldReuse.date","CredProofs.Results.HeldReuse.polynomial"]
+  let held := ["CredProofs.Applied.HeldReuse.date","CredProofs.Applied.HeldReuse.polynomial"]
   let readers := ["DisjointBbs","DisjointPs","DisjointSharp"].map fun x =>
     "CredProofs.Security.Concrete." ++ x ++ ".recover"
   let yes := ["CredProofs.Security.Concrete.AuxiliaryIssuer.existsBoth",
@@ -17,14 +17,14 @@ run_meta do
     "CredProofs.Theory.Oracle.History.history"]
   let no := ["CredProofs.Security.Concrete.PsTape.law","CredProofs.Security.Concrete.PsTape.packet",
     "CredProofs.Security.Concrete.PsDisplay.","CredProofs.Security.Concrete.PublicPrior.bound",
-    "CredProofs.Results.Held.direct","CredProofs.Results.Held.twoReal",
-    "CredProofs.Security.Concrete.PsFront.","CredProofs.Results.DirectPs.","CredProofs.Results.TwoWallets."]
-  let tagged := "CredProofs.Results.TaggedReuse.tagged"
-  let pair := "CredProofs.Results.TwoWallets.averaged"
+    "CredProofs.Applied.Held.direct","CredProofs.Applied.Held.twoReal",
+    "CredProofs.Security.Concrete.PsFront.","CredProofs.Applied.DirectPs.","CredProofs.Applied.TwoWallets."]
+  let tagged := "CredProofs.Applied.TaggedReuse.tagged"
+  let pair := "CredProofs.Applied.TwoWallets.averaged"
   let rows := ["ps","bbs","keyed","multiple"].map fun x =>
-    "CredProofs.Results.RegisteredRows." ++ x
-  let full := "CredProofs.Results.FullKeyed.two"
-  let fresh := "CredProofs.Results.FullKeyed.public_exact"
+    "CredProofs.Applied.RegisteredRows." ++ x
+  let full := "CredProofs.Applied.FullKeyed.two"
+  let fresh := "CredProofs.Applied.FullKeyed.public_exact"
   let keyed := ["CredProofs.Security.Concrete.SharpSlots.complete",
     "CredProofs.Security.Concrete.SharpCore.sound","CredProofs.Security.Concrete.SharpAudit.resolve",
     "CredProofs.Security.Concrete.SharpGame.identity","CredProofs.Security.Concrete.SharpMounted.shows"]
@@ -32,8 +32,8 @@ run_meta do
     "CredProofs.Security.Concrete.PublicSlots.complete","CredProofs.Security.Concrete.PublicMounted.shows"]
   let profiles := ["SignedDate.ps","SignedDate.bbs","SignedSeparate.ps","SignedSeparate.bbs",
     "IssuedRecovery.range","IssuedRecovery.limited","IssuedRecovery.suite"].map fun x =>
-    "CredProofs.Results." ++ x
-  let results := "CredProofs.Results."
+    "CredProofs.Applied." ++ x
+  let results := "CredProofs.Applied."
   let app := "CredProofs.Security.Concrete."
   let appendix := [app ++ "RangeExample.fresh",app ++ "RangeExample.excluded",
     results ++ "RangeJoint.joint",app ++ "RangeExperiment.same_choice",
@@ -54,15 +54,15 @@ run_meta do
             todo := k :: todo
     let need := if held.contains root then yes else if root == tagged then
       ["CredProofs.Security.Concrete.AuxiliaryIssuer.existsBoth",
-       "CredProofs.Security.Concrete.SourceLaw.privacy","CredProofs.Results.Held.call",
+       "CredProofs.Security.Concrete.SourceLaw.privacy","CredProofs.Applied.Held.call",
        "CredProofs.Lemmas.Probability.OptionalProjection.unmask"]
       else if root == pair then ["CredProofs.Security.Concrete.AuxiliaryIssuer.existsBoth",
-        "CredProofs.Results.Held.twoReal","CredProofs.Security.Concrete.SourceLaw.privacy",
+        "CredProofs.Applied.Held.twoReal","CredProofs.Security.Concrete.SourceLaw.privacy",
         "CredProofs.Security.Concrete.PsRisk.markedFee"]
-      else if root == full then ["CredProofs.Results.Held.fuller",
+      else if root == full then ["CredProofs.Applied.Held.fuller",
         "CredProofs.Security.Concrete.FirstLaw.two","CredProofs.Security.Concrete.LastLaw.two",
         "CredProofs.Security.Concrete.ChosenAnswers.selected"]
-      else if root == fresh then ["CredProofs.Results.Held.fuller",
+      else if root == fresh then ["CredProofs.Applied.Held.fuller",
         "CredProofs.Security.Concrete.FirstLaw.fresh","CredProofs.Security.Concrete.LastLaw.fresh",
         "CredProofs.Security.Concrete.FullScore.honest"]
       else if appendix.contains root then
@@ -103,8 +103,8 @@ run_meta do
            if separate then "CredProofs.Security.Concrete.DisjointSharp.recover"
            else "CredProofs.Security.Concrete.SharpCore.sound"]
         ["CredProofs.Security.Concrete.IssuePrefix.next","CredProofs.Security.Concrete.Sibling.resolve",
-         if root.endsWith ".limited" then "CredProofs.Results.Recovery.capped"
-         else "CredProofs.Results.Recovery.entries",
+         if root.endsWith ".limited" then "CredProofs.Applied.Recovery.capped"
+         else "CredProofs.Applied.Recovery.entries",
          if separate then "CredProofs.Security.Concrete.DisjointFamily.qualified"
          else "CredProofs.Security.Concrete.DateOnly.qualified"] ++ sender
       else if rows.contains root then

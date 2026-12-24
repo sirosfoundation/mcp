@@ -47,7 +47,7 @@ variable (s : BbsPort.Config G H T N D) (hash : Hash H N G D)
 
 def report (f : Frame H N D G) (a : G) (r : DisjointBbs.Response) :
     Raw (G × Fr) BbsPort.Exception :=
-  let m := BbsPort.whole f.disclosed r.2.2.2.1
+  let m := Registration.prepend f.disclosed r.2.2.2.1
   if r.2.1 = 0 then .inr (.inl r.1)
   else if r.2.2.1 = 0 then .inr (.inr m)
   else .inl (m,((r.2.2.1/r.2.1) • a,r.1),r.2.2.2.2)

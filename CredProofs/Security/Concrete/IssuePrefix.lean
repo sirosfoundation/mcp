@@ -29,7 +29,9 @@ structure Plan (A I R C S : Type) where
 
 variable (f : Ready A I R N P E m) (src : Source K I R C) (k : K) (u s : Nat)
 
-def step (t : Store A R) : A ⊕ R → Law (Reply C × Store A R)
+/-- Oracle handler. The signing capability is all the caller can invoke.
+    The client receives replies, while the handler owns the store. -/
+def query (sign : R → Law (Option C)) (u s : Nat) (t : Store A R) : A ⊕ R → Law (Reply C × Store A R)
   | .inl a => do
     if t.reads < u then
       let z ← (oracle A).step t.table a
@@ -37,10 +39,12 @@ def step (t : Store A R) : A ⊕ R → Law (Reply C × Store A R)
     else return (none,t)
   | .inr r => do
     if t.calls < s then
-      let sig ← src.sign k r
+      let sig ← sign r
       let rows := if sig.isSome then t.rows ++ [r] else t.rows
       return (some (.inr sig),{t with rows := rows, calls := t.calls+1})
     else return (none,t)
+
+def step (t : Store A R) := query (src.sign k) u s t
 
 def honest : Prop := ∀ j r c, possible (src.sign j r) (some c) → f.port.issued (src.publish j) r
 
@@ -60,7 +64,7 @@ theorem next (valid : honest f src) (t : Store A R) (ht : invariant f src k u s 
   obtain ⟨rd,sg,len,cover,all⟩ := ht
   cases action with
   | inl a =>
-    rw [possible,step] at hz
+    rw [possible,step,query] at hz
     split at hz
     next room =>
       rw [mem_support_bind_iff] at hz
@@ -80,7 +84,7 @@ theorem next (valid : honest f src) (t : Store A R) (ht : invariant f src k u s 
       rw [eq_of_mem_support_pure _ hz]
       exact ⟨rd,sg,len,cover,all⟩
   | inr r =>
-    rw [possible,step] at hz
+    rw [possible,step,query] at hz
     split at hz
     next room =>
       rw [mem_support_bind_iff] at hz
@@ -126,7 +130,12 @@ theorem run (valid : honest f src) (j : Nat) (t : Store A R)
 
 variable (b : Plan A I R C S)
 
-def process := interact (step src k u s) b.depth (start (A := A)) (b.run (src.publish k))
+/-- The state returned with the client result is for the surrounding game.
+    Only the key image and the charged replies go into the strategy. -/
+def client (pk : I) (sign : R → Law (Option C)) (u s : Nat) (plan : Plan A I R C S) :=
+  interact (query sign u s) plan.depth (start (A := A)) (plan.run pk)
+
+def process := client (src.publish k) (src.sign k) u s b
 
 theorem funded (valid : honest f src) (z : S × Store A R)
     (hz : possible (process src k u s b) z) :

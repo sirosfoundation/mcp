@@ -19,7 +19,7 @@ def front (h : G) (v : Opening) : Fin 2 → G := fun i => v i • h
 theorem aligned (m : Vector6) (ρ : Opening) (d : Fr) (rel : d • s.h = s.g) :
     front s.h (blind m d ρ) = commits s m ρ := by
   funext i
-  simp only [front,blind,Pi.add_apply,commits,Relations.commitments,add_smul,
+  simp only [front,blind,Pi.add_apply,commits_unfold,Relations.commitments,add_smul,
     mul_smul,rel,add_comm]
 
 def shift (m : Vector6) (ρ : Opening) (d a b : Fr) (t : Tape) : Tape :=

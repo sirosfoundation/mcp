@@ -44,8 +44,8 @@ theorem recover (p : Proof G) (q : Pairs s.toSetup f p) (b : SharpFrame.Body G)
     resolvedAt s f x p q (readCore b.a i j u v) := by
   have trim := congrArg crop same
   rw [slice,slice] at trim
-  have owner := SharpLinear.linear (LinearMap.toSpanSingleton Fr G s.H) b.blinded i j hold ni
-  have row := SharpLinear.linear _ _ (u.1,short u.2) (v.1,short v.2) trim ne
+  have owner := Representation.linear (LinearMap.toSpanSingleton Fr G s.H) b.blinded i j hold ni
+  have row := Representation.linear _ _ (u.1,short u.2) (v.1,short v.2) trim ne
   obtain ⟨eq,hg,disc,_⟩ := SharpCore.factors s x
     ⟨restrict f,b,i,(u.1,short u.2),p⟩ (diff i j) (short (diff u v)) key owner row
   have link := coordinates s.toSetup f.commitments u.1 v.1

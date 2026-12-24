@@ -1,3 +1,4 @@
+import CredProofs.Security.Issuer.BbsRegistration
 import CredProofs.Applied.PublicCase
 import CredProofs.Security.Concrete.BbsScoring
 import CredProofs.Security.Concrete.PriorCharge
@@ -44,7 +45,9 @@ theorem registered [Fintype N] [Nonempty N] {S Z : Type} (keys : Law Frˣ) (b : 
     (localDisplay : PublicMounted.Local (BbsPort.inputs s) (data s real sim) .bbs) :
     PublicCase.guarantee (BbsPort.inputs s) (data s real sim) keys .bbs b c := by
   obtain ⟨fit,card⟩ := bbs_fits s.bp (pairing s) s.P s.Q s.Y s.domain hb hy
-  exact PublicCase.registered _ _ _ _ _ _ (.inr rfl) fit card.symm
+  exact PublicCase.registered _ _ _ _ _ _
+    (Security.Issuer.BbsRegistration.realized id fieldDraw s.bp (pairing s) s.P s.Q s.Y s.domain id id id id)
+    (.inr rfl) fit card.symm
     (BbsRead.credential s) (BbsScoring.score s nd) (provided s real sim hy)
     (BbsScoring.issued s) localDisplay
 

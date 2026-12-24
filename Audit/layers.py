@@ -41,10 +41,10 @@ for a,b in [('b','3'),('b','c'),('d','g'),('d','b'),('g','3'),('c','a'),('3','g'
     check(not permit(a,b), 'forbidden test', a,b)
 check(permit('g','2') and permit('d','a') and permit('c','g'), "valid edges")
 project = {'.'.join(p.with_suffix('').parts):p for p in Path("CredProofs").rglob("*.lean")}
-locked = {r.split("\t")[1] for r in Path("Evidence/Statements.sha256").read_text().splitlines()
+locked = {r.split("\t")[1] for r in Path("Evidence/Statements-CR8.sha256").read_text().splitlines()
           if r.startswith("file\tCredProofs/")}
 files = {m:path for m,path in project.items() if str(path) in locked}
-check(len(locked)==82 and set(map(str,files.values()))==locked, "statement files")
+check(len(locked)==87 and set(map(str,files.values()))==locked, "statement files")
 check(Path("CredProofs.lean").read_text().splitlines()[0] == "import CredProofs.Statements", "root")
 imports = {}
 appendix_counts = dict.fromkeys('BCDE',0)
@@ -91,7 +91,7 @@ for x in packages:
     d=Path(".lake/packages")/x["name"]
     check(subprocess.check_output(["git","-C",d,"rev-parse","HEAD"],text=True).strip()==x["rev"],x["name"])
     check(not subprocess.check_output(["git","-C",d,"status","--porcelain","--untracked-files=no"]),x["name"],"tracked changes")
-check(appendix_counts == {'B': 47, 'C': 61, 'D': 83, 'E': 18}, "appendix anchor inventory")
+check(appendix_counts == {'B': 47, 'C': 61, 'D': 80, 'E': 18}, "appendix anchor inventory")
 for reg,n in [('Labels',100),('Claims',76),('Matrix',20),('Bounds',4),('Provenance',290),('SurfaceLemmas',0)]:
     check(len(rows(reg))==n,reg,n)
 gapList=rows("PaperGaps")
@@ -151,8 +151,12 @@ def scan():
                 yield (m,i,'.'.join(stack+[d[2]]).replace("«","").replace("»",""),d[1])
 check(len(seen)==809 and len({r['name'] for r in seen})==809 and
       {rowkey(r)+(r['kind'],) for r in seen}==set(scan()),"full source declaration index")
-check(len(all_rows)==128 and len(interfaces)==21 and
-      {rowkey(r) for r in all_rows}=={rowkey(r) for r in seen if r['module'].startswith("CredProofs.Paper.")},
+provider_goals={"CredProofs.Schemes.Provider."+k+"Decomposes" for k in ("ps","bbs","sharp")}
+check({r['name'] for r in all_rows if r['module'].startswith("CredProofs.Schemes.")}==provider_goals and
+      all(r['kind']=="support" and r['module'].startswith("CredProofs.Schemes.Registration.")
+          for r in all_rows if r['name'] in provider_goals),"registration support goals")
+check(len(all_rows)==131 and len(interfaces)==21 and
+      {rowkey(r) for r in all_rows}=={rowkey(r) for r in seen if r['module'].startswith("CredProofs.Paper.") or r["name"] in provider_goals},
       "incomplete paper declaration index")
 check(all(r['name'].startswith(("CredProofs.Paper.Def.","CredProofs.Paper.Reuse.")) and
           r['status']=="unreviewed" and r["review_basis"]=="paper" for r in interfaces),
@@ -162,15 +166,15 @@ targets=rows("Targets")
 gaps=rows("ProfileGaps")
 matrix=rows("Matrix")
 names={r['name'] for r in index}
-check(len(index)==len(names)==107,"missing or duplicate propositions")
+check(len(index)==len(names)==110,"missing or duplicate propositions")
 check(len(set(r['label'] for r in labels))==100,"duplicate label")
 check(not any(r['lean_proof'] for r in labels),"premature proof name")
 check(sum(r["status"]=="in scope" for r in labels)==78 and
       any(r['label']=='app:bridge' and r['status']=='in scope' and
           r['lean_statement']=='CredProofs.Paper.Lem.bridgeKnowledge' for r in labels),
       "scope count and R3 F14 bridge")
-check(sum(r["review_basis"]=="paper + proposed concrete appendix" for r in index)==37 and
-      all(r["review_basis"]==("paper + proposed concrete appendix" if ".Concrete." in r["module"]
+check(sum(r["review_basis"]=="paper + proposed concrete appendix" for r in index)==40 and
+      all(r["review_basis"]==("paper + proposed concrete appendix" if ".Concrete." in r["module"] or r["name"] in provider_goals
           else "paper") for r in index),"concrete interpretation markers")
 check({r['label']:r['name'] for r in index if r['kind']=='named'}==
       {r['label']:r['lean_statement'] for r in labels if r['role']=='named claim' and r['status']=='in scope'},"named proposition map")
@@ -187,6 +191,10 @@ for r in index:
     check(re.search(r'^def .* : Prop :=',path.read_text().splitlines()[int(r['line'])-1]),r["name"],"source line")
 expected={(m,i) for m,p in files.items() if m.startswith("CredProofs.Paper.")
     for i,line in enumerate(p.read_text().splitlines(),1) if re.search(r'^def .* : Prop :=',line)}
+check(len(expected)==107,"original paper proposition coverage")
+expected |= {(m,i) for m,p in files.items() if m.startswith("CredProofs.Schemes.Registration.")
+             for i,line in enumerate(p.read_text().splitlines(),1)
+             if re.fullmatch(r'def Provider\.(ps|bbs|sharp)Decomposes : Prop :=',line)}
 check(expected=={(r["module"],int(r["line"])) for r in index},"unindexed draft")
 ops="compose addPredicate replaceCore replacePredicate removePredicate".split()
 props="completeness knowledge issuance privacy".split()
@@ -197,7 +205,7 @@ print("INDEX PASS 100 source labels, 76 obligations and boundaries, 23 concrete 
 with open("Audit/Sanity/Cases.tsv") as src:
     plans=list(csv.DictReader(src,delimiter="\t"))
 check(len(plans)==len(index) and
-      {"CredProofs.Paper."+r['name'] for r in plans}==names and
+      {("CredProofs." if r['name'].startswith("Schemes.Provider.") else "CredProofs.Paper.")+r['name'] for r in plans}==names and
       all(r["positive_case"] and r["premise_or_boundary_to_test"] for r in plans),
       "missing or duplicate planned sanity tests")
 check(all(r['status']==next(x['status'] for x in gapList if x['id']==r['id'])
@@ -295,13 +303,13 @@ print("PAPER PASS 17 named sources, 17 drafts, 4 conditional attribution rows")
 # account for every other source file, including shared import-only modules.
 proofs=rows('Proofs')
 byStatement={r['name']:r for r in index}
-check(len(proofs)==len({r['statement'] for r in proofs})==107 and
+check(len(proofs)==len({r['statement'] for r in proofs})==110 and
       {r['statement'] for r in proofs}=={r['name'] for r in index if r['kind']!='interface'},
       'all paper statements')
-check(all((r['section']=='VII')==('.Concrete.' in byStatement[r['statement']]['module']) for r in proofs),
+check(all((r['section']=='VII')==('.Concrete.' in byStatement[r['statement']]['module'] or r['statement'] in provider_goals) for r in proofs),
       'concrete statements of Section VII')
 check(sum(r['section']=='IV' for r in proofs)==34 and sum(r['section']=='VI' for r in proofs)==23 and
-      sum(r['section']=='V' for r in proofs)==13 and sum(r['section']=='VII' for r in proofs)==37, 'section counts')
+      sum(r['section']=='V' for r in proofs)==13 and sum(r['section']=='VII' for r in proofs)==40, 'section counts')
 proven={r['statement'] for r in proofs}
 check(all('CredProofs.Paper.'+name in proven for r in rows("Matrix") for name in r["conjuncts"].split()),
       'matrix proofs')

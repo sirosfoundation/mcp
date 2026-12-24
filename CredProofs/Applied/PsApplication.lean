@@ -1,3 +1,4 @@
+import CredProofs.Security.Issuer.PsRegistration
 import CredProofs.Applied.PublicCase
 import CredProofs.Security.Concrete.PsDisplay
 import CredProofs.Security.Concrete.PsRead
@@ -51,7 +52,9 @@ theorem afterDraw (keys : Law PSKeys) (b : Counts)
     (cyc : ∀ y : G, ∃ d : Fr, d • s.h = y) :
     PublicCase.guarantee (PsPort.inputs s) (data s) keys .ps b c := by
   obtain ⟨fit,card⟩ := ps_fits s.signBase s.bp (pairing s) hg hb
-  refine PublicCase.registered _ _ _ _ _ _ (.inl rfl) fit card.symm
+  refine PublicCase.registered _ _ _ _ _ _
+    (Security.Issuer.PsRegistration.realized id (draw Frˣ) s.signBase s.bp (pairing s) id id id)
+    (.inl rfl) fit card.symm
     (PsRead.credential s) (score s) (fun h => nomatch h) ?_ (display s hg hh cyc)
   exact fun k m sig paid => ⟨sig,(PsPort.issued s k m sig hg paid).1⟩
 

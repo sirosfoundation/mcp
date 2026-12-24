@@ -68,20 +68,20 @@ theorem moved (old : Option game.Row) (a : x.Aux) (ok : paid x p b k a)
   exact add_le_add (paid_read x p b k sh old a ok)
     ((distance_bind_le_of_common_kernel _ _ (read x k sh)).trans le)
 
-theorem per_key (policy : x.policy p b) (sup : x.supply p r)
+theorem per_key (dec : x.registration.Decomposes) (policy : x.policy p b) (sup : x.supply p r)
     (hk : possible x.keys k) (ok : stage x p b r k) :
     probability (trial x p b k sh none) (actual x.registration k) ≤
     probability (x.registration.auxiliary k >>= ticket x p b k sh) x.wins +
       (weight x p b r k + (b.corrupt : Cost) * p.lazyRate r) + Prepended.feeAux p r := by
   rw [bind_probability]
-  refine averaged x.registration p k r _ policy.1 (fun e => sup e k hk) _ _ _ ?_
+  refine averaged x.registration p k r _ dec policy.1 (fun e => sup e k hk) _ _ _ ?_
   rintro (_|⟨old,a⟩) ha
   · have zero : ∀ w, ¬ extended x.registration k none w := by simp [extended,succeeds]
     rw [show probability _ _ = 0 from prEvent_eq_zero_of_forall_mem_support _ _ (fun w _ => zero w)]
     exact zero_le
   · exact moved x p b r k sh old a (ok.2 old a ha).1 (ok.2 old a ha).2
 
-theorem total (e : game.Reader) (policy : x.policy p b) (sup : x.supply p r)
+theorem total (e : game.Reader) (dec : x.registration.Decomposes) (policy : x.policy p b) (sup : x.supply p r)
     (survives : x.survives p b e sh) (report : x.reporter p b sh)
     (all : ∀ k, possible x.keys k → stage x p b r k) :
     probability (game.trials sh) e.issuerEvent ≤
@@ -89,7 +89,7 @@ theorem total (e : game.Reader) (policy : x.policy p b) (sup : x.supply p r)
   rw [conditional_mean x p b sh policy]
   have sub := monotone x.keys _ _ (fun k hk =>
     (eager_read x p b r k sh e (all k hk).1 survives hk).trans
-      (per_key x p b r k sh policy sup hk (all k hk)))
+      (per_key x p b r k sh dec policy sup hk (all k hk)))
   refine sub.trans_eq ?_
   have eq : b.corrupt * p.lazyRate r + Prepended.feeAux p r = p.supply b r := by
     rcases p with ⟨_|_,_|_⟩ <;>

@@ -1,6 +1,14 @@
 # Paper proof progress
 
-The current statement freeze is `freeze-20a2cb0-cr7`. The [freeze record](Freeze.md) identifies the change to the BBS scorer. The [index](Proofs.tsv) uses the current appendix labels. [Receipts](Checks.tsv) R1123–27 cover the release build, fresh concrete replay, strict audit, dependency checks and link targets. See [module coverage](R5/ReplayCoverage.tsv). Earlier receipts identify the corresponding results before the change of paper revision. Counts exclude the 21 interfaces.
+The [CR-8 record](CR8.md) describes the local review for paper `e7bf661`. The two local tags identify the statement manifest and release package. Counts in the [index](Proofs.tsv) exclude 21 interfaces. The earlier [CR-7 record](Freeze.md) and [receipts](Checks.tsv) identify the preceding results.
+
+| Step | Evidence | Result |
+|---|---|---|
+| 1 of 5 | Original dependency paths and paper comparison | 21 failures preserved, 396 references recut |
+| 2 of 5 | CR-8 statement manifest and registration agreement | 87 modules, 27 pointwise comparisons, four unchanged row texts |
+| 3 of 5 | Separate public programs and shared proof helpers | 33 source moves, three registration discharges |
+| 4 of 5 | [Build and replay](CR8Checks.tsv) | R1169, R1171 and R1172 passed, 479 modules and three fresh roots |
+| 5 of 5 | [Dependency audit](Dependencies.tsv) and [emission inventory](DuplicateEmissions.tsv) | R1175 and R1176 passed, 71 named roots and three aggregate groups |
 
 | Package | Proved | Named results | Earlier receipts |
 |---|---:|---:|---|
@@ -8,7 +16,8 @@ The current statement freeze is `freeze-20a2cb0-cr7`. The [freeze record](Freeze
 | VI and E | 23/23 | 7/7 | R485–486, R488 |
 | V and D | 13/13 | 4/4 | R540–542 |
 | VII and C | 37/37 | 1/1 | R663–665 |
-| Total | 107/107 | 17/17 | |
+| VII registration support | 3/3 | — | R1175 |
+| Total | 110/110 | 17/17 | |
 
 Completeness now partitions rejection by the first failure. The proof applies the two bounds conditional on reaching their stages and separately recovers these hypotheses from pointwise bounds. It also covers prefixes of probability zero.
 
@@ -31,7 +40,7 @@ Read the [realization table](R5/Realizations.tsv) for U18–U33 and the [claims 
 | End-to-end conditional theorem | Passed, including fresh replay | R663–665 |
 | Realizations U18–U33 | See the current [per-item record](R5/Realizations.tsv) | R681 onward |
 
-The rates and replay calculations are complete. Each realization requires its own algorithms and discharges. The 107 statements alone give no assurance that all the installation hypotheses hold.
+The rates and replay calculations are complete. Each realization requires its own algorithms and discharges. The 107 earlier statements alone give no assurance that all the installation hypotheses hold.
 
 ## Concrete obligations at the first realization checkpoint
 
@@ -65,7 +74,7 @@ R782 built the initial modules. The source audit rejected two local recursion-li
 
 ## Statement change 7
 
-The pre-change keyed checkpoint remains at 3bc5fb694b49c6d0505875e59765094a8d318895. The proof branch now uses [the CR-7 manifest](Statements.sha256). The BBS exception tests do not name a prospective new authentication. Prepended.loss uses the optional candidate supplied by the revised rule and treats each exception independently of the signing log. R848 passed the nonempty-log cases. R851–854 checked the rebased build, all three revised proof modules and a fresh replay of Results.Concrete. All [352 inputs](R5/Inputs853.sha256) agreed. The two keyed rows and the 107 registered propositions remain checked. The public installations are still in progress.
+The pre-change keyed checkpoint remains at 3bc5fb694b49c6d0505875e59765094a8d318895. That checkpoint used [the CR-7 manifest](Statements.sha256). The BBS exception tests do not name a prospective new authentication. Prepended.loss uses the optional candidate supplied by the revised rule and treats each exception independently of the signing log. R848 passed the nonempty-log cases. R851–854 checked the rebased build, all three revised proof modules and a fresh replay of Results.Concrete. All [352 inputs](R5/Inputs853.sha256) agreed. The two keyed rows and the 107 registered propositions remain checked. The public installations are still in progress.
 
 ## Public issuance applications
 

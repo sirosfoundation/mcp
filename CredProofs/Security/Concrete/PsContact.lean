@@ -22,14 +22,9 @@ open Concrete.PsWallet
 variable (v : PsReply.Coins) (w : Words)
 def contact := (requests s pm g n x v).any (fun a => (t a).isSome)
 
-theorem clean {A : Type} (t : Table A Word) (a : Fin 3 → A)
-    (safe : ¬((cells pm a 0).map Prod.fst).any (fun i => (t i).isSome) = true) :
-    t (a 0) = none ∧ t (a 1) = none ∧ (pm = true → t (a 2) = none) := by
-  cases pm <;> simp [cells] at safe ⊢ <;> exact safe
-
 theorem clear (no : ¬contact s pm g n t x v = true) :
     observed s pm g n t x v w = predicted s pm g n t x v w := by
-  obtain ⟨a,b,c⟩ := clean pm t (ask s g n x v) no
+  obtain ⟨a,b,c⟩ := Kept.clean pm t (ask s g n x v) no
   unfold PsWallet.observed predicted PsWallet.attempt
   split
   · apply congrArg (deliver (reg) pm t)

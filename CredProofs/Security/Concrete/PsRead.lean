@@ -1,5 +1,6 @@
 import CredProofs.Security.Concrete.PsPort
-import CredProofs.Security.Concrete.SharpLinear
+import CredProofs.Security.Concrete.Wiring
+import CredProofs.Security.Concrete.Representation
 
 /-! App. C. Extract all six messages, both openings and an actual PS authentication from the original pair of points. -/
 namespace CredProofs.Security.Concrete.PsRead
@@ -53,7 +54,7 @@ theorem credential : PublicSlots.credential (PsPort.inputs s) := by
   apply represents s _ _ _ a.1
   unfold PS.reconstruct at body
   rw [← pts] at body
-  exact SharpLinear.linear _ _ _ _ body (by rw [a.2,b.2]; exact ne)
+  exact Representation.linear _ _ _ _ body (by rw [a.2,b.2]; exact ne)
 
 end
 

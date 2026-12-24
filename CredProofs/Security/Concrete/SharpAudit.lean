@@ -28,7 +28,7 @@ def rowOK (x : Fr) (l : Row G) (p : Packet G N D) (e : Evidence G) : Prop :=
   ∃ ρ, a.openings = openAt a.values ρ ∧ agrees s.toSetup p.family.nym a.values ρ e.parts
 
 def won (x : Fr) (log : List (Row G)) (p : Packet G N D) (e : Evidence G) : Prop :=
-  Residuals.bundled (Residuals.tests s.U s.H (x • s.U) s.B s.Y s.g s.h x log (output p e))
+  Alternatives.bundled (Residuals.tests s.U s.H (x • s.U) s.B s.Y s.g s.h x log (output p e))
 
 theorem actual [DecidableEq G] (k : Frˣ) (log : List (Row G)) (p : Packet G N D)
     (e : Evidence G) :

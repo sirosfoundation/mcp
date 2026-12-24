@@ -1,5 +1,6 @@
 import CredProofs.Security.Concrete.DisjointJoin
-import CredProofs.Security.Concrete.SharpLinear
+import CredProofs.Security.Concrete.Wiring
+import CredProofs.Security.Concrete.Representation
 
 /-! §VII.A. Retain the six-message authentication, and use every commitment in the original three-position statement. -/
 namespace CredProofs.Security.Concrete.DisjointSlice
@@ -26,7 +27,7 @@ theorem coordinates (s : Setup G) (C : Fin 3 → G) (a b : Fr)
     (u v : Fin 3 → Fr × Fr) (ne : a ≠ b)
     (eq : ∀ i, relation s (u i) - a • C i = relation s (v i) - b • C i) :
     ∀ i, relation s (diff (a,u i) (b,v i)) = C i :=
-  fun i => SharpLinear.linear _ _ _ _ (eq i) ne
+  fun i => Representation.linear _ _ _ _ (eq i) ne
 
 def signed (s : Setup G) (f : Frame K N D G) (p : Proof G) (q : Pairs s f p)
     (m : Vector6) (ρ : Opens) : Prop :=

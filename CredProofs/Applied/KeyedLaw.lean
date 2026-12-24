@@ -1,3 +1,4 @@
+import CredProofs.Security.Issuer.KeyedRegistration
 import CredProofs.Applied.KeyedApplication
 import CredProofs.Security.Concrete.IssuerLaw
 
@@ -66,7 +67,9 @@ theorem keyLaw (keys : Law Frˣ) (profile : p = .keyed ∨ p = .multiple)
     exact result (priorFree s b c prior (earlier s p b c (sampler s)) t report)
   obtain ⟨inc,sub,upper,exp,cap,runs,five,_⟩ :=
     @Proved.Prop.afterShows _ _ _ game inferInstance enum p b scalarOrder ell sh e x
-      prime.pos order.symm pol sup disp count count' wire faith ReplayOrder.law res
+      (Security.Issuer.KeyedRegistration.realized id Registration.fieldDraw s.U s.H s.B s.Y s.g s.h id id id)
+      prime.pos
+      (Registration.sharp_fits s.U s.H s.B s.Y s.g s.h hu hh hb diff).2.2.symm pol sup disp count count' wire faith ReplayOrder.law res
       survives (IssuerLaw.exact_report old keys p b sh)
   exact ⟨inc,sub,upper,exp,cap,runs,five k⟩
 end

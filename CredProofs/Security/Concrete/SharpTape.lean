@@ -1,3 +1,4 @@
+import CredProofs.Security.Concrete.Representation
 import CredProofs.Security.Concrete.FamilyTape
 import CredProofs.Security.Concrete.SharpReply
 
@@ -51,13 +52,13 @@ theorem injective (m : Vector6) (secret e d : Fr) (u v : Frˣ) (w : Fin 4 → Fr
 theorem points (k u v i j : Frˣ) (secret z e : Fr) (tag num : G)
     (hu : u.val • s.U = tag) (hv : v.val • s.U = num)
     (auth : (k.val + e) • tag = num) (nz : num ≠ 0) :
-    let (a,b,t) := BBS.points num (tag,e) i j
+    let (a,b,t) := Randomization.points num (tag,e) i j
     body s (k.val • s.U) (i*(j*u)) (j*v) (secret+z) =
       ⟨a,b,t,(secret+z) • s.H⟩ := by
   have eq := (Security.Honest.Points.correct k num (tag,e) i j nz auth).2.2.2.2
   have left : (i*(j*u)).val • s.U = (i.val*j.val) • tag := by
     rw [Units.val_mul,Units.val_mul,← mul_assoc,mul_smul,hu]
-  have right : (i*(j*u)).val • k.val • s.U = (BBS.points num (tag,e) i j).2.1 := by
+  have right : (i*(j*u)).val • k.val • s.U = (Randomization.points num (tag,e) i j).2.1 := by
     rw [smul_comm,left]
     exact eq.symm
   have last : (j*v).val • s.U = j.val • num := by rw [Units.val_mul,mul_smul,hv]
@@ -80,12 +81,6 @@ theorem packet (m : Vector6) (secret : Fr) (sig : G × Fr) (n : N)
     FamilyTape.packet s.toSetup m t.2.2.1 d _ _ _ rel ok]
   rfl
 
-theorem coordinate (base x : G) (cyclic : ∀ y : G, ∃ d : Fr, d • base = y)
-    (nz : x ≠ 0) : ∃ t : Frˣ, t.val • base = x := by
-  obtain ⟨d,rfl⟩ := cyclic x
-  have ne : d ≠ 0 := by rintro rfl; exact nz (zero_smul _ _)
-  exact ⟨Units.mk0 d ne,rfl⟩
-
 theorem public_law (m : Vector6) (secret : Fr) (sig : G × Fr) (n : N)
     (w : Fin 4 → Fr) (k : Frˣ) (gen : ∀ y : G, ∃ d : Fr, d • s.U = y)
     (cyc : ∀ y : G, ∃ d : Fr, d • s.h = y)
@@ -98,8 +93,8 @@ theorem public_law (m : Vector6) (secret : Fr) (sig : G × Fr) (n : N)
     intro z
     exact nz (by rw [← auth,z,smul_zero])
   obtain ⟨d,hd⟩ := cyc s.g
-  obtain ⟨u,hu⟩ := coordinate _ _ gen tag
-  obtain ⟨v,hv⟩ := coordinate _ _ gen nz
+  obtain ⟨u,hu⟩ := Representation.coordinate _ _ gen tag
+  obtain ⟨v,hv⟩ := Representation.coordinate _ _ gen nz
   have h := (Uniform.permute _ (injective m secret sig.2 d u v w)).map
     (build s (k.val • s.U) (m 0) (Pseudonym.nym s.z s.scope m) n w)
   rw [← comp_map] at h

@@ -45,8 +45,8 @@ theorem many : Stage.stage x .multiple b r k :=
     ⟨Issuer.Multiple.limits x b k a,allDisplays x b r k a pol hk showing old ha⟩⟩
 
 theorem afterShows : Paper.Prop.afterShows := by
-  intro A W o game _ _ p b r width sh e x _ _ policy sup showAt _ counts wire faith order join keeps report
-  refine Attribution.consequence x p b r sh e width policy sup counts wire faith order join keeps report ?_
+  intro A W o game _ _ p b r width sh e x dec _ _ policy sup showAt _ counts wire faith order join keeps report
+  refine Attribution.consequence x p b r sh e width dec policy sup counts wire faith order join keeps report ?_
   intro k hk
   by_cases multi : p = Profile.multiple
   · subst p

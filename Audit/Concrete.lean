@@ -42,5 +42,5 @@ run_meta do
       aliases := aliases + 1
     total := total + 1
     IO.println s!"CHECKED {s} {t}"
-  unless total == 107 && aliases == 17 do throwError "incomplete Sections IV to VII coverage"
+  unless total == 110 && aliases == 17 do throwError "incomplete Sections IV to VII coverage"
   IO.println s!"PROOFS PASS {total} statements, {aliases} headline names, {count} declarations in {mods} modules"

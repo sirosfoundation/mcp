@@ -1,3 +1,4 @@
+import CredProofs.Security.Concrete.PublicPost
 import CredProofs.Applied.AppliedReplay
 import CredProofs.Security.Concrete.VisibleReplay
 import CredProofs.Security.Concrete.SharpGame
@@ -23,7 +24,10 @@ theorem publicRuns (prior : Law (Prior G N D S)) (pk : G) (v : S) (t : Cache G N
   let xs := finite.toFinset.toList
   let start : Law (Prior G N D S) := pure ⟨pk,v,t,[]⟩
   have lay : @Replay.layout _ _ _ game inferInstance enum ⟨xs.length,1,1,ell⟩ := by
-    apply TagLayout.keyed s (Collected.complete c.client (address s)) start
+    let publicSlots := PublicPost.port (SharpAudit.Row G) (address s) (fun z => z.header.nonce)
+      (SharpSlots.verifyAt s) SharpSlots.extract
+    refine TagLayout.layout publicSlots (Collected.complete c.client (address s)) start (draw N)
+      (oracle G N D) xs.length 1 le_rfl (atoms N) rfl ?_ TagLayout.owner TagLayout.index (TagLayout.tags s)
     intro z hz
     rw [eq_of_mem_support_pure _ hz]
     refine ⟨⟨xs,le_rfl,?_⟩,by simp⟩

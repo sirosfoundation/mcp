@@ -20,11 +20,11 @@ def play (issuer : G) (m : Vector6) (secret : Fr) (sig : G × Fr) (n : N)
   let (i,j) := t.1
   let (shift,ρ,u,v,coins) := t.2
   let z := Keyed.numerator s.B s.Y (secret • s.H) m
-  let (p,q,d) := BBS.points z sig i j
+  let (p,q,d) := Randomization.points z sig i j
   ⟨makeFront s.hash issuer n (m 0) (commits s.toSetup m ρ),
     ⟨p,q,d,(secret+shift) • s.H⟩,
-    Keyed.response u (secret+shift) (a 0),
-    Keyed.response v (sig.2,i.val,j.val⁻¹,shift,m,ρ) (a 1),
+    ScalarMask.response u (secret+shift) (a 0),
+    ScalarMask.response v (sig.2,i.val,j.val⁻¹,shift,m,ρ) (a 1),
     answer s.toSetup m ρ coins (a 2) (a 3)⟩
 
 theorem aligned (issuer : G) (m : Vector6) (secret : Fr) (sig : G × Fr)

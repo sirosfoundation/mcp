@@ -83,4 +83,11 @@ theorem row_strip (u : Inputs K N D G B F Sig X) (pkt : Packet K N D G B) (w : W
     row u pm (strip pm pkt w) = cells pm (address u pkt) w := by cases pm <;> rfl
 end
 
+variable (pm : Bool)
+
+theorem clean {A : Type} (t : Table A Word) (a : Fin 3 → A)
+    (safe : ¬((cells pm a 0).map Prod.fst).any (fun i => (t i).isSome) = true) :
+    t (a 0) = none ∧ t (a 1) = none ∧ (pm = true → t (a 2) = none) := by
+  cases pm <;> simp [cells] at safe ⊢ <;> exact safe
+
 end CredProofs.Security.Concrete.Kept

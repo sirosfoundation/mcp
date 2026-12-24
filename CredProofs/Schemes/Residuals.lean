@@ -44,8 +44,5 @@ def tests (issuerBase holderBase issuer B : G) (Y : Fin 6 → G)
     Keyed.numerator B Y (point h) m = 0
   ![pair,conflict,date,scalar,zero]
 
-/-- §VII.C, App. D, single union on the reporter experiment. -/
-def bundled (p : Fin 5 → Prop) : Prop := ∃ i, p i
-
 end
 end CredProofs.Schemes.Residuals

@@ -1,5 +1,6 @@
 import CredProofs.Security.Concrete.BbsPort
-import CredProofs.Security.Concrete.SharpLinear
+import CredProofs.Security.Concrete.Wiring
+import CredProofs.Security.Concrete.Representation
 
 /-! App. C.A. Both BBS reconstruction equations and the two Pedersen openings share the verifier challenge. -/
 namespace CredProofs.Security.Concrete.BbsLinear
@@ -44,7 +45,7 @@ theorem decoded (f : Header H N D G) (p q : Body G) (h : first s f p = first s f
   obtain ⟨b,h⟩ := Prod.mk.inj h
   obtain ⟨d,h⟩ := Prod.mk.inj h
   rw [← a,← b,← d] at h
-  exact SharpLinear.linear _ _ _ _ h ne
+  exact Representation.linear _ _ _ _ h ne
 
 end
 

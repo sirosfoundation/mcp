@@ -36,7 +36,7 @@ def guarantee : Prop :=
   mean ((r).trials sh) (r).executions ≤ (p.executions b : Cost) ∧
   sameLaw (Prod.fst <$> (r).trials sh) (r).original
 
-theorem registered (profile : p = .ps ∨ p = .bbs) (fit : a.reg.fits p)
+theorem registered (dec : a.reg.Decomposes) (profile : p = .ps ∨ p = .bbs) (fit : a.reg.fits p)
     (card : scalarOrder = a.reg.order) (auth : credential s) (h : score s a) (supplied : provided s a p)
     (signer : validSign s a) (display : PublicMounted.Local s a p) :
     guarantee s a keys p b c := by
@@ -51,7 +51,7 @@ theorem registered (profile : p = .ps ∨ p = .bbs) (fit : a.reg.fits p)
   have res := PublicSlots.complete s c.client (pre) (draw N) sh auth
   obtain ⟨inc,sub,upper,exp,cap,runs,_,_⟩ :=
     @Proved.Prop.afterShows _ _ _ (r) inferInstance enum p b scalarOrder ell sh (ext) (inst)
-      prime.pos card pol sup disp count count' wire faith ReplayOrder.law res
+      dec prime.pos card pol sup disp count count' wire faith ReplayOrder.law res
       (survives s a keys p b c profile h) (PublicGame.identity s a keys p b c)
   exact ⟨inc,sub,upper,exp,cap,runs,Theory.Oracle.Original.marginal (r) sh⟩
 end

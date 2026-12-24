@@ -1,6 +1,6 @@
 # Evidence review for paper e7bf661
 
-The earlier local tag `release-20a2cb0` identifies the unchanged proof sources. This evidence revision has no release tag. The 107 registered propositions and 17 headline aliases check against [CR-7](Freeze.md). The additional results live in the proof layers. The statement surface is unchanged. The [current comparison](LabelDelta-e7bf661.tsv) links the paper to the endpoint of the [historical comparison](LabelDelta.tsv). Of 100 labels on 99 source lines, 93 retain the same span digest and six have revised text. The new label `tab:notation` is outside the formal scope. All 17 named mathematical environments and the labelled equations retain their exact source text. The earlier published checkpoint starts at `b4d139c6`. The paper source at the revision below still links to the older artifact.
+[CR-8](CR8.md) records the checked local refactor, the new [manifest](Statements-CR8.sha256) and the [dependency table](Dependencies.tsv). The four concrete attribution rows have the same statements and proofs. The generic result uses a decomposition premise with three unconditional discharge proofs. There are now 110 registered results, including the original 17 headline aliases. The earlier tags retain the original sources. The [current comparison](LabelDelta-e7bf661.tsv) links the paper to the endpoint of the [historical comparison](LabelDelta.tsv). Of 100 labels on 99 source lines, 93 retain the same span digest and six have revised text. The new label `tab:notation` is outside the formal scope. All 17 named mathematical environments and the labelled equations retain their exact source text. The earlier published checkpoint starts at `b4d139c6`. The paper source at the revision below still links to the older artifact.
 
 ## Paper links
 
@@ -72,17 +72,17 @@ The asymptotic conclusion assumes polynomial M, negligible mean component, sampl
 
 For S23 the marker-sensitive distance is the key average of (1−1/r)² · (1−(b_K+1)⁻³)ᵗ for a finite pre-draw cover of prior reply words. A signing stop precedes the nonce and keeps the refusal markers. A simulator timeout has no markers. The proof uses the public count and first-match tally. It makes no claim that every internal step agrees with an archived evaluator. The earlier capped-retry history and the four-entry device application remain with the companion artifact.
 
-## Validation
+## Earlier validation at release-20a2cb0
 
 * [The move](Move.md) has its own control and release commits. The source check matched 46 renames and all 191 changed lines, including two re-export indices. The strict object comparison R1078 failed on 136 generated bodies. The old and new names pair exactly, and all 490 types matched. No exception was added to the comparison.
 * R1080 built the post-move tree from empty first-party output. R1081 replayed each of the 453 modules and the three fresh roots. R1104 verified [473 inputs](R5/Inputs1082.sha256).
 * R1103 built the parent checkpoint from empty first-party output with pinned external packages cached. R1105 verified 8,969 declarations in 465 modules. R1106, R1107 and R1111 replayed 27 affected modules plus both full proof roots. R1106 matched all [486 parent inputs](R5/Inputs1103.sha256).
 * R1123 built the release source, then failed on an inferred variable type in the added audit code. R1124 fixed the type and checked all dependencies. R1126 matched [486 release inputs](R5/Inputs1126.sha256) and verified 8,996 declarations in 465 modules against the three permitted axioms. The statement-only index is the remaining module among the 466 files.
 * R1125 replayed the two changed modules and their only downstream index individually and replayed the full concrete proof root from scratch. [ReplayCoverage.tsv](R5/ReplayCoverage.tsv) records the check for every module. The other 463 have identical transitive inputs to their earlier receipts.
-* [Dependencies.tsv](Dependencies.tsv) lists all 42 checked roots, 203 required occurrences, 14 exact exclusions and 27 prefix exclusions. All 247 rows of the earlier dependency record remain intact. [ProofPorts.tsv](ProofPorts.tsv) records 897 source relationships for 775 distinct targets. Several targets draw on more than one earlier argument.
+* The dependency record at `release-20a2cb0` had 42 checked roots, 203 required occurrences, 14 exact exclusions and 27 prefix exclusions. [The comparison](../Audit/dependencies.py) checks their retention after the recorded moves. [ProofPorts.tsv](ProofPorts.tsv) records 897 source relationships for 775 distinct targets. Several targets draw on more than one earlier argument.
 * [Checks.tsv](Checks.tsv) retains successes and failures with timestamps, limits and log digests. The [source checks](../Audit/layers.py) and [anonymity check](../Audit/anonymity.py) run independently of proof replay. The recorded build and replay receipts refer to the unchanged Lean inputs of the earlier release. A new review archive and independent reproduction are outside this checkpoint.
 
-## Diagnostic baseline for the dependency claims
+## Diagnostic baseline before CR-8
 
 [ReachabilityFailures.tsv](ReachabilityFailures.tsv) lists failing diagnostic queries on the earlier release at `f08dc65`. These rows are separate from the passing audit. Each path is a shortest first-party path, including references in both types and bodies. The hit count is the number of distinct forbidden constants reachable from a root. Equal-length paths are ordered by declaration name. The compiled concrete index contains 8,996 entries for 8,780 distinct names. Repeated entries have the same direct dependencies.
 

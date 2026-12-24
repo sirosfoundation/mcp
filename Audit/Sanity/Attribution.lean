@@ -1,3 +1,4 @@
+import CredProofs.Security.Issuer.PsRegistration
 import Audit.Sanity.PairTest
 import Mathlib.Algebra.Field.ZMod
 open CredProofs.Schemes
@@ -191,10 +192,18 @@ example : premises% (fun h : Recovery.entries =>
     h (r 1) false true 0 0 1 PairTest.other (e 1)) :=
   ⟨rfl,rfl,layout 1,faithful 1,PairTest.order,resolves 1 _,trivial⟩
 
+theorem installed : reg.Decomposes :=
+  Security.Issuer.PsRegistration.realized (fun _ : Unit => ((1:Binaryˣ),fun _ => 1))
+    (pure 1) (1:Binary) (1:Binary) (fun u v : Binary => u*v)
+    (fun _ => ()) (fun _ : Unit => fun _ => 0) (fun _ : Unit => ((),0,0))
+
+-- POS Schemes.Provider.psDecomposes
+example : reg.Decomposes := installed
+
 -- POS Prop.afterShows
 example : premises% (fun h : Prop.afterShows =>
     h (r 1) Profile.ps b 2 1 PairTest.other (e 1) (x 1 PairTest.other)) :=
-  ⟨by decide,rfl,policy 1 _,supply 1 _,shows 1 _,rfl,rfl,
+  ⟨installed,by decide,rfl,policy 1 _,supply 1 _,shows 1 _,rfl,rfl,
     fun _ => layout 1,faithful 1,PairTest.order,resolves 1 _,survives 1 _,reporter 1 _,trivial⟩
 def empty (_ : Fin 4) : Law (List (Fin 4)) := pure []
 
@@ -284,9 +293,9 @@ example : drop% 1 (fun h : Th.replay =>
 -- A four-word oracle, three independent verifier addresses and no prior
 -- occupancy. Empty search always misses. The claimed upper bound is 3/4.
 -- NEG Prop.afterShows
-example : drop% 10 (fun h : Prop.afterShows =>
+example : drop% 11 (fun h : Prop.afterShows =>
     h (r 3) Profile.ps b 2 1 empty (e 3) (x 3 empty)) := by
-  refine ⟨by decide,rfl,policy 3 _,supply 3 _,shows 3 _,rfl,rfl,
+  refine ⟨installed,by decide,rfl,policy 3 _,supply 3 _,shows 3 _,rfl,rfl,
     fun _ => layout 3,faithful 3,?_,resolves 3 _,survives 3 _,reporter 3 _,?_⟩
   · intro hh
     have hz := ((hh 0).1 []).mp (by simp [empty,possible])

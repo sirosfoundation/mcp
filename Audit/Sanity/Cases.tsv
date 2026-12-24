@@ -3,9 +3,9 @@ Layout.date	J=(1,2), slot 0	Swap the two signed positions		Audit/Sanity/Small.le
 Layout.separate	J=(1,2,3) with S=(1,2)	Replace coefficient 2 with the DATE slot		Audit/Sanity/Small.lean:11
 Layout.shared	J=(1,2) with S=(1,0)	Reverse S and check the second coordinate changes		Audit/Sanity/Small.lean:16
 Layout.intervals	Records with values 1 and 2 at position 3	Use signed position 2 instead of slot 1		Audit/Sanity/Small.lean:20
-Prop.afterShows	PS direct issuance. See also RowChecks for BBS, keyed and multiple. All four test the full specialized premise list.	Drop uniform replay order. Miss 1 exceeds 3/4 with four replies.	Audit/Sanity/Attribution.lean:287	Audit/Sanity/Attribution.lean:195
-Recovery.entries	Two public predicates and one credential read	Keyed collection adds M paid reads		Audit/Sanity/Attribution.lean:190
-Recovery.capped	Three keyed reads and three verifier reads	Stopping must retain the actual original		Audit/Sanity/Attribution.lean:331
+Prop.afterShows	PS direct issuance. See also RowChecks for BBS, keyed and multiple. All four test the full specialized premise list.	Drop uniform replay order. Miss 1 exceeds 3/4 with four replies.	Audit/Sanity/Attribution.lean:296	Audit/Sanity/Attribution.lean:204
+Recovery.entries	Two public predicates and one credential read	Keyed collection adds M paid reads		Audit/Sanity/Attribution.lean:191
+Recovery.capped	Three keyed reads and three verifier reads	Stopping must retain the actual original		Audit/Sanity/Attribution.lean:340
 Issuers.changeLaw	Explicit finite field and nonzero units	Unrestricted and conditioned draws differ		Audit/Sanity/Issuers.lean:95
 Issuers.auxiliary	Three equiprobable admissible vectors	A fixed vector does not justify the atom allowance		Audit/Sanity/Issuers.lean:61
 Issuers.bbsRefusal	Admitted nonzero numerator at order 3	Check zero exponent and zero denominator		Audit/Sanity/Issuers.lean:65
@@ -106,3 +106,6 @@ Cor.selected	One shared selected slot, one unused perfectly hidden slot	Expose t
 Cor.fail	Two concurrent failures driven by one opening	Replace the conditional core bound by an unconditional rate	Audit/Sanity/Hidden.lean:55	Audit/Sanity/Private.lean:98
 Lem.memberPerfect	Perfect core and two perfect predicate occurrences, with a single simulator	Dropping independence of the member draws invalidates the product estimate		Audit/Sanity/Private.lean:107
 Lem.historyAt	One held input and two steps on a prior table	Averaged cost alone need not control a fixed credential		Audit/Sanity/OracleTests.lean:90
+Schemes.Provider.psDecomposes	PS draws no extra log row.	Unconditional for each registration. Test the actual constructor used by the row.		Audit/Sanity/Attribution.lean:201
+Schemes.Provider.bbsDecomposes	The BBS ticket and the single signing attempt retain both exceptional cases.	Unconditional for each registration. Test the actual constructor used by the row.		Audit/Sanity/RowChecks.lean:45
+Schemes.Provider.sharpDecomposes	Both keyed profiles draw no extra log row.	Unconditional for each registration. Test the actual constructor used by the row.		Audit/Sanity/RowChecks.lean:94

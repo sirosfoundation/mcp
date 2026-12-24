@@ -25,10 +25,10 @@ def play (issuer : G) (m : Values) (v : Frˣ) (sig : G × Fr) (n : N)
     (t : Tape d) (w : Words) : Packet G N D d :=
   let (⟨i,j⟩,shift,ρ,u,r,l,mask) := t
   let z := numerator s (v.val • s.H) m
-  let (a,b,y) := BBS.points z sig i j
+  let (a,b,y) := Randomization.points z sig i j
   ⟨header s issuer n (disclose m) (commits s m ρ),⟨a,b,y,(v.val+shift) • s.H⟩,
-    Keyed.response u (v.val+shift) (decode (w 0)),
-    Keyed.response r (sig.2,i.val,j.val⁻¹,shift,m,ρ) (decode (w 1)),
+    ScalarMask.response u (v.val+shift) (decode (w 0)),
+    ScalarMask.response r (sig.2,i.val,j.val⁻¹,shift,m,ρ) (decode (w 1)),
     Date.make s.g s.h s.lo s.hi (m 3).val (ρ 1) l mask (decode (w 2))⟩
 
 def gate (m : Values) (v : Frˣ) (t : Tape d) :=
@@ -75,9 +75,9 @@ theorem stable (t : Tape d) (w : Words) :
   let r : Response := (sig.2,t.1.1.val,t.1.2.val⁻¹,t.2.1,m,t.2.2.1)
   have he : representation s ((run) t w).body r = target s ((run) t w).header ((run) t w).body := by
     refine Prod.ext ?_ (Prod.ext ?_ rfl)
-    · simp only [representation,LinearMap.coe_mk,AddHom.coe_mk,play,BBS.points,r,
+    · simp only [representation,LinearMap.coe_mk,AddHom.coe_mk,play,Randomization.points,r,
         target,neg_smul,sub_eq_add_neg,add_comm]
-    simp only [representation,LinearMap.coe_mk,AddHom.coe_mk,play,BBS.points,r,
+    simp only [representation,LinearMap.coe_mk,AddHom.coe_mk,play,Randomization.points,r,
       inv_smul_smul₀ t.1.2.ne_zero,numerator,target,add_smul]
     abel
   change representation s ((run) t w).body (t.2.2.2.2.1 + (decode (w 1) : Fr) • r) -

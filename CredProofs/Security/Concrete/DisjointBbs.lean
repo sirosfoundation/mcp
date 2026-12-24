@@ -42,7 +42,7 @@ theorem recover (p : Proof G) (q : Pairs s.toSetup f p) (a b d : G)
     (pair : BbsPort.pairing s a f.context = BbsPort.pairing s b s.bp)
     (ne : u.1 ≠ v.1) (same : first s f a b d u = first s f a b d v) :
     let r := diff u v
-    let m := BbsPort.whole f.disclosed r.2.2.2.1
+    let m := Registration.prepend f.disclosed r.2.2.2.1
     if r.2.1 = 0 then BbsPort.exceptional s f.context (.inl r.1)
     else if r.2.2.1 = 0 then BbsPort.exceptional s f.context (.inr m)
     else Relations.bbsCheck (BbsPort.pairing s) s.bp f.context (BbsPort.num s f.context)

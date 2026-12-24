@@ -56,6 +56,9 @@ def ready (t : Tape) : Prop := (Pseudonym.image s.g s.h s.scope s.z t.2.2).2 ≠
 
 def commits (m : Vector6) (ρ : Opening) := Relations.commitments s.g s.h overlap.positions m ρ
 
+theorem commits_unfold (m : Vector6) (ρ : Opening) :
+    commits s m ρ = Relations.commitments s.g s.h overlap.positions m ρ := rfl
+
 theorem correct (m : Vector6) (ρ : Opening) (t : Tape) (w y : Word)
     (ok : Owners.usable s.scope s.base s.z m) :
     let a := answer s m ρ t

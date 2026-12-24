@@ -39,7 +39,7 @@ theorem recover (p : Proof G) (q : Pairs s.toSetup f p) (a b : G)
   have trim := congrArg crop same
   rw [slice,slice] at trim
   have auth := PsRead.represents s (restrict f) (a,b) _ h
-    (SharpLinear.linear _ _ (u.1,short u.2) (v.1,short v.2) trim ne)
+    (Representation.linear _ _ (u.1,short u.2) (v.1,short v.2) trim ne)
   have link := coordinates s.toSetup f.commitments u.1 v.1
     (fun i => (u.2.1 (disjoint.positions i),u.2.2.2 i))
     (fun i => (v.2.1 (disjoint.positions i),v.2.2.2 i))

@@ -1,8 +1,6 @@
 import CredProofs.Applied.DirectPs
-import CredProofs.Applied.TwoWallets
-import CredProofs.Security.Concrete.DifferentDates
 
-/-! App. E.B. An empty table gives equal laws. A pair with different dates witnesses the bound with a common public pseudonym. -/
+/-! App. E.B. An empty table gives equal laws. -/
 namespace CredProofs.Applied.PsExamples
 open OracleComp ENNReal Schemes Primitives
 
@@ -57,18 +55,6 @@ theorem same (m u : Vector6) (p : Law PSKeys) (q : Law N)
   exact ((exact_at s pm _ _ _ (admissible s pm m a gen ok) cyc).trans
     (exact_at s pm _ _ _ ok₂ cyc).symm).map _
 
-theorem example_pair (p : Law PSKeys) (q : Law N) (count : Nat)
-    (hh : s.h ≠ 0) (cyc : ∀ v : G, ∃ d : Fr, d • s.h = v)
-    (gen : s.signBase ≠ 0) (ns : s.scope ≠ 0) (nb : s.base ≠ 0)
-    (ht : Oracle.consistent t) (cap : ∀ m, limit s true t m p q count) :
-    ∃ m u : Vector6, m 0 = u 0 ∧ m 1 ≠ u 1 ∧
-      Pseudonym.nym s.z s.scope m = Pseudonym.nym s.z s.scope u ∧
-      Owners.usable s.scope s.base s.z m ∧ Owners.usable s.scope s.base s.z u ∧
-      distance (observe s true t m p q) (observe s true t u p q) ≤ heldFee scalarOrder count ∧
-      (observe s true (fun _ => none) m p q =ᵈ observe s true (fun _ => none) u p q) := by
-  obtain ⟨m,u,d,diff,nym,h1,h2⟩ := DifferentDates.distinct s.toSetup ns nb
-  exact ⟨m,u,d,diff,nym,h1,h2,TwoWallets.averaged s true t m u p q count hh cyc gen
-    h1 h2 d nym ht (cap m),same s true m u p q cyc gen h1 h2 d nym⟩
 end
 
 end CredProofs.Applied.PsExamples

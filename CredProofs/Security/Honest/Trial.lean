@@ -52,4 +52,17 @@ theorem not_refused (sign : Law (Option S)) :
     probability sign (· ≠ none) = 1 - probability sign (· = none) :=
   prEvent_not_eq_one_sub _ _
 
+theorem price {A : Type} (p : Law A) (f : A → Law Status)
+    (P : A → Prop) (C : Prop) (k : Cost)
+    (h : ∀ a, possible p a →
+      probability (f a) Predicates.pass = fee (P a ∧ C) * k) :
+    probability (p >>= f) Predicates.pass = fee C * (probability p P * k) := by
+  rw [← mul_assoc,mul_comm (fee C),mul_assoc]
+  apply contingent
+  intro a ha
+  rw [h a ha,← mul_assoc]
+  by_cases aok : P a
+  · rw [and_iff_right aok,fee_true aok,one_mul]
+  · rw [fee_false (show ¬(P a ∧ C) from fun e => aok e.1),fee_false aok,zero_mul,zero_mul,zero_mul]
+
 end CredProofs.Security.Honest.Trial

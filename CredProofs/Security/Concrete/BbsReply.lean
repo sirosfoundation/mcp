@@ -21,7 +21,7 @@ def reply (x : Fr) : Response :=
   BBS.respond v.2.2.1 sig.2 v.2.1.1 v.2.1.2 (fun i => m i.succ) v.1 x
 
 def play (u : Fin 3 → Fr) : Draft H N D G :=
-  let (a,b,d) := BBS.points (num s pk m) sig v.2.1.1 v.2.1.2
+  let (a,b,d) := Randomization.points (num s pk m) sig v.2.1.1 v.2.1.2
   ⟨makeFront s.hash pk n (m 0) (commits s.toSetup m v.1),
    ⟨a,b,d,u 0,reply m sig v (u 0)⟩,
    answer s.toSetup m v.1 v.2.2.2 (u 1) (u 2)⟩
@@ -40,7 +40,7 @@ theorem aligned (w : Words) (ok : Owners.usable s.scope s.base s.z m) :
     m pos sig v.2.1.1 v.2.1.2 v.1 v.2.2.1 (decode (w 0))
   rw [show (fun i => (pos i).succ) = overlap.positions from funext coords] at hc
   obtain ⟨hd,hp⟩ := (correct s.toSetup m v.1 v.2.2.2 (w 1) (w 2) ok).1 f rfl
-  let q := BBS.points (num s pk m) sig v.2.1.1 v.2.1.2
+  let q := Randomization.points (num s pk m) sig v.2.1.1 v.2.1.2
   funext i
   fin_cases i
   · exact congrArg (fun x => Query.credential f (q.1,q.2.1,q.2.2,x)) hc

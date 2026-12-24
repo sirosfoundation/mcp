@@ -75,7 +75,12 @@ run_meta do
       throwError "missing label destination {fields[5]!}"
   unless entries.contains `CredProofs.Paper.Prop.afterShows do
     throwError "missing interleaved attribution statement"
-  unless entries.size == 107 do throwError "R3 closed proposition count"
+  unless (entries.filter fun n => n.toString.startsWith "CredProofs.Paper.").size == 107 do
+    throwError "original paper scope changed"
+  for goal in [`CredProofs.Schemes.Provider.psDecomposes, `CredProofs.Schemes.Provider.bbsDecomposes,
+      `CredProofs.Schemes.Provider.sharpDecomposes] do
+    unless entries.contains goal do throwError "absent registration {goal}"
+  unless entries.size == 110 do throwError "CR-8 closed proposition count"
   for line in ((← IO.FS.readFile "Evidence/Provenance.tsv").splitOn "\n").drop 1 do
     if line.isEmpty then continue
     let d := ((line.splitOn "\t").toArray[0]!).toName

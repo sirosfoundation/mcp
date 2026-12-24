@@ -30,3 +30,9 @@ def main : IO Unit := do
   IO.print e.stdout
   IO.eprint e.stderr
   if e.exitCode != 0 then throw (IO.userError "complete theorem audit failed")
+
+  for file in ["Audit/CR8Equivalence.lean", "Audit/CR8Projection.lean","Audit/Reuse.lean"] do
+    let extra ← IO.Process.output {cmd := "lean", args := #["-j4","-DwarningAsError=true",file]}
+    IO.print extra.stdout
+    IO.eprint extra.stderr
+    if extra.exitCode != 0 then throw (IO.userError ("failed " ++ file))

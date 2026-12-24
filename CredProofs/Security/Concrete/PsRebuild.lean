@@ -55,7 +55,7 @@ theorem localDraw (cyc : ∀ y : G, ∃ d : Fr, d • s.h = y)
     (fun u => predicted s pm g n t x (pack v u) w) <$> draw Core =ᵈ
       add s pm g n t (kept s pm x v.1 v.2 w) (w 0) <$> draw Core := by
   obtain ⟨k,rfl,_,verify,auth⟩ := ok
-  obtain ⟨r,hu⟩ := SharpTape.coordinate _ _ cyc verify.1
+  obtain ⟨r,hu⟩ := Representation.coordinate _ _ cyc verify.1
   have law := (Uniform.permute _ (PsTape.coreInjective x.1 v.1 (exponent k x.1)
     r (decode (w 0)))).map
     (add s pm (publish s pm (key s k) x.1) n t (kept s pm x v.1 v.2 w) (w 0))

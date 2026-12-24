@@ -58,13 +58,13 @@ theorem packet (k : Frˣ) (m : Values) (v : Frˣ) (sig : G × Fr) (n : N)
   have hp :
       (⟨(t.1.1*(t.1.2*a)).val • s.U,(t.1.1*(t.1.2*a)).val • (k.val • s.U),
         (t.1.2*b).val • s.U,(v.val+t.2.1) • s.H⟩ : Body G) =
-      let (x,y,z) := BBS.points (numerator s (v.val • s.H) m) sig t.1.1 t.1.2
+      let (x,y,z) := Randomization.points (numerator s (v.val • s.H) m) sig t.1.1 t.1.2
       ⟨x,y,z,(v.val+t.2.1) • s.H⟩ := by
     have eq := (Security.Honest.Points.correct k _ sig t.1.1 t.1.2 nz auth).2.2.2.2
     have left : (t.1.1*(t.1.2*a)).val • s.U = (t.1.1.val*t.1.2.val) • sig.1 := by
       rw [Units.val_mul,Units.val_mul,← mul_assoc,mul_smul,ha]
     have right : (t.1.1*(t.1.2*a)).val • (k.val • s.U) =
-        (BBS.points (numerator s (v.val • s.H) m) sig t.1.1 t.1.2).2.1 := by
+        (Randomization.points (numerator s (v.val • s.H) m) sig t.1.1 t.1.2).2.1 := by
       rw [smul_comm,left]
       exact eq.symm
     rw [right,left,Units.val_mul,mul_smul _ _ s.U,hb]
@@ -85,8 +85,8 @@ theorem fixed [DecidableEq G] (k : Frˣ) (m : Values) (v : Frˣ) (sig : G × Fr)
     intro e
     exact nz (by rw [← auth,e,smul_zero])
   obtain ⟨z,hz⟩ := good.cyc s.g
-  obtain ⟨a,ha⟩ := SharpTape.coordinate _ _ good.gen tag
-  obtain ⟨b,hb⟩ := SharpTape.coordinate _ _ good.gen nz
+  obtain ⟨a,ha⟩ := Representation.coordinate _ _ good.gen tag
+  obtain ⟨b,hb⟩ := Representation.coordinate _ _ good.gen nz
   have h := (Uniform.permute _ (injective s m v sig.2 z a b w)).map
     (build s (k.val • s.U) (disclose m) n w)
   rw [← comp_map] at h

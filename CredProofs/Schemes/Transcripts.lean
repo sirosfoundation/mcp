@@ -1,3 +1,4 @@
+import CredProofs.Schemes.Common
 import CredProofs.Schemes.Separate
 import CredProofs.Schemes.Layouts
 
@@ -34,7 +35,7 @@ abbrev Response (F : Type) (n : Nat) := (Fin 6 → F) × F × (Fin n → F)
 def image (pair : G → H → T) (base : H) (pk : H × (Fin 6 → H))
     (g h a : G) (pos : Fin n → Fin 6) (w : Response F n) :=
   (pair a (∑ j, w.1 j • pk.2 j) + w.2.1 • pair a base,
-    w.1 0,Relations.commitments g h pos w.1 w.2.2)
+    w.1 firstSigned,Relations.commitments g h pos w.1 w.2.2)
 
 /-- App. C.A, verifier first message. The disclosure is at position zero. -/
 def reconstruct (pair : G → H → T) (base : H) (pk : H × (Fin 6 → H))
@@ -51,12 +52,6 @@ namespace BBS
 
 /-- App. C.A, fresh-exponent credential, five hidden positions, n committed slots. -/
 abbrev Response (F : Type) (n : Nat) := F × F × F × (Fin 5 → F) × (Fin n → F)
-
-/-- App. C.A, draft-15 randomization at two nonzero scalars. -/
-def points (signedPoint : G) (sig : G × F) (r₁ r₂ : Fˣ) :=
-  let a := ((r₁ : F)*(r₂ : F)) • sig.1
-  let d := (r₂ : F) • signedPoint
-  (a,(r₁ : F) • d - sig.2 • a,d)
 
 /-- App. C.A, the response scalar of a hidden message is reused for every
     commitment to that position. The hidden index zero is signed index one. -/
@@ -95,7 +90,7 @@ def reconstruct (constant holderBase g h : G) (Y : Fin 6 → G) (pos : Fin n →
     (a b d blinded : G) (disclosed : F) (C : Fin n → G) (c : F) (z : Response F n) :=
   let m := z.2.2.2.2.1
   ((-z.1) • a + z.2.1 • d, z.2.2.1 • d - (∑ j, m j • Y j) + z.2.2.2.1 • holderBase,
-    m 0,Relations.commitments g h pos m z.2.2.2.2.2) -
+    m firstSigned,Relations.commitments g h pos m z.2.2.2.2.2) -
     c • (b,constant + blinded,disclosed,C)
 
 /-- §VII.C, acceptance also checks both transcript replies and predicate

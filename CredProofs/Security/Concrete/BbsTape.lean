@@ -1,5 +1,6 @@
 import CredProofs.Security.Concrete.BbsReply
-import CredProofs.Security.Concrete.SharpTape
+import CredProofs.Security.Concrete.FamilyTape
+import CredProofs.Security.Concrete.Representation
 
 /-! App. E. Public BBS reconstruction with a linked sample. The translation by witness-dependent coordinates is used only to compare distributions. -/
 namespace CredProofs.Security.Concrete.BbsTape
@@ -67,7 +68,7 @@ theorem packet (v : Coins) (u l : Frˣ) (d : Fr)
   let j := v.2.1.2
   have left : (i*(j*u)).val • pair.1 = (i.val*j.val) • sig.1 := by
     rw [Units.val_mul,Units.val_mul,← mul_assoc,mul_smul,hu]
-  have right : (i*(j*u)).val • pair.2 = (BBS.points (num s (pk) m) sig i j).2.1 := by
+  have right : (i*(j*u)).val • pair.2 = (Randomization.points (num s (pk) m) sig i j).2.1 := by
     rw [link.2,smul_comm,left]
     exact (Security.Honest.Points.correct k _ sig i j nz auth).2.2.2.2.symm
   have last : (j*l).val • s.h = j.val • num s (pk) m := by rw [Units.val_mul,mul_smul,hl]
@@ -87,9 +88,9 @@ theorem law (link : Visible.linked k.val pair)
       build s (pk) pair (m 0) (Pseudonym.nym s.z s.scope m) n w <$> draw Coins := by
   have ne : sig.1 ≠ 0 := by intro e; exact nz (by rw [← auth,e,smul_zero])
   obtain ⟨d,hd⟩ := cyc s.g
-  obtain ⟨r,hr⟩ := SharpTape.coordinate _ _ cyc link.1
-  obtain ⟨b,hb⟩ := SharpTape.coordinate _ _ cyc ne
-  obtain ⟨l,hl⟩ := SharpTape.coordinate _ _ cyc nz
+  obtain ⟨r,hr⟩ := Representation.coordinate _ _ cyc link.1
+  obtain ⟨b,hb⟩ := Representation.coordinate _ _ cyc ne
+  obtain ⟨l,hl⟩ := Representation.coordinate _ _ cyc nz
   have hu : (b/r).val • pair.1 = sig.1 := by
     rw [← hr,← mul_smul,← Units.val_mul,div_mul_cancel,hb]
   have h := (Uniform.permute _ (oneToOne m sig.2 d (b/r) l w)).map

@@ -13,9 +13,12 @@ import CredProofs.Security.Concrete.DisjointBbs
 import CredProofs.Security.Concrete.DisjointSharp
 import CredProofs.Applied.HeldReuse
 import CredProofs.Applied.PsExamples
+import CredProofs.Applied.TwoWallets
 import CredProofs.Applied.BbsApplication
 import CredProofs.Applied.PsApplication
 import CredProofs.Applied.KeyedLaw
+import CredProofs.Security.Concrete.PublicSend
+import CredProofs.Security.Concrete.SharpSend
 import CredProofs.Applied.PublicAttribution
 import CredProofs.Applied.PublicRuns
 import CredProofs.Security.Concrete.Triad
@@ -93,7 +96,7 @@ end Direct
 
 namespace Compared
 export Applied.TwoWallets (fixed averaged)
-export Applied.PsExamples (example_pair)
+export Applied.TwoWallets (example_pair)
 end Compared
 
 namespace Public

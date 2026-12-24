@@ -19,7 +19,7 @@ variable (b : Plan (SharpFrame.Query G N D) G (G × Registration.Vector6) (G × 
   (d : Slots.Client (SharpFrame.Query G N D) G S T N (KeyedDate.Input G N D) q)
 local notation "f" => KeyedDate.install cfg
 local notation "cl" => Collected.complete d (Slots.Protocol.key (KeyedDate.port cfg))
-local notation "src" => SignedPrefix.keyed cfg (draw Frˣ)
+local notation "src" => SignedPrefix.keyedIssuer cfg (draw Frˣ)
 local notation "gate" => policy false ok
 local notation "pre" => first (guarded (src) (gate)) u s b
 local notation "g" => issued (f) (cl) (pre)
@@ -56,7 +56,7 @@ variable (hash : SeparatePort.Hash G N G D) (key : Frˣ)
   (d : Slots.Client (SeparateKeyed.Query G N D) G S T N (SeparateKeyed.Input G N D) q)
 local notation "f" => SeparateKeyed.install cfg hash
 local notation "cl" => Collected.complete d (Slots.Protocol.key (SeparateKeyed.port cfg hash))
-local notation "src" => SignedPrefix.keyed cfg (pure key)
+local notation "src" => SignedPrefix.keyedIssuer cfg (pure key)
 local notation "gate" => policy true ok
 local notation "pre" => first (guarded (src) (gate)) u s b
 local notation "g" => issued (f) (cl) (pre)

@@ -12,7 +12,8 @@ variable {A W : Type} {o : Oracle A W} (r : Replay A W o)
     (sh : W → Law (List W))
 
 def visible (k : r.Issuer) (s : r.State) (t : Table A W) : Replay A W o :=
-  {r with first := pure ⟨k,s,t,[]⟩, structureOK := fun _ _ _ => True}
+  {r with first := pure ⟨k,s,t,[]⟩, structureOK := fun _ _ _ => True,
+          issued := fun _ _ => False, explains := fun _ _ _ _ => False}
 
 variable (h : Phase A W r.Issuer r.State r.Row)
   (n : r.Nonce) (c : r.Tape) (w : r.Words)

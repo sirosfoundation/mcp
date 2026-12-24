@@ -106,3 +106,6 @@ VII	CredProofs.Paper.Native.sharpRate	CredProofs.Applied.Rates.sharpRate	-	CredP
 VII	CredProofs.Paper.Native.bbsRate	CredProofs.Applied.Rates.bbsRate	-	CredProofs/Applied/Rates.lean:14
 VII	CredProofs.Paper.Recovery.entries	CredProofs.Applied.Recovery.entries	-	CredProofs/Applied/Recovery.lean:11
 VII	CredProofs.Paper.Recovery.capped	CredProofs.Applied.Recovery.capped	-	CredProofs/Applied/Recovery.lean:78
+VII	CredProofs.Schemes.Provider.psDecomposes	CredProofs.Security.Issuer.PsRegistration.realized	-	CredProofs/Security/Issuer/PsRegistration.lean:10
+VII	CredProofs.Schemes.Provider.bbsDecomposes	CredProofs.Security.Issuer.BbsRegistration.realized	-	CredProofs/Security/Issuer/BbsRegistration.lean:44
+VII	CredProofs.Schemes.Provider.sharpDecomposes	CredProofs.Security.Issuer.KeyedRegistration.realized	-	CredProofs/Security/Issuer/KeyedRegistration.lean:10

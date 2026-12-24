@@ -68,7 +68,7 @@ theorem works (m : Vector6) (secret : Fr)
       fin_cases j
       · exact seeds.1
       · exact seeds.2
-    simpa [commits,Relations.commitments,special] using smul_ne_zero ne hg
+    simpa [commits_unfold,Relations.commitments,special] using smul_ne_zero ne hg
   · change ((1:Fr)+s.z*0) • s.scope ≠ 0
     simpa using ok.2.2.1
 

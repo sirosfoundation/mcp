@@ -15,20 +15,20 @@ open Concrete.BbsLinear Concrete.PublicScore
 theorem decoded_row (f : Header H N D G) (a b d : G) (r : Response)
     (eq : relation s a d r = target s f b) :
     r.1 • a + r.2.1 • d = -b ∧
-    num s f.context (whole f.disclosed r.2.2.2.1) = -(r.2.2.1 • d) ∧
-    commits s.toSetup (whole f.disclosed r.2.2.2.1) r.2.2.2.2 = f.commitments := by
+    num s f.context (Registration.prepend f.disclosed r.2.2.2.1) = -(r.2.2.1 • d) ∧
+    commits s.toSetup (Registration.prepend f.disclosed r.2.2.2.1) r.2.2.2.2 = f.commitments := by
   obtain ⟨eq₁,eq₂,eq₃⟩ := Prod.mk.inj eq |>.imp_right Prod.mk.inj
   refine ⟨eq₁,?_,?_⟩
   · change r.2.2.1 • d + (∑ j : Fin 5, r.2.2.2.1 j • s.Y j.succ) = -known s f at eq₂
     unfold num Relations.messageBase
     rw [Fin.sum_univ_succ]
-    simp only [whole,Fin.cons_zero,Fin.cons_succ]
+    simp only [Registration.prepend,Fin.cons_zero,Fin.cons_succ]
     unfold known at eq₂
     rw [← add_assoc,← neg_eq_iff_eq_neg.mpr eq₂]
     abel
   · refine Eq.trans ?_ eq₃
     funext j
-    simp only [commits,Relations.commitments,← coords,whole,Fin.cons_succ]
+    simp only [commits_unfold,Relations.commitments,← coords,Registration.prepend,Fin.cons_succ]
 
 theorem check (f : Header H N D G) (p : Body G) (r : Response)
     (ha : p.a ≠ 0) (pair : pairing s p.a f.context = pairing s p.b s.bp)
@@ -56,7 +56,7 @@ theorem check (f : Header H N D G) (p : Body G) (r : Response)
     next nz =>
       refine ⟨⟨smul_ne_zero (div_ne_zero nz hn) ha,?_⟩,rfl,opens⟩
       change s.e ((r.2.2.1 / r.2.1) • p.a) (f.context + r.1 • s.bp) =
-        s.e (num s f.context (whole f.disclosed r.2.2.2.1)) s.bp
+        s.e (num s f.context (Registration.prepend f.disclosed r.2.2.2.1)) s.bp
       rw [two,map_neg,map_smul,map_smul,LinearMap.neg_apply,LinearMap.smul_apply,
         LinearMap.smul_apply,E,smul_neg,← mul_smul,div_mul_cancel₀ _ hn]
 

@@ -128,7 +128,7 @@ theorem split (q : K) : ∃ d : Law (K × K),
       if decide ((u : K) ≠ 0 ∧ (u : K) ≠ -1) then some sig else none
     have eq : answer = step := by funext u; fin_cases u <;> rfl
     rw [eq]
-    simp only [reg,Provider.ready,bind_map_left,pure_bind]
+    simp only [reg,Provider.bbs,bind_map_left,pure_bind]
     have f : (fun a : K => if decide (a ≠ 0 ∧ a ≠ -1) then
         (pure (some sig) : Law _) else pure none) = (fun a => pure (step a)) := by
       funext a
@@ -196,7 +196,7 @@ theorem split (q : Unit) : ∃ d : Law (G × F),
   rw [signed]
   refine ⟨pure sig,?_,?_⟩
   · intro test
-    simp only [reg,Provider.ready,Keyed.readyCoin,bind_map_left,pure_bind]
+    simp only [reg,Provider.sharp,Keyed.readyCoin,bind_map_left,pure_bind]
     let response := fun i : Fin 2 => if decide ((i : F) ≠ 0) then
       (pure (some sig) : Law _) else pure none
     change probability (ProbComp.uniformFin 1 >>= (fun i => pure (answer i))) test =

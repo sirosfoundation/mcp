@@ -26,3 +26,19 @@ def blind (sig : G × G) (a : Fˣ) (z : F) : G × G :=
 
 end
 end CredProofs.Schemes.PS
+
+namespace CredProofs.Schemes
+noncomputable section
+
+/-- §VII.B, S16. The reference law before conditioning all seven coordinates.
+    It is used only when comparing conventions. -/
+def PS.unrestricted {F : Type} (p : Law F) : Law (F × (Fin 6 → F)) := do
+  let x ← p
+  let y ← independent 6 (X := fun _ => F) (fun _ => p)
+  return (x,y)
+
+/-- §VII.B, S16. One exceptional event for the whole issuer vector. -/
+def PS.keyFee (r : Nat) : Cost := 1 - (1 - (r : Cost)⁻¹)^7
+
+end
+end CredProofs.Schemes

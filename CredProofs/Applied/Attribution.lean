@@ -19,7 +19,7 @@ theorem cases_five (w : Ticket x) :
   cases h : w.output with
   | none => simp [Installation.wins,Installation.event,succeeds,h]
   | some out =>
-    simp [Installation.wins,Installation.event,succeeds,Provider.win,Residuals.bundled,
+    simp [Installation.wins,Installation.event,succeeds,Provider.win,Alternatives.bundled,
       h,Fin.exists_fin_succ]
 
 theorem keyed (survives : x.survives p b e sh) (hk : p.1 = true) :
@@ -36,7 +36,7 @@ theorem keyed (survives : x.survives p b e sh) (hk : p.1 = true) :
     ((prEvent_or_le _ _ _).trans (add_le_add le_rfl (prEvent_or_le _ _ _))) (prEvent_or_le _ _ _)))
 
 theorem consequence [Fintype W] [Fintype game.Nonce] (width : Nat)
-    (policy : x.policy p b) (sup : x.supply p r)
+    (dec : x.registration.Decomposes) (policy : x.policy p b) (sup : x.supply p r)
     (counts : game.q + game.M = b.post + p.extra)
     (wire : x.wiring p b width) (faith : game.faithful) (order : Replay.randomOrder sh)
     (join : game.resolves e sh) (survives : x.survives p b e sh) (report : x.reporter p b sh)
@@ -58,7 +58,7 @@ theorem consequence [Fintype W] [Fintype game.Nonce] (width : Nat)
   obtain ⟨_,unsupported,miss,effort⟩ :=
     Theory.Oracle.Partners.replay game _ sh e layout faith order join
   simp only [one_mul,counts] at miss effort
-  have issuer := Report.total x p b r sh e policy sup survives report all
+  have issuer := Report.total x p b r sh e dec policy sup survives report all
   have main : game.miss e sh ≤ p.total b r (Fintype.card game.Nonce)
       ((width : Cost)/Fintype.card W) (x.residual e sh) (x.exposure p b r) := by
     refine miss.trans ((add_le_add (add_le_add le_rfl issuer) le_rfl).trans_eq ?_)

@@ -1,3 +1,4 @@
+import CredProofs.Schemes.Common
 import CredProofs.Primitives.Oracle
 
 /-! §VII.C, S20. Typed keyed extension, after enrollment policy. See Evidence/Provenance.tsv for the source and changes. -/
@@ -44,17 +45,13 @@ def points (B H g b : G) (Y : Fin 6 → G) (tag : G) (e h : F)
   (A, (-e) • A + (r₁ : F) • D, D, (h+shift) • H,
     fun i => m (J i) • g + ρ i • b)
 
-/-- §VII.C, S20, add the scalar challenge times the witness to a fresh mask. -/
-def response {V : Type} [AddCommGroup V] [Module F V] (mask secret : V) (c : F) :=
-  (c,mask + c • secret)
-
 /-- §VII.C, S20, Typed keyed extension, after enrollment policy · transcripts. -/
 def transcripts (m : Fin 6 → F) (e h : F) (r₁ r₂ : Fˣ) (shift : F)
     (ρ : Fin 2 → F) (holderMask : F)
     (mask : F × F × F × F × (Fin 6 → F) × (Fin 2 → F))
     (holderChallenge validityChallenge : F) :=
-  (response holderMask (h+shift) holderChallenge,
-   response mask (e,(r₁ : F),(r₂ : F)⁻¹,shift,m,ρ) validityChallenge)
+  (ScalarMask.response holderMask (h+shift) holderChallenge,
+   ScalarMask.response mask (e,(r₁ : F),(r₂ : F)⁻¹,shift,m,ρ) validityChallenge)
 
 end
 end CredProofs.Schemes.Keyed

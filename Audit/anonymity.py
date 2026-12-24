@@ -8,15 +8,16 @@ import re
 machine = b"99" + b"50"
 markers = [b"si" + b"ros", b"alt" + b"mann", b"pet" + b"er", machine,
            b"192" + b".168.", b"/Us" + b"ers/"]
-manifest = Path("Evidence/Statements.sha256")
+manifests = {Path("Evidence/Statements.sha256"): b"LEGACY_DIGEST",
+             Path("Evidence/Statements-CR8.sha256"): b"DIGEST"}
 def contains(data):
     return any(s.lower() in data.lower() for s in markers)
 
 def text(path, data):
-    if path != manifest:
+    if path not in manifests:
         return data
     # Only the verified digest columns can coincidentally contain the machine digits.
-    expected = re.search(rb'^DIGEST = "([0-9a-f]{64})"$',
+    expected = re.search(rb'^' + manifests[path] + rb' = "([0-9a-f]{64})"$',
                          Path("Audit/freeze.py").read_bytes(), re.M)
     if not expected or sha256(data).hexdigest().encode() != expected[1]:
         raise SystemExit("IDENTITY FAIL unverified manifest")

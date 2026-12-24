@@ -47,7 +47,7 @@ def bbs [DecidableEq F] [DecidableEq G] (e : G → H → T) (bp : H)
     let f := u.front n v ρ
     let i ← d.units
     let j ← d.units
-    let (a,b,t) := BBS.points (M v) sig i j
+    let (a,b,t) := Randomization.points (M v) sig i j
     let mask : BBS.Response F (width pm) :=
       (← d.field,← d.field,← d.field,← vector d.field 5,← vector d.field (width pm))
     let respond := BBS.respond mask sig.2 i j (fun k => v k.succ) ρ
@@ -81,13 +81,16 @@ def keyed [DecidableEq F] [DecidableEq G] (I H B : G) (Y : Fin 6 → G)
     let i ← d.units
     let j ← d.units
     let t ← d.field
-    let (a,b,D₀) := BBS.points num sig i j
+    let z₀ := Randomization.points num sig i j
+    let a := z₀.1
+    let b := z₀.2.1
+    let D₀ := z₀.2.2
     let R := (holder.val+t) • H
     let holderMask ← d.field
     let mask : Keyed.Response F (width pm) :=
       (← d.field,← d.field,← d.field,← d.field,← vector d.field 6,← vector d.field (width pm))
-    let first := fun c : F => Keyed.holderFirst H R c (Keyed.response holderMask (holder.val+t) c).2
-    let respond := fun c => Keyed.response mask (sig.2,i.val,j.val⁻¹,t,v,ρ) c
+    let first := fun c : F => Keyed.holderFirst H R c (ScalarMask.response holderMask (holder.val+t) c).2
+    let respond := fun c => ScalarMask.response mask (sig.2,i.val,j.val⁻¹,t,v,ρ) c
     let second := fun c => Keyed.reconstruct B H u.g u.h Y (fun k => (offset pm k).succ)
       a b D₀ R f.disclosed f.commitments c (respond c).2
     let p ← word

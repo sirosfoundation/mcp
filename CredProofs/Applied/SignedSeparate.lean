@@ -21,7 +21,7 @@ theorem ps (cfg : PsPort.Config G H V N D) (base : cfg.signBase ≠ 0)
     (d : Slots.Client (SeparatePort.Query (PsPort.Key H) N D G (SeparatePublic.PsImage V G)) (PsPort.Key H) S T N
       (Packet (SeparatePort.Input (PsPort.Key H) N D G (SeparatePublic.PsBody G)) 3) q) :
     SignedEntries.publicBound (SeparatePort.install _ (SeparatePublic.psCheck cfg hash))
-      (SignedPrefix.ps cfg) (publicRule true ok) u s b d :=
+      (SignedPrefix.psIssuer cfg) (publicRule true ok) u s b d :=
   SignedEntries.publicCase _ _ _ _ _ _ d true rfl (psValid cfg base)
 
 theorem bbs [DecidableEq G] (cfg : BbsPort.Config G H V N D)
@@ -30,7 +30,7 @@ theorem bbs [DecidableEq G] (cfg : BbsPort.Config G H V N D)
     (d : Slots.Client (SeparatePort.Query H N D G (SeparatePublic.BbsImage G)) H S T N
       (Packet (SeparatePort.Input H N D G (SeparatePublic.BbsBody G)) 3) q) :
     SignedEntries.publicBound (SeparatePort.install _ (SeparatePublic.bbsCheck cfg hash))
-      (SignedPrefix.bbs cfg) (publicRule true ok) u s b d :=
+      (SignedPrefix.bbsIssuer cfg) (publicRule true ok) u s b d :=
   SignedEntries.publicCase _ _ _ _ _ _ d true rfl (bbsValid cfg)
 end
 
@@ -42,7 +42,7 @@ variable [DecidableEq G] (cfg : SharpFrame.Config G N D)
 
 theorem keyed :
     SignedEntries.keyedBound (SeparateKeyed.install cfg hash)
-      (SignedPrefix.keyed cfg (pure key)) (policy true ok) u s b d :=
+      (SignedPrefix.keyedIssuer cfg (pure key)) (policy true ok) u s b d :=
   SignedEntries.keyedCase _ _ _ _ _ _ d true rfl (keyedValid cfg _)
 
 end

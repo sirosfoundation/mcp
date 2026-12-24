@@ -56,9 +56,8 @@ def exceptional (k : H) : Exception → Prop
   | .inl y => ∃ a : G, a ≠ 0 ∧ s.e a (k+y • s.bp) = 0
   | .inr m => BBS.generatorRelation (num s k) m
 
-def whole (x : Fr) (m : Fin 5 → Fr) : Vector6 := Fin.cons x m
 def unpack (x : Fr) (a : G) (r : Response) : Triad.Recovered (G × Fr) Exception :=
-  let m := whole x r.2.2.2.1
+  let m := Registration.prepend x r.2.2.2.1
   if r.2.1 = 0 then .inr (.inl r.1)
   else if r.2.2.1 = 0 then .inr (.inr m)
   else .inl (m,((r.2.2.1 / r.2.1) • a,r.1),r.2.2.2.2)

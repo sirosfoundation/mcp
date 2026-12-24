@@ -121,7 +121,7 @@ theorem holder (p q : Packet G N D d)
     Query.holder (d:=d) q.header q.body (Keyed.holderFirst s.H q.body.blinded q.holder.1 q.holder.2) at same
   obtain ⟨_,body,ha⟩ := Query.holder.inj same
   rw [← body] at ha
-  exact SharpLinear.linear (LinearMap.toSpanSingleton Fr G s.H) p.body.blinded p.holder q.holder ha ne
+  exact Representation.linear (LinearMap.toSpanSingleton Fr G s.H) p.body.blinded p.holder q.holder ha ne
 
 theorem validity (p q : Packet G N D d)
     (same : address s p 1 = address s q 1) (ne : p.validity.1 ≠ q.validity.1) :
@@ -131,7 +131,7 @@ theorem validity (p q : Packet G N D d)
   obtain ⟨hdr,body,ha⟩ := Query.validity.inj same
   unfold first at ha
   rw [← body,← hdr] at ha
-  exact SharpLinear.linear _ _ _ _ ha ne
+  exact Representation.linear _ _ _ _ ha ne
 
 end
 

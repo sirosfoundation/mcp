@@ -1,3 +1,4 @@
+import CredProofs.Security.Issuer.KeyedRegistration
 import CredProofs.Applied.AppliedService
 import CredProofs.Security.Concrete.SharpBridge
 import CredProofs.Security.Concrete.SharpMounted
@@ -44,7 +45,9 @@ theorem attribution (profile : p = .keyed ∨ p = .multiple)
   have res := SharpSlots.complete s (Collected.complete c.client (address s)) prior (draw N) sh
   obtain ⟨inc,sub,upper,exp,cap,runs,five,_⟩ :=
     @Proved.Prop.afterShows _ _ _ game inferInstance enum p b scalarOrder ell sh e x
-      prime.pos order.symm pol sup disp count count' wire faith ReplayOrder.law res
+      (Security.Issuer.KeyedRegistration.realized id Registration.fieldDraw s.U s.H s.B s.Y s.g s.h id id id)
+      prime.pos
+      (Registration.sharp_fits s.U s.H s.B s.Y s.g s.h hu hh hb diff).2.2.symm pol sup disp count count' wire faith ReplayOrder.law res
       (SharpBridge.survives s p b c (sampler s)) (SharpGame.identity s p b c (sampler s))
   exact ⟨inc,sub,upper,exp,cap,runs,five k⟩
 end

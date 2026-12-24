@@ -1,5 +1,5 @@
 import CredProofs.Security.Concrete.Scalars
-import CredProofs.Schemes.Provider
+import CredProofs.Schemes.Relations
 
 /-! §VII. Six-coordinate registrations. Public score outputs retain the whole encoded row. The keyed score also needs the enrolled point. -/
 namespace CredProofs.Security.Concrete.Registration
@@ -10,6 +10,10 @@ noncomputable section
 
 abbrev Vector6 := Fin 6 → Fr
 abbrev PSKeys := Frˣ × (Fin 6 → Frˣ)
+
+def prepend (x : Fr) (m : Fin 5 → Fr) : Vector6 := Fin.cons x m
+
+noncomputable def fieldDraw : Law Fr := draw Fr
 
 def seeds (m : Vector6) : Prop := m 1 ≠ 0 ∧ m 2 ≠ 0
 
@@ -30,27 +34,30 @@ def ps (g : G) (h : H) (pair : G → H → D) :
 
 def bbs (h : H) (pair : G → H → D) (P Q : G) (Y : Fin 6 → G) (domain : H → Fr) :
     Provider Frˣ H Vector6 ((Vector6 × (G × Fr)) ⊕ Fr ⊕ Vector6) (G × Fr) (G × G) :=
-  .bbs id (draw Fr) h pair P Q Y domain id id id id
+  .bbs id fieldDraw h pair P Q Y domain id id id id
 
 def sharp (U H B : G) (Y : Fin 6 → G) (g b : G) :
     Provider Frˣ G (G × Vector6) (Residuals.Returned Fr G) (G × Fr) Unit :=
-  .sharp id (draw Fr) U H B Y g b id id id
+  .sharp id fieldDraw U H B Y g b id id id
 
 omit [DecidableEq G] in
 theorem ps_fits (g : G) (h : H) (pair : G → H → D) (hg : g ≠ 0) (hh : h ≠ 0) :
-    (ps g h pair).fits .ps ∧ (ps g h pair).order = scalarOrder :=
-  ⟨⟨rfl,Function.bijective_id,atoms Frˣ,hg,hh⟩,order⟩
+    (ps g h pair).fits .ps ∧ (ps g h pair).order = scalarOrder := by
+  dsimp only [ps, Provider.ps]
+  exact ⟨⟨rfl,Function.bijective_id,atoms Frˣ,hg,hh⟩,order⟩
 
 theorem bbs_fits (h : H) (pair : G → H → D) (P Q : G) (Y : Fin 6 → G)
     (domain : H → Fr) (hh : h ≠ 0) (hy : Y 0 ≠ 0) :
-    (bbs h pair P Q Y domain).fits .bbs ∧ (bbs h pair P Q Y domain).order = scalarOrder :=
-  ⟨⟨rfl,Function.bijective_id,atoms Fr,hh,hy⟩,order⟩
+    (bbs h pair P Q Y domain).fits .bbs ∧ (bbs h pair P Q Y domain).order = scalarOrder := by
+  dsimp only [bbs, Provider.bbs]
+  exact ⟨⟨rfl,Function.bijective_id,atoms Fr,hh,hy⟩,order⟩
 
 theorem sharp_fits (U H B : G) (Y : Fin 6 → G) (g b : G)
     (hu : U ≠ 0) (hh : H ≠ 0) (hb : b ≠ 0) (different : U ≠ H) :
     (sharp U H B Y g b).fits .keyed ∧ (sharp U H B Y g b).fits .multiple ∧
-    (sharp U H B Y g b).order = scalarOrder :=
-  ⟨⟨Or.inl rfl,Function.bijective_id,atoms Fr,different,hu,hh,hb,Function.injective_id⟩,
+    (sharp U H B Y g b).order = scalarOrder := by
+  dsimp only [sharp, Provider.sharp]
+  exact ⟨⟨Or.inl rfl,Function.bijective_id,atoms Fr,different,hu,hh,hb,Function.injective_id⟩,
    ⟨Or.inr rfl,Function.bijective_id,atoms Fr,different,hu,hh,hb,Function.injective_id⟩,order⟩
 
 end

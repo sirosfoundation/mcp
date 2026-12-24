@@ -1,5 +1,6 @@
 import CredProofs.Security.Concrete.PsReply
-import CredProofs.Security.Concrete.SharpTape
+import CredProofs.Security.Concrete.FamilyTape
+import CredProofs.Security.Concrete.Representation
 
 /-! App. E. Replace the PS credential and the native components by visible samplers. The PS substitution is separately available for a fixed opening. -/
 namespace CredProofs.Security.Concrete.PsTape
@@ -76,7 +77,7 @@ theorem law (e : Fr) (nz : sig.1 ≠ 0) (auth : sig.2 = e • sig.1)
     (fun v => ticket (plan s pk m sig n v) w) <$> draw Coins =ᵈ
       build s pk (m 0) (Pseudonym.nym s.z s.scope m) n w <$> draw Coins := by
   obtain ⟨d,hd⟩ := cyc s.g
-  obtain ⟨u,hu⟩ := SharpTape.coordinate _ _ cyc nz
+  obtain ⟨u,hu⟩ := Representation.coordinate _ _ cyc nz
   have h := (Uniform.permute _ (oneToOne m e d u w)).map
     (build s pk (m 0) (Pseudonym.nym s.z s.scope m) n w)
   rw [← comp_map] at h

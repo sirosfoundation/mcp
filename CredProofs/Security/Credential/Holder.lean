@@ -9,9 +9,9 @@ open OracleComp ENNReal Schemes Primitives
 open Schemes.Readers
 
 theorem honest {F V : Type} [Field F] [AddCommGroup V] [Module F V] (mask secret : V)
-    (u v : F) (ne : u ≠ v) : diff (Keyed.response mask secret u)
-      (Keyed.response mask secret v) = secret := by
-  simp only [diff,Keyed.response,add_sub_add_left_eq_sub,← sub_smul,inv_smul_smul₀ (sub_ne_zero.mpr ne)]
+    (u v : F) (ne : u ≠ v) : diff (ScalarMask.response mask secret u)
+      (ScalarMask.response mask secret v) = secret := by
+  simp only [diff,ScalarMask.response,add_sub_add_left_eq_sub,← sub_smul,inv_smul_smul₀ (sub_ne_zero.mpr ne)]
 
 theorem recover :
   ∀ {F G W : Type} [Field F] [DecidableEq F] [AddCommGroup G] [Module F G]

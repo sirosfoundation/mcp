@@ -23,19 +23,6 @@ theorem issued {F G : Type} [Field F] [DecidableEq F] [AddCommGroup G]
     subst sig
     exact ⟨ok.2,smul_inv_smul₀ ok.2 _⟩
 
-theorem price {A : Type} (p : Law A) (f : A → Law Status)
-    (P : A → Prop) (C : Prop) (k : Cost)
-    (h : ∀ a, possible p a →
-      probability (f a) Predicates.pass = fee (P a ∧ C) * k) :
-    probability (p >>= f) Predicates.pass = fee C * (probability p P * k) := by
-  rw [← mul_assoc,mul_comm (fee C),mul_assoc]
-  apply contingent
-  intro a ha
-  rw [h a ha,← mul_assoc]
-  by_cases aok : P a
-  · rw [and_iff_right aok,fee_true aok,one_mul]
-  · rw [fee_false (show ¬(P a ∧ C) from fun e => aok e.1),fee_false aok,zero_mul,zero_mul,zero_mul]
-
 theorem sharp_rate :
   ∀ {F G N D : Type} [Field F] [Fintype F] [DecidableEq F]
     [AddCommGroup G] [DecidableEq G] [Module F G] {pm : Bool}
@@ -65,7 +52,7 @@ theorem sharp_rate :
         apply toss
         intro j _
         obtain ⟨nzsig,na,_,nd,point⟩ := Points.correct x _ sig i j nz eq
-        refine (price _ _ (fun t => (v.val+t) • H ≠ 0) (cond ρ) (s^pm.toNat) ?_).trans ?_
+        refine (Trial.price _ _ (fun t => (v.val+t) • H ≠ 0) (cond ρ) (s^pm.toNat) ?_).trans ?_
         · intro t _
           apply toss
           intro hm _

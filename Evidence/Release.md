@@ -1,10 +1,10 @@
-# Release review for paper 20a2cb0
+# Evidence review for paper e7bf661
 
-The local tag `release-20a2cb0` identifies this revision. The 107 registered propositions and 17 headline aliases check against [CR-7](Freeze.md). The additional results live in the proof layers. The paper and the statement surface have not changed. The earlier published checkpoint starts at `b4d139c6`. The paper source at the revision below still links to the older artifact.
+The earlier local tag `release-20a2cb0` identifies the unchanged proof sources. This evidence revision has no release tag. The 107 registered propositions and 17 headline aliases check against [CR-7](Freeze.md). The additional results live in the proof layers. The statement surface is unchanged. The [current comparison](LabelDelta-e7bf661.tsv) links the paper to the endpoint of the [historical comparison](LabelDelta.tsv). Of 100 labels on 99 source lines, 93 retain the same span digest and six have revised text. The new label `tab:notation` is outside the formal scope. All 17 named mathematical environments and the labelled equations retain their exact source text. The earlier published checkpoint starts at `b4d139c6`. The paper source at the revision below still links to the older artifact.
 
 ## Paper links
 
-[ProofLinks.tsv](ProofLinks.tsv) covers all seven proof link macros in active sources at `20a2cb00a1f53414e1f76ae8663ceab6cef3c1fd`. The paper source hashes are in [Sources.tsv](Sources.tsv). The map counts 166 core, 164 application, 24 attribution, 14 verification, 2 direct source, 2 holder and 24 audit references. The inactive files are `annexes/contract-review.tex` and `annexes/presentation-insights.tex`.
+[ProofLinks.tsv](ProofLinks.tsv) covers all seven proof link macros in active sources at `e7bf6611886bc1edf741c93a504858180bcf208f`. The paper source hashes are in [Sources.tsv](Sources.tsv). All 396 macro calls have identical arguments. The 22 occurrences in `annexes/proofs.tex` moved down 73 lines. The map counts 166 core, 164 application, 24 attribution, 14 verification, 2 direct source, 2 holder and 24 audit references. The inactive files are `annexes/contract-review.tex` and `annexes/presentation-insights.tex`.
 
 | Category | All active occurrences | Flagged for review | Meaning |
 |---|---:|---:|---|
@@ -80,4 +80,20 @@ For S23 the marker-sensitive distance is the key average of (1−1/r)² · (1−
 * R1123 built the release source, then failed on an inferred variable type in the added audit code. R1124 fixed the type and checked all dependencies. R1126 matched [486 release inputs](R5/Inputs1126.sha256) and verified 8,996 declarations in 465 modules against the three permitted axioms. The statement-only index is the remaining module among the 466 files.
 * R1125 replayed the two changed modules and their only downstream index individually and replayed the full concrete proof root from scratch. [ReplayCoverage.tsv](R5/ReplayCoverage.tsv) records the check for every module. The other 463 have identical transitive inputs to their earlier receipts.
 * [Dependencies.tsv](Dependencies.tsv) lists all 42 checked roots, 203 required occurrences, 14 exact exclusions and 27 prefix exclusions. All 247 rows of the earlier dependency record remain intact. [ProofPorts.tsv](ProofPorts.tsv) records 897 source relationships for 775 distinct targets. Several targets draw on more than one earlier argument.
-* [Checks.tsv](Checks.tsv) retains successes and failures with timestamps, limits and log digests. The [source checks](../Audit/layers.py) and [anonymity check](../Audit/anonymity.py) cover the final local tree. A new review archive and independent reproduction are outside this checkpoint.
+* [Checks.tsv](Checks.tsv) retains successes and failures with timestamps, limits and log digests. The [source checks](../Audit/layers.py) and [anonymity check](../Audit/anonymity.py) run independently of proof replay. The recorded build and replay receipts refer to the unchanged Lean inputs of the earlier release. A new review archive and independent reproduction are outside this checkpoint.
+
+## Diagnostic baseline for the dependency claims
+
+[ReachabilityFailures.tsv](ReachabilityFailures.tsv) lists failing diagnostic queries on the earlier release at `f08dc65`. These rows are separate from the passing audit. Each path is a shortest first-party path, including references in both types and bodies. The hit count is the number of distinct forbidden constants reachable from a root. Equal-length paths are ordered by declaration name. The compiled concrete index contains 8,996 entries for 8,780 distinct names. Repeated entries have the same direct dependencies.
+
+The 16 core-specific checks reached at least one other profile's prefix. The four shared checks on `NativeRead.qualified`, `DisjointFamily.qualified`, `DateOnly.qualified` and `DisjointJoin.attach` reached none of the profile prefixes or the scheme provider and installation. All three original signing sources and both closed reporter theorems reach a private operation. A reference through a closed game or the type of a theorem does not establish that the public client receives the corresponding data.
+
+The rival tests use the following prefixes under `CredProofs`, also looking through module-private name wrappers. Each profile excludes both other lists.
+
+* PS uses `Schemes.PS`, `Schemes.Relations.ps`, `Schemes.Honest.ps`, `Schemes.Provider.ps`, `Security.Concrete.Ps`, `Security.Concrete.DisjointPs`, `Security.Concrete.Registration.ps`, `Security.Concrete.Registration.PSKeys`, `Security.Concrete.IssuerKeys.ps`, `Security.Honest.PS`, `Applied.Ps`.
+* BBS uses `Schemes.BBS`, `Schemes.Relations.bbs`, `Schemes.Relations.messageBase`, `Schemes.Honest.bbs`, `Schemes.Provider.bbs`, `Security.Concrete.Bbs`, `Security.Concrete.DisjointBbs`, `Security.Concrete.Registration.bbs`, `Security.Honest.BBS`, `Security.Issuer.Prepended.on_row`, `Applied.Bbs`.
+* Keyed BBS# uses `Schemes.Keyed`, `Schemes.Relations.sharp`, `Schemes.Residuals`, `Schemes.Honest.keyed`, `Schemes.Provider.sharp`, `Security.Concrete.Sharp`, `Security.Concrete.Keyed`, `Security.Concrete.DisjointSharp`, `Security.Concrete.Registration.sharp`, `Security.Honest.Keyed`, `Applied.Keyed`.
+
+The private-operation tests exclude the following exact names under `CredProofs`.
+
+`Schemes.Receipt.key`, `Schemes.Provider.sign`, `Schemes.Provider.publish`, `Schemes.Provider.tests`, `Schemes.Provider.auxiliary`, `Schemes.Provider.win`, `Schemes.Installation.publish`, `Schemes.Installation.issue`, `Schemes.Installation.judge`, `Schemes.Installation.event`, `Schemes.Installation.wins`, `Schemes.PS.issue`, `Schemes.Keyed.issue`, `Schemes.BBS.draw`, `Schemes.BBS.Auxiliary.sign`, `Schemes.BBS.supply`, `Schemes.Relations.sharpCheck`, `Schemes.Residuals.tests`, `Security.Concrete.SharpFrame.judge`, `Security.Concrete.SharpFrame.verify`.

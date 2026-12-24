@@ -92,7 +92,7 @@ for x in packages:
     check(subprocess.check_output(["git","-C",d,"rev-parse","HEAD"],text=True).strip()==x["rev"],x["name"])
     check(not subprocess.check_output(["git","-C",d,"status","--porcelain","--untracked-files=no"]),x["name"],"tracked changes")
 check(appendix_counts == {'B': 47, 'C': 61, 'D': 83, 'E': 18}, "appendix anchor inventory")
-for reg,n in [('Labels',99),('Claims',76),('Matrix',20),('Bounds',4),('Provenance',290),('SurfaceLemmas',0)]:
+for reg,n in [('Labels',100),('Claims',76),('Matrix',20),('Bounds',4),('Provenance',290),('SurfaceLemmas',0)]:
     check(len(rows(reg))==n,reg,n)
 gapList=rows("PaperGaps")
 check(len(gapList)==34 and {r["id"] for r in gapList}==
@@ -163,7 +163,7 @@ gaps=rows("ProfileGaps")
 matrix=rows("Matrix")
 names={r['name'] for r in index}
 check(len(index)==len(names)==107,"missing or duplicate propositions")
-check(len(set(r['label'] for r in labels))==99,"duplicate label")
+check(len(set(r['label'] for r in labels))==100,"duplicate label")
 check(not any(r['lean_proof'] for r in labels),"premature proof name")
 check(sum(r["status"]=="in scope" for r in labels)==78 and
       any(r['label']=='app:bridge' and r['status']=='in scope' and
@@ -192,7 +192,7 @@ ops="compose addPredicate replaceCore replacePredicate removePredicate".split()
 props="completeness knowledge issuance privacy".split()
 check({(r['operation'],r['property']) for r in matrix}=={(o,p) for o in ops for p in props},"incomplete matrix")
 check(all(r['decision']=='draft' and r['conjuncts'] for r in matrix),"matrix status")
-print("INDEX PASS 99 source labels, 76 obligations and boundaries, 23 concrete decisions")
+print("INDEX PASS 100 source labels, 76 obligations and boundaries, 23 concrete decisions")
 
 with open("Audit/Sanity/Cases.tsv") as src:
     plans=list(csv.DictReader(src,delimiter="\t"))
@@ -229,8 +229,22 @@ check("-- C17 NEG Th.replay" in Path("Audit/Sanity/Attribution.lean").read_text(
 check({r['label'] for r in rows("LabelDelta") if r['change']=='removed'}==
     {'sec:public-cores'},"removed labels")
 check(len(rows("LabelDelta"))==100,"label delta coverage")
-check({r['label'] for r in rows("LabelDelta") if r['change']!='removed'}==
-      {r['label'] for r in labels},"delta missing current label")
+# Keep the historical comparison and chain the current inventory to its endpoint.
+previous={r["label"]:r for r in rows("LabelDelta") if r["change"]!="removed"}
+current=rows("LabelDelta-e7bf661")
+check(len(previous)==99 and len(current)==100 and
+      {r["label"] for r in current}=={r["label"] for r in labels}==
+      set(previous)|{"tab:notation"}, "paper label inventories")
+check({r["label"] for r in current if r["change"]=="added"}=={"tab:notation"} and
+      {r["label"] for r in current if r["change"]=="changed"}==
+      {"sec:intro","sec:preliminaries","sec:models","sec:contract","sec:core","app:proofs"} and
+      sum(r["change"]=="same" for r in current)==93, "current label delta")
+for r in current:
+    old=previous.get(r["label"], {})
+    check(r["prior"]==old.get("current","") and r["prior_sha256"]==old.get("current_sha256","")
+          and r["current"] and re.fullmatch("[a-f0-9]{64}",r["current_sha256"])
+          and (r["change"]=="same")==(r["prior_sha256"]==r["current_sha256"]),
+          "current span or digest", r["label"])
 check([r for r in gapList if r["id"].startswith("S")]==rows("GapDecisions"),"decision tables diverged")
 print("SANITY LINKS PASS",len(plans),"positive and 16 primary negative cases plus the C17 singleton. Run the separate test driver to elaborate.")
 
@@ -253,11 +267,11 @@ check(all(r['change'] in {'added','removed','same','changed'} and
           (not r['current_sha256'] and not r['current'] if r['change']=='removed'
            else r['current'] and re.fullmatch('[a-f0-9]{64}',r['current_sha256']))
           for r in deltas.values()), 'invalid source digests')
-check(len({(r['tex_file'],r['line']) for r in labels})==98,'source positions')
+check(len({(r['tex_file'],r['line']) for r in labels})==99,'source positions')
 check(all('Th.history => h.'+k+' held' in Path('Audit/Sanity/OracleTests.lean').read_text()
           for k in ['1','2']), 'both history cases')
 source_map={r["tex_file"]:r for r in rows("Sources")}
-check(len(paper_labels)==99 and sum(int(v["labels"]) for v in source_map.values())==99,"paper counts")
+check(len(paper_labels)==100 and sum(int(v["labels"]) for v in source_map.values())==100,"paper counts")
 for row in labels:
     src=source_map[row["tex_file"]]
     check(0<int(row["line"])<=int(src["lines"]),"source location",row["label"])

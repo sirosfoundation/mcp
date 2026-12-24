@@ -1,10 +1,10 @@
 label	kind	section	tex_file	line	lean_statement	lean_proof	status	decision	scope	role	related_label	heading	note	obligations	reserved_proof	route
 sec:intro	section	I	introduction.tex	1			out of scope	excluded	Context	exposition		Introduction				context
 sec:preliminaries	section	II	preliminaries.tex	1	CredProofs.Paper.Def.presentation		in scope	draft	Model	source anchor		Preliminaries		I01 I02		support
-sec:models	subsection	II.C	preliminaries.tex	96	CredProofs.Paper.Def.projections		in scope	draft	Model	source anchor		Setup, oracle state, and replay		I03		support
+sec:models	subsection	II.C	preliminaries.tex	94	CredProofs.Paper.Def.projections		in scope	draft	Model	source anchor		Setup, oracle state, and replay		I03		support
 sec:contract	section	III	contracts-opening.tex	1	CredProofs.Paper.Def.core		in scope	draft	Model	source anchor		Contracts for Modular Credential Presentations		I04		support
 sec:core	subsection	III.A	contracts-core.tex	1	CredProofs.Paper.Def.core		in scope	draft	Model	source anchor		Credential core contract		I04		support
-eq:core	equation	III.A	contracts-core.tex	13	CredProofs.Paper.Def.core		in scope	draft	Model	relation		Credential core contract	L2 credential relation over disclosures and opened commitments.	I04		support
+eq:core	equation	III.A	contracts-core.tex	10	CredProofs.Paper.Def.core		in scope	draft	Model	relation		Credential core contract	L2 credential relation over disclosures and opened commitments.	I04		support
 sec:predicates	subsection	III.B	contracts-predicates.tex	1	CredProofs.Paper.Def.predicate		in scope	draft	Model	source anchor		Predicate family contract		I05		support
 eq:predicate	equation	III.B	contracts-predicates.tex	15	CredProofs.Paper.Def.predicate		in scope	draft	Model	relation		Predicate family contract	L2 local predicate relation on the specified slots.	I05		support
 sec:composition-contract	subsection	III.C	contracts.tex	1	CredProofs.Paper.Def.claim		in scope	draft	Model	source anchor		Composition conditions		I06		support
@@ -95,6 +95,7 @@ app:contract-review	appendix	outside	annexes/contract-review.tex	6			out of scop
 app:presentation-insights	appendix	outside	annexes/presentation-insights.tex	4			out of scope	excluded	Excluded	outside main.tex			Tracked TeX source outside the input closure of main.tex.			outside input
 fig:ocmp-slots	figure	outside	figures/slots.tex	32			out of scope	excluded	Excluded	outside main.tex			Tracked TeX source outside the input closure of main.tex.			outside input
 app:proofs	appendix	A	annexes/proofs.tex	1			out of scope	excluded	Proof location	proof location		Proofs of Main Results	Paper proof location only. No new formal claim.			context
-app:proofs-sec4	subsection	A.A	annexes/proofs.tex	10			out of scope	excluded	Proof location	proof location		Independent setup	Paper proof location only. No new formal claim.			context
-app:proofs-sec5	subsection	A.B	annexes/proofs.tex	208			out of scope	excluded	Proof location	proof location		Shared random oracle	Paper proof location only. No new formal claim.			context
-app:proofs-sec6	subsection	A.C	annexes/proofs.tex	461			out of scope	excluded	Proof location	proof location		Reusing security arguments	Paper proof location only. No new formal claim.			context
+app:proofs-sec4	subsection	A.A	annexes/proofs.tex	83			out of scope	excluded	Proof location	proof location		Independent setup	Paper proof location only. No new formal claim.			context
+app:proofs-sec5	subsection	A.B	annexes/proofs.tex	281			out of scope	excluded	Proof location	proof location		Shared random oracle	Paper proof location only. No new formal claim.			context
+app:proofs-sec6	subsection	A.C	annexes/proofs.tex	534			out of scope	excluded	Proof location	proof location		Reusing security arguments	Paper proof location only. No new formal claim.			context
+tab:notation	table	A	annexes/proofs.tex	15			out of scope	excluded	Context	exposition		Summary of recurring notation	Notation reference only. No formal claim.			context

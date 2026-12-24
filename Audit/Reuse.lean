@@ -33,7 +33,13 @@ run_meta do
   let profiles := ["SignedDate.ps","SignedDate.bbs","SignedSeparate.ps","SignedSeparate.bbs",
     "IssuedRecovery.range","IssuedRecovery.limited","IssuedRecovery.suite"].map fun x =>
     "CredProofs.Results." ++ x
-  for root in held ++ readers ++ [tagged,pair,full,fresh] ++ rows ++ profiles do
+  let results := "CredProofs.Results."
+  let app := "CredProofs.Security.Concrete."
+  let appendix := [app ++ "RangeExample.fresh",app ++ "RangeExample.excluded",
+    results ++ "RangeJoint.joint",app ++ "RangeExperiment.same_choice",
+    app ++ "RangeExperiment.simulate_empty",app ++ "RangeExperiment.markers_exact",
+    results ++ "PsClear.equal",results ++ "BudgetedDate.price"]
+  for root in appendix ++ held ++ readers ++ [tagged,pair,full,fresh] ++ rows ++ profiles do
     let mut todo : List Name := [root.toName]
     let mut seen : NameSet := {}
     while !todo.isEmpty do
@@ -59,6 +65,25 @@ run_meta do
       else if root == fresh then ["CredProofs.Results.Held.fuller",
         "CredProofs.Security.Concrete.FirstLaw.fresh","CredProofs.Security.Concrete.LastLaw.fresh",
         "CredProofs.Security.Concrete.FullScore.honest"]
+      else if appendix.contains root then
+        if root.endsWith ".fresh" then
+          [app ++ "RangeRun.chance",app ++ "RangeWallet.issued",app ++ "RangeWallet.correct"]
+        else if root.endsWith ".excluded" then
+          [app ++ "RangePort.eligible",app ++ "RangeExample.table"]
+        else if root.endsWith ".joint" then
+          [app ++ "RangePort.install",app ++ "RangeCore.sound",app ++ "RangePort.eligible",
+           "CredProofs.Security.Predicates.Digits.read",results ++ "EntryCost.privateCase"]
+        else if root.endsWith ".same_choice" then
+          [app ++ "RangeMarkers.same",app ++ "RangeTables.choice",app ++ "RangePublic.fixed"]
+        else if root.endsWith ".simulate_empty" then
+          [app ++ "RangeMarkers.exact_empty",app ++ "RangeTables.empty"]
+        else if root.endsWith ".markers_exact" then
+          ["RangeChoice.one_key","RangeIssue.both_rate","RangeRetry.law","RangeRetry.rate",
+           "RangeTicket.one_draw","RangeMarkers.exposure","RangeCharge.exact_tv"].map (app ++ ·)
+        else if root.endsWith ".equal" then [results ++ "DirectPs.averaged"]
+        else [results ++ "IssuedRecovery.limited",app ++ "BudgetedSearch.capped_event",
+          app ++ "BudgetedSearch.allocate_eq",app ++ "BudgetedSearch.prefix_law",
+          app ++ "BudgetedSearch.cap"]
       else if profiles.contains root then
         let separate := root.contains "SignedSeparate" || root.endsWith ".suite"
         let sender := if root.endsWith ".ps" then
@@ -96,6 +121,10 @@ run_meta do
     for s in need do
       unless seen.contains s.toName do throwError "{root} missing {s}"
       IO.println s!"REQUIRES {root} {s}"
+    if root == results ++ "PsClear.equal" then
+      for s in ["SourceLaw.privacy","AuxiliaryIssuer.existsBoth"] do
+        if seen.contains (app ++ s).toName then throwError "{root} uses {s}"
+        IO.println s!"EXCLUDES {root} {app}{s}"
     if held.contains root || root == tagged then
       for n in seen do
         for s in no do

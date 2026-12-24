@@ -121,3 +121,13 @@ R1030 compiled the full tree. Its additional dependency audit rejected the BBS D
 R1031 passed the unchanged dependency audit for 20 endpoints with 122 required and 39 excluded dependencies. The registry checks covered 107 propositions and 17 headline aliases. The aggregate axiom check covered 7,927 declarations in 432 imported modules. Only the three standard axioms are permitted. R1032 replayed all 22 changed modules since R995 and the entire Results.Concrete root afresh. All 451 inputs agreed. The port index records 807 source links for 688 destinations.
 
 The paper, older editions and statement freeze remain unchanged. No executable implementation, citation migration, export or release rebuild is included.
+
+## Appendix parity and release preparation
+
+| Step | Check | Status |
+|---|---|---|
+| 1 of 5 | Five-attribute eligibility | R1040 and R1044 passed the honest law, original joint bound and the five-attribute example. |
+| 2 of 5 | Two-request keyed simulation | R1063 passed the two-request law, empty-table simulation and exact visible timeout distance. |
+| 3 of 5 | Four scoped rows | R1065 verified the zero-cover PS equality. R1068–69 verified the bounded search law and all four stopped reductions. |
+| 4 of 5 | Thin proof indices and anonymity | Preserve statement hashes and import boundaries. |
+| 5 of 5 | Paper link map | Check declaration, location and scope at each occurrence. |

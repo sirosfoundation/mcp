@@ -1,3 +1,8 @@
+import CredProofs.Results.BudgetedDate
+import CredProofs.Results.RangeJoint
+import CredProofs.Results.PsClear
+import CredProofs.Security.Concrete.RangeExample
+import CredProofs.Security.Concrete.RangeExperiment
 import CredProofs.Results.VII
 import CredProofs.Results.IssuedRecovery
 import CredProofs.Results.RegisteredRows
@@ -133,5 +138,14 @@ namespace Full
 export Results.FullKeyed (two public_exact acceptance)
 end Full
 end Keyed
+
+namespace Appendix
+export Results.PsClear (equal direct)
+export Results.BudgetedDate (price)
+export Results.RangeJoint (joint)
+export Security.Concrete.BudgetedSearch (cap prefix_law)
+export Security.Concrete.RangeExample (available fresh excluded table coordinates)
+export Security.Concrete.RangeExperiment (same_choice simulate_empty markers_exact)
+end Appendix
 
 end CredProofs.Proved.Concrete

@@ -149,4 +149,84 @@ def maskedGame (changed : Bool) : Challenge where
 def unrestricted (g : Challenge) : g.Rules :=
   ⟨fun _ _ _ => True,fun _ _ _ _ => True⟩
 
+namespace Separation
+
+/-- The public parameter and commitment determine the bit. Only binding
+    is claimed. An honest opening has no private randomness. -/
+def c : Commitment where
+  Message := Bool
+  Coin := Unit
+  Parameter := Bool
+  Word := Bool
+  setup := fair
+  fresh := pure ()
+  commit u b _ := u ^^ b
+
+def f : Family c 1 1 where
+  Context := Bool
+  count := 1
+  member _ := {
+    arity := 1
+    Input := Unit
+    Auxiliary := Unit
+    supported := fun _ _ _ => True
+    holds := fun _ _ v _ => v 0 = true }
+
+def request (n : Bool) : f.Request :=
+  ⟨[],id,n,fun _ _ => 0,fun _ => ()⟩
+
+/-- The predicate verifier accepts every present proof. Refusal still fails. -/
+def ms : f.Members :=
+  fun _ => {
+    Parameter := Unit
+    Proof := Unit
+    setup := pure ()
+    prove := fun _ _ _ _ => pure (some ())
+    check := fun _ _ _ _ _ => True }
+
+def auth (b : Bool) := authentication c (maskedAuth b)
+
+/-- The core obtains the authenticated bit from the submitted commitment. -/
+def decode (b : Bool) (u : Bool) (z : CoreInput c Bool Bool 1 1) :
+    CoreWitness c (auth b) 1 :=
+  ⟨fun _ => u ^^ z.commitments 0, (), fun _ => ()⟩
+
+def side (b : Bool) : Side f ms where
+  Issuer := Bool
+  auth := auth b
+  contextOK _ _ := True
+  core := {
+    Parameter := Unit
+    Proof := Unit
+    setup := pure ()
+    prove := fun _ _ _ _ => pure (some ())
+    check := fun k _ u z _ => coreRelation (auth b) k u z (decode b u z) }
+
+abbrev inst (b : Bool) := (side b).installation
+
+def good (b : Bool) : Witness f (auth b) := ⟨fun _ => true,(),fun _ => ()⟩
+
+/-- Only the authentication type changes. The request, key, credential,
+    entire message vector and each auxiliary witness are preserved. -/
+def prior {q : f.Request} (y : (side true).Input q) : (side false).Input q :=
+  ⟨y.issuer,y.key,⟨y.witness.messages,y.witness.credential,y.witness.auxiliary⟩⟩
+
+def coreSim (b : Bool) : (inst b).core.Simulator where
+  setup := pure ()
+  run _ _ _ := pure (some ())
+
+def sim (b : Bool) : (inst b).Simulator :=
+  (inst b).dummy true (coreSim b)
+    { setup := pure (fun _ => ()), run := fun _ _ _ => pure (fun _ => some ()) }
+
+/-- The verifier uses the public issuer bit as its verification key. -/
+abbrev whole (b : Bool) := (inst b).trial id
+abbrev component := (inst true).coreTrial id
+
+/-- One writer, fixed before the public setup, for every reader. -/
+def submit : (whole true).Writer Unit :=
+  fun pp _ => ((false,request true),(fun _ => c.commit pp.1 false ()),some (),fun _ => some ())
+
+end Separation
+
 end CredProofs.Model.Examples

@@ -6,11 +6,13 @@ import re
 import subprocess
 import sys
 
-PIN = "e6f8c5e0a9d2799ff9ac4a52c249f216ec85ed5c"
-PAPER = "e7bf6611886bc1edf741c93a504858180bcf208f"
-MANIFEST = Path("Evidence/Statements-CR8.sha256")
+PIN = "55036246e6fb46c6ceae88dbda29eef7e2fa4b1f"
+PAPER = "7389141eefb5542734408deb66890bb81534f6a2"
+MANIFEST = Path("Evidence/Statements-CR9.sha256")
 LEGACY_DIGEST = "24a28c1be2c8876beb72638fbaee0d5bf8e2682ad9795a2bf60fd45c8379cce7"
-DIGEST = "b734e58faaca318ecf4070d6d65ab1bfd692ca84520f59d6b0b9377c16f4b60b"
+CR8_DIGEST = "b734e58faaca318ecf4070d6d65ab1bfd692ca84520f59d6b0b9377c16f4b60b"
+
+DIGEST = "c840ffc53480e015268e93cb9822bbf28236a42cdc160a9ab95eac67684bdaab"
 
 def require(ok, message):
     if not ok:
@@ -36,7 +38,7 @@ def compute(lines):
         declarations[name] = (mod, sha256(ty).hexdigest(), sha256(val).hexdigest())
     require(len(modules) == 87 and "CredProofs.Statements" in modules,
             f"unexpected statement closure of {len(modules)} modules")
-    require(len(declarations) == 2630, f"unexpected {len(declarations)} constants")
+    require(len(declarations) == 2646, f"unexpected {len(declarations)} constants")
     out = ["# CredProofs.Statements v1", "# base " + PIN, "# paper " + PAPER,
            "# file<TAB>path<TAB>SHA-256",
            "# decl<TAB>module<TAB>name<TAB>type SHA-256<TAB>value or rules SHA-256"]
@@ -59,6 +61,8 @@ def compare(want, got):
 def check():
     require(sha256(Path("Evidence/Statements.sha256").read_bytes()).hexdigest() == LEGACY_DIGEST,
             "previous statement record changed")
+    require(sha256(Path("Evidence/Statements-CR8.sha256").read_bytes()).hexdigest() == CR8_DIGEST,
+            "CR-8 statement record changed")
     want = MANIFEST.read_bytes()
     require(sha256(want).hexdigest() == DIGEST, "manifest hash changed")
     result = subprocess.run(["lean", "-j4", "-DwarningAsError=true", "Audit/Freeze.lean"],
@@ -66,7 +70,7 @@ def check():
     got = compute(result.stdout.split(b"\n")[:-1]) if result.stdout.endswith(b"\n") else None
     require(got is not None, "truncated inventory")
     compare(want, got)
-    print(f"FREEZE PASS {PIN} 87 sources, 3 configuration files, 2630 type and body pairs")
+    print(f"FREEZE PASS {PIN} 87 sources, 3 configuration files, 2646 type and body pairs")
 
 if __name__ == "__main__":
     require(len(sys.argv) == 1, "verification takes no arguments")

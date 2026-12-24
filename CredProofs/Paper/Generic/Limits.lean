@@ -88,3 +88,31 @@ def Ex.retry : Prop :=
   probability both (fun x => x.1 = false ∧ x.2 = false) = (2 : Cost)⁻¹
 
 end CredProofs.Paper
+
+namespace CredProofs
+open Model Model.Installation Primitives
+
+open Model.Examples Model.Examples.Separation in
+/-- A single pair of installations satisfies the positive and negative
+    clauses simultaneously. All knowledge games use unrestricted rules. -/
+def Paper.«Prop».knowledgeSeparation : Prop :=
+  (∀ n : Bool,
+    (inst false).eligible true (true,request n) (good false) ∧
+    (inst true).eligible true (true,request n) (good true)) ∧
+  (∀ q (y : (side true).Input q), (side true).valid y →
+    (side false).valid (prior y) ∧
+    (side false).selected (side true) q (prior y) y ∧
+    sameLaw ((inst false).real ((prior y).issuer,q) (prior y).witness)
+      ((inst true).real (y.issuer,q) y.witness)) ∧
+  c.Binding (fun _ => True) 0 ∧
+  (∀ b : Bool, (inst b).Reliable 0 ∧ (inst b).honestSetup (sim b) ∧
+    (inst b).Accurate (sim b) 0) ∧
+  (whole false).Knowledge (unrestricted _) 0 ∧
+  (inst true).coreComplete 0 ∧ (inst true).corePrivate (coreSim true) 0 ∧
+  component.Knowledge (unrestricted _) 0 ∧
+  (∀ h, (whole true).accepts h (submit h ()) ∧
+    ¬ ∃ w, (whole true).valid h (submit h ()) w) ∧
+  (∀ e : (whole true).Reader Unit, (whole true).miss (pure ()) submit e = 1) ∧
+  ∀ ε : Cost, ε < 1 → ¬ (whole true).Knowledge (unrestricted _) ε
+
+end CredProofs

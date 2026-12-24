@@ -4,7 +4,7 @@ The control is `f33e38c1ec0086d6e09ed2426403b8ef3599cc03` (R1070). No file in th
 
 ## Source result
 
-Run the following from the root of a checkout containing the control commit. The comparison needs the Git history. The supplied output and source digests remain readable without it.
+Run the following from the root of a checkout of the move itself, commit `952f46d2527bf955ab82f536337f26f9643f73ac`, with the control commit in its Git history. Later scope proofs add four imports to the IV and V indices and introduce thirteen source modules. Those additions are outside the move comparison. The supplied output and source digests remain readable without it.
 
 ```sh
 python3 Audit/sourceMove.py | diff -u Evidence/SourceMove.tsv -

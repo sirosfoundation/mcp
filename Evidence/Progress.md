@@ -1,6 +1,6 @@
 # Paper proof progress
 
-The current statement freeze is `freeze-20a2cb0-cr7`. The [freeze record](Freeze.md) identifies the change to the BBS scorer. The [index](Proofs.tsv) uses the current appendix labels. [Receipts](Checks.tsv) R678–680 cover the revised source, strict audit and replay. Earlier receipts identify the corresponding results before the change of paper revision. Counts exclude the 21 interfaces.
+The current statement freeze is `freeze-20a2cb0-cr7`. The [freeze record](Freeze.md) identifies the change to the BBS scorer. The [index](Proofs.tsv) uses the current appendix labels. [Receipts](Checks.tsv) R1103–07 cover the final source, strict audit, dependency checks and replay. R1110 checked the link targets. R1111 replayed the nine downstream applications. See [module coverage](R5/ReplayCoverage.tsv). Earlier receipts identify the corresponding results before the change of paper revision. Counts exclude the 21 interfaces.
 
 | Package | Proved | Named results | Earlier receipts |
 |---|---:|---:|---|
@@ -129,5 +129,5 @@ The paper, older editions and statement freeze remain unchanged. No executable i
 | 1 of 5 | Five-attribute eligibility | R1040 and R1044 passed the honest law, original joint bound and the five-attribute example. |
 | 2 of 5 | Two-request keyed simulation | R1063 passed the two-request law, empty-table simulation and exact visible timeout distance. |
 | 3 of 5 | Four scoped rows | R1065 verified the zero-cover PS equality. R1068–69 verified the bounded search law and all four stopped reductions. |
-| 4 of 5 | Thin proof indices and anonymity | Preserve statement hashes and import boundaries. |
-| 5 of 5 | Paper link map | Check declaration, location and scope at each occurrence. |
+| 4 of 5 | Thin proof indices and anonymity | Clean project build passed. Source comparison matched 191 changed lines. R1078 failed on generated notation bodies. R1081 passed all 453 individual and three fresh root replays for the move. R1103, R1105–07 passed the final clean build, audit, dependency checks and fresh proof roots. |
+| 5 of 5 | Paper link map | R1091 and R1095 checked growing suites with the same sibling samplers. R1092 checked the raw equality and collision bounds. R1102 checked the exact single-slot entitlement history. R1110 confirmed 259 declarations for 368 links. The [release record](Release.md) explains the 12 historical links and exact coverage. |

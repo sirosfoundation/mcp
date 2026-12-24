@@ -21,6 +21,8 @@
 
 ### Reading the evidence
 
+[Release checks](Evidence/Release.md) cover the application split, appendix proofs and the audit. [Active paper links](Evidence/ProofLinks.tsv) give one row per occurrence. [Artifact notes](Evidence/ArtifactNotes.tsv) identify the older edition's measurements and checks. The new proofs of [growing suites](CredProofs/Theory/Growing/Final.lean) and [entitlement history](CredProofs/Theory/Oracle/Origins.lean) use the frozen games.
+
 The [statement closure](Evidence/Freeze.md) stays independent of the proofs. [Proof provenance](Evidence/ProofPorts.tsv) describes the source arguments adapted to these definitions. Read [the paper index](Evidence/Statements.tsv) by kind. A named or supporting entry is a closed proposition. An interface is a data type, operation or indexed family used to state a result. Passing an example checks that instance only. The pinned development source and the cited paper snapshot stay separate.
 
 ### Checks

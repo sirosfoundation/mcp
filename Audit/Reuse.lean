@@ -39,7 +39,12 @@ run_meta do
     results ++ "RangeJoint.joint",app ++ "RangeExperiment.same_choice",
     app ++ "RangeExperiment.simulate_empty",app ++ "RangeExperiment.markers_exact",
     results ++ "PsClear.equal",results ++ "BudgetedDate.price"]
-  for root in appendix ++ held ++ readers ++ [tagged,pair,full,fresh] ++ rows ++ profiles do
+  let growing := "CredProofs.Theory.Growing."
+  let diary := "CredProofs.Theory.Oracle.Diary."
+  let raw := "CredProofs.Theory.Composition.Disclosure."
+  let newRoots := [growing ++ "fromSiblings",diary ++ "provenance",
+    diary ++ "only_on_corruption",raw ++ "raw_injective",raw ++ "raw_allowance"]
+  for root in newRoots ++ appendix ++ held ++ readers ++ [tagged,pair,full,fresh] ++ rows ++ profiles do
     let mut todo : List Name := [root.toName]
     let mut seen : NameSet := {}
     while !todo.isEmpty do
@@ -56,6 +61,19 @@ run_meta do
       ["CredProofs.Security.Concrete.AuxiliaryIssuer.existsBoth",
        "CredProofs.Security.Concrete.SourceLaw.privacy","CredProofs.Applied.Held.call",
        "CredProofs.Lemmas.Probability.OptionalProjection.unmask"]
+      else if root == growing ++ "fromSiblings" then
+        [growing ++ "presentationAndIssuance",growing ++ "independent",growing ++ "read_bits",
+         growing ++ "Point.finite",growing ++ "Issue.recovery",growing ++ "knowledge",
+         growing ++ "index_mean",growing ++ "Small.polynomial",
+         "CredProofs.Theory.Composition.Members.joint_bound",
+         "CredProofs.Theory.Composition.Issuance.retained_law",
+         "CredProofs.Theory.Composition.Issuance.miss_le_opening_error_add_forgery",
+         "CredProofs.Theory.Composition.Corollaries.perfect_and_private_of_core_and_members"]
+      else if root == diary ++ "provenance" then
+        [diary ++ "backed",diary ++ "earlier",diary ++ "exact_rows",diary ++ "reachable",
+         diary ++ "reserve",diary ++ "release","CredProofs.Model.Service.execute"]
+      else if root == diary ++ "only_on_corruption" then [diary ++ "each",diary ++ "release"]
+      else if root.startsWith raw then [raw ++ "raw_or_collision"]
       else if root == pair then ["CredProofs.Security.Concrete.AuxiliaryIssuer.existsBoth",
         "CredProofs.Applied.Held.twoReal","CredProofs.Security.Concrete.SourceLaw.privacy",
         "CredProofs.Security.Concrete.PsRisk.markedFee"]

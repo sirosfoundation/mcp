@@ -1,3 +1,6 @@
+import CredProofs.Theory.Composition.Disclosure
+import CredProofs.Theory.Growing.Final
+import CredProofs.Theory.Growing.Support
 import CredProofs.Theory.Composition.Attachment
 import CredProofs.Theory.Composition.Bridge
 import CredProofs.Theory.Composition.Corollaries

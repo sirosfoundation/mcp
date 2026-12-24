@@ -23,6 +23,12 @@ def totalDomain {PK D : Type} (publicKey : F → PK) (domain : PK → Option D) 
 def coincidence (m : Fin 6 → F) (beforeSwitch : Option (Fin 6 → F)) : Prop :=
   beforeSwitch = some m
 
+/-- §VII.B, table of the three cores. Only the issuer scores this alternative. -/
+def keyException (x e : F) : Prop := x + e = 0
+
+/-- §VII.B, table of the three cores. Use the same signed point as the signer. -/
+def generatorRelation (base : (Fin 6 → F) → G) (m : Fin 6 → F) : Prop := base m = 0
+
 /-- §VII.B, S17, one independent full-field exponent per BBS request. -/
 def draw (field : Law F) (base : (Fin 6 → F) → G) (x : F) (m : Fin 6 → F) :=
   (fun e => response base x e m) <$> field

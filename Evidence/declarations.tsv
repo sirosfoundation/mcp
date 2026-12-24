@@ -611,7 +611,9 @@ CredProofs.Schemes.BBS.response	CredProofs.Schemes.BBS	10	def
 CredProofs.Schemes.BBS.linked	CredProofs.Schemes.BBS	15	def
 CredProofs.Schemes.BBS.totalDomain	CredProofs.Schemes.BBS	19	def
 CredProofs.Schemes.BBS.coincidence	CredProofs.Schemes.BBS	23	def
-CredProofs.Schemes.BBS.draw	CredProofs.Schemes.BBS	27	def
+CredProofs.Schemes.BBS.keyException	CredProofs.Schemes.BBS	27	def
+CredProofs.Schemes.BBS.generatorRelation	CredProofs.Schemes.BBS	30	def
+CredProofs.Schemes.BBS.draw	CredProofs.Schemes.BBS	33	def
 CredProofs.Schemes.Source	CredProofs.Schemes.Comparison	15	structure
 CredProofs.Schemes.Source.supports	CredProofs.Schemes.Comparison	25	def
 CredProofs.Schemes.Transfer	CredProofs.Schemes.Comparison	33	structure
@@ -723,8 +725,8 @@ CredProofs.Schemes.Provider.sign	CredProofs.Schemes.Provider	66	def
 CredProofs.Schemes.Provider.ready	CredProofs.Schemes.Provider	78	def
 CredProofs.Schemes.Provider.auxiliary	CredProofs.Schemes.Provider	86	def
 CredProofs.Schemes.Provider.supplied	CredProofs.Schemes.Provider	98	def
-CredProofs.Schemes.Provider.tests	CredProofs.Schemes.Provider	110	def
-CredProofs.Schemes.Provider.win	CredProofs.Schemes.Provider	126	def
+CredProofs.Schemes.Provider.tests	CredProofs.Schemes.Provider	111	def
+CredProofs.Schemes.Provider.win	CredProofs.Schemes.Provider	130	def
 CredProofs.Schemes.Pseudonym.Open	CredProofs.Schemes.Pseudonym	10	abbrev
 CredProofs.Schemes.Pseudonym.project	CredProofs.Schemes.Pseudonym	13	def
 CredProofs.Schemes.Pseudonym.image	CredProofs.Schemes.Pseudonym	17	def

@@ -23,7 +23,7 @@ inductive Provider (K I Row Out : Type) : Type → Type → Type 1 where
       (sk : K → Fˣ) (field : Law F) (h : H) (pair : G → H → D)
       (P Q : G) (Y : Fin 6 → G) (domain : H → F) (publicKey : H → I)
       (vec : Row → Fin 6 → F) (pack : (Fin 6 → F) → Row)
-      (read : Out → Row × (G × F)) : Provider K I Row Out (G × F) (G × G)
+      (read : Out → ((Row × (G × F)) ⊕ F ⊕ Row)) : Provider K I Row Out (G × F) (G × G)
   | sharp {F G : Type} [Field F] [Fintype F] [DecidableEq F] [AddCommGroup G]
       [DecidableEq G] [Module F G] (sk : K → Fˣ) (field : Law F)
       (issuerBase holderBase B : G) (Y : Fin 6 → G) (g b : G)
@@ -102,10 +102,11 @@ def supplied (k : K) (r : Nat) (admitted : Row → Prop) : Prop :=
     let a := BBS.supply d (Relations.messageBase P Q Y dom) (sk k).val
     a.eligible r ∧
     (∀ m, possible a.vector m → vec (pack m) = m ∧ admitted (pack m)) ∧
-    ∀ out, probability a.vector (fun m => BBS.coincidence m (some (vec (read out).1))) ≤ (r : Cost)⁻¹
+    ∀ out, probability a.vector (fun m =>
+      BBS.coincidence m ((read out).getLeft?.map fun z => vec z.1)) ≤ (r : Cost)⁻¹
   | _, _, _ => True
 
-/-- §VII.B–C, public signing forgery or the five keyed alternatives.
+/-- §VII.B–C, PS forgery, a BBS forgery or core exception, or the five keyed alternatives.
     Public freshness uses encoded-vector equality on successful rows. -/
 def tests (k : K) (log : List Row) (out : Out) : Fin 5 → Prop :=
   match Sig, Aux, rule with
@@ -116,8 +117,11 @@ def tests (k : K) (log : List Row) (out : Out) : Fin 5 → Prop :=
   | _, _, @Provider.bbs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ sk _ h pair P Q Y domain _ vec _ read =>
     let pk := Relations.bbsKey h (sk k)
     let num := Relations.messageBase P Q Y (domain pk)
-    let (m,sig) := read out
-    ![Relations.bbsCheck pair h pk num (vec m) sig ∧ vec m ∉ log.map vec,False,False,False,False]
+    let score : Prop := match read out with
+      | .inl (m,sig) => Relations.bbsCheck pair h pk num (vec m) sig ∧ vec m ∉ log.map vec
+      | .inr (.inl e) => BBS.keyException (sk k).val e
+      | .inr (.inr m) => BBS.generatorRelation num (vec m)
+    ![score,False,False,False,False]
   | _, _, @Provider.sharp _ _ _ _ _ _ _ _ _ _ _ _ sk _ U H B Y g b _ row read =>
     Residuals.tests U H (Relations.sharpKey U (sk k)) B Y g b
       (sk k).val (log.map row) (read out)

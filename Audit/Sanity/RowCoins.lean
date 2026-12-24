@@ -34,7 +34,27 @@ theorem nonzero (u : K) : num (m u) = 1 := by
   simp [num,Relations.messageBase,Y,m]
 def reg : Provider Kˣ K K Unit (K × K) (K × K) :=
   .bbs id fieldDraw 1 (fun a b : K => a*b) 1 0 Y (fun _ => 0) id m (fun w => w 3)
-    (fun _ => (0,0,0))
+    (fun _ => .inl (0,0,0))
+
+/- Change request 7. A previous row suppresses a duplicate authentication only.
+   These two alternatives do not require a credential, even on a nonempty log. -/
+example (log : List K) :
+    (Provider.bbs (Row := K) (Out := Unit) id fieldDraw 1 (fun a b : K => a*b)
+      1 0 Y (fun _ => 0) id m (fun w => w 3)
+      (fun _ => .inr (.inl (-1)))).tests 1 log () 0 := by
+  change (1:K) + -1 = 0
+  exact add_neg_cancel _
+
+example (q : K) :
+    (Provider.bbs (Row := K) (Out := Unit) id fieldDraw 1 (fun a b : K => a*b)
+      0 0 (fun _ => 0) (fun _ => 0) id m (fun w => w 3)
+      (fun _ => .inr (.inr q))).tests 1 [q] () 0 := by
+  change Relations.messageBase (0 : K) 0 (fun _ => 0) 0 (m q) = 0
+  simp [Relations.messageBase]
+
+example : ¬ reg.tests 1 [0] () 0 := by
+  intro h
+  exact h.2 (List.mem_map.mpr ⟨0,List.mem_singleton_self _,rfl⟩)
 
 def sample := BBS.supply fieldDraw num 1
 theorem sampleLaw : sample.vector = Draw.aux.vector := by

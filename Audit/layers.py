@@ -85,7 +85,7 @@ for x in packages:
     check(subprocess.check_output(["git","-C",d,"rev-parse","HEAD"],text=True).strip()==x["rev"],x["name"])
     check(not subprocess.check_output(["git","-C",d,"status","--porcelain","--untracked-files=no"]),x["name"],"tracked changes")
 check(appendix_counts == {'B': 47, 'C': 61, 'D': 83, 'E': 18}, "appendix anchor inventory")
-for reg,n in [('Labels',99),('Claims',76),('Matrix',20),('Bounds',4),('Provenance',288),('SurfaceLemmas',0)]:
+for reg,n in [('Labels',99),('Claims',76),('Matrix',20),('Bounds',4),('Provenance',290),('SurfaceLemmas',0)]:
     check(len(rows(reg))==n,reg,n)
 gapList=rows("PaperGaps")
 check(len(gapList)==34 and {r["id"] for r in gapList}==
@@ -97,8 +97,8 @@ check({r['id']:r['status'] for r in gapList if r['id'].startswith('CR-')} ==
       {s:'RESOLVED' for s in ('CR-1','CR-2','CR-3','CR-4','CR-5','CR-6')},'reviewed decisions')
 check(rows('GapDecisions')==[r for r in gapList if r['id'].startswith('S')],"decision export")
 origin = rows("Provenance")
-check(len({r['name'] for r in origin})==288,"source map overlap")
-pins = {"INTERPRETED-BY-REFERENCE":172,"BY-CITATION":13,"PAPER":103}
+check(len({r['name'] for r in origin})==290,"source map overlap")
+pins = {"INTERPRETED-BY-REFERENCE":174,"BY-CITATION":13,"PAPER":103}
 for kind,n in pins.items():
     check(sum(r['source']==kind for r in origin)==n,kind)
 for r in origin:
@@ -123,7 +123,7 @@ check({r["local_location"] for r in origin}==
        for i,line in enumerate(p.read_text().splitlines(),1)
        if line.removeprefix("noncomputable ").startswith(("def ","structure ","abbrev ","inductive "))
        and (m!="CredProofs.Paper.Generic.Recovery" or line.startswith("def multiRound "))},"port coverage")
-print(f"SOURCE PASS {len(used)} modules, {len(packages)} package pins, 288 provenance rows")
+print(f"SOURCE PASS {len(used)} modules, {len(packages)} package pins, 290 provenance rows")
 
 labels=rows("Labels")
 all_rows=rows("Statements")
@@ -142,7 +142,7 @@ def scan():
             d=re.match(r"^(?:noncomputable )?(def|abbrev|structure|inductive) ([^\s(:{]+)",s)
             if d:
                 yield (m,i,'.'.join(stack+[d[2]]).replace("«","").replace("»",""),d[1])
-check(len(seen)==807 and len({r['name'] for r in seen})==807 and
+check(len(seen)==809 and len({r['name'] for r in seen})==809 and
       {rowkey(r)+(r['kind'],) for r in seen}==set(scan()),"full source declaration index")
 check(len(all_rows)==128 and len(interfaces)==21 and
       {rowkey(r) for r in all_rows}=={rowkey(r) for r in seen if r['module'].startswith("CredProofs.Paper.")},

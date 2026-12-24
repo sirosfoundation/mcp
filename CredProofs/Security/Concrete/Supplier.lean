@@ -22,8 +22,13 @@ theorem supplied (hy : Y 0 ≠ 0) (k : Frˣ) :
     exact Issuer.Supply.eligible _ _ _ _ _ _ (atoms Fr) k.ne_zero hy
   refine ⟨ha,fun m hm => ⟨rfl,rfl,(admission m).mpr (ha.1 m hm).1⟩,?_⟩
   intro out
-  exact (prEvent_mono a.vector _ (fun m => m = out.1)
-    (fun m same => (Option.some.inj same).symm)).trans (ha.2.2 out.1)
+  cases out with
+  | inl signed =>
+    exact (prEvent_mono a.vector _ (fun m => m = signed.1)
+      (fun m same => (Option.some.inj same).symm)).trans (ha.2.2 signed.1)
+  | inr alternative =>
+    change probability a.vector (fun w => none = some w) ≤ _
+    simp [probability]
 
 theorem auxiliary (hy : Y 0 ≠ 0) (k : Frˣ) :
     let reg := bbs h pair P Q Y domain

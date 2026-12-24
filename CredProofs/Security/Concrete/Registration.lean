@@ -29,7 +29,7 @@ def ps (g : G) (h : H) (pair : G → H → D) :
   .ps id (draw Frˣ) g h pair id id id
 
 def bbs (h : H) (pair : G → H → D) (P Q : G) (Y : Fin 6 → G) (domain : H → Fr) :
-    Provider Frˣ H Vector6 (Vector6 × (G × Fr)) (G × Fr) (G × G) :=
+    Provider Frˣ H Vector6 ((Vector6 × (G × Fr)) ⊕ Fr ⊕ Vector6) (G × Fr) (G × G) :=
   .bbs id (draw Fr) h pair P Q Y domain id id id id
 
 def sharp (U H B : G) (Y : Fin 6 → G) (g b : G) :

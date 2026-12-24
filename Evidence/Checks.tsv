@@ -234,3 +234,7 @@ R842	PASS strict elaboration of Triad	2026-12-24T00:30:41Z	1	12884901888	3051110
 R843	PASS targeted strict check of the two revised keyed modules at the default recursion limit	2026-12-24T07:23:53Z	2	12884901888	301785088	0	e2d34c53c53113fb5089b70e12ce24b4c00b46c0ce6f6cf042226e81f4a413a8
 R844	PASS combined concrete audit. 6,046 declarations in 334 modules, 107 statements and 17 headline names	2026-12-24T07:24:43Z	34	15032385536	2246934528	0	832bbb0c343d90c5d6ea09e66b5c0feb83c9227d4110d814419aed75818476e9
 R845	PASS individual replay of all 46 changed proof modules and match of 352 build inputs	2026-12-24T07:28:28Z	81	15032385536	236843008	0	41fd266a51fcc48b4e6d0d357411ac7f41def2db522f5e2b32ed8e92ab07a7c7
+R851	PASS CR-7 rebuild of the revised statements and issuer dependencies on the rebased branch	2026-12-24T07:36:50Z	32	15032385536	1388564480	0	70e979fcaff39f9c19214c299a0e08a2508b4464b021310c1ffa160488304573
+R852	PASS strict checks of Prepended, Registration and Supplier under CR-7	2026-12-24T07:37:06Z	3	12884901888	312451072	0	ecac76393bad9986efb98cdc1b7364b10e4128efefec38a03be4fc5361df8cc1
+R853	PASS aggregate proof audit including 6,049 declarations across 334 modules	2026-12-24T07:37:37Z	45	22548578304	2191151104	0	78d08f054d53ea5abdadc74c44b282c50f7c9b0a0425cee01b4997066633b196
+R854	PASS individual replay of all three changed proof modules, fresh concrete root and 352 matching build inputs	2026-12-24T07:38:34Z	239	15032385536	1071718400	0	ee3ca7596ddf2ea0f36a0af00e08f7170239c5cfb637943aaacbe9a0b0e5aff8

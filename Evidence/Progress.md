@@ -48,3 +48,13 @@ All names below have prefix CredProofs.Security.Concrete. [Concrete](../CredProo
 R724 audited 5,078 declarations in 283 modules. R725 replayed all 26 additions and matched [301 inputs](R5/ConcreteInputs.sha256). The previous 176 proof modules retain their R680 receipt. The changes to the proof layer add one import-only module listing the exact field and primality dependencies. The statement layer and trust policy are unchanged. Only the three standard axioms are permitted. These results concern typed groups over the BLS scalar field under the stated group and pairing conditions.
 
 R735–736 checked the [two-record example](R5/Inputs735.sha256) in the same typed game. The two dates differ. For each nonce pair and any starting table there are supported successful displays with table handoff and a successful repeat check. A zero first credential point fails the actual judge. The funded exercise retains the writes on that rejection. This is a support result. The success rate and the simulation under the same observations require separate arguments.
+
+## Keyed realization and public report
+
+| Work | Evidence | Open |
+|---|---|---|
+| U21–23, U25 | AppliedReplay.keyed, KeyedApplication.attribution and PublicAttribution.unfiltered join the actual holder, validity, DATE and pseudonym replies to the submitted packet. PublicRuns.publicRuns covers the public charge. | The provider must cover the actual reported event. |
+| U27–29, keyed | SharpCheck.passes on release, SharpPrior.service on prior cells, SharpMounted.shows on the live service and KeyedLaw.keyLaw on any supported issuer law. | The five tests and their advantages remain visible. |
+| Public installations | The previously checked signer laws, honest rates and examples remain available. Triad.address covers the three typed addresses. | Live views, shared-oracle comparison, replay and attribution for PS and BBS. |
+
+R782 built the initial modules. The source audit rejected two local recursion-limit overrides and a premise name. The local revision uses the default limit and an unambiguous premise name. Its static boundary check passed. R784 did not run. R785–842 were development checks against the earlier dependencies. After approval, R843 checked the two corrected modules directly. R844 passed the combined audit of 6,046 declarations in 334 modules. R845 replayed all 46 modules added or changed since R735. The [352 proof build inputs](R5/Inputs844.sha256) agreed byte for byte. The port register has 638 source links for 559 destinations. A separate change request governs the public BBS score.

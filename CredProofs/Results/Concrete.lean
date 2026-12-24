@@ -1,4 +1,10 @@
 import CredProofs.Results.VII
+import CredProofs.Results.KeyedLaw
+import CredProofs.Results.PublicAttribution
+import CredProofs.Results.PublicRuns
+import CredProofs.Security.Concrete.Triad
+import CredProofs.Security.Concrete.SharpBridge
+import CredProofs.Results.AppliedReplay
 import CredProofs.Security.Concrete.SharpTwo
 import CredProofs.Security.Concrete.Three
 import CredProofs.Security.Concrete.SharpLive
@@ -26,6 +32,16 @@ namespace Keyed
 export Security.Concrete.SharpTwo (sampled exercise)
 export Security.Concrete.SharpDisplay (release)
 export Security.Concrete.SharpFrame (again)
+export Results.AppliedReplay (keyed)
+export Results.KeyedApplication (attribution)
+export Results.KeyedLaw (keyLaw)
+export Results.PublicAttribution (reporter unfiltered)
+export Results.PublicRuns (publicRuns)
+export Security.Concrete.SharpCheck (passes)
+export Security.Concrete.SharpMounted (shows same_input)
+export Security.Concrete.SharpSlots (decision complete)
+export Security.Concrete.SharpBridge (policy layout supply survives)
+export Security.Concrete.SharpTrace (projection)
 end Keyed
 
 end CredProofs.Proved.Concrete

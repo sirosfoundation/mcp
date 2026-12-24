@@ -1,4 +1,7 @@
 import CredProofs.Results.VII
+import CredProofs.Results.RegisteredRows
+import CredProofs.Results.FullKeyed
+import CredProofs.Security.Concrete.SharpSnapshots
 import CredProofs.Security.Concrete.DisjointPs
 import CredProofs.Security.Concrete.DisjointBbs
 import CredProofs.Security.Concrete.DisjointSharp
@@ -23,8 +26,9 @@ import CredProofs.Security.Concrete.IssuerKeys
 import CredProofs.Security.Concrete.BbsLive
 
 /-! §VII and App. C–D. The registered conditional theorems remain in Results.VII.
-These are the first concrete discharges. Each name points to a theorem at the
-actual scalar order or to a service transition on the full table. -/
+Start with Rows for the four interleaved experiments, Transfer for held PS,
+and Keyed.Full for the two-table report. The carrier operations and keys
+are typed. The scalar order and the law of the wide replies are fixed. -/
 namespace CredProofs.Proved.Concrete
 
 export Security.Concrete.Three (common)
@@ -34,6 +38,10 @@ export Security.Concrete.Supplier (supplied auxiliary)
 export Security.Concrete.PublicService (psLaw bbsLaw)
 export Security.Concrete.ReadyService (keyed point)
 export Security.Concrete.Repeat (exercise)
+
+namespace Rows
+export Results.RegisteredRows (ps bbs keyed multiple)
+end Rows
 
 namespace Separate
 export Security.Concrete.DisjointFamily (qualified)
@@ -106,6 +114,10 @@ export Security.Concrete.SharpMounted (shows same_input)
 export Security.Concrete.SharpSlots (decision complete)
 export Security.Concrete.SharpBridge (policy layout supply survives)
 export Security.Concrete.SharpTrace (projection)
+export Security.Concrete.SharpSnapshots (snapshots service fresh)
+namespace Full
+export Results.FullKeyed (two public_exact acceptance)
+end Full
 end Keyed
 
 end CredProofs.Proved.Concrete

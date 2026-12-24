@@ -93,3 +93,13 @@ R951 passed the 107-statement audit with 7,033 declarations in 390 proof modules
 | U27, S13 | TwoWallets.averaged charges the prior and the missing output once. PsExamples.same and example_pair give exact agreement from empty and an admitted pair with different dates. | The keyed fuller report is separate. |
 
 R970 passed the aggregate audit of 7,130 declarations in 399 proof modules. All seven dependency checks passed, including the new internal auxiliary construction for both histories, the fixed call and the two-record comparison. R971 replayed 12 changed modules and matched [418 inputs](R5/Inputs970.sha256). The port register has 741 links for 630 destinations.
+
+## Sampled rows and the two keyed observations
+
+| Scope | Result | Remaining |
+|---|---|---|
+| U27 | FullKeyed.two compares two real holders at any common initial tables. FullKeyed.public_exact uses its two freshness premises. FullKeyed.acceptance gives the exact success rate at two commitments. SharpSnapshots retains both snapshots, with the prior charge or exact equality from empty. | The earlier retry simulator is outside this proof. |
+| U29 | RegisteredRows.ps, bbs, keyed and multiple fix each public experiment, issuer law and reporter. Each reaches the same after-shows theorem and native reader in the checked dependency graph. | The probability of each specified residual test remains a parameter. |
+| U25 | The live three- and four-role games cover the overlapping layout. | Check the separate Appendix D replay specializations for the range and the disjoint suite. |
+
+R995 passed the audit of 7,430 declarations in 412 modules and all 13 dependency checks. R996 passed all 14 changed module replays and a fresh replay of Results.Concrete. All [431 inputs](R5/Inputs995.sha256) agreed. The port register has 774 links for 658 destinations.

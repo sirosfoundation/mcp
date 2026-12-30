@@ -1,6 +1,8 @@
 # Credential proofs · paper-first development
 
-**Local review · [CR-9](Evidence/CR9.md) · `release-7389141`.** The [source map](Evidence/Sources.tsv) follows paper `7389141eefb5542734408deb66890bb81534f6a2`. The [new §VI.D proof](CredProofs/Theory/Reuse/Separation.lean#L190) exhibits a pair of one-slot installations with exact honest coverage. A single writer produces an accepted submission without a witness at every public setup. Every reader misses with probability one. The example uses a deliberately defective predicate verifier. [CR-8](Evidence/CR8.md) records the existing provider results. Earlier pins and paper citations stay unchanged.
+**Current local supplement · [CR-10](Evidence/CR10.md)** applies to predicate addition in §§IV.E and VI of draft `fbc4af8`. [Twelve reviewed statements](CredProofs/Paper/Generic/Addition.lean) cover the same installation, two recovery routes and a finite example separating their applicability. [Proof map](Evidence/Addition.tsv) · [20 cases](Evidence/AdditionMatrix.tsv) · [Checks](Evidence/AdditionProgress.md). Reuse concerns the security argument. Each invocation generates its own presentation.
+
+**Baseline · [CR-9](Evidence/CR9.md) · `release-7389141`.** The [source map](Evidence/Sources.tsv) follows paper `7389141eefb5542734408deb66890bb81534f6a2`. The [new §VI.D proof](CredProofs/Theory/Reuse/Separation.lean#L190) exhibits a pair of one-slot installations with exact honest coverage. A single writer produces an accepted submission without a witness at every public setup. Every reader misses with probability one. The example uses a deliberately defective predicate verifier. [CR-8](Evidence/CR8.md) records the existing provider results. Earlier pins and paper citations stay unchanged.
 
 Checked proofs cover [IV and Appendix B](CredProofs/Results/IV.lean), [V and Appendix D](CredProofs/Results/V.lean), [VI and Appendix E](CredProofs/Results/VI.lean) and [VII and Appendix C](CredProofs/Results/VII.lean). The [case theorem](CredProofs/Theory/Reuse/Matrix.lean) treats all 20 cells. The [progress table](Evidence/Progress.md) records 111 results, including the three registration proofs and the new separation. The [proof index](Evidence/Proofs.tsv) identifies each implementation and its exact statement.
 
@@ -10,6 +12,7 @@ Checked proofs cover [IV and Appendix B](CredProofs/Results/IV.lean), [V and App
 |---|---|---|
 | II–III | [Vocabulary](CredProofs/Paper/Generic/Model.lean) · [Walkthrough](Guide/Walkthrough.md) | Which signed value and opening does a member get? |
 | IV | [Composition](CredProofs/Paper/Generic/Composition.lean) · [Bridge](CredProofs/Paper/Generic/Bridge.lean) · [Individual members](CredProofs/Paper/Generic/Members.lean) | Does one actual submission and one allowed comparison client suffice? |
+| IV.E and VI | [Addition](CredProofs/Paper/Generic/Addition.lean) · [Implementation](CredProofs/Theory/Append/All.lean) · [Audit](Evidence/AdditionDependencies.tsv) | When can earlier recovery of openings or an issued vector replace separate qualification of the retained predicates? |
 | V | [Four experiments](CredProofs/Paper/Generic/SharedOracle.lean) · [Additional obligations](CredProofs/Paper/Generic/Recovery.lean) · [Access](Guide/Experiments.md) | Who sees prior answers, successful records, and earlier refusals? |
 | VI | [20 cases](CredProofs/Paper/Generic/Reuse.lean) · [Edits](CredProofs/Paper/Generic/Edits.lean) · [Transfer](CredProofs/Paper/Generic/Transfer.lean) · [Limits](CredProofs/Paper/Generic/Limits.lean) · [Privacy](CredProofs/Paper/Generic/Privacy.lean) | Which family arguments remain eligible and when can an old whole bound carry over? |
 | VII and C–E | [Explicit layouts](CredProofs/Paper/Concrete/Cores.lean) · [Attribution](CredProofs/Paper/Concrete/Attribution.lean) · [Realizations](CredProofs/Results/Concrete.lean) · [Profile boundary](Guide/Concrete.md) | Which application claims need more than the equations printed in the paper? |
@@ -32,8 +35,11 @@ The [statement closure](Evidence/Statements-CR9-release.sha256) stays independen
 From the repository root with the pinned toolchain and dependencies, run
 
 ```sh
-lake build CredProofs CredProofs.Results.Concrete audit
+export PYTHONDONTWRITEBYTECODE=1
+ulimit -s 65536
+lake build CredProofs CredProofs.Results.Concrete CredProofs.Theory.Append.All audit
 lake exe audit
+bash Audit/addition.sh
 bash Audit/Sanity/run.sh
 bash Audit/replay.sh
 ```

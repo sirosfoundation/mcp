@@ -6,15 +6,27 @@ export LEAN_PATH="$(lake env printenv LEAN_PATH)"
 tool="$(lean --print-prefix)/bin/leanchecker"
 lean -j4 -DwarningAsError=true Audit/Reuse.lean
 count=0
+baseline=0
+extra=0
+sha256sum --quiet -c Evidence/CR9Inputs.sha256
+sha256sum --quiet -c Evidence/CR10Inputs.sha256
 while IFS= read -r path; do
     module="${path%.lean}"
     module="${module//\//.}"
     "$tool" -v "$module"
     echo "REPLAY PASS $module"
     count=$((count+1))
+    if grep -Fqx "$(sha256sum "$path")" Evidence/CR9Inputs.sha256; then
+        baseline=$((baseline+1))
+    else
+        extra=$((extra+1))
+    fi
 done < <(LC_ALL=C comm -23 <(find CredProofs -type f -name '*.lean' | LC_ALL=C sort) \
     <(awk -F '\t' '$1 == "file" && $2 ~ /^CredProofs\// {print $2}' Evidence/Statements-CR9-release.sha256 | LC_ALL=C sort))
-test "$count" = 393
+test "$baseline" = 393
+test "$extra" = 17
+test "$count" = 410
+"$tool" -v --fresh CredProofs.Theory.Append.All
 "$tool" -v --fresh CredProofs.Results.VII
 
 "$tool" -v --fresh CredProofs.Results.Concrete

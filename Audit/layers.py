@@ -1,5 +1,7 @@
 """Source and import checks for the paper-first statement checkpoint."""
 import csv
+import hashlib
+from addition_surface import MODULES as addSurface, ROOT as addRoot
 import json
 from pathlib import Path
 import re
@@ -46,9 +48,13 @@ locked = {r.split("\t")[1] for r in Path("Evidence/Statements-CR9-release.sha256
 files = {m:path for m,path in project.items() if str(path) in locked}
 check(len(locked)==87 and set(map(str,files.values()))==locked, "statement files")
 check(Path("CredProofs.lean").read_text().splitlines()[0] == "import CredProofs.Statements", "root")
+# A second independently reviewed root. Keep the 87-module surface and
+# historical registration counts separate and verify both source frontiers.
+check(addSurface <= project.keys() and addSurface.isdisjoint(files), 'supplementary surface')
+sourceFiles = files | {m:project[m] for m in addSurface}
 imports = {}
 appendix_counts = dict.fromkeys('BCDE',0)
-for m,p in files.items():
+for m,p in sourceFiles.items():
     text = p.read_text()
     l = layer(m)
     check(l in ['0','1','2','3','g','c','root'],p,"stage")
@@ -74,7 +80,7 @@ for m,p in files.items():
         if name.split(".")[0] in {"Lean","Mathlib","VCVio"}:
             check(l=="0",p,"external import",name)
         else:
-            check(name in files and permit(l,layer(name)),p,"invalid import",name)
+            check(name in sourceFiles and permit(l,layer(name)),p,"invalid import",name)
             imports[m].append(name)
 memo={}
 def closure(m,trail=()):
@@ -84,7 +90,8 @@ def closure(m,trail=()):
     return memo[m]
 used=closure("CredProofs.Statements")
 check(used==set(files),"unreachable",sorted(set(files)-used))
-check(all(layer(n) not in {"3","c"} for m in files if layer(m)=="g" for n in closure(m)), "generic closure")
+check(closure(addRoot)-used==addSurface, "exact supplementary statement closure")
+check(all(layer(n) not in {"3","c"} for m in sourceFiles if layer(m)=="g" for n in closure(m)), "generic closure")
 packages=json.loads(Path("lake-manifest.json").read_text())["packages"]
 check(len(packages)==13,"package count")
 for x in packages:
@@ -336,7 +343,7 @@ for row in proofs:
     check(Path(path).read_text().splitlines()[int(ln)-1].startswith('theorem '+name.split('.')[-1]+' : '),
           name,'proof location')
 for mod,p in project.items():
-    if mod in files: continue
+    if mod in sourceFiles: continue
     l=layer(mod)
     check(l in ['a','b','d','e'], mod,'proof stage')
     code=p.read_text()
@@ -371,10 +378,29 @@ root='CredProofs.Results.V'
 linked=closure(root)
 full=closure('CredProofs.Results.Concrete')
 check(closure('CredProofs.Results.VII')<=full,'all conditional proofs still reached')
-check(used | full==set(project),'unaccounted source',sorted(set(project)-used-full))
+def checkedInputs(path, digest, count):
+    data = Path(path).read_bytes()
+    check(hashlib.sha256(data).hexdigest()==digest, path, 'manifest')
+    entries = [x.split('  ') for x in data.decode().splitlines()]
+    check(len(entries)==len({p for h,p in entries})==count, path, 'input count')
+    for h,p in entries:
+        check(hashlib.sha256(Path(p).read_bytes()).hexdigest()==h,p,'input digest')
+    return {p[:-5].replace('/', '.') for h,p in entries if p.startswith('CredProofs/')}
+base = checkedInputs('Evidence/CR9Inputs.sha256',
+    'aefe7b1daeb4d40327994e925593afa1c1d767a7eb8e4180f64fdc46dabbb58a',485)
+added = closure('CredProofs.Theory.Append.All')
+check(used | full==base and len(base)==480,'baseline coverage')
+check(checkedInputs('Evidence/CR10Inputs.sha256',
+    '7d7f8ccb791f5b7085ab4c97b12b818a880c1616846fe305237c13f0aabc3c3d',502)==set(project),
+    'complete input coverage')
+check(base | added == set(project),'unaccounted source',sorted(set(project)-base-added))
+check(len(added-base)==17 and addSurface<=added and
+      all(layer(n) not in {'3','c','d','e'} for n in added),'supplement boundaries')
+check(all(m.startswith('CredProofs.Theory.Append.') for m in added-base-addSurface),'new proof module')
+print('SUPPLEMENT PASS 5 statement modules, 12 theory modules, 485 unchanged build inputs')
 check(linked<=full,'all generic results still reached')
 for m in project:
     if layer(m)=='d':
         check(all(layer(n) not in {'g','b','c','e'} for n in closure(m)),m,'security boundary')
 check(all(layer(n) not in {'3','c'} for n in linked),'no concrete dependencies in generic results')
-print(f"THEORY PASS {len(proofs)} results, {len(project)-len(used)} proof and support modules")
+print(f"THEORY PASS {len(proofs)} results, {len(project)-len(sourceFiles)} proof and support modules")

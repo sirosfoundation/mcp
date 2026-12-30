@@ -1,6 +1,6 @@
 # Predicate addition under independent setup
 
-Step 6 of 8 complete. Targeted checks passed for all twelve reviewed propositions.
+Seven stages complete. Final integration in progress.
 
 | Stage | Work | Status |
 |---|---|---|
@@ -10,7 +10,7 @@ Step 6 of 8 complete. Targeted checks passed for all twelve reviewed proposition
 | P3 | Earlier opening recovery plus the new comparison | S8–S9 passed |
 | P4 | Early wallet projection and direct logged recovery | S10–S11 passed |
 | P5 | Admission and strict-domain example, regression checks | S12 and regressions passed |
-| P6 | Evidence mapping and dependency audit | In progress |
-| P7 | Clean integration, axiom checks and kernel replay | Pending |
+| P6 | Evidence mapping and dependency audit | Passed |
+| P7 | Clean integration, axiom checks and kernel replay | In progress |
 
-The new tests cover both projected prover classes, a real domain restriction, empty and overlapping suites, a previously unused slot, a refused call followed by one success, zero cap, nonce checking and zero logged miss in a finite fixture. The fresh build and replay are pending.
+The clean build and all 497 individual module replays passed. The first two fresh replays passed. The audit rejected three deliberately altered dependency reports.

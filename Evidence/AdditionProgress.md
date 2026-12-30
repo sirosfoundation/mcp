@@ -1,6 +1,6 @@
 # Predicate addition under independent setup
 
-Seven stages complete. Final integration in progress.
+All eight stages passed. This is a local supplement to CR-9.
 
 | Stage | Work | Status |
 |---|---|---|
@@ -11,6 +11,8 @@ Seven stages complete. Final integration in progress.
 | P4 | Early wallet projection and direct logged recovery | S10–S11 passed |
 | P5 | Admission and strict-domain example, regression checks | S12 and regressions passed |
 | P6 | Evidence mapping and dependency audit | Passed |
-| P7 | Clean integration, axiom checks and kernel replay | In progress |
+| P7 | Clean integration, axiom checks and kernel replay | Passed |
 
-The clean build and all 497 individual module replays passed. The first two fresh replays passed. The audit rejected three deliberately altered dependency reports.
+The clean first-party build took 63 s. All 497 individual module replays passed in 122 s. The four fresh root replays passed in 883 s. The audits checked all twelve exact statements, nine regression endpoints, 31 dependency roots, the twenty earlier matrix branches and both statement manifests. All three altered dependency reports were rejected.
+
+[Findings and limitations](CR10.md) · [Run receipts](CR10Checks.tsv) · [Proof map](Addition.tsv) · [Input hashes](CR10Inputs.sha256)

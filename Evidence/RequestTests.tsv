@@ -1,0 +1,8 @@
+id	theorem	source	section	interpretation
+T1	CredProofs.ReviewDomain.on_supported	CredProofs/Theory/Requests/CR10Domain.lean:34	§IV.E	Zero failure and zero distance to the fixed simulator on supported inputs.
+T2	CredProofs.ReviewDomain.supported_case_exists	CredProofs/Theory/Requests/CR10Domain.lean:57	§IV.E	Inhabited supported local domain with a valid witness.
+T3	CredProofs.ReviewDomain.off_domain	CredProofs/Theory/Requests/CR10Domain.lean:63	§IV.E	A relation-satisfying unsupported argument has failure and fixed-simulator distance one.
+T4	CredProofs.CR10Review.earlierAccepts	CredProofs/Theory/Requests/CR10Review.lean:9	§VI.D S12	The retained verifier accepts the surviving extended value with a valid opening.
+T5	CredProofs.CR10Review.earlierRejects	CredProofs/Theory/Requests/CR10Review.lean:19	§VI.D S12	The retained verifier rejects the input for the forced suite projection.
+T6	CredProofs.CR10Review.unrestrictedSeparation	CredProofs/Theory/Requests/CR10Review.lean:28	§VI.D S12	The two suite errors are each at least one with unrestricted admission, while whole opening error is zero.
+T7	CredProofs.CR10Review.loggedWithPriorBound	CredProofs/Theory/Requests/CR10Review.lean:37	§IV.E S11	Supply the actual old miss bound on the projected wallet before adding the new reader and binding terms.

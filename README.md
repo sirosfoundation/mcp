@@ -1,6 +1,8 @@
 # Credential proofs · paper-first development
 
-**Request-scoped companions · [Review guide](Evidence/RequestReview.md).** For the honest claims in §§IV.A, IV.D and IV.E, use the [seven projected-input statements](CredProofs/Paper/Generic/RequestScope.lean) and [proof map](Evidence/Requests.tsv). [Seven regression checks](Evidence/RequestTests.tsv) cover input support, S11 and S12. The [separate assessment of logged recovery](Evidence/AttributionReview.md) describes an external proposal under review.
+**Attribution supplement · [L1–L4](Evidence/AttributionReview.md).** For one wallet, an explaining issuance and a valid opening can still refer to different vectors. [Four statements](CredProofs/Paper/Generic/LoggedRecovery.lean) separate the events, give a sufficient uniqueness condition and apply it to S11. [Registered results](CredProofs/Results/LoggedRecovery.lean) · [CR-10 manuscript links](Evidence/CR10Links.tsv) · [Checks](Evidence/RequestProgress.md).
+
+**Request-scoped companions · [Review guide](Evidence/RequestReview.md).** For the honest claims in §§IV.A, IV.D and IV.E, use the [seven projected-input statements](CredProofs/Paper/Generic/RequestScope.lean) and [proof map](Evidence/Requests.tsv). [Seven regression checks](Evidence/RequestTests.tsv) cover input support, S11 and S12. The original registrations and tests remain unchanged.
 
 **Published parent · [CR-10](Evidence/CR10.md)** applies to predicate addition in §§IV.E and VI of draft `fbc4af8`. [Twelve reviewed statements](CredProofs/Paper/Generic/Addition.lean) cover the same installation, two recovery routes and a finite example separating their applicability. [Proof map](Evidence/Addition.tsv) · [20 cases](Evidence/AdditionMatrix.tsv) · [Checks](Evidence/AdditionProgress.md). Reuse concerns the security argument. Each invocation generates its own presentation.
 
@@ -39,10 +41,11 @@ From the repository root with the pinned toolchain and dependencies, run
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
 ulimit -s 65536
-lake build CredProofs CredProofs.Results.Concrete CredProofs.Theory.Append.All CredProofs.Results.Requests audit
+lake build CredProofs CredProofs.Results.Concrete CredProofs.Theory.Append.All CredProofs.Results.Requests CredProofs.Results.LoggedRecovery audit
 lake exe audit
 bash Audit/addition.sh
 bash Audit/requests.sh
+bash Audit/logged.sh
 bash Audit/Sanity/run.sh
 bash Audit/replay.sh
 ```

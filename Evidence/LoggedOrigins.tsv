@@ -1,0 +1,3 @@
+source	digest_sha256	destination	changes
+CR10LogCheck.lean	aed00b63524e421da6078a9f9fac52ee69126631e43ee3050f9b7e2cbb340e62	CredProofs/Theory/Attribution/CR10LogCheck.lean	Split the 11 statement dependencies into Model/Logged.lean and Model/LoggedExample.lean with section comments. Retain all 13 theorem blocks including L1–L3.
+CR10AttributionTransfer.lean	af1c28338a318618956dc92a2df8af80b2d4709a8ae8a8a181385bc455baa079	CredProofs/Theory/Attribution/CR10AttributionTransfer.lean	Use direct Theory imports for T7 and L2. Clarify the T7 bound name in the introduction. Preserve the L4 theorem block.

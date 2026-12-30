@@ -1,0 +1,14 @@
+run	check	start_utc	elapsed_seconds	limit_bytes	peak_bytes	exit	log_sha256
+A00	PASS Baseline source hashes, dependency pins and toolchain	2026-12-30T12:01:29Z	0.81	10737418240	1622478848	0	664f400a6809dc34ae43696e63c277d9b5bade2c43a47d916ad1161e1673053a
+A01	PASS Four original review modules, ordinary replay and named attribution axiom checks	2026-12-30T12:01:40Z	10.20	12884901888	304013312	0	db9d6d26c784b4d3ef4b5692b743b857f89e1e00e55c663ee5ae5e80ee907daf
+A02	PASS Isolated proposal, 48 declarations and fresh replay	2026-12-30T12:02:10Z	160.58	12884901888	452239360	0	a8a55e30edecd9758682ac556991b1d14b4f6bd1cefee8492d77e79026a88d86
+A03	FAIL Development, unused proposition binder names in strict mode	2026-12-30T12:03:17Z	0.72	9663676416	275480576	1	5328b65d2cf5ad6f5083d6a67f7f637c87406dd1e7073c406df50cddab6666b9
+A04	FAIL Diagnostic, direct comparison of a proposition body to a theorem type found different representations	2026-12-30T12:03:28Z	1.54	9663676416	301363200	1	5de6f9d0e11f2f350602abde7aea83c56e49d724fe64f55c54a47473dddcb996
+A05	PASS Identify generated nonzero witness for the singleton index in two definitions	2026-12-30T12:03:49Z	0.86	8589934592	311418880	0	f134018593f92f53c7e229938730c0484d007dc968b0f811cad8277910302beb
+A06	PASS Record all seven original theorem types and paper propositions before port	2026-12-30T12:05:12Z	4.00	12884901888	388042752	0	8d49178108b6d69c5a7dcda2ee45c315a1570b1a7670cc19a086b13f227cbe5e
+A07	PASS Build five new modules and verify all reviewed types against seal	2026-12-30T12:06:06Z	6.75	21474836480	1372995584	0	e44c03d1d0df948962392f186d075eb85d86ce7dac333a3ce227c288db52c56d
+A08	PASS Replay five new modules individually and the combined request root fresh	2026-12-30T12:06:28Z	168.21	19327352832	454397952	0	bfd846498cd05f8e540cbb840376107edc60c46d2697aa24788d1852cd03a8ed
+A09	PASS Capture combined dependencies with the new root imported first	2026-12-30T12:07:23Z	2.37	9663676416	332783616	0	a2e07406e03ae839743b087918e8299e2ad5082f7153b6cdf1cf644224f687ef
+A10	PASS Retain parent import order and all 2045 original declaration records exactly	2026-12-30T12:08:02Z	1.91	9663676416	328433664	0	c1675806e4599b1811222ffdf45e903b671a948906b8adc485980db11c74538b
+A11	PASS Seven exact theorem registrations and seven named regression checks	2026-12-30T12:08:43Z	1.23	8589934592	305868800	0	7cf3eb770889ac5cd5b1c40c2d0e13da195fe835e8664903ae9bb8ec1e948c35
+A12	PASS Final request audit, full graph comparison and three negative controls	2026-12-30T12:10:19Z	7.49	12884901888	392740864	0	9eb4b72b5d99c760f5fa98ceecf3593d645ef48e97e066fbf29e172a1e6a4a60

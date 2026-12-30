@@ -51,7 +51,11 @@ check(Path("CredProofs.lean").read_text().splitlines()[0] == "import CredProofs.
 # A second independently reviewed root. Keep the 87-module surface and
 # historical registration counts separate and verify both source frontiers.
 check(addSurface <= project.keys() and addSurface.isdisjoint(files), 'supplementary surface')
-sourceFiles = files | {m:project[m] for m in addSurface}
+requestRoot = 'CredProofs.Paper.Generic.RequestScope'
+requestSurface = {requestRoot}
+check(requestRoot in project and requestSurface.isdisjoint(set(files) | addSurface),
+      'separate request interface')
+sourceFiles = files | {m:project[m] for m in addSurface | requestSurface}
 imports = {}
 appendix_counts = dict.fromkeys('BCDE',0)
 for m,p in sourceFiles.items():
@@ -91,6 +95,8 @@ def closure(m,trail=()):
 used=closure("CredProofs.Statements")
 check(used==set(files),"unreachable",sorted(set(files)-used))
 check(closure(addRoot)-used==addSurface, "exact supplementary statement closure")
+check(closure(requestRoot) - used == {requestRoot, 'CredProofs.Model.Addition'},
+      'request propositions may only add the approved addition model')
 check(all(layer(n) not in {"3","c"} for m in sourceFiles if layer(m)=="g" for n in closure(m)), "generic closure")
 packages=json.loads(Path("lake-manifest.json").read_text())["packages"]
 check(len(packages)==13,"package count")
@@ -390,10 +396,19 @@ base = checkedInputs('Evidence/CR9Inputs.sha256',
     'aefe7b1daeb4d40327994e925593afa1c1d767a7eb8e4180f64fdc46dabbb58a',485)
 added = closure('CredProofs.Theory.Append.All')
 check(used | full==base and len(base)==480,'baseline coverage')
-check(checkedInputs('Evidence/CR10Inputs.sha256',
-    '7d7f8ccb791f5b7085ab4c97b12b818a880c1616846fe305237c13f0aabc3c3d',502)==set(project),
-    'complete input coverage')
-check(base | added == set(project),'unaccounted source',sorted(set(project)-base-added))
+prior = checkedInputs('Evidence/CR10Inputs.sha256',
+    '7d7f8ccb791f5b7085ab4c97b12b818a880c1616846fe305237c13f0aabc3c3d',502)
+check(base | added == prior and len(prior)==497,'exact CR-10 coverage')
+check(checkedInputs('Evidence/RequestInputs.sha256',
+    '362e5b05fe8e511fb9664e01387f0a506b34eeaa012e92094e1dcc58e7c916dd',507)==set(project),
+    'complete request input coverage')
+companion = closure('CredProofs.Results.Requests')
+check(companion - prior == requestSurface | {'CredProofs.Results.Requests',
+    'CredProofs.Theory.Requests.CR10Scoped', 'CredProofs.Theory.Requests.CR10Domain',
+    'CredProofs.Theory.Requests.CR10Review'}, 'request module set')
+check(all(layer(n) not in {'3','c','d'} for n in companion), 'concrete dependency')
+check(prior | companion == set(project), 'unaccounted source', sorted(set(project)-prior-companion))
+print('REQUESTS PASS 1 statement module and 4 implementation and test modules, 502 unchanged inputs')
 check(len(added-base)==17 and addSurface<=added and
       all(layer(n) not in {'3','c','d','e'} for n in added),'supplement boundaries')
 check(all(m.startswith('CredProofs.Theory.Append.') for m in added-base-addSurface),'new proof module')

@@ -8,8 +8,10 @@ lean -j4 -DwarningAsError=true Audit/Reuse.lean
 count=0
 baseline=0
 extra=0
+requests=0
 sha256sum --quiet -c Evidence/CR9Inputs.sha256
 sha256sum --quiet -c Evidence/CR10Inputs.sha256
+sha256sum --quiet -c Evidence/RequestInputs.sha256
 while IFS= read -r path; do
     module="${path%.lean}"
     module="${module//\//.}"
@@ -18,14 +20,20 @@ while IFS= read -r path; do
     count=$((count+1))
     if grep -Fqx "$(sha256sum "$path")" Evidence/CR9Inputs.sha256; then
         baseline=$((baseline+1))
-    else
+    elif grep -Fqx "$(sha256sum "$path")" Evidence/CR10Inputs.sha256; then
         extra=$((extra+1))
+    else
+        grep -Fqx "$(sha256sum "$path")" Evidence/RequestInputs.sha256
+        requests=$((requests+1))
     fi
 done < <(LC_ALL=C comm -23 <(find CredProofs -type f -name '*.lean' | LC_ALL=C sort) \
     <(awk -F '\t' '$1 == "file" && $2 ~ /^CredProofs\// {print $2}' Evidence/Statements-CR9-release.sha256 | LC_ALL=C sort))
 test "$baseline" = 393
 test "$extra" = 17
-test "$count" = 410
+test "$((baseline+extra))" = 410
+test "$requests" = 5
+test "$count" = 415
+"$tool" -v --fresh CredProofs.Results.Requests
 "$tool" -v --fresh CredProofs.Theory.Append.All
 "$tool" -v --fresh CredProofs.Results.VII
 

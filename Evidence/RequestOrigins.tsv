@@ -1,0 +1,5 @@
+source	digest_sha256	destination	changes
+CR10Scoped.lean	1719d9a4140e520b375c13bf1d5922eb1ecc4eaa708f5d11ef59841de43d1e6b	CredProofs/Theory/Requests/CR10Scoped.lean	Review header and trailing blank line only. Q1–Q7 preserve all seven headers and proofs.
+CR10Domain.lean	638b0ca7a40b56585778683f93c3602fd773bdd2667d82b656d2d3ffcb98b521	CredProofs/Theory/Requests/CR10Domain.lean	Trailing blank line only. T1–T3.
+CR10Review.lean	ede92739ea9328a1d8eb2a9232b35c8449f6036053732f0643195cd3cece850f	CredProofs/Theory/Requests/CR10Review.lean	Named the four anonymous checks T4–T7 and updated the file description.
+CR10LogCheck.lean	aed00b63524e421da6078a9f9fac52ee69126631e43ee3050f9b7e2cbb340e62	-	Independent external review and replay only. No library declarations added.

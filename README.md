@@ -1,6 +1,8 @@
 # Credential proofs · paper-first development
 
-**Current local supplement · [CR-10](Evidence/CR10.md)** applies to predicate addition in §§IV.E and VI of draft `fbc4af8`. [Twelve reviewed statements](CredProofs/Paper/Generic/Addition.lean) cover the same installation, two recovery routes and a finite example separating their applicability. [Proof map](Evidence/Addition.tsv) · [20 cases](Evidence/AdditionMatrix.tsv) · [Checks](Evidence/AdditionProgress.md). Reuse concerns the security argument. Each invocation generates its own presentation.
+**Request-scoped companions · [Review guide](Evidence/RequestReview.md).** For the honest claims in §§IV.A, IV.D and IV.E, use the [seven projected-input statements](CredProofs/Paper/Generic/RequestScope.lean) and [proof map](Evidence/Requests.tsv). [Seven regression checks](Evidence/RequestTests.tsv) cover input support, S11 and S12. The [separate assessment of logged recovery](Evidence/AttributionReview.md) describes an external proposal under review.
+
+**Published parent · [CR-10](Evidence/CR10.md)** applies to predicate addition in §§IV.E and VI of draft `fbc4af8`. [Twelve reviewed statements](CredProofs/Paper/Generic/Addition.lean) cover the same installation, two recovery routes and a finite example separating their applicability. [Proof map](Evidence/Addition.tsv) · [20 cases](Evidence/AdditionMatrix.tsv) · [Checks](Evidence/AdditionProgress.md). Reuse concerns the security argument. Each invocation generates its own presentation.
 
 **Baseline · [CR-9](Evidence/CR9.md) · `release-7389141`.** The [source map](Evidence/Sources.tsv) follows paper `7389141eefb5542734408deb66890bb81534f6a2`. The [new §VI.D proof](CredProofs/Theory/Reuse/Separation.lean#L190) exhibits a pair of one-slot installations with exact honest coverage. A single writer produces an accepted submission without a witness at every public setup. Every reader misses with probability one. The example uses a deliberately defective predicate verifier. [CR-8](Evidence/CR8.md) records the existing provider results. Earlier pins and paper citations stay unchanged.
 
@@ -37,9 +39,10 @@ From the repository root with the pinned toolchain and dependencies, run
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
 ulimit -s 65536
-lake build CredProofs CredProofs.Results.Concrete CredProofs.Theory.Append.All audit
+lake build CredProofs CredProofs.Results.Concrete CredProofs.Theory.Append.All CredProofs.Results.Requests audit
 lake exe audit
 bash Audit/addition.sh
+bash Audit/requests.sh
 bash Audit/Sanity/run.sh
 bash Audit/replay.sh
 ```

@@ -110,8 +110,8 @@ theorem miss_le :
   · exact Or.inl (Or.inl ⟨prev,old⟩)
 
 theorem appendOpenedKnowledge : Paper.Append.appendOpenedKnowledge := by
-  intro c I L N f a d s key q b z binding K e B old star bind close T t p admit
-  obtain ⟨pl,pr,ok⟩ := close T t p admit
+  intro c I L N f a d s key q b z binding K e B old star bind close T t p eligible
+  obtain ⟨pl,pr,ok⟩ := close T t p eligible
   obtain ⟨l,il,bl⟩ := old _ _ _ pl
   obtain ⟨r,ir,br⟩ := star _ _ _ pr
   obtain ⟨keep,client⟩ := ok l r il ir

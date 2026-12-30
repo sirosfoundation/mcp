@@ -2,6 +2,7 @@
 import csv
 import hashlib
 from addition_surface import MODULES as addSurface, ROOT as addRoot
+from logged_surface import SURFACE as loggedSurface, ROOT as loggedRoot
 import json
 from pathlib import Path
 import re
@@ -55,7 +56,9 @@ requestRoot = 'CredProofs.Paper.Generic.RequestScope'
 requestSurface = {requestRoot}
 check(requestRoot in project and requestSurface.isdisjoint(set(files) | addSurface),
       'separate request interface')
-sourceFiles = files | {m:project[m] for m in addSurface | requestSurface}
+check(loggedSurface <= project.keys() and loggedSurface.isdisjoint(set(files) | addSurface | requestSurface),
+      'separate attribution interface')
+sourceFiles = files | {m:project[m] for m in addSurface | requestSurface | loggedSurface}
 imports = {}
 appendix_counts = dict.fromkeys('BCDE',0)
 for m,p in sourceFiles.items():
@@ -97,6 +100,9 @@ check(used==set(files),"unreachable",sorted(set(files)-used))
 check(closure(addRoot)-used==addSurface, "exact supplementary statement closure")
 check(closure(requestRoot) - used == {requestRoot, 'CredProofs.Model.Addition'},
       'request propositions may only add the approved addition model')
+check(closure(loggedRoot) - used == loggedSurface | {
+    'CredProofs.Model.Addition', 'CredProofs.Model.AdditionRecovery', 'CredProofs.Model.AdditionWallet'},
+    'logged propositions only add the approved wallet interfaces')
 check(all(layer(n) not in {"3","c"} for m in sourceFiles if layer(m)=="g" for n in closure(m)), "generic closure")
 packages=json.loads(Path("lake-manifest.json").read_text())["packages"]
 check(len(packages)==13,"package count")
@@ -399,15 +405,24 @@ check(used | full==base and len(base)==480,'baseline coverage')
 prior = checkedInputs('Evidence/CR10Inputs.sha256',
     '7d7f8ccb791f5b7085ab4c97b12b818a880c1616846fe305237c13f0aabc3c3d',502)
 check(base | added == prior and len(prior)==497,'exact CR-10 coverage')
-check(checkedInputs('Evidence/RequestInputs.sha256',
-    '362e5b05fe8e511fb9664e01387f0a506b34eeaa012e92094e1dcc58e7c916dd',507)==set(project),
-    'complete request input coverage')
+requests = checkedInputs('Evidence/RequestInputs.sha256',
+    '362e5b05fe8e511fb9664e01387f0a506b34eeaa012e92094e1dcc58e7c916dd',507)
 companion = closure('CredProofs.Results.Requests')
 check(companion - prior == requestSurface | {'CredProofs.Results.Requests',
     'CredProofs.Theory.Requests.CR10Scoped', 'CredProofs.Theory.Requests.CR10Domain',
     'CredProofs.Theory.Requests.CR10Review'}, 'request module set')
 check(all(layer(n) not in {'3','c','d'} for n in companion), 'concrete dependency')
-check(prior | companion == set(project), 'unaccounted source', sorted(set(project)-prior-companion))
+check(prior | companion == requests and len(requests)==502, 'complete request input coverage')
+logged = closure('CredProofs.Results.LoggedRecovery')
+check(companion <= logged and logged - requests == loggedSurface | {
+    'CredProofs.Results.LoggedRecovery', 'CredProofs.Theory.Attribution.CR10LogCheck',
+    'CredProofs.Theory.Attribution.CR10AttributionTransfer'}, 'logged module set')
+check(all(layer(n) not in {'3','c','d'} for n in logged), 'concrete attribution dependency')
+check(checkedInputs('Evidence/LoggedInputs.sha256',
+    '028434ca4c0197ee8b002c3529aec726f4e4edf21f54ee632d360d2461d6ba8a',513)==set(project),
+    'complete logged input coverage')
+check(requests | logged == set(project), 'unaccounted source', sorted(set(project)-requests-logged))
+print('LOGGED PASS 3 statement modules and 3 proof modules, 507 unchanged inputs')
 print('REQUESTS PASS 1 statement module and 4 implementation and test modules, 502 unchanged inputs')
 check(len(added-base)==17 and addSurface<=added and
       all(layer(n) not in {'3','c','d','e'} for n in added),'supplement boundaries')

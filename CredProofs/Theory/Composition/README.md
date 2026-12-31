@@ -1,6 +1,6 @@
 # Generic composition · proof modules
 
-[Targets](../../../Evidence/R4/IV/Targets.tsv) gives one destination for each statement. [Modules](../../../Evidence/R4/IV/Modules.tsv) lists imports in dependency order. The P2 modules may depend on the probability lemmas, foundational types, primitives, the model and generic statements. They cannot import schemes, scheme security, concrete statements, the registry or the complete statement umbrella.
+[Proof map](../../../Evidence/Proofs.tsv) pairs each registered statement with its proof. [Modules](../../../Evidence/Modules.tsv) records the source inventory. The generic modules may depend on the probability lemmas, foundational types, primitives, the model and generic statements. They cannot import schemes, scheme security, concrete statements, the registry or the complete statement umbrella.
 
 | Paper | Module | Question it owns |
 |---|---|---|

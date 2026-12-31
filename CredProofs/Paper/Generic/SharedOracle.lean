@@ -1,7 +1,6 @@
 import CredProofs.Model.Ordered
 import CredProofs.Model.History
 import CredProofs.Model.Partners
-import CredProofs.Model.Interleaved
 
 /-! §V. Each experiment has its own observation and admissible information.
     Oracle entries are shared across steps, including those ending in refusal. -/
@@ -33,20 +32,6 @@ def replay : Prop :=
     r.miss e shuffle ≤ ((b.Q * b.anticipated : Nat) : Cost) / Fintype.card r.Nonce +
       (tips : Cost) * κ + probability trials e.issuerEvent + probability trials e.localEvent ∧
     mean trials r.executions ≤ 1 + (tips : Cost)
-
-/-- §V.D, th:multiuser, eq:multiuser. A strategy receives only service replies.
-    The signing cap and ledger agreement also apply to a halted public client. -/
-def multiuser : Prop :=
-  ∀ {A W X : Type} {o : Oracle A W} (s : Service o) (b : Limits)
-    (sim : s.Simulation) (δ : Cost) (ε : s.Request → s.Nonce → Table A W → Cost)
-    (n : Nat) (p : s.Strategy X n),
-    s.splitting sim δ → s.displayBound b p sim ε →
-    distance (s.phase b none p) (s.phase b (some sim) p) ≤
-      s.charge b p ε + (b.corrupt : Cost) * δ ∧
-    (∀ z, possible (s.execute b (some sim) n s.start p) z →
-      z.2.calls ≤ b.direct + b.corrupt ∧ z.2.successes = z.2.entitled) ∧
-    (s.growth b p → ∀ z, possible (s.execute b none n s.start p) z →
-      Replay.cover (b.reads + b.growth*b.displays) (fun a => (z.2.table a).isSome))
 
 end CredProofs.Paper.Th
 

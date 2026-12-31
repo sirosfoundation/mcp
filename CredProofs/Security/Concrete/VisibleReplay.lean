@@ -1,5 +1,6 @@
+import CredProofs.Schemes.Common
 import CredProofs.Lemmas.Probability.Independent
-import CredProofs.Schemes.Installation
+import CredProofs.Model.Partners
 
 /-! App. D.E. Public local tests for all siblings. The issuer predicate and the entitlement log are unnecessary to run the public replay. -/
 namespace CredProofs.Security.Concrete.VisibleReplay

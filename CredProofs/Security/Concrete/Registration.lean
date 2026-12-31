@@ -52,14 +52,6 @@ theorem bbs_fits (h : H) (pair : G → H → D) (P Q : G) (Y : Fin 6 → G)
   dsimp only [bbs, Provider.bbs]
   exact ⟨⟨rfl,Function.bijective_id,atoms Fr,hh,hy⟩,order⟩
 
-theorem sharp_fits (U H B : G) (Y : Fin 6 → G) (g b : G)
-    (hu : U ≠ 0) (hh : H ≠ 0) (hb : b ≠ 0) (different : U ≠ H) :
-    (sharp U H B Y g b).fits .keyed ∧ (sharp U H B Y g b).fits .multiple ∧
-    (sharp U H B Y g b).order = scalarOrder := by
-  dsimp only [sharp, Provider.sharp]
-  exact ⟨⟨Or.inl rfl,Function.bijective_id,atoms Fr,different,hu,hh,hb,Function.injective_id⟩,
-   ⟨Or.inr rfl,Function.bijective_id,atoms Fr,different,hu,hh,hb,Function.injective_id⟩,order⟩
-
 end
 
 end CredProofs.Security.Concrete.Registration

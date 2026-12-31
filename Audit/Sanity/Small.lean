@@ -58,13 +58,6 @@ def idPair (z : Bool × Bool) : Prop := z.1 = true
 example : instance% (fun h : Lem.decisions => h (pure true) idBool idBool (fun _ => False)) := by
   simp
 
--- POS Lem.supplement
-example : instance% (fun h : Lem.supplement => h (pure (true,some ()))
-    (pure ([],false)) (fun _ _ => pure ([],false)) id
-    (fun (l : List Bool) b => b ∉ l) 0 0 0) := by
-  classical
-  simp [CredProofs.succeeds]
-
 -- POS EditRule.removeFailure
 example : instance% (fun h : EditRule.removeFailure =>
     h (pure (true,false)) (pure true) Prod.fst idPair idBool 0) := by

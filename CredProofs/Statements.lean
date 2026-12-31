@@ -11,4 +11,4 @@ import CredProofs.Paper.Generic.Recovery
 import CredProofs.Paper.Concrete.Cores
 import CredProofs.Schemes.Allowances
 
-/-! The candidate surface for R3 review. -/
+/-! Paper A statement modules. See Results for checked implementations. -/

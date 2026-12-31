@@ -1,0 +1,7 @@
+old_name	scoped_name	old_position	scoped_position
+CredProofs.Schemes.heldFee	CredProofs.Schemes.heldFee	CredProofs/Schemes/Allowances.lean:93	CredProofs/Schemes/Allowances.lean:23
+CredProofs.Schemes.Profile.supply._proof_2	CredProofs.Schemes.heldFee._proof_1	CredProofs/Schemes/Allowances.lean:0	CredProofs/Schemes/Allowances.lean:0
+CredProofs.Schemes.heldFee.eq_1	CredProofs.Schemes.heldFee.eq_1	CredProofs/Security/Privacy/Source.lean:0	CredProofs/Security/Privacy/Source.lean:0
+CredProofs.Security.Privacy.Source.unmark	CredProofs.Security.Privacy.Source.unmark	CredProofs/Security/Privacy/Source.lean:61	CredProofs/Security/Privacy/Source.lean:61
+CredProofs.Security.Privacy.Held.per_request	CredProofs.Security.Privacy.Held.per_request	CredProofs/Security/Privacy/Held.lean:9	CredProofs/Security/Privacy/Held.lean:9
+CredProofs.Applied.TwoWallets.averaged	CredProofs.Applied.TwoWallets.averaged	CredProofs/Applied/TwoWallets.lean:42	CredProofs/Applied/TwoWallets.lean:42

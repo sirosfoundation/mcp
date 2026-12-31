@@ -1,6 +1,5 @@
 import CredProofs.Schemes.Supply
 import CredProofs.Schemes.Transcripts
-import CredProofs.Schemes.Roster
 import CredProofs.Schemes.Visible
 
 /-! §VII.B–C. Distributional obligations, separate from the provider events. App. C (cores), annexes/cores.tex. App. D (recovery), annexes/recovery.tex. -/
@@ -39,18 +38,6 @@ def keyedRefusal : Prop :=
     (x : F) (P : G) (m : Fin 6 → F),
     uniform draw → x ≠ 0 → P ≠ 0 → Keyed.numerator B Y P m ≠ 0 →
     probability (Keyed.issue draw B Y x P m) (· = none) = (Fintype.card F : Cost)⁻¹
-
-/-- §VII.C, S21. Deny an over-cap disclosure atomically, including the key.
-    An empty roster of a registered, undisclosed holder still releases its key. -/
-def roster : Prop :=
-  ∀ {n : Nat} {H Sig : Type} (a : Roster.Account n H Sig) (credit : Nat) (h : H),
-    a.key = some h → a.cached = none →
-    let xs := (List.finRange n).filterMap fun i => (a.live i).map (fun r => (i,r))
-    (credit < xs.length → Roster.drain a credit = (none,a,credit,[])) ∧
-    (xs.length ≤ credit →
-      let z := Roster.drain a credit
-      z.1 = some (h,xs.reverse) ∧ z.2.2 = (credit-xs.length,xs.map Prod.fst) ∧
-      Roster.drain z.2.1 z.2.2.1 = (z.1,z.2.1,z.2.2.1,[]))
 
 /-- §VII.B, App. D, S17. The nonzero generator at the disclosed
     coordinate forces at least one of the two choices to work. At the BLS

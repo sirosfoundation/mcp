@@ -1,5 +1,6 @@
 import CredProofs.Schemes.Registration.Keyed
-import CredProofs.Security.Issuer.Prepended
+import CredProofs.Security.Issuer.Extra
+import CredProofs.Lemmas.Probability.Separated
 
 /-! §VII.B–C, App. D.E. The concrete Keyed registration satisfies the common
     decomposition at every permitted key, with the original sampling law. -/

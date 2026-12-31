@@ -1,4 +1,5 @@
-import CredProofs.Schemes.Multiple
+import CredProofs.Schemes.Common
+import CredProofs.Primitives.Oracle
 
 /-! App. D.E. Four funded reads on one persistent table, including repeated addresses and arbitrary prior entries. -/
 namespace CredProofs.Security.Concrete.Four

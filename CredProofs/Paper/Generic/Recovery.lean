@@ -1,7 +1,6 @@
 import CredProofs.Model.Partners
 import CredProofs.Model.TreeExtraction
 import CredProofs.Model.Extensions
-import CredProofs.Model.Interleaved
 
 /-! §V and App. D. Additional conditional statements on observation,
     costs and successful ledger entries. No private verifier is assumed public. App. D (recovery), annexes/recovery.tex. -/
@@ -52,38 +51,5 @@ def decisions : Prop :=
   ∀ {X : Type} (p : Law X) (left right bad : X → Prop),
     (∀ x, possible p x → (left x ↔ right x)) →
     probability p (fun x => left x ∧ bad x) = probability p (fun x => right x ∧ bad x)
-
-/-- §V.D, a supplemental successful signing row is prepended. The report
-    survives unless its candidate is that row, or the pre-service call refused.
-    The public comparison is conditioned on each successful auxiliary draw. -/
-def supplement : Prop :=
-  ∀ {Q S Z : Type} (draw : Law (Q × Option S)) (real : Law (List Q × Z))
-    (provider : Q → S → Law (List Q × Z)) (candidate : Z → Q)
-    (test : List Q → Z → Prop) (δ η ε : Cost),
-    (∀ m log z, test log z → candidate z ≠ m → test (m :: log) z) →
-    probability draw (fun r => r.2 = none) ≤ δ →
-    probability (do return (← draw,← real)) (fun z => candidate z.2.2 = z.1.1) ≤ η →
-    (∀ m s, possible draw (m,some s) → distance real (provider m s) ≤ ε) →
-    let reported : Law (Option (List Q × Z)) := do
-      let (m,x) ← draw
-      let some a := x | return none
-      let (log,z) ← provider m a
-      return some (m :: log,z)
-    probability real (fun z => test z.1 z.2) ≤
-      probability reported (succeeds (fun z => test z.1 z.2)) + ε + δ + η
-
-/-- §V.D, s+c calls plus one independent query before the service.
-    Refusal at that first query ends the execution. -/
-def supplementCap : Prop :=
-  ∀ {A W X : Type} {o : Oracle A W} (s : Service o) b (draw : Law s.Request)
-    (make : s.Request → s.Credential → s.Simulation)
-    (n : Nat) (p : s.Strategy X n), (∀ m, possible draw m → s.admitted m = true) →
-    ∀ z, possible (s.supplementRun b draw make p) z →
-      z.1 ≤ b.direct + b.corrupt + 1 ∧
-      match z.2.2 with
-      | none => z.1 = 1 ∧ z.2.1 = [] ∧ ∃ m, possible draw m ∧ possible (s.issue m) none
-      | some r => ∃ m a, possible draw m ∧ possible (s.issue m) (some a) ∧
-          possible (s.execute b (some (make m a)) n s.start p) r ∧
-          z.1 = r.2.calls + 1 ∧ z.2.1 = m :: r.2.entitled
 
 end CredProofs.Paper.Lem

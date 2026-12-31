@@ -1,6 +1,5 @@
 import CredProofs.Schemes.Supply
 import CredProofs.Schemes.Keyed
-import CredProofs.Schemes.Roster
 import CredProofs.Lemmas.Probability.Shuffled
 
 /-! §VII. The fresh-exponent signer has two distinct excluded values. Keyed registration uses one public readiness bit. -/
@@ -53,23 +52,6 @@ theorem keyed :
   rw [prEvent_bind_eq_tsum,prEvent_eq_tsum_ite]
   refine tsum_congr fun e => ?_
   by_cases eq : e = -x <;> simp [good,em,eq]
-
-theorem cache :
-  ∀ {n : Nat} {H Sig : Type} (a : Roster.Account n H Sig) (credit : Nat) (h : H),
-    a.key = some h → a.cached = none →
-    let xs := (List.finRange n).filterMap fun i => (a.live i).map (fun r => (i,r))
-    (credit < xs.length → Roster.drain a credit = (none,a,credit,[])) ∧
-    (xs.length ≤ credit →
-      let z := Roster.drain a credit
-      z.1 = some (h,xs.reverse) ∧ z.2.2 = (credit-xs.length,xs.map Prod.fst) ∧
-      Roster.drain z.2.1 z.2.2.1 = (z.1,z.2.1,z.2.2.1,[])) := by
-  intro n H Sig a credit h hk hc
-  dsimp only
-  constructor
-  · intro short
-    simp only [Roster.drain,hk,hc,gt_iff_lt,short,ite_true]
-  · intro enough
-    simp only [Roster.drain,hk,hc,gt_iff_lt,not_lt.mpr enough,ite_false,true_and]
 
 theorem registered :
   ∀ {F G : Type} [Field F] [Fintype F] [DecidableEq F] [AddCommGroup G]

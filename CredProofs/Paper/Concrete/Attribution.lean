@@ -1,37 +1,8 @@
-import CredProofs.Schemes.Installation
+import CredProofs.Model.Partners
 import CredProofs.Schemes.Readers
-
-/-! §VII.B–C, App. D. The four profiles share the implication.
-    Each installation owes its own actual comparison experiment and reader. App. D (recovery), annexes/recovery.tex. -/
+/-! Single-wallet recovery, App. D (annexes/recovery.tex). -/
 namespace CredProofs.Paper
 open Model Schemes Primitives
-
-/-- §VII.B–C, prop:after-shows, eq:interleaved-main, tab:three-cores.
-    The same prefix law contains the sampled registration, service state,
-    actual prior calls and successful entitled rows. Neither private log
-    nor freshness exclusions are inputs to replay. -/
-def Prop.afterShows : Prop :=
-  ∀ {A W : Type} {o : Oracle A W} (game : Replay A W o)
-    [Fintype W] [Fintype game.Nonce] (p : Profile) (b : Counts)
-    (r width : Nat) (sh : W → Law (List W)) (e : game.Reader) (x : Installation game),
-    x.registration.Decomposes →
-    0 < r → r = x.registration.order → x.policy p b → x.supply p r → x.shows p b r →
-    game.M = p.growth → game.q + game.M = b.post + p.extra →
-    x.wiring p b width → game.faithful → Replay.randomOrder sh → game.resolves e sh →
-    x.survives p b e sh → x.reporter p b sh →
-    x.freshUnsupported p b ≤ game.unsupported ∧ game.unsupported ≤ game.miss e sh ∧
-    game.miss e sh ≤ p.total b r (Fintype.card game.Nonce)
-      ((width : Cost)/Fintype.card W) (x.residual e sh) (x.exposure p b r) ∧
-    x.exposure p b r ≤ p.exposure b r ∧ x.bounded p b ∧
-    mean (game.trials sh) game.executions ≤ (p.executions b : Cost) ∧
-    (p.1 = true →
-      (∀ w, x.wins w ↔ x.event 0 w ∨ x.event 1 w ∨ x.event 2 w ∨ x.event 3 w ∨ x.event 4 w) ∧
-      x.residual e sh ≤ x.split ∧
-      game.miss e sh ≤ p.total b r (Fintype.card game.Nonce)
-        ((width : Cost)/Fintype.card W) x.split (x.exposure p b r)) ∧
-    (p = Profile.ps → Fintype.card game.Nonce = 2^256 →
-      game.miss e sh ≤ Profile.ps.total b r (2^256)
-        ((width : Cost)/Fintype.card W) (x.residual e sh) (x.exposure .ps b r))
 
 /-- App. D, DATE-only and disjoint profiles.
     The public experiments use M=2 or 3. Keyed experiments use M=3 or 4,

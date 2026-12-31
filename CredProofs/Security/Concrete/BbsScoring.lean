@@ -1,5 +1,5 @@
 import CredProofs.Security.Concrete.BbsRead
-import CredProofs.Security.Concrete.PublicService
+import CredProofs.Security.Concrete.Supplier
 
 /-! §VII.B. The reader output is scored with the same registration as the signing service. The issuer tests do not require a fabricated authentication. -/
 namespace CredProofs.Security.Concrete.BbsScoring

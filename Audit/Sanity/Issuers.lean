@@ -71,14 +71,6 @@ example : premises% (fun h : Issuers.keyedRefusal =>
   refine ⟨equalAtoms,one_ne_zero,one_ne_zero,?_,trivial⟩
   simp [Keyed.numerator]
 
--- POS Issuers.roster
-example : instance% (fun h : Issuers.roster =>
-    h (Roster.Account.mk (n := 0) (some true) (Sig := Unit) none Fin.elim0) 0 true) := by
-  simp [Roster.drain]
-
-example : (Roster.drain (Roster.Account.mk (n := 1) (some true) none
-    (fun _ => some ())) 0).1 = none := by decide
-
 theorem existsUniform {X : Type} [Fintype X] [Nonempty X] : ∃ p : Law X, uniform p := by
   obtain ⟨n,h⟩ := Nat.exists_eq_succ_of_ne_zero (Fintype.card_ne_zero (α := X))
   let e := Fintype.equivFinOfCardEq h

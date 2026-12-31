@@ -1,3 +1,3 @@
 import CredProofs.Statements
-
-/-! Paper-first library. No proof modules at the statement drafting checkpoint. -/
+import CredProofs.Results.Concrete
+import CredProofs.Results.LoggedRecovery

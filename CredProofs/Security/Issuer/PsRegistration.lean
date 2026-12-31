@@ -1,5 +1,6 @@
 import CredProofs.Schemes.Registration.Ps
-import CredProofs.Security.Issuer.Prepended
+import CredProofs.Security.Issuer.Extra
+import CredProofs.Lemmas.Probability.Separated
 
 /-! §VII.B–C, App. D.E. The concrete Ps registration satisfies the common
     decomposition at every permitted key, with the original sampling law. -/

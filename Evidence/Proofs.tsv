@@ -62,15 +62,11 @@ V	CredProofs.Paper.Lem.contact	CredProofs.Theory.Oracle.Contact.contact	-	CredPr
 V	CredProofs.Paper.Ex.retry	CredProofs.Theory.Oracle.Contact.retry	-	CredProofs/Theory/Oracle/Contact.lean:34
 V	CredProofs.Paper.Lem.historyAt	CredProofs.Theory.Oracle.History.fixed	-	CredProofs/Theory/Oracle/History.lean:58
 V	CredProofs.Paper.Th.history	CredProofs.Theory.Oracle.History.history	CredProofs.Proved.Th.history	CredProofs/Theory/Oracle/History.lean:62
-V	CredProofs.Paper.Lem.supplementCap	CredProofs.Theory.Oracle.Journal.supplementary	-	CredProofs/Theory/Oracle/Journal.lean:199
-V	CredProofs.Paper.Th.multiuser	CredProofs.Theory.Oracle.Multiuser.multiuser	CredProofs.Proved.Th.multiuser	CredProofs/Theory/Oracle/Multiuser.lean:74
 V	CredProofs.Paper.Lem.suffix	CredProofs.Theory.Oracle.Ordered.suffix	-	CredProofs/Theory/Oracle/Ordered.lean:12
 V	CredProofs.Paper.Th.ordered	CredProofs.Theory.Oracle.Ordered.ordered	CredProofs.Proved.Th.ordered	CredProofs/Theory/Oracle/Ordered.lean:54
 V	CredProofs.Paper.Th.replay	CredProofs.Theory.Oracle.Partners.replay	CredProofs.Proved.Th.replay	CredProofs/Theory/Oracle/Partners.lean:41
 V	CredProofs.Paper.Lem.multiRound	CredProofs.Theory.Oracle.Rounds.multiple_rounds	-	CredProofs/Theory/Oracle/Rounds.lean:9
-V	CredProofs.Paper.Lem.supplement	CredProofs.Theory.Oracle.Supplement.independent_supplement	-	CredProofs/Theory/Oracle/Supplement.lean:50
 V	CredProofs.Paper.Lem.replyTape	CredProofs.Theory.Oracle.Tape.reply_tape	-	CredProofs/Theory/Oracle/Tape.lean:216
-VII	CredProofs.Paper.Prop.afterShows	CredProofs.Applied.AfterShows.afterShows	CredProofs.Proved.Prop.afterShows	CredProofs/Applied/AfterShows.lean:47
 VII	CredProofs.Paper.Issuers.changeLaw	CredProofs.Applied.Change.changeLaw	-	CredProofs/Applied/Change.lean:8
 VII	CredProofs.Paper.Native.keyedReturn	CredProofs.Applied.Credential.keyedReturn	-	CredProofs/Applied/Credential.lean:9
 VII	CredProofs.Paper.Native.loggedHolder	CredProofs.Applied.Credential.loggedHolder	-	CredProofs/Applied/Credential.lean:10
@@ -86,7 +82,6 @@ VII	CredProofs.Paper.Privacy.held	CredProofs.Applied.Held.held	-	CredProofs/Appl
 VII	CredProofs.Paper.Issuers.auxiliary	CredProofs.Applied.Issuers.auxiliary	-	CredProofs/Applied/Issuers.lean:9
 VII	CredProofs.Paper.Issuers.bbsRefusal	CredProofs.Applied.Issuers.bbsRefusal	-	CredProofs/Applied/Issuers.lean:10
 VII	CredProofs.Paper.Issuers.keyedRefusal	CredProofs.Applied.Issuers.keyedRefusal	-	CredProofs/Applied/Issuers.lean:11
-VII	CredProofs.Paper.Issuers.roster	CredProofs.Applied.Issuers.roster	-	CredProofs/Applied/Issuers.lean:12
 VII	CredProofs.Paper.Issuers.sampler	CredProofs.Applied.Issuers.sampler	-	CredProofs/Applied/Issuers.lean:13
 VII	CredProofs.Paper.Issuers.linkedSample	CredProofs.Applied.Issuers.linkedSample	-	CredProofs/Applied/Issuers.lean:14
 VII	CredProofs.Paper.Issuers.registeredCoin	CredProofs.Applied.Issuers.registeredCoin	-	CredProofs/Applied/Issuers.lean:15
@@ -107,6 +102,6 @@ VII	CredProofs.Paper.Native.sharpRate	CredProofs.Applied.Rates.sharpRate	-	CredP
 VII	CredProofs.Paper.Native.bbsRate	CredProofs.Applied.Rates.bbsRate	-	CredProofs/Applied/Rates.lean:14
 VII	CredProofs.Paper.Recovery.entries	CredProofs.Applied.Recovery.entries	-	CredProofs/Applied/Recovery.lean:11
 VII	CredProofs.Paper.Recovery.capped	CredProofs.Applied.Recovery.capped	-	CredProofs/Applied/Recovery.lean:78
-VII	CredProofs.Schemes.Provider.psDecomposes	CredProofs.Security.Issuer.PsRegistration.realized	-	CredProofs/Security/Issuer/PsRegistration.lean:10
-VII	CredProofs.Schemes.Provider.bbsDecomposes	CredProofs.Security.Issuer.BbsRegistration.realized	-	CredProofs/Security/Issuer/BbsRegistration.lean:44
-VII	CredProofs.Schemes.Provider.sharpDecomposes	CredProofs.Security.Issuer.KeyedRegistration.realized	-	CredProofs/Security/Issuer/KeyedRegistration.lean:10
+VII	CredProofs.Schemes.Provider.psDecomposes	CredProofs.Security.Issuer.PsRegistration.realized	-	CredProofs/Security/Issuer/PsRegistration.lean:11
+VII	CredProofs.Schemes.Provider.bbsDecomposes	CredProofs.Security.Issuer.BbsRegistration.realized	-	CredProofs/Security/Issuer/BbsRegistration.lean:45
+VII	CredProofs.Schemes.Provider.sharpDecomposes	CredProofs.Security.Issuer.KeyedRegistration.realized	-	CredProofs/Security/Issuer/KeyedRegistration.lean:11

@@ -1,14 +1,16 @@
-# Scheme obligations · reserved P3 locations
+# Credential and predicate evidence
 
-The [module list](../../Evidence/R4/IV/Modules.tsv) reserves places for future security arguments. This is a partial ownership map. A row is neither an implementation nor a claim that the scheme satisfies a paper premise. Work on concrete providers is outside the Section IV checkpoint.
+The security layer proves facts about the installed algorithms using
+the foundational types, primitives, models, schemes and supporting lemmas.
+[The import check](../../Audit/layers.py) keeps paper statements, generic
+composition proofs and final application proofs outside this layer.
 
-| Provider | Planned owner under Security | Boundary to check later |
-|---|---|---|
-| Commitment | `Pedersen/Binding`, `Pedersen/Hiding` | Identify the realization of the abstract commitment. Keep admissible binding clients separate from hiding with public parameters. |
-| BBS | `BBS/Issuance`, `BBS/Supply` | Check the actual signing law. Separate the private auxiliary signature and the public sample. |
-| PS | `PS/Issuance` | Give the signing support for the specified key distribution. |
-| Typed keyed extension | `Keyed/Issuance` | Retain different holder and issuer bases and the requirement that a single row match the holder and vector. |
-| DATE | `Date/Opening` | Keep the local exception when reading a selected opening. |
-| Polynomial pseudonym | `Pseudonym/Openings` | Preserve coefficient order. Cross-role opening agreement belongs to the installation. |
+| Question | Entry points |
+| --- | --- |
+| What does the signer do on exceptional inputs? | [BBS](Issuer/BbsRegistration.lean), [PS](Issuer/PsRegistration.lean), [keyed](Issuer/KeyedRegistration.lean) |
+| What is the shared predicate result? | [Interval](Predicates/Interval.lean), [polynomial](Predicates/Polynomial.lean) and [family](Predicates/Family.lean) |
+| Which signed positions are selected? | [Disjoint](Concrete/DisjointFamily.lean) and [overlap](Concrete/NativeRead.lean) |
+| Where are application and generic proofs joined? | [Concrete results](../Results/Concrete.lean) and the [dependency audit](../../Audit/Reuse.lean) |
 
-P3 has access to L0–L3 and P1. It cannot reach any paper statement or generic proof, even indirectly. The later results layer joins provider evidence to theory and checks the [installation obligations](../../Evidence/Obligations.tsv). The shared logical oracle and the independent-setup model require separate justifications.
+The single-wallet evidence retains issuer-specific exceptions and admission
+rules. The interleaved multi-user controller is outside this edition.

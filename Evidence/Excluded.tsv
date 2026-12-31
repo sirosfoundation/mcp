@@ -1,0 +1,6 @@
+statement	theorem	reason
+CredProofs.Paper.Lem.supplementCap	CredProofs.Theory.Oracle.Journal.supplementary	interleaved comparison or selective release
+CredProofs.Paper.Th.multiuser	CredProofs.Theory.Oracle.Multiuser.multiuser	interleaved comparison or selective release
+CredProofs.Paper.Lem.supplement	CredProofs.Theory.Oracle.Supplement.independent_supplement	interleaved comparison or selective release
+CredProofs.Paper.Prop.afterShows	CredProofs.Applied.AfterShows.afterShows	interleaved comparison or selective release
+CredProofs.Paper.Issuers.roster	CredProofs.Applied.Issuers.roster	interleaved comparison or selective release

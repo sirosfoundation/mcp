@@ -8,7 +8,7 @@ noncomputable section
 namespace Sanity
 set_option maxHeartbeats 1300000
 
-namespace Multi
+namespace ThreeRoles
 variable (n : Nat)
 
 def o : Oracle (Fin 3) (Fin (n+1)) := ⟨inferInstance,ProbComp.uniformFin n⟩
@@ -109,84 +109,10 @@ theorem resolves (sh : (Fin (n+1)) → Law (List (Fin (n+1)))) : (r n).resolves 
     rw [firstEq]
     exact ⟨(),List.mem_singleton_self _,trivial⟩
 
-def b : Counts := ⟨1,0,0,0,0,0⟩
 abbrev Binary := ZMod 2
-def svc : Service (o n) :=
-  ⟨1,Unit,Unit,Unit,Binary × Binary,Unit,Unit,fun _ => pure ((),()),fun _ => true,
-   fun _ => pure none,fun _ _ _ _ t => pure ((),t)⟩
 def reg : Provider Unit Unit Unit Unit (Binary × Binary) Unit :=
   .ps (fun _ => ((1:Binaryˣ),fun _ => 1)) (pure 1) (1:Binary) (1:Binary) (fun u v : Binary => u*v)
     (fun _ => ()) (fun _ _ => 0) (fun _ => ((),0,0))
-def before : Installation (r n) where
-  Key := Unit
-  Aux := Unit
-  Bare := Unit
-  Out := Unit
-  keys := pure ()
-  registration := reg
-  base := svc n
-  admission _ _ := true
-  showAt _ _ _ _ _ t := pure ((),t)
-  row := id
-  depth := 1
-  plan _ := pure (.inr (.direct (),fun _ => pure ()))
-  port := ⟨1,Unit,pure (),id,fun _ _ => (),fun _ _ => 0⟩
-  controller _ := pure (.inl ())
-  judge _ _ _ := false
-  halted := ()
-  nonce := id
-  strip := id
-  released := some
-  request := id
-  notice _ _ _ _ t := pure ((),t)
-  count _ _ _ _ := 0
-  report _ _ _ _ := none
-  provider := pure ⟨(),1,0,[()],none⟩
-
-def x (sh : (Fin (n+1)) → Law (List (Fin (n+1)))) : Installation (r n) :=
-  {before n with provider := (before n).switched Profile.ps b sh}
-
-variable (sh : (Fin (n+1)) → Law (List (Fin (n+1))))
-theorem unitCoin : uniform (pure (1 : Binaryˣ)) := by
-  intro a
-  have eq : a = 1 := (by decide : ∀ a : Binaryˣ, a = 1) a
-  rw [eq]
-  simp
-
-theorem policy : (x n sh).policy Profile.ps b :=
-  by
-    refine ⟨⟨rfl,⟨?_,?_⟩,unitCoin,one_ne_zero,one_ne_zero⟩,law _,?_,?_,fun _ _ _ _ _ _ => trivial⟩
-    · exact fun a b _ => Subsingleton.elim (α := Unit) a b
-    · rintro ⟨u,v⟩
-      have one : ∀ a : Binaryˣ, a = 1 := by decide
-      exact ⟨(),Prod.ext (one u).symm (funext fun i => (one (v i)).symm)⟩
-    · exact fun _ _ h => Bool.noConfusion h
-    · intro h; cases h
-
-theorem supply : (x n sh).supply Profile.ps 2 :=
-  fun h => by cases h
-
-theorem shows : (x n sh).shows Profile.ps b 2 := by
-  intro k _
-  refine ⟨?_,fun _ _ _ _ _ _ => Nat.zero_le _,?_⟩
-  · intro _ _ _ _ _ _ _ t _ out ho
-    cases (OracleComp.eq_of_mem_support_pure ((),t) (y := out) ho)
-    exact ⟨⟨Set.toFinite _,fun _ _ h => h⟩,[],Nat.zero_le _,fun i h hh => by
-      change (t i).isSome = true at hh
-      rw [h] at hh
-      contradiction⟩
-  · intro _ a _
-    refine ⟨fun _ _ => ⟨PS.issue (pure (1 : Binaryˣ)) (1:Binary)
-      (1,fun _ => 1) (fun _ => 0),law _,le_of_eq (dd _)⟩,?_⟩
-    intro _ _ _ _ _ _ _ _ _
-    exact (le_of_eq (dd _)).trans zero_le
-
-theorem survives : (x n sh).survives Profile.ps b (e n) sh :=
-  ⟨(fun h => by cases h),fun _ _ _ _ _ _ h => False.elim h⟩
-
-theorem reporter : (x n sh).reporter Profile.ps b sh :=
-  rfl
-
 -- POS Recovery.entries
 example : premises% (fun h : Recovery.entries =>
     h (r 1) false true 0 0 1 PairTest.other (e 1)) :=
@@ -199,13 +125,6 @@ theorem installed : reg.Decomposes :=
 
 -- POS Schemes.Provider.psDecomposes
 example : reg.Decomposes := installed
-
--- POS Prop.afterShows
-example : premises% (fun h : Prop.afterShows =>
-    h (r 1) Profile.ps b 2 1 PairTest.other (e 1) (x 1 PairTest.other)) :=
-  ⟨installed,by decide,rfl,policy 1 _,supply 1 _,shows 1 _,rfl,rfl,
-    fun _ => layout 1,faithful 1,PairTest.order,resolves 1 _,survives 1 _,reporter 1 _,trivial⟩
-def empty (_ : Fin 4) : Law (List (Fin 4)) := pure []
 
 def noAlternatives {l : Nat} (_ : Fin (l+1)) : Law (List (Fin (l+1))) := pure []
 
@@ -249,8 +168,6 @@ theorem emptyMissFor (l : Nat) : (r l).miss (e l) noAlternatives = 1 := by
     change (none : Option Unit) = some _ at bad
     contradiction
 
-theorem emptyMiss : (r 3).miss (e 3) empty = 1 := emptyMissFor 3
-
 /- C17. A singleton reply space has exactly one accepting reply. The
    only admissible search order is empty. Excluding the given reply
    admits width zero, while the actual reader always misses. -/
@@ -289,40 +206,6 @@ example : drop% 1 (fun h : Th.replay =>
     change (1 : Cost) ≤ (0 : Cost) / (Fintype.card Unit : Cost) + (3 : Cost) *
       (0 / (Fintype.card (Fin 1) : Cost)) + 0 + 0 at lo
     norm_num at lo
-
--- A four-word oracle, three independent verifier addresses and no prior
--- occupancy. Empty search always misses. The claimed upper bound is 3/4.
--- NEG Prop.afterShows
-example : drop% 11 (fun h : Prop.afterShows =>
-    h (r 3) Profile.ps b 2 1 empty (e 3) (x 3 empty)) := by
-  refine ⟨installed,by decide,rfl,policy 3 _,supply 3 _,shows 3 _,rfl,rfl,
-    fun _ => layout 3,faithful 3,?_,resolves 3 _,survives 3 _,reporter 3 _,?_⟩
-  · intro hh
-    have hz := ((hh 0).1 []).mp (by simp [empty,possible])
-    exact (List.not_mem_nil (a := (1 : Fin 4))) ((hz.2 1).mpr (by decide))
-  · intro h
-    have low := h.2.2.1
-    have hr : (x 3 empty).residual (e 3) empty = 0 := by
-      unfold Installation.residual
-      rw [never _ _ (fun z hz => by
-        obtain ⟨_,_,i,hi⟩ := hz
-        change Fin 5 at i
-        fin_cases i
-        · exact hi.1.1 rfl
-        all_goals exact hi),
-          never _ (e 3).localEvent (fun _ hh => hh),add_zero]
-    have he : (x 3 empty).exposure Profile.ps b 2 = 0 := by
-      unfold Installation.exposure mean
-      have zero (k : (x 3 empty).Key) : (x 3 empty).price 2 k = fun _ _ _ => 0 :=
-        by funext a d t; change (↑(0:Nat) : Cost) / 2 = 0; simp
-      simp [zero]
-    rw [emptyMiss,hr,he] at low
-    change (1 : Cost) ≤ (0 : Cost) / (Fintype.card Unit : Cost) +
-      (↑(3 : Nat) : Cost) * (1 / (Fintype.card (Fin 4) : Cost)) + 0 + 0 + 0 at low
-    norm_num at low
-    change (1 : Cost) ≤ 3 / 4 at low
-    rw [ENNReal.le_div_iff_mul_le (.inl (by norm_num)) (.inl (by norm_num))] at low
-    norm_num at low
 
 -- A keyed DATE shape with three additional word collection queries.
 def rc : Replay (Fin 3) (Fin 2) (o 1) :=
@@ -366,5 +249,5 @@ example : premises% (fun h : Recovery.capped => h rc 0 0 1 4 PairTest.other ec) 
     cases (OracleComp.eq_of_mem_support_pure _ (y := z) hz)
     exact .inl ⟨(),rfl,⟨(),List.mem_singleton_self _,trivial⟩⟩
 
-end Multi
+end ThreeRoles
 end Sanity

@@ -1,5 +1,5 @@
 import CredProofs.Security.Concrete.NativePair
-import CredProofs.Schemes.Installation
+import CredProofs.Model.Partners
 import CredProofs.Schemes.Readers
 
 /-! §VII and App. D. Post-nonce program and public tagged requests. A final private check may be required separately from local verification. -/

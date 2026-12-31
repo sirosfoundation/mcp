@@ -1,0 +1,9 @@
+manuscript	priority	current	recommended	rationale
+replacement.tex:108	Correction	CredProofs/Theory/Reuse/Matrix.lean:13	CredProofs/Theory/Reuse/Matrix.lean:52	Line 13 is core replacement. Use the predicate-replacement completeness branch of reuse_case, starting at line 52.
+replacement.tex:110	Correction	CredProofs/Theory/Reuse/Matrix.lean:13	CredProofs/Theory/Reuse/Matrix.lean:60	Use the predicate-replacement privacy branch and the covered projection premise at Theory/Reuse/Edits.lean:33.
+annexes/evidence.tex:40	Correction	CredProofs/Theory/Reuse/Matrix.lean:13	CredProofs/Theory/Reuse/Matrix.lean:18	Line 13 proves core replacement. The 20-case dispatch begins at 18 and its predicate-replacement cases span lines 52–62.
+annexes/evidence.tex:161	Correction	CredProofs/Theory/Reuse/Optional.lean:11	CredProofs/Lemmas/Probability/OptionalProjection.lean:24	The label names OptionalProjection.unmask. The current target proves a wrapper that calls it. Retain the wrapper for partial transfer.
+annexes/evidence.tex:166	Precision	CredProofs/Theory/Composition/Privacy.lean:53	CredProofs/Theory/Composition/Privacy.lean:105	Line 53 proves the dummy-commitment law. Line 105 uses the local premises on supported setup draws. The exported theorem starts at 123.
+annexes/proofs.tex:513	Precision	CredProofs/Model/Replay.lean:51	CredProofs/Model/Replay.lean:52	Line 51 is the docstring. Words starts at 52.
+annexes/proofs.tex:528	Precision	CredProofs/Model/Partners.lean:36	CredProofs/Model/Partners.lean:37	Line 36 is the docstring. The actual replay procedure find starts at 37.
+annexes/proofs.tex:531	Precision	CredProofs/Theory/Oracle/Position.lean:14	CredProofs/Theory/Oracle/Position.lean:51	Line 14 defines the trigger. Line 51 proves membership in the local set. Counting under a uniform draw gives the probability step, with the aggregate estimate in Theory/Oracle/Charges.lean:79.

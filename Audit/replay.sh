@@ -1,23 +1,38 @@
 #!/usr/bin/env bash
-# Every module alone, then a single fresh replay of the entire import closure.
+# Separate processes for individual checks. Fresh replay imports one exact root.
 set -euo pipefail
 ulimit -s 65536
 export LEAN_PATH="$(lake env printenv LEAN_PATH)"
 export tool="$(lean --print-prefix)/bin/leanchecker"
-mkdir -p .lake/review/replay
-# The top-level file has only imports. A bare prefix in normal mode
-# would reschedule all descendants. Check the root with --fresh below.
-test "$(grep -c '^import CredProofs\.' CredProofs.lean)" = 3
+export LEAN_NUM_THREADS=1
+export out=.lake/review
+mkdir -p "$out/replay"
+test "$(grep -c '^import CredProofs\.' CredProofs.lean)" = 4
 if grep -vE '^import CredProofs\.[A-Za-z.]+$' CredProofs.lean; then exit 1; fi
-while read -r p; do
-  m="${p%.lean}"
-  echo "${m//\//.}"
-done < <(find CredProofs -name '*.lean' | LC_ALL=C sort) > .lake/review/modules
-test "$(wc -l < .lake/review/modules)" = 411
-xargs -P "${REPLAY_JOBS:-4}" -n 1 bash -c '
- set -eu
- "$tool" -v "$1" > ".lake/review/replay/$1.log" 2>&1 || { cat ".lake/review/replay/$1.log"; exit 1; }
- echo "REPLAY PASS $1"' _ < .lake/review/modules
-"$tool" --fresh -v CredProofs > .lake/review/integrated.log 2>&1 || { tail -40 .lake/review/integrated.log; exit 1; }
-tail -3 .lake/review/integrated.log
-echo "FRESH PASS CredProofs"
+find CredProofs Audit -name '*.lean' | LC_ALL=C sort | sed 's/\.lean$//; s|/|.|g' > "$out/modules"
+test "$(grep -c '^CredProofs\.' "$out/modules")" = 421
+test "$(grep -c '^Audit\.' "$out/modules")" = 32
+jobs=${REPLAY_JOBS:-4}
+[[ $jobs =~ ^[1-9][0-9]*$ ]] || exit 2
+individual() {
+  xargs -P "$jobs" -n 1 bash -c '
+    set -eu
+    file="$out/replay/$1.log"
+    "$tool" -v "$1" > "$file" 2>&1 || { cat "$file"; exit 1; }
+    test "$(cat "$file")" = "replaying $1" || { cat "$file"; exit 1; }
+    echo "REPLAY PASS $1"' _ < "$out/modules"
+}
+fresh() {
+  "$tool" --fresh -v "$1" > "$out/$2.log" 2>&1 || { tail -40 "$out/$2.log"; return 1; }
+  grep -Fx "replaying $1 with --fresh" "$out/$2.log" || return 1
+  echo "FRESH PASS $1"
+}
+# The import-only library root is checked in both fresh runs. An ordinary
+# prefix command would schedule all descendants together in one process.
+individual & pid=$!
+fresh CredProofs integrated & lib=$!
+fresh Audit.Release combined & audits=$!
+rc=0
+for p in "$pid" "$lib" "$audits"; do wait "$p" || rc=1; done
+test "$rc" = 0
+echo "REPLAY COVERAGE PASS 421 library submodules, 32 audit modules, two fresh roots"

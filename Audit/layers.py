@@ -137,6 +137,8 @@ print("LAYERS PASS", len(project), "submodules including",len(files), "earlier s
 if __name__ == "__main__":
     packages=json.loads(Path("lake-manifest.json").read_text())["packages"]
     check(len(packages)==13,"package count")
+    check([(x['name'],x['rev'],x['url']) for x in packages] ==
+          [(r['package'],r['revision'],r['upstream']) for r in rows('Dependencies')], "dependency index")
     for x in packages:
         d=Path(".lake/packages")/x["name"]
         check(subprocess.check_output(["git","-C",d,"rev-parse","HEAD"],text=True).strip()==x["rev"],x["name"])

@@ -27,6 +27,7 @@ CredProofs.Applied.Held.fuller	thm	CredProofs/Applied/Held.lean:14	applied,prima
 CredProofs.Applied.Held.held	thm	CredProofs/Applied/Held.lean:16	applied,primary,registered	142	19	12:49:c8:52:2a:0a:70:f7:55:aa:0f:8c:c7:4d:33:8d:17:d8:42:99:9e:6f:1a:24:70:ac:90:9c:04:57:79:30
 CredProofs.Applied.Held.twoReal	thm	CredProofs/Applied/Held.lean:13	applied,primary,registered	32	9	dc:d5:2b:6b:11:ff:59:2e:89:b4:b2:91:e3:09:34:59:61:d2:a5:28:c9:57:6d:80:9a:ae:79:01:e8:ad:8b:e6
 CredProofs.Applied.HeldReuse.date	thm	CredProofs/Applied/HeldReuse.lean:23	applied,paper,registered,reuse,supplied	796	101	f5:25:5d:6b:64:ef:0e:30:f1:8e:ee:90:b3:ca:4d:b5:0a:fa:df:f7:f8:f3:90:13:9b:84:82:60:12:c3:a9:1d
+CredProofs.Applied.HeldReuse.exposed	data	CredProofs/Applied/HeldReuse.lean:16	support	312	39	b1:41:8a:52:dc:79:ba:db:f2:d1:1c:4d:69:aa:57:01:32:d2:7e:31:03:12:ff:8c:16:d0:dc:ba:af:04:bc:f4
 CredProofs.Applied.HeldReuse.polynomial	thm	CredProofs/Applied/HeldReuse.lean:29	applied,paper,registered,reuse,supplied	796	101	f0:05:46:55:81:4d:a5:50:14:24:33:9b:6b:80:fc:9e:cc:20:2f:dc:5f:26:25:f8:e9:6e:64:89:88:94:6e:1c
 CredProofs.Applied.IssuedRecovery.limited	thm	CredProofs/Applied/IssuedRecovery.lean:41	applied,reuse	562	71	24:1f:20:a2:85:9c:43:e9:dd:c6:e1:26:9c:f5:67:ce:02:2e:6f:e0:db:03:e7:a0:12:d6:ec:98:5b:46:e5:11
 CredProofs.Applied.IssuedRecovery.range	thm	CredProofs/Applied/IssuedRecovery.lean:30	applied,paper,reuse	568	74	a4:5b:e3:72:7c:63:1f:97:7e:b8:6e:e4:1d:37:a6:e3:20:47:5c:ef:da:76:69:2c:6b:ee:bf:13:f0:68:0b:17
@@ -48,6 +49,15 @@ CredProofs.Applied.Layouts.intervals	thm	CredProofs/Applied/Layouts.lean:11	appl
 CredProofs.Applied.Layouts.separate	thm	CredProofs/Applied/Layouts.lean:9	applied,paper,primary,registered	12	4	36:7e:1e:01:df:ff:41:11:2d:0e:8a:5d:78:62:8f:6d:65:17:6a:40:4a:0d:5d:74:45:6a:c2:61:a9:00:42:43
 CredProofs.Applied.Layouts.shared	thm	CredProofs/Applied/Layouts.lean:10	applied,paper,primary,registered	13	4	05:9d:3a:ef:5d:2e:28:8e:fa:1f:59:0a:2a:b3:79:01:3a:21:4c:44:fd:6f:a2:eb:84:47:f4:4f:68:d1:f9:38
 CredProofs.Applied.Once.onePass	thm	CredProofs/Applied/Once.lean:8	applied,primary,registered	52	15	35:de:64:de:6c:bd:39:e8:66:9f:9f:81:2a:a7:d0:4b:9f:45:20:12:65:39:31:71:44:26:fb:c2:5f:cd:d1:8c
+CredProofs.Applied.OverlapReuse.bbs	thm	CredProofs/Applied/OverlapReuse.lean:24	P1 thm	713	86	79:5b:aa:d5:c4:91:8f:ab:80:e7:70:2c:c1:70:c6:f8:16:35:d5:fd:f3:36:0c:5b:73:38:6b:22:12:88:78:a6
+CredProofs.Applied.OverlapReuse.conclusion	data	CredProofs/Applied/RouteBound.lean:37	P1 definition	324	37	cd:68:8e:fc:3b:b9:b0:a7:13:3e:cf:96:d4:0d:e6:89:82:62:71:44:04:23:20:12:12:24:aa:32:15:c6:61:2f
+CredProofs.Applied.OverlapReuse.earlierBound	data	CredProofs/Applied/RouteBound.lean:31	paper	246	32	5f:bd:24:d6:bf:b2:3a:6c:3c:a9:05:ea:2a:14:c0:24:9d:ff:a1:f4:a8:8f:e3:3c:c9:69:f6:45:5f:69:43:36
+CredProofs.Applied.OverlapReuse.fromDate	thm	CredProofs/Applied/RouteBound.lean:73	P1 thm	588	68	d7:cf:a8:63:f2:a0:25:57:20:c3:e1:e4:54:6f:16:ef:1e:a9:f7:35:2a:c8:67:9c:e9:e7:28:94:05:8f:3c:61
+CredProofs.Applied.OverlapReuse.issuedConclusion	data	CredProofs/Applied/RouteBound.lean:69	P1 thm	365	41	8e:39:06:77:a2:cf:e9:fc:4e:70:4e:1b:c4:a4:d7:56:62:9d:d6:9a:83:e0:67:fb:25:1f:b5:5b:d1:d7:93:92
+CredProofs.Applied.OverlapReuse.metrics	thm	CredProofs/Applied/RouteCost.lean:37	P1 thm	384	49	e8:a3:49:40:2e:1f:4f:32:25:67:5f:af:e4:42:4e:08:02:5c:f4:4d:9f:db:b6:aa:f6:2e:16:48:a3:ee:40:36
+CredProofs.Applied.OverlapReuse.ps	thm	CredProofs/Applied/OverlapReuse.lean:14	P1 thm	675	82	57:83:16:4d:00:97:31:13:7a:94:a4:2d:49:e7:f7:f3:9f:44:7e:13:0b:5d:b8:42:ec:07:57:62:6d:94:b6:88
+CredProofs.Applied.OverlapReuse.resources	data	CredProofs/Applied/RouteCost.lean:30	P1 definition	240	30	23:0d:fb:c3:79:e1:30:1b:da:3f:35:6a:15:c9:2b:91:3c:03:9a:bf:4b:6a:6f:e6:21:e7:9d:9e:a3:c1:cd:00
+CredProofs.Applied.OverlapReuse.reuse	thm	CredProofs/Applied/RouteBound.lean:46	P1 thm	526	62	ec:08:e4:54:61:50:5a:d6:58:52:df:a2:29:72:21:d9:b3:5b:67:0a:88:d5:be:c1:c2:1f:83:5e:55:8d:47:8d
 CredProofs.Applied.Predicates.date	thm	CredProofs/Applied/Predicates.lean:11	applied,paper,primary,registered	24	5	51:d3:8d:9b:c4:17:fc:74:c4:21:8f:d3:49:06:d7:2a:df:10:76:77:44:b6:6c:85:d1:96:a1:e6:03:51:25:1a
 CredProofs.Applied.Predicates.dateAccepted	thm	CredProofs/Applied/Predicates.lean:15	applied,paper,primary,registered	28	5	4f:e3:31:bd:51:e4:74:20:f6:bc:be:5c:fa:b7:58:cf:18:f4:02:ed:ef:2c:42:14:6c:bf:88:48:d9:65:fb:74
 CredProofs.Applied.Predicates.dateView	thm	CredProofs/Applied/Predicates.lean:21	applied,paper,primary,registered	29	5	45:3e:32:73:1a:e0:a6:b4:4c:e4:57:4b:76:f6:bf:37:fd:a7:e1:92:69:8b:ed:fc:8f:a4:9f:48:0b:6b:1a:e6
@@ -75,6 +85,26 @@ CredProofs.Applied.RegisteredReplay.layout	thm	CredProofs/Applied/RegisteredRepl
 CredProofs.Applied.ReportCost.blank	thm	CredProofs/Applied/ReportCost.lean:20	applied	54	11	9b:86:44:a7:a9:bc:aa:d9:75:27:e6:ae:3b:2f:c2:e0:ba:b2:5c:db:a4:7f:b4:aa:2b:b1:dc:52:58:14:61:37
 CredProofs.Applied.ReportCost.price	thm	CredProofs/Applied/ReportCost.lean:33	applied,paper	129	17	4d:44:e6:b9:23:3b:1a:2e:08:f4:6c:65:c3:f3:c0:02:43:07:0b:29:9e:b6:80:36:a3:28:8e:a2:88:df:8c:15
 CredProofs.Applied.ReportCost.spent	thm	CredProofs/Applied/ReportCost.lean:41	applied	234	33	57:13:21:b3:3d:2c:ea:d4:9e:c8:df:fa:98:bd:2f:51:37:b1:c0:70:72:4c:f2:fe:4a:9c:9f:51:1b:65:bd:2c
+CredProofs.Applied.Route.Retains	data	CredProofs/Applied/RouteRun.lean:17	P1 data	2	2	f1:77:fc:c9:1d:24:91:33:6f:64:11:8d:75:4b:b3:52:11:02:c3:50:d5:5f:94:7c:27:48:bd:42:ed:4b:16:52
+CredProofs.Applied.Route.comparison	thm	CredProofs/Applied/RouteTransfer.lean:43	P1 thm	149	20	da:04:37:a3:ff:6a:50:6c:57:49:3c:65:12:83:91:ce:11:42:f6:ed:f5:5e:af:b6:01:70:c0:ba:8d:6b:dc:99
+CredProofs.Applied.Route.peerLaw	thm	CredProofs/Applied/RouteLaw.lean:67	P1 thm	126	17	3c:20:99:b4:1f:90:a4:5c:8c:22:84:5e:3b:48:c7:76:a6:48:36:a4:e5:44:e2:18:15:d6:47:26:26:d3:fa:94
+CredProofs.Applied.Route.positions	thm	CredProofs/Applied/RouteSearch.lean:38	P1 thm	87	13	06:09:0a:d6:24:8b:20:4d:e7:33:63:ac:03:00:fb:a6:b1:ba:b6:5e:1c:05:14:94:6c:aa:7f:89:78:bc:d5:36
+CredProofs.Applied.Route.project	data	CredProofs/Applied/RouteRun.lean:14	P1 data	8	4	73:32:2e:a5:c1:6d:bb:56:5a:21:97:b7:35:a2:22:7a:7c:87:52:9c:b5:46:49:c6:f1:0b:47:fb:bb:cb:d2:cc
+CredProofs.Applied.Route.run	thm	CredProofs/Applied/RouteRun.lean:98	P1 thm	74	9	c4:1e:16:ea:5a:8d:ab:eb:ba:87:2c:3c:eb:b5:b8:42:0f:0c:bf:4e:38:fa:13:8e:4a:58:b0:32:af:e8:39:6b
+CredProofs.Applied.Route.searches	thm	CredProofs/Applied/RouteSearch.lean:100	P1 thm	106	14	a1:92:75:06:f1:cc:26:b7:5f:92:72:ad:f8:dc:72:2c:39:c1:3c:39:c1:d9:da:f2:77:91:f5:93:4c:4e:da:0d
+CredProofs.Applied.RouteB.attach	thm	CredProofs/Applied/RouteJoin.lean:55	P1 thm	157	24	0f:2b:f3:79:b3:8c:47:d0:54:09:05:2e:db:4e:80:42:44:bc:07:e6:ef:c9:5a:d3:e5:12:eb:8e:c3:52:28:21
+CredProofs.Applied.RouteB.badLink	data	CredProofs/Applied/RouteEvents.lean:69	P1 definition	161	25	07:a8:61:ca:18:45:92:20:99:b7:08:38:0d:43:db:57:46:f2:21:c0:eb:9e:85:dd:76:15:51:5e:c1:d2:5a:56
+CredProofs.Applied.RouteB.badPM	data	CredProofs/Applied/RouteEvents.lean:65	P1 definition	159	24	e1:a9:04:2d:22:4f:ad:14:42:42:29:bf:93:76:81:ec:b8:30:c4:57:4e:bb:7c:ae:53:63:53:4b:ba:1e:e4:42
+CredProofs.Applied.RouteB.decodePM	thm	CredProofs/Applied/RouteJoin.lean:15	paper	136	21	e0:5f:8b:fe:7b:7f:c7:da:0b:4e:eb:d7:a6:f6:be:df:81:b3:3f:a9:0f:49:8e:72:45:e7:f7:34:d1:f7:b4:e9
+CredProofs.Applied.RouteB.disagreement	data	CredProofs/Applied/RouteJoin.lean:33	paper	48	13	7d:07:83:e0:df:a4:c4:a6:fb:82:75:c5:07:de:e4:55:8c:0e:99:f9:c5:55:50:27:ce:4e:53:c6:06:91:eb:79
+CredProofs.Applied.RouteB.failure	data	CredProofs/Applied/RouteEvents.lean:80	P1 definition	159	24	78:b8:3d:5b:69:0f:87:75:58:7e:da:b9:c4:a0:7b:38:78:05:b6:cf:27:e1:a1:0e:35:e5:cb:40:38:d0:88:80
+CredProofs.Applied.RouteB.inclusion	thm	CredProofs/Applied/RouteEvents.lean:88	P1 thm	212	32	df:5e:5c:96:28:d3:ec:f3:4f:81:5f:ec:2a:e6:72:8b:19:dd:45:62:cd:20:7a:f3:ae:e0:95:ab:fd:55:f5:22
+CredProofs.Applied.RouteB.loggedTransfer	thm	CredProofs/Applied/RouteEvents.lean:114	P1 thm	338	40	77:b4:41:d9:f9:60:b0:77:3f:5e:36:c0:9e:bd:15:7b:4d:0c:48:d2:0f:41:10:89:bf:24:4d:1c:88:b2:64:04
+CredProofs.Applied.RouteB.openingTransfer	thm	CredProofs/Applied/RouteEvents.lean:123	P1 thm	310	40	3b:b8:45:e5:93:29:cc:e1:12:d7:b8:42:e2:6c:b9:27:07:7a:11:cf:51:2c:b7:5d:2d:a9:2d:dd:f8:0f:af:d5
+CredProofs.Applied.RouteB.permitted	thm	CredProofs/Applied/RoutePacket.lean:87	P1 thm	29	6	10:de:ea:2d:15:c8:9e:fa:34:78:d7:c9:a7:b0:e8:2b:02:0a:cd:4a:21:d1:51:b2:49:55:73:d5:af:6b:5f:15
+CredProofs.Applied.RouteB.policy	data	CredProofs/Applied/RoutePacket.lean:84	P1 definition	19	4	ec:29:bc:3e:e2:6d:ee:cf:d7:ed:e7:8d:4f:10:ab:d2:e8:7b:6e:72:75:66:d1:d2:4d:d1:78:58:68:15:32:1d
+CredProofs.Applied.RouteB.projection	thm	CredProofs/Applied/RoutePacket.lean:95	P1 thm	153	21	ac:b2:fd:6b:2d:49:50:ea:d8:22:05:76:b0:7b:d2:52:ba:10:39:2d:2b:f6:4b:de:51:f4:5a:07:28:c7:25:34
+CredProofs.Applied.RouteB.submitted	thm	CredProofs/Applied/RoutePacket.lean:109	P1 thm	217	26	4e:98:8b:c4:e4:e1:43:cc:cb:a7:e9:9e:f8:c6:23:e8:33:0d:1b:4f:aa:42:37:d2:4d:be:ed:ea:25:cb:97:8e
 CredProofs.Applied.SeparateEntries.bbs	thm	CredProofs/Applied/SeparateEntries.lean:27	applied,paper	547	66	3b:d5:34:cf:24:90:1b:ff:ba:e5:60:c2:17:9a:ba:8c:05:e7:08:0e:1b:56:21:f1:94:4f:78:db:a1:63:15:6d
 CredProofs.Applied.SeparateEntries.keyed	thm	CredProofs/Applied/SeparateEntries.lean:36	applied	564	68	62:de:a1:6d:3d:22:52:c4:cc:8e:e9:6f:15:e1:a7:55:bd:cd:f5:3d:b3:82:14:be:af:2c:f3:d6:d0:e3:08:a9
 CredProofs.Applied.SeparateEntries.ps	thm	CredProofs/Applied/SeparateEntries.lean:19	applied,paper	522	65	d7:c7:eb:c5:d6:91:81:12:13:9a:e1:a5:db:b7:44:8c:f4:32:7a:60:a0:67:a1:47:90:50:a5:92:1f:2c:e9:64
@@ -111,7 +141,10 @@ CredProofs.Model.History.Round	data	CredProofs/Model/History.lean:32	paper	3	2	c
 CredProofs.Model.Installation.coreComplete	data	CredProofs/Model/Contracts.lean:12	paper	42	7	05:f2:45:04:c7:17:62:99:83:02:f4:dd:c7:b0:96:db:4a:c9:ec:95:ed:7d:b9:d4:00:07:f6:b5:8e:b1:34:35
 CredProofs.Model.Installation.corePrivate	data	CredProofs/Model/Retained.lean:37	paper	42	7	89:89:d6:24:a8:94:77:11:65:09:77:6e:8d:e7:92:85:af:c6:fb:de:8b:b6:26:8a:8a:87:48:d8:6f:15:04:3f
 CredProofs.Model.Installation.projectFamily	data	CredProofs/Model/Projection.lean:64	paper	76	9	59:f3:9d:8b:2c:d2:08:be:a1:bf:f1:12:d2:76:69:1a:55:03:3b:f0:96:92:31:c7:a8:8b:35:45:30:9a:19:73
+CredProofs.Model.Replay.Words	data	CredProofs/Model/Replay.lean:52	paper	5	2	6f:3e:c1:5f:27:01:2f:12:44:1c:5c:32:56:82:0a:5e:db:49:c1:cd:c8:c9:12:03:6a:82:90:06:af:d0:38:87
+CredProofs.Model.Replay.find	data	CredProofs/Model/Partners.lean:37	paper	43	4	0b:74:b9:f7:dd:48:df:9f:27:17:6d:aa:6b:47:28:d8:98:13:cb:4c:f0:92:a5:18:0d:5a:89:28:d0:4c:01:91
 CredProofs.Model.Replay.recovered	data	CredProofs/Model/Partners.lean:72	paper	30	4	26:bd:fe:d9:ce:56:22:39:e8:1e:70:ee:e6:d1:fe:30:a5:b2:15:a7:5f:a3:2c:ca:cd:d4:94:d8:b0:e4:93:1c
+CredProofs.Model.Replay.resolves	data	CredProofs/Model/Partners.lean:84	paper	70	5	92:52:be:da:56:2c:57:8a:00:35:e7:c4:3d:6b:1a:51:33:d2:d4:ff:cf:34:64:59:8b:5e:74:a7:ee:fe:9a:11
 CredProofs.Model.Trees.Socket.treeExtractionK'	thm	CredProofs/Theory/Trees/Full.lean:33	paper,reuse	455	41	05:8b:c5:56:08:9e:1d:8c:fa:70:7f:19:54:05:63:18:f4:90:5e:e2:eb:cc:cd:a4:9e:7f:35:45:61:69:d5:67
 CredProofs.Paper.Append.appendAcceptanceProjection	data	CredProofs/Paper/Generic/Addition.lean:20	statement	125	14	42:f6:23:8c:c6:2a:e8:d5:a6:ab:28:6b:38:43:e9:76:81:79:08:ae:90:23:61:99:60:7c:1d:72:29:84:d7:fd
 CredProofs.Paper.Append.appendBlocks_wired	data	CredProofs/Paper/Generic/Addition.lean:47	statement	117	12	a1:a3:4c:d0:83:85:b9:4a:6f:fd:0a:64:9e:de:92:7c:bb:7d:31:05:b6:b2:fe:23:23:4a:a8:4b:c7:81:e1:09
@@ -228,6 +261,7 @@ CredProofs.Paper.Requests.membersCompleteOnRequests	data	CredProofs/Paper/Generi
 CredProofs.Paper.Requests.reliableOnRequests	data	CredProofs/Paper/Generic/RequestScope.lean:74	statement	130	12	e6:51:29:66:2b:ac:5f:b4:5c:c9:28:80:57:e8:7e:55:b5:47:4e:01:ed:24:2e:d5:76:bd:9d:7d:46:2f:a9:f1
 CredProofs.Paper.Requests.stagesOnRequests	data	CredProofs/Paper/Generic/RequestScope.lean:10	statement	121	12	b2:8c:25:a3:4c:ac:de:55:3e:39:f1:b3:85:63:df:3d:1a:b4:94:41:fa:a1:45:1d:94:e7:9f:3c:9d:da:0a:a1
 CredProofs.Paper.Requests.suiteOnRequests	data	CredProofs/Paper/Generic/RequestScope.lean:31	statement	71	8	36:79:e6:d6:18:79:84:80:a0:96:c2:dd:32:2a:d1:92:03:7c:1e:ee:b9:73:52:da:8b:19:8c:34:ca:12:6f:73
+CredProofs.Paper.Reuse.cell	data	CredProofs/Paper/Generic/Reuse.lean:44	support	387	26	70:65:cb:24:6d:a5:e0:81:8f:06:b8:cd:4c:9b:e1:d8:98:f4:ca:06:74:11:85:ee:6e:2f:1e:b8:ab:02:8b:c3
 CredProofs.Paper.Th.complete	data	CredProofs/Paper/Generic/Composition.lean:13	statement	19	3	b9:b2:fb:8d:5c:ba:51:4b:d7:9a:bb:56:ea:42:80:04:1b:b3:2a:6a:ed:48:ff:55:16:12:6b:b5:58:75:31:d0
 CredProofs.Paper.Th.directPrivacy	data	CredProofs/Paper/Generic/Composition.lean:62	statement	127	11	47:73:b6:95:a4:e6:1f:32:a5:61:95:9e:8d:b4:f5:32:37:a1:28:dc:64:87:5f:5f:62:50:2f:d7:64:49:dc:a2
 CredProofs.Paper.Th.history	data	CredProofs/Paper/Generic/SharedOracle.lean:60	statement	60	6	8f:ba:26:25:cf:2b:87:1e:42:6c:af:03:90:89:9f:87:1b:8c:05:90:60:ba:96:62:34:1a:5e:fc:78:cf:00:80
@@ -289,9 +323,11 @@ CredProofs.Security.Concrete.IssuePrefix.query	data	CredProofs/Security/Concrete
 CredProofs.Security.Concrete.NativeRead.qualified	thm	CredProofs/Security/Concrete/NativeRead.lean:33	paper,registered,reuse,supplied	100	14	81:bb:42:03:2e:5d:c9:f1:ca:90:6a:8a:52:b4:8a:75:de:21:d8:75:09:04:11:f3:a2:08:35:b8:ee:b7:64:ec
 CredProofs.Security.Concrete.PsDisplay.prior	thm	CredProofs/Security/Concrete/PsDisplay.lean:25	paper	353	50	cb:43:92:95:aa:e4:21:68:5a:fe:39:09:3d:9e:30:d1:ee:31:a8:2d:df:41:4c:be:2b:eb:17:e6:47:65:11:66
 CredProofs.Security.Concrete.PsRead.credential	thm	CredProofs/Security/Concrete/PsRead.lean:48	paper,registered,supplied	88	18	cd:a9:fa:00:59:b8:fb:dd:96:00:c3:3a:51:a6:e4:6e:7d:72:97:a5:85:f6:c4:bd:14:61:2a:db:31:b1:cb:ad
+CredProofs.Security.Concrete.PsSession.Schedule	data	CredProofs/Security/Concrete/PsSession.lean:23	paper	1	1	e0:8b:48:09:e1:1a:9d:0f:ea:cc:16:07:53:90:a2:97:69:fd:7a:63:ea:7f:5c:99:a2:a7:20:96:43:b8:78:94
 CredProofs.Security.Concrete.PsSession.finite	thm	CredProofs/Security/Concrete/PsSession.lean:62	paper	301	37	24:54:69:90:ee:16:15:3f:63:d9:8e:d9:89:a3:44:ca:36:63:71:3b:0c:b0:a2:8f:06:12:50:9a:d0:6f:4c:92
 CredProofs.Security.Concrete.PsSession.joint	data	CredProofs/Security/Concrete/PsSession.lean:78	paper	41	13	cc:bb:26:ae:bd:f0:af:c7:70:80:64:9b:45:cf:bd:86:00:ec:7f:6b:09:bd:0e:1d:89:27:ea:e5:96:97:1d:ce
 CredProofs.Security.Concrete.PublicScore.output	data	CredProofs/Security/Concrete/PublicScore.lean:20	reuse	9	6	45:aa:c7:d3:dc:de:dc:6e:57:16:13:45:e2:97:67:0f:be:89:19:87:d2:1d:6d:c9:34:07:68:cc:d7:eb:1f:20
+CredProofs.Security.Concrete.PublicScore.won	data	CredProofs/Security/Concrete/PublicScore.lean:33	paper	9	5	87:59:05:e5:a8:d2:ff:41:e0:e7:a4:c0:9b:52:54:48:cb:8a:f1:d8:e0:c8:b4:64:b5:fc:b9:4e:b2:62:76:85
 CredProofs.Security.Concrete.PublicSlots.complete	thm	CredProofs/Security/Concrete/PublicSlots.lean:75	registered,supplied	276	27	53:da:9f:dd:98:76:86:96:1a:02:69:08:67:6c:86:8d:e6:9a:2d:17:75:28:26:5b:b3:96:a0:53:b5:05:2b:37
 CredProofs.Security.Concrete.RangeExample.available	thm	CredProofs/Security/Concrete/RangeExample.lean:67	paper	54	5	b2:33:45:41:f2:b1:48:48:6b:bf:44:7c:90:5d:88:1f:e1:8a:50:c4:31:43:4f:d8:97:6c:ef:9d:18:d7:51:23
 CredProofs.Security.Concrete.RangeExample.excluded	thm	CredProofs/Security/Concrete/RangeExample.lean:35	reuse	130	15	d5:ab:c7:f0:d8:9f:80:28:01:0e:1f:ab:a9:f9:e2:f2:95:87:fd:44:a5:d8:13:d0:40:57:5f:2c:72:51:db:3b
@@ -306,6 +342,7 @@ CredProofs.Security.Concrete.SeparateKeyed.explains	data	CredProofs/Security/Con
 CredProofs.Security.Concrete.SeparateKeyed.test	data	CredProofs/Security/Concrete/SeparateKeyed.lean:42	paper	60	15	c6:a3:3e:c9:0d:95:ea:1b:77:77:fa:bd:17:42:f9:23:61:1a:12:31:0b:c1:c4:92:ac:9a:cc:9b:71:2f:af:92
 CredProofs.Security.Concrete.SharpAudit.output	data	CredProofs/Security/Concrete/SharpAudit.lean:22	reuse	45	11	3d:71:45:50:06:f1:ae:2d:b7:27:fe:35:b4:3d:7e:43:3b:3e:82:e3:b1:60:db:cd:60:9a:01:3f:d2:c4:f3:c8
 CredProofs.Security.Concrete.SharpAudit.rowOK	data	CredProofs/Security/Concrete/SharpAudit.lean:25	paper	73	15	d7:fd:6b:44:21:fb:70:35:99:46:6e:98:5e:86:26:b2:91:84:b5:e7:c8:98:b5:92:4d:af:4c:8a:34:d1:de:d9
+CredProofs.Security.Concrete.SharpAudit.won	data	CredProofs/Security/Concrete/SharpAudit.lean:30	paper	68	14	aa:d2:44:42:ef:c8:aa:92:38:16:f4:8a:5f:d2:aa:0e:6b:c4:54:ad:e8:ef:76:1e:8e:a9:f6:c4:e7:3a:42:c4
 CredProofs.Security.Concrete.SharpCore.sound	thm	CredProofs/Security/Concrete/SharpCore.lean:56	paper	137	18	f1:72:7a:91:39:b2:46:c3:46:bf:3d:8d:9d:d3:d1:3a:4d:64:5a:88:04:b2:81:f0:2a:9e:99:45:0a:f4:ce:ce
 CredProofs.Security.Concrete.SharpFrame.accepts	data	CredProofs/Security/Concrete/SharpFrame.lean:59	paper	76	10	a6:a9:6a:a8:84:fe:07:23:71:62:90:ff:91:fc:cd:70:28:4e:5b:68:f3:d3:6e:87:6a:57:3f:82:6b:2a:83:62
 CredProofs.Security.Concrete.SharpPrior.allowance	thm	CredProofs/Security/Concrete/SharpPrior.lean:47	paper	150	21	0f:6b:a4:9b:a5:fc:81:f8:f2:e8:43:10:24:15:7d:4d:47:9b:fd:57:f9:7b:f8:6a:bf:db:6f:df:a0:41:73:25
@@ -329,11 +366,16 @@ CredProofs.Security.Concrete.SignedPrefix.seeds	thm	CredProofs/Security/Concrete
 CredProofs.Security.Concrete.Slots.compute	data	CredProofs/Security/Concrete/Slots.lean:79	reuse	46	9	3b:44:81:07:8f:8b:44:4b:e2:89:dc:4d:19:48:42:75:d7:b4:de:cc:50:97:67:57:e9:a2:b1:4f:c4:40:ff:48
 CredProofs.Security.Concrete.Supplier.auxiliary	thm	CredProofs/Security/Concrete/Supplier.lean:33	paper	80	16	45:ed:f2:36:9f:ee:41:2e:89:9f:d7:51:3e:df:1d:b0:6d:34:f2:3a:69:01:e8:71:de:3b:65:7d:cd:8c:1b:f5
 CredProofs.Security.Concrete.Three.common	thm	CredProofs/Security/Concrete/Three.lean:15	paper	344	52	f4:75:fd:5f:53:d0:51:af:0c:8a:4c:89:74:f3:bd:10:96:65:87:7c:4f:4f:1a:98:0a:95:ae:dd:7d:ef:38:bb
+CredProofs.Security.Concrete.Wiring.agrees	data	CredProofs/Security/Concrete/Wiring.lean:41	paper	37	8	1d:46:62:a4:ea:51:b2:7d:38:9b:8d:01:d2:6d:30:c5:99:0f:15:d1:06:26:d8:fb:57:d2:dc:06:94:e5:63:22
+CredProofs.Security.Concrete.Wiring.check	thm	CredProofs/Security/Concrete/Wiring.lean:56	paper	60	10	84:47:c5:b3:55:0c:aa:05:5b:b4:3b:d1:3a:73:4d:6c:2f:36:22:8c:33:5d:d0:29:90:cc:09:6e:55:ed:fe:9b
 CredProofs.Security.Issuer.BbsRegistration.realized	thm	CredProofs/Security/Issuer/BbsRegistration.lean:45	primary,registered	49	10	7e:70:ea:63:89:b3:73:c2:d9:21:38:b9:aa:7d:ba:07:c6:9f:be:ba:b9:b5:ce:d8:8e:93:76:ac:13:d4:a7:87
 CredProofs.Security.Issuer.KeyedRegistration.realized	thm	CredProofs/Security/Issuer/KeyedRegistration.lean:11	primary,registered	37	8	cb:d5:71:8f:97:58:65:e1:22:a5:68:8a:7c:4c:79:a2:4e:50:b5:2d:b2:d7:20:9a:bb:29:30:e3:8e:93:df:3f
 CredProofs.Security.Issuer.PsRegistration.realized	thm	CredProofs/Security/Issuer/PsRegistration.lean:11	primary,registered	24	7	b4:4d:e5:12:a3:56:c4:07:b2:34:45:b2:64:5b:2e:b3:e1:53:43:6b:b1:24:6a:bf:8a:a0:6c:6b:49:c4:38:bf
 CredProofs.Security.Predicates.Family.reconcile	thm	CredProofs/Security/Predicates/Family.lean:11	paper	44	7	ed:ab:50:68:c8:d3:e9:12:7d:13:a4:5b:21:93:98:c1:fa:c4:2d:60:1d:05:d4:bc:40:c7:b4:d1:71:d2:ff:6a
 CredProofs.Theory.Append.Assembly.appendEvidenceOrConflict	thm	CredProofs/Theory/Append/Assembly.lean:36	S8,registered,supplied	136	15	e0:2c:6a:43:35:c9:fd:3d:59:25:38:26:8c:ac:b7:8b:f9:0f:c5:b7:47:38:64:17:44:22:bb:14:05:8b:48:8f
+CredProofs.Theory.Append.Consequences.accurate	thm	CredProofs/Theory/Append/Consequences.lean:41	support	221	23	15:c8:ee:54:3f:c1:49:46:c3:f3:aa:bd:1e:57:21:4a:d1:0e:94:16:e5:fc:33:e8:5e:cd:46:b1:70:4e:e9:e7
+CredProofs.Theory.Append.Consequences.forget_openings	thm	CredProofs/Theory/Append/Consequences.lean:69	support	96	11	ae:32:7a:14:57:e2:16:4a:54:89:df:c0:dd:59:63:24:a7:27:c2:58:f1:a8:0d:d8:68:a3:3c:e2:e2:c0:ce:35
+CredProofs.Theory.Append.Consequences.reliable	thm	CredProofs/Theory/Append/Consequences.lean:16	support	224	22	5d:ec:cb:34:f9:8e:7d:62:3f:46:8b:bf:a8:a6:f8:c0:66:6e:d2:f5:13:61:de:85:8c:e5:02:27:fe:4a:be:20
 CredProofs.Theory.Append.Honest.appendHonestCorrespondence	thm	CredProofs/Theory/Append/Honest.lean:55	S3,registered,supplied	160	16	88:d0:50:29:ef:4d:6d:8f:93:bd:42:1b:9c:aa:e1:e1:cd:d6:38:e0:a2:74:99:26:83:4c:8e:1a:4b:9e:44:7e
 CredProofs.Theory.Append.Knowledge.appendOpenedKnowledge	thm	CredProofs/Theory/Append/Knowledge.lean:112	S9,paper,registered,supplied	203	19	65:47:64:b7:85:5f:a5:cd:6a:35:1f:a4:a5:94:39:ee:ec:3c:a7:f4:ec:e4:87:75:4e:d2:02:4f:75:05:63:a0
 CredProofs.Theory.Append.Logged.appendIssuedRecovery	thm	CredProofs/Theory/Append/Logged.lean:115	S11,paper,registered,supplied	275	29	43:a6:89:00:b1:bc:4a:ac:8b:91:07:b5:53:34:97:6a:28:94:83:b6:ab:ce:5c:a5:9c:b4:5a:49:46:d6:a4:4f
@@ -401,6 +443,7 @@ CredProofs.Theory.Oracle.Ordered.process_failure	thm	CredProofs/Theory/Oracle/Or
 CredProofs.Theory.Oracle.Ordered.process_private	thm	CredProofs/Theory/Oracle/Ordered.lean:39	paper	32	6	c1:26:b7:75:a5:9d:46:c4:dd:7f:56:c4:b7:10:35:38:b7:1d:62:86:15:67:05:fa:b0:5f:ca:47:a4:33:92:a3
 CredProofs.Theory.Oracle.Ordered.suffix	thm	CredProofs/Theory/Oracle/Ordered.lean:12	primary,registered	11	5	a2:8d:bd:54:c8:78:90:04:20:45:1d:76:b7:e6:92:04:28:37:7a:d7:d1:68:87:d6:01:22:c8:7c:78:28:6c:91
 CredProofs.Theory.Oracle.Partners.replay	thm	CredProofs/Theory/Oracle/Partners.lean:41	paper,primary,registered	183	21	2d:78:c8:b4:0e:b6:5b:c2:9e:7a:e5:35:92:d6:79:61:af:98:e4:72:02:38:53:f3:2a:c8:0b:96:96:2e:6d:29
+CredProofs.Theory.Oracle.Position.eligible	data	CredProofs/Theory/Oracle/Position.lean:14	paper	35	5	ff:40:61:56:72:4a:42:d3:21:97:ea:99:e4:3d:76:bf:d4:fe:ca:04:f6:fc:b2:94:bb:c4:e1:24:6b:e8:26:41
 CredProofs.Theory.Oracle.Rounds.multiple_rounds	thm	CredProofs/Theory/Oracle/Rounds.lean:9	paper,primary,registered	457	43	a0:32:b6:f4:50:dd:09:92:4b:42:78:3a:3a:24:2a:28:dc:e1:ea:b1:58:3d:2e:b6:91:d2:95:f1:16:d8:9d:01
 CredProofs.Theory.Oracle.Tape.reply_tape	thm	CredProofs/Theory/Oracle/Tape.lean:216	primary,registered	60	5	b4:6a:19:7c:6d:2e:12:bd:82:d8:bd:87:06:25:25:72:08:f1:67:ea:a5:ee:d4:47:78:ed:53:1d:f1:5c:cc:40
 CredProofs.Theory.Reuse.Edits.failure_le_of_covered_restriction	thm	CredProofs/Theory/Reuse/Edits.lean:27	paper,primary,registered	7	3	9e:d1:ee:89:1d:73:d9:7d:32:88:3d:0d:85:13:b0:c8:71:9b:ea:aa:85:77:48:6c:c7:63:45:af:74:b8:1e:f8

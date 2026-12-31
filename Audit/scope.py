@@ -50,33 +50,56 @@ for line in scan.read_text().splitlines():
         total = tuple(map(int, a[1:]))
     elif line:
         raise ValueError("unexpected scanner output " + line[:120])
-check(total == (412, 7183, 7263) and total[:2] == (len(modules), len(decl)), "scan totals")
+check(total == (422, 7385, 7466) and total[:2] == (len(modules), len(decl)), "scan totals")
 files = {str(f.with_suffix("")).replace("/", ".") for f in Path("CredProofs").rglob("*.lean")}
 files.add("CredProofs")
 manifest = rows("Modules")
-check(Counter(x["status"] for x in manifest) == {"scoped":22, "absent":97, "same":390}, "file counts")
-kept = {x["module"] for x in manifest if x["status"] != "absent"}
+check(len(manifest) == len(modules) == 422, "module inventory")
+check(Counter(x["origin"] for x in manifest) == {"P0":411, "P1":10, "P0+import":1}, "file counts")
+kept = {x["module"] for x in manifest}
 check(modules == files == kept, "loaded modules, source files and inventory differ")
+previous = rows("Previous/Modules")
+check(Counter(x["status"] for x in previous) == {"scoped":22, "absent":97, "same":390}, "P0 counts")
+for r in previous:
+    check((r["module"] in kept) == (r["status"] != "absent"), r["module"])
+    if r["status"] != "absent":
+        check((r["baseline_sha256"] == r["scoped_sha256"]) == (r["status"] == "same"), r["module"])
+prior = {r["module"]:r["scoped_sha256"] for r in previous if r["status"] != "absent"}
+route = {str(Path(x.split()[1]).with_suffix("")).replace("/","."):bytes.fromhex(x.split()[0]).hex(":")
+         for x in Path("Evidence/RouteInputs.sha256").read_text().splitlines()}
+check(kept == prior.keys() | route.keys() and not prior.keys() & route.keys(), "not the disjoint union")
 imports = {}
 for r in manifest:
     m = r["module"]
     f = source(m)
-    if r["status"] == "absent":
-        check(not f.exists(), m)
-        continue
-    check(digest(f.read_bytes()) == r["scoped_sha256"], m)
-    check((r["baseline_sha256"] == r["scoped_sha256"]) == (r["status"] == "same"), m)
+    code = f.read_bytes()
+    check(digest(code) == r["integrated_sha256"], m)
+    check(r["origin"] == ("P0+import" if m == "CredProofs" else "P0" if m in prior else "P1"), m)
+    if m == "CredProofs":
+        extra = b"import CredProofs.Applied.OverlapReuse\n"
+        check(code.endswith(extra), "root extension")
+        code = code[:-len(extra)]
+    check(digest(code) == r["source_sha256"] == (prior | route)[m], "source pin " + m)
     imports[m] = set()
     for dep in re.findall(r"^import\s+(\S+)", f.read_text(), re.M):
         check(dep in kept or dep.startswith(("Mathlib.", "VCVio.")), dep)
         if dep in kept:
             imports[m].add(dep)
 check(closure("CredProofs", imports) == kept, "missing default import")
+check(all(closure(m, imports) <= prior.keys() for m in prior if m != "CredProofs"), "back-edge to P1")
+check(closure("CredProofs.Applied.OverlapReuse", imports) - prior.keys() == route.keys(), "orphan P1 module")
+check(len(closure("CredProofs.Applied.OverlapReuse", imports)) == 144, "standalone import scope")
 check(all(v[0] != "CredProofs" for v in decl.values()), "top level must be import-only")
 expected = [(n, *decl[n][:4]) for n in sorted(decl)]
 check(expected == [(x["name"], x["module"], x["kind"], int(x["start"]), int(x["end"]))
                    for x in rows("ScopeDeclarations")], "declaration inventory")
-check(sum(v[1] == "thm" for v in decl.values()) == 2842, "theorem inventory")
+check(sum(v[1] == "thm" for v in decl.values()) == 2899, "theorem inventory")
+for r in rows("ScopeDeclarations"):
+    check(digest(" ".join(decl[r["name"]][4]).encode()) == r["typed_edges_sha256"], r["name"])
+check([(n,*decl[n][:4]) for n in sorted(decl) if decl[n][0] in prior] ==
+      [(x["name"],x["module"],x["kind"],int(x["start"]),int(x["end"]))
+       for x in rows("Previous/ScopeDeclarations")], "P0 declarations")
+check(len(rows("Previous/ScopeDeclarations")) == 7183, "P0 count")
 
 forbidden = tuple("CredProofs." + n for n in (
     "Proved.Th.multiuser", "Proved.Prop.afterShows", "Paper.Th.multiuser", "Paper.Prop.afterShows",
@@ -98,7 +121,10 @@ def validate(n, links):
 
 
 roots = {r["name"]: r for r in rows("Roots")}
-check(len(roots) == 443 and sum(r["kind"] == "thm" for r in roots.values()) == 292, "root counts")
+check(len(roots) == 486 and sum(r["kind"] == "thm" for r in roots.values()) == 314, "root counts")
+prior_roots = rows("Previous/Roots")
+check(len(prior_roots) == 443 and sum(x["kind"] == "thm" for x in prior_roots) == 292 and
+      all(roots.get(x["name"]) == x for x in prior_roots), "P0 graph drift")
 for n, r in roots.items():
     check(validate(n, graph) == (int(r["declarations"]), int(r["modules"]), r["typed_graph_sha256"]), n)
     check(r["kind"] == decl[n][1] and r["position"] == f"{source(decl[n][0])}:{decl[n][2]}", n)
@@ -151,7 +177,7 @@ for ending in ("Applied.RegisteredReplay.bound", "Applied.AppliedReplay.keyed"):
     arm = closure("CredProofs." + ending, graph)
     check({"CredProofs.Security.Concrete.NativeRead.qualified",
            "CredProofs.Security.Predicates.Family.reconcile"} <= arm, ending)
-headlines = rows("Headlines")
+headlines = rows("Previous/Headlines")
 check(len({r["label"] for r in headlines}) == 18, "named environments")
 check({r["label"] for r in headlines if r["status"] == "separate"} ==
       {"prop:after-shows", "th:multiuser"}, "reserved headlines")
@@ -162,7 +188,7 @@ for h in headlines:
         check((h["statement"], h["implementation"]) in registered, h["label"])
     else:
         check(h["implementation"] not in decl, h["label"])
-links = rows("PaperLinks")
+links = rows("Previous/PaperLinks")
 check(Counter(x["scope"] for x in links) == {"retained":288, "audit":15, "separate":110}, "paper links")
 for r in links:
     if r["scope"] == "separate":
@@ -172,4 +198,4 @@ for r in links:
         check(Path(path).read_text().splitlines()[int(line)-1].strip(), path)
     else:
         pin(r["reference"], r["scoped"])
-print("SCOPED PASS 412 modules, 7183 declarations, 443 graphs, 5 rejected injections, 20 cells, 413 links")
+print("SCOPE PASS 422 modules, 7385 declarations, 486 graphs including 443 P0, 5 rejected injections, 20 cells, 413 historical links")

@@ -1,9 +1,15 @@
-# Paper A verification and scope
+# Paper A · scope, correspondence and counts
 
-Proof parent `333d32b4a60e35ce0ed629fcfd260374bd9a525b`.
-Manuscript inspected `cde526e97883355a79ac787d771bcc12441fb2c6`.
-The edition builds independently from source. Neither reference is needed
-for the normal checks. The manuscript has not been revised here.
+## Source revisions
+
+| Input | Commit | Role |
+| --- | --- | --- |
+| P0 | `682204c2744a894140ebb00f8338fe166dc96a47` | Integration base |
+| P1 | `d20850bcb5b56d66547f76c1fd5745f8fbce14fc` | Ten overlapping-application modules and associated checks |
+| CR-10 | `333d32b4a60e35ce0ed629fcfd260374bd9a525b` | Historical common parent |
+| Paper | `7ea7ccdf7f1b958ce22100b7ac4a7af2d5265f8f` | Reviewed dual-pin draft |
+
+The [module list](Modules.tsv) has two hashes per file. All 411 P0 library submodules and ten P1 application modules are byte-identical to their source commits. The only other library file, `CredProofs.lean`, retains the original three lines plus one import. The source directories contain no previous checkout. All checkable mathematical content remains in the present tree.
 
 ## What survives
 
@@ -26,125 +32,37 @@ registered statements](Excluded.tsv) are omitted, including two comparisons used
 and the roster result. The ordinary service
 primitives alone imply no multi-user theorem.
 
-## Inventory
+The additional [overlapping Route B result](RouteB.md) concerns two of the three cores. It adds a pseudonym check to an existing signed DATE installation on the same slots. The concrete public-verification proof depends on each scheme's earlier signed theorem. The keyed result uses a different reader and accounting.
 
-The counts below refer to first-party Lean code. Audit scripts are outside
-the library. A module can emit a generated name also emitted by another
-module. We count a declaration once by name, and separately give the raw
-number of module entries.
+## Reading the index
 
-| Scan | Modules | Distinct names | Entries |
-| --- | ---: | ---: | ---: |
-| Historical parent | 509 | 9,195 | 9,435 |
-| This edition, all imports including the top root | 412 | 7,183 | 7,263 |
-| Concrete results alone | 382 | 6,833 | 6,889 |
-| S inventory | 97 | 2,045 | — |
-| S plus Q/T | 102 | 2,090 | — |
-| Combined IV/VI and S/Q/T/L inventory | 108 | 2,146 | — |
+* [Correspondence](Correspondence.tsv) separates mechanization from premises, editorial agreement and inference. [Headlines](Headlines.tsv) covers the 18 numbered statements. [Results](Results.tsv) gives the Lean names, ranges and registry aliases. Where there is no separate statement, the type of the declaration itself is the statement. A shared definition such as `issuedConclusion` is specialized by the indicated proof. Two supporting definitions in the 19 selected P1 entries are marked `data`.
+* There are 162 navigational entries. They cover 106 original registrations, 30 S/Q/T/L items, 19 P1 items and seven application references. They are not 162 different paper theorems. In the 18 numbered rows, 15 have a direct statement and three are recorded conservatively as derived. For IV.E use S9 on the admitted writer and S10–S11 on the projected wallet with T7. For V.C substitute the retained equalities in the two replacement inequalities. For VII.A combine the two inequalities and the expected execution count packaged in `conclusion` and `resources`. There is no separate declaration for the typeset conjunction of these clauses.
+* [The matrix](MatrixReview.tsv) locates every branch of `Paper.Reuse.cell` and `Matrix.reuse_case`. [The supporting arguments](AdditionMatrix.tsv) record the original results and additions. Predicate removal for knowledge and issuance uses a newly qualified surviving suite. Replacing a predicate can project an eligible extension and attach the new predicate on existing slots. Honest coverage alone gives no extraction theorem. The optional conversion route under core replacement has its own acceptance and extraction hypotheses.
+* Use the current section numbers in [Results](Results.tsv), rather than historical section comments in the unchanged library. The manuscript now places core replacement in V and the shared oracle in VI. [Proofs](Proofs.tsv), [Matrix](Matrix.tsv) and the [historical inventories](Previous/) retain earlier numbering for provenance.
 
-The inventories overlap. Do not add their counts. Of the 7,183 names, 2,842
-are Lean theorem declarations (including generated ones) and 4,341 are
-other declarations. There are 411 submodules, of which 79 are earlier
-statement and model inputs and nine are supplementary statement and model
-inputs. The sole top-level file has three imports and no declarations.
-[The module map](Modules.tsv) records 390 byte-identical modules, 22
-scoped files and 97 omitted files. [Declarations](ScopeDeclarations.tsv)
-include module, kind and source range. A zero line is an unavailable
-compiler location.
+## What was compared
 
-The earlier registration has IV 34, V 10, VI 24 and VII 38, including
-15 named aliases. The [30 additional entries](CR10Links.tsv) are 12 S,
-seven Q, seven T and four L. There are **30 Lean audit files**, seven
-checks plus 23 sanity modules including the sanity checker. The latter
-checks 276 declarations in the other 22 test modules. [The case map](../Audit/Sanity/Cases.tsv)
-has 106 positive cases and 14 rows with a negative anchor. The run also
-checks the [singleton-reply probe](../Audit/Sanity/Attribution.lean#L193) and 25 finite Python tests.
+The [22 active manuscript files](Manuscript.tsv) determine the [314 occurrences](PaperLinks.tsv), including repeats, at 190 distinct targets. All 272 library links on P0, 28 route links on P1 and 14 audit links have their original target source files verbatim in this release. The preliminary 312-link working list missed one repeated PS and one repeated BBS link. It is not the release inventory.
 
-## Dependency and integrity checks
+[LinkReview](LinkReview.tsv) flags four citation corrections and four refinements, independently of whether the corresponding result is true. The main issues are links to the core replacement theorem for predicate replacement and a wrapper labelled with the name of its supporting lemma. The paper remains unchanged. When adopting the integrated release, both source macros can use the same revision. Update the historical dual-build paragraph in Appendix F. A revision of the manuscript needs its own fresh link comparison.
 
-* [Scan](../Audit/Scan.lean) checks every first-party declaration, including
-  opaque theorem bodies, for admitted or unsafe material and checks
-  `Lean.collectAxioms` against `propext`, `Classical.choice`, and `Quot.sound`.
-  [Layer checks](../Audit/layers.py) enforce the import rules and verify
-  the 13 package checkouts against the Lake manifest.
-* [The 443 review roots](Roots.tsv) include 292 theorem names and 151 other
-  names. Each has a transitive declaration count, module count and digest of
-  first-party type and body edges. The inventory covers every retained named
-  result, supplement and in-scope proof link. [The scope check](../Audit/scope.py)
-  compares *all* loaded first-party modules with the source tree, checks their
-  hashes and recomputes the roots. The supplied 56-target review detected all five comparison controls on
-  the parent. The [adapted check](../Audit/PaperAReview.lean) requires all
-  five names to be absent in this edition.
-* [Reuse checks](../Audit/Reuse.lean) report 33 closure checks, 193 required
-  references, 371 exclusions, 746 declaration-prefix and 746 owner-prefix
-  exclusions, 29 boundary checks and 14 positive link checks. Ten public
-  program roots exclude 33 private operations. [Concrete](../Audit/Concrete.lean)
-  checks exact proposition references and named implementation links.
-* Negative graph controls deliberately alter copies. Five add a forbidden
-  dependency below the held-PS root, three alter S9/S11/S12, three alter
-  Q2/Q5/Q6, and four test logged recovery. All 15 were rejected for the
-  intended reasons. The earlier parent check also recognized five genuine
-  positive controls. No fabricated proof is admitted.
-* [Comparison with the parent](../Audit/references.py) checked the kinds and
-  direct first-party dependency sets of all 7,183 names. Removing the earlier
-  budget code caused Lean to attribute a shared generated proof to
-  `heldFee`. [The name change and five referring declarations](GeneratedName.tsv)
-  are the complete adjustment for that comparison. Dependency equality alone
-  does not establish syntactic equality of proof terms or fidelity to prose.
+The review compares the mathematical scope of the statements, with particular attention to quantifiers, observations, resource classes and costs. Link checking, kernel checking and human assessment of prose have different purposes. A verified row records the scope assessment for this draft. It does not certify the text in Lean or represent sign-off by an independent person. The structural cross-checks can be run without access to the manuscript. To additionally check the reviewed draft against a read-only source directory, run `python3 Audit/references.py --paper /path/to/draft`.
 
-## Kernel replay
+## Inventory and dependency checks
 
-[Run receipts](Checks.tsv) record UTC, memory caps, peaks, duration, exit
-status and digest of each selected log. Colons delimit digest bytes. The
-final Linux build used Lean 4.36.0 with empty first-party output and the
-pinned external dependencies cached. Build time was 64.11 s, followed by
-364.35 s for individual checks of 411 submodules and one integrated fresh
-replay. The combined job peaked at 3,991,379,968 bytes. The audit and sanity
-runs took 20.99 s and 23.18 s respectively. Lake emitted package import advisories on older-style imports. No
-new trust mechanism was used. The final inventory pass expanded
-the reviewed roots from 441 to 443 and added the S9 negative control.
+| Scope | Modules | Distinct names | Theorem kind | Other | Raw entries |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Entire default library, scanned together | 422 | 7,385 | 2,899 | 4,486 | 7,466 |
+| Audit and regression code, counted separately | 32 | 282 | 123 | 159 | — |
+| Standalone shared-oracle route imports, included above | 144 | 3,010 | — | — | 3,025 |
 
-Two additional diagnostic attempts with bare `leanchecker -v CredProofs`
-segfaulted, including with one worker. This mode also selects descendant
-modules by prefix. The cause is unresolved. Both failures are in the run
-record. The [replay script](../Audit/replay.sh) checks every submodule
-and checks the complete closure of the import-only root in the checker's
-`--fresh` mode. Both passed. The audit independently requires that the
-root declares nothing. No failing module was skipped.
+The [scanner](../Audit/Scan.lean) deduplicates compiler-emitted names across modules. The 81 extra module entries do not add declarations. The theorem count uses Lean's `isTheorem` classification and includes generated theorems. The [full list](ScopeDeclarations.tsv) gives owner, kind, source range and direct-edge digest. A zero line means that the compiler supplied no range. The 202 declarations in the new ten modules include 57 theorem-kind names, 44 from explicit theorem commands.
 
-## Manuscript handoff
+The [486 closure records](Roots.tsv) include 314 theorem-kind roots and 172 other roots. All 443 original P0 roots retain their dependency digests. Type references carry a `t` prefix and body references a `v` prefix in the compiled `Scan.tsv`. Opaque theorem bodies are inspected. [The route check](../Audit/route.py) recomputes the original P1 closure digests in both the standalone and integrated environments. Those digests, including the two edge-cut tests, agree. The check is structural. It does not count dynamic invocations or prove the absence of all potential alternate implementations.
 
-The [22 active source files](Manuscript.tsv) give [18 named results](Headlines.tsv).
-Sixteen have checked implementations here. The other two are `th:multiuser`
-and `prop:after-shows`. [All 413 link occurrences](PaperLinks.tsv) are listed
-in source order, including repeated uses. Of 396 proof links, 288 remain
-and 108 point to omitted work. Of 17 audit links, 15 remain and two are
-reserved. A surviving line can support a narrower statement than its
-original paragraph. Use the scoped column for revised line numbers. The
-one retained proof line that moves is `Four.support_read` at line 38
-instead of 37. Several audit positions move too.
+The [scope audit](../Audit/scope.py) compares the exact first-party source set, loaded modules, hashes, scope exclusions and declaration names. It rejects a reverse dependency from a retained library submodule into the extension. The [layer audit](../Audit/layers.py) checks 79 original statement/model modules, nine supplemental ones and the [13 pinned dependency checkouts](Dependencies.tsv). The [axiom list](AxiomSets.tsv) uses a dash for the empty set. The [audit root](../Audit/Release.lean) traverses 52,825 logical declarations including dependencies, rejects unsafe references and checks every first-party declaration against the three permitted axioms. The audit driver itself declares nothing.
 
-| Manuscript location | Change for a scoped version |
-| --- | --- |
-| Abstract 32–35, introduction 40 and 104–110, related work 63–68, conclusion 9 and 19–24 | Remove the supporting multi-user claim. End the shared-ROM theorem range at the history theorem. Keep single-wallet recovery, cross-core extraction and held PS privacy. |
-| Preliminaries 76–79 and 120–123, secure composition 182–186 | Remove the corruption log and honest enrollment comparison. Retain the successful pre-nonce log and separate issuer assumptions. |
-| Shared oracle 9–10, 106, 191–193, 262–263 and 265 onward | Keep ordered execution, replay and adaptive history. Remove controller-specific query growth and the interleaved game. |
-| Applications 89 onward and recovery appendix 165 onward | Reserve the second application subsection, associated tables, comparison with other security models, and proofs for the interleaved game. Preserve single-wallet costs, compatible-pair hypotheses and the distinct layouts. |
-| Proofs appendix 7, 65–71 and 660 onward | Remove the multi-user proof and its notation. Keep any single-holder key notation still used. |
-| Cores appendix 32 | For distinct issuer and holder bases cite the [single-display premise](../CredProofs/Security/Concrete/SharpReply.lean#L54). It is a condition, not a proof of secure generation. |
-| Privacy appendix 189–191, 228–241 and 257–262 | Remove the attribution observer comparison. The [one-display contact and simulation bounds](../CredProofs/Security/Concrete/SharpPrior.lean#L47) remain under their own hypotheses. They do not prove interleaved attribution. |
-| Mechanization 4–46 and 68 onward, evidence appendix 3–10, 50–65, 120–136, 156 and 189 onward | Update pin and counts only if adopting this edition. Drop the excluded row and audit claims. Use the scoped commands and timing above. The old release scripts and historical ledgers stay with the parent. |
+The controls inject faults into copies of reports. Five test the scoped graph, three addition, three request closure and four logged recovery. Ten additional mutations test the two concrete Route B proofs. The total is 25 distinct cases. Repeating the route checks on two environments does not double it. The [sanity index](../Audit/Sanity/Cases.tsv) covers 106 positive cases, 14 negative anchors, a separate singleton-reply probe and 25 finite Python tests. The sanity checker counts 276 declarations in the other 22 test modules.
 
-To reproduce the optional cross-check after the normal audit, provide the
-two original revisions as separate read-only directories. The parent scan
-is output from this edition's unchanged `Audit/Scan.lean` run with the
-built parent on the Lean path.
-
-```sh
-python3 Audit/references.py --paper /path/to/manuscript --parent /path/to/parent \
-  --parent-scan /path/to/parent-scan.tsv
-```
-
-The scoped tree needs no new theorem about the reserved experiment. A
-separate recovery extension, if cited, concerns the overlapping public
-layout only. It leaves the independent-setup proofs unchanged.
+[Integrity](Integrity.tsv) lists all release files except itself, excluding Git and Lake working data. The commit and external release receipt bind the manifest. [Diagnostics](Diagnostics.md) records the checker limitation and exact review procedure. [Checks](Checks.tsv) and [RouteRuns](RouteRuns.tsv) are historical receipts. [Preflight](Preflight.tsv) covers development tests. Final clean-run receipts are external to avoid a self-referential release hash.

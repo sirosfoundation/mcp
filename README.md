@@ -1,5 +1,7 @@
 # Credential proofs · paper-first development
 
+**Shared-oracle recovery supplement.** [PS and BBS with overlapping DATE and pseudonym](Evidence/RouteB.md) reuse the actual earlier DATE guarantee. Use `bash Audit/route.sh` and `bash Audit/replay-route.sh` for this additional target. The registration counts below describe the unchanged CR-10 parent.
+
 **Attribution supplement · [L1–L4](Evidence/AttributionReview.md).** For one wallet, an explaining issuance and a valid opening can still refer to different vectors. [Four statements](CredProofs/Paper/Generic/LoggedRecovery.lean) separate the events, give a sufficient uniqueness condition and apply it to S11. [Registered results](CredProofs/Results/LoggedRecovery.lean) · [CR-10 manuscript links](Evidence/CR10Links.tsv) · [Checks](Evidence/RequestProgress.md).
 
 **Request-scoped companions · [Review guide](Evidence/RequestReview.md).** For the honest claims in §§IV.A, IV.D and IV.E, use the [seven projected-input statements](CredProofs/Paper/Generic/RequestScope.lean) and [proof map](Evidence/Requests.tsv). [Seven regression checks](Evidence/RequestTests.tsv) cover input support, S11 and S12. The original registrations and tests remain unchanged.

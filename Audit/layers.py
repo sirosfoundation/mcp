@@ -418,10 +418,19 @@ check(companion <= logged and logged - requests == loggedSurface | {
     'CredProofs.Results.LoggedRecovery', 'CredProofs.Theory.Attribution.CR10LogCheck',
     'CredProofs.Theory.Attribution.CR10AttributionTransfer'}, 'logged module set')
 check(all(layer(n) not in {'3','c','d'} for n in logged), 'concrete attribution dependency')
-check(checkedInputs('Evidence/LoggedInputs.sha256',
-    '028434ca4c0197ee8b002c3529aec726f4e4edf21f54ee632d360d2461d6ba8a',513)==set(project),
-    'complete logged input coverage')
-check(requests | logged == set(project), 'unaccounted source', sorted(set(project)-requests-logged))
+# Keep the entire sealed parent exact. The additional application is a disjoint input
+# manifest. No parent module can import it and each extra file must be on its root path.
+parent = checkedInputs('Evidence/LoggedInputs.sha256',
+    '028434ca4c0197ee8b002c3529aec726f4e4edf21f54ee632d360d2461d6ba8a',513)
+check(requests | logged == parent and len(parent) == 508, 'complete logged input coverage')
+route = checkedInputs('Evidence/RouteInputs.sha256',
+    '6e97d3159eadefb11dd329ce21f98312b098e9b0c7f6050dfba9435a57792b4f',10)
+check(len(route)==10 and parent.isdisjoint(route) and parent | route == set(project),
+      'complete disjoint inventory')
+check(all(n.startswith('CredProofs.Applied.') for n in route), 'route layer')
+check(closure('CredProofs.Applied.OverlapReuse') - parent == route, 'route coverage')
+check(all(closure(n) <= parent for n in parent), 'parent independence')
+print('ROUTE PASS 508 sealed submodules plus the parent root and 10 attached application modules')
 print('LOGGED PASS 3 statement modules and 3 proof modules, 507 unchanged inputs')
 print('REQUESTS PASS 1 statement module and 4 implementation and test modules, 502 unchanged inputs')
 check(len(added-base)==17 and addSurface<=added and

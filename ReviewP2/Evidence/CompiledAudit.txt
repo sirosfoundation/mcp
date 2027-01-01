@@ -1,0 +1,5 @@
+Parent source and mode check passed
+Environment (65, 1614, 1627) study 16 modules 286 declarations 134 theorems including generated
+Checked 17 roots and 23 negative controls
+All imported first-party axioms checked against propext, Classical.choice and Quot.sound
+Full graph SHA256 a3537b492214bc4b50fbb62a416a55ef614f579535a30d335c7e17b0b2205f4f

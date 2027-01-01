@@ -1,0 +1,27 @@
+2027-01-01 08:57:26 UTC
+Run study028 cap 20G threads 4
+21474836480
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+PASS P2.Agreement
+PASS P2.Checks
+PASS P2.Deadline
+PASS P2.Domain
+PASS P2.Extension
+PASS P2.Knowledge
+PASS P2.Logged
+PASS P2.Lower
+PASS P2.Native
+PASS P2.Policy
+PASS P2.Recovery
+PASS P2.Separation
+PASS P2.Setup
+PASS P2.Strict
+PASS P2.Support
+PASS P2.Verified
+replaying P2.Verified with --fresh
+FRESH PASS P2.Verified
+460513280
+real 181.53
+user 162.61
+sys 18.87
+2027-01-01 09:00:28 UTC

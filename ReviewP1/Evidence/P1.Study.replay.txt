@@ -1,0 +1,14 @@
+2027-01-01 09:04:58 UTC
+Run study026 cap 20G threads 4
+21474836480
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+PASS P1.Window
+PASS P1.TwoDates
+PASS P1.Study
+replaying P1.Study with --fresh
+FRESH PASS P1.Study
+1054052352
+real 236.29
+user 231.29
+sys 4.97
+2027-01-01 09:08:55 UTC

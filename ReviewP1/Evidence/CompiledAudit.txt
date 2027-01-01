@@ -1,0 +1,9 @@
+Parent source and mode check passed
+Environment (169, 3656, 3672) study 15 modules 323 declarations 122 theorems including generated
+ps closure 720 remaining after signed DATE cut 701
+bbs closure 758 remaining after signed DATE cut 739
+two dates ps closure 637 remaining after signed DATE cut 617
+two dates bbs closure 675 remaining after signed DATE cut 655
+Checked 19 roots and 34 negative controls
+All imported first-party axioms checked against propext, Classical.choice and Quot.sound
+Full graph SHA256 b0b6644b7bcc1002098a7b0103ac662eea82b48abb03b60e50a2580c0a860a6a

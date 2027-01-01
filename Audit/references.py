@@ -65,6 +65,9 @@ def declarations(path):
 
 def verify_graph(old, current):
     original, scoped = declarations(old), declarations(current)
+    study = {r["name"] for r in rows("Studies/Dependencies")}
+    check(len(scoped) == 8007 and len(study) == 622 and study <= scoped.keys(), "study size")
+    scoped = {n:x for n,x in scoped.items() if n not in study}
     extension = {r["name"] for r in rows("RouteDeclarations")}
     check(len(scoped) == 7385 and len(extension) == 202 and extension <= scoped.keys(), "integrated extension")
     scoped = {n:x for n,x in scoped.items() if n not in extension}

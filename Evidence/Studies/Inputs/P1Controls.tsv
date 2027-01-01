@@ -1,0 +1,35 @@
+root	rejected_mutation
+CredProofs.ReplayExtension.loggedTransfer	missing proof path
+CredProofs.ReplayExtension.loggedTransfer	forbidden path
+CredProofs.ReplayExtension.openingTransfer	missing proof path
+CredProofs.ReplayExtension.openingTransfer	forbidden path
+CredProofs.ReplayExtension.atBudget	missing proof path
+CredProofs.ReplayExtension.atBudget	forbidden path
+CredProofs.ReplayExtension.priced	missing proof path
+CredProofs.ReplayExtension.priced	forbidden path
+CredProofs.ReplayApplications.logged	missing proof path
+CredProofs.ReplayApplications.logged	forbidden path
+CredProofs.ReplayApplications.opening	missing proof path
+CredProofs.ReplayApplications.opening	forbidden path
+CredProofs.ReplayExtension.Example.c3	missing proof path
+CredProofs.ReplayExtension.Example.c3	forbidden path
+CredProofs.ReplayExtension.Example.unequal	missing proof path
+CredProofs.ReplayExtension.Example.finite	missing proof path
+CredProofs.ReplayExtension.Example.projection	missing proof path
+CredProofs.ReplayApplications.ps	direct proof call
+CredProofs.ReplayApplications.ps	forbidden path
+CredProofs.ReplayApplications.ps	second issuer reduction
+CredProofs.ReplayApplications.ps	lost generic increment
+CredProofs.ReplayApplications.bbs	direct proof call
+CredProofs.ReplayApplications.bbs	forbidden path
+CredProofs.ReplayApplications.bbs	second issuer reduction
+CredProofs.ReplayApplications.bbs	lost generic increment
+CredProofs.BirthWindow.inRange	missing proof path
+CredProofs.BirthWindow.ps	direct proof call
+CredProofs.BirthWindow.ps	forbidden path
+CredProofs.BirthWindow.ps	second issuer reduction
+CredProofs.BirthWindow.ps	lost generic increment
+CredProofs.BirthWindow.bbs	direct proof call
+CredProofs.BirthWindow.bbs	forbidden path
+CredProofs.BirthWindow.bbs	second issuer reduction
+CredProofs.BirthWindow.bbs	lost generic increment

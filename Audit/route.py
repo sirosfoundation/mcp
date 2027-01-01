@@ -84,7 +84,7 @@ is_scoped = not Path("CredProofs/Model/Service.lean").exists()
 expected = (144, 3010, 3025) if is_scoped else (156, 3580, 3597)
 if sys.argv[2:] == ["--integrated"]:
     require(is_scoped, "reserved modules present")
-    expected = (422, 7385, 7466)
+    expected = (454, 8007, 8096)
 elif sys.argv[2:]:
     raise ValueError("unexpected options")
 require(totals == expected and totals[:2] == (len(modules), len(decl)), "import inventory")

@@ -11,7 +11,7 @@ export LEAN_PATH="$(lake env printenv LEAN_PATH)"
 dest=.lake/build/lib/lean/Audit
 mkdir -p "$dest" .lake/review
 out=.lake/review
-for name in Scan Concrete Reuse PaperAReview Addition Requests Logged Route; do
+for name in Scan Concrete Reuse PaperAReview Addition Requests Logged Route Studies; do
   lean -j3 -DwarningAsError=true -o "$dest/$name.olean" "Audit/$name.lean" > "$out/$name.tsv" || { tail -20 "$out/$name.tsv"; exit 1; }
   tail -1 "$out/$name.tsv"
 done
@@ -27,6 +27,9 @@ python3 Audit/controls.py "$out"
 python3 Audit/route.py "$out/Route.tsv"
 python3 Audit/route.py "$out/Scan.tsv" --integrated
 python3 Audit/correspondence.py "$out"
+python3 Audit/provenance.py
+python3 Audit/studies.py "$out"
+python3 Audit/links.py "$out"
 python3 Audit/anonymity.py
 if [[ $mode == full ]]; then
   bash Audit/Sanity/run.sh

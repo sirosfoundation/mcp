@@ -7,6 +7,7 @@ import Audit.Addition
 import Audit.Requests
 import Audit.Logged
 import Audit.Route
+import Audit.Studies
 import Audit.Sanity.Check
 import Lean
 

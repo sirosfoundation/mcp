@@ -1,6 +1,6 @@
 # Reading the evidence
 
-Read the statements first. A proof about a typed experiment answers a particular question about that experiment. The [claim index](Evidence/Correspondence.tsv) records conditions and any inference between the wording and the checked result.
+Read the statements first. A proof about a typed experiment answers a particular question about that experiment. The [claim index](Evidence/ClaimMap.tsv) records conditions and any inference between the wording and the checked result.
 
 ## 1. Can an earlier extractor survive predicate addition?
 
@@ -9,7 +9,7 @@ In [Addition.lean](CredProofs/Paper/Generic/Addition.lean), read S1–S3 for pro
 * [S9](CredProofs/Theory/Append/Knowledge.lean#L112) applies the two readers to projections of one submission. Its proof bounds a miss by earlier opening miss, added predicate miss and a binding event.
 * [S10](CredProofs/Theory/Append/Wallet.lean#L63) saves the additional public parameter in the projected wallet. [S11](CredProofs/Theory/Append/Logged.lean#L115) keeps the joint distribution with the successful log and the actual reader. [T7](CredProofs/Theory/Requests/CR10Review.lean#L37) substitutes a bound on that earlier miss.
 
-For example, an age threshold and a maximum age could both read an already committed date. The example illustrates the same-slot requirement. It adds no new credential application.
+For example, an age threshold and a maximum age could both read an already committed date. Section 6 below formalizes two encoded cutoffs using the shared oracle model. The link to calendar ages is external.
 
 ## 2. Why do the two routes matter?
 
@@ -27,12 +27,20 @@ For example, an age threshold and a maximum age could both read an already commi
 
 [The per-wallet experiment](CredProofs/Theory/Attribution/CR10LogCheck.lean#L159) admits a supporting logged record but can hide which vector was issued. An opening reader with zero marginal miss can still fail to name the logged vector. [The bounds](CredProofs/Theory/Attribution/CR10LogCheck.lean#L34) compare unsupported acceptance U, logged miss L(E) and marginal opening miss K(E). Under public-vector matching and uniqueness, U ≤ L(E) ≤ U + K(E). [L4](CredProofs/Theory/Attribution/CR10AttributionTransfer.lean#L12) applies that comparison to S11. All terms concern the same projected wallet and admitted reader.
 
-## 6. Does Route B work for concrete credential systems?
+## 6. Can a signed date proof support a second cutoff?
 
-[PS and BBS](CredProofs/Applied/OverlapReuse.lean#L14) literally pass their respective signed DATE theorem to [fromDate](CredProofs/Applied/RouteBound.lean#L73). Trace [the query-preserving projection](CredProofs/Applied/RouteRun.lean#L14) through [the retained partner law](CredProofs/Applied/RouteLaw.lean#L67). The additional verifier read need not leave equal final tables.
+Start with [PS](CredProofs/Applied/Extension/TwoDates.lean#L100) or [randomized BBS](CredProofs/Applied/Extension/TwoDates.lean#L110). Each takes its own earlier signed DATE guarantee and keeps the commitments and admission policy. [The interval argument](CredProofs/Applied/Extension/Window.lean#L101) reads both predicates on the same first committed attribute. [The additional opening bounds](CredProofs/Applied/Extension/Opening.lean#L68) use inclusion from the logged guarantee. They retain the same issuer cost.
 
-The [two transfer implications](CredProofs/Applied/RouteEvents.lean#L114) have different scores. The [numerical proof](CredProofs/Applied/RouteBound.lean#L46) invokes logged transfer. It derives the opening bound because failing to recover openings implies failure of logged recovery. Each of the two general implications can be used separately. [RouteB.md](Evidence/RouteB.md) gives the formulas, obligations and graph checks.
+To separate the logic from this application, compare [logged recovery](CredProofs/Theory/Oracle/Extension/Transfer.lean#L107) with [opening-only recovery](CredProofs/Theory/Oracle/Extension/Transfer.lean#L116). Both use the [actual projected program](CredProofs/Theory/Oracle/Extension/Profile.lean#L92) and the [joint partner and count law](CredProofs/Theory/Oracle/Extension/Law.lean#L66). The latter implication accepts an earlier opening guarantee alone. [The finite example](CredProofs/Theory/Oracle/Extension/Separation.lean#L143) explains why simply retaining acceptance can lose an earlier partner.
 
-## 7. Does held PS privacy actually use BBS?
+For comparison, follow the [overlapping pseudonym extension](CredProofs/Applied/Extension/Applications.lean#L149) through the same structural argument. The earlier, specialized [Route B proofs](Evidence/RouteB.md) remain available for the baseline citations.
+
+## 7. Why can a difference proof succeed when the ordinary order is false?
+
+The field elements −1 and 0 have difference 1, but their ordinary representatives are in decreasing order. Read the [exact arithmetic](CredProofs/Lemmas/DateDomain.lean#L39) and the [two projected writers](CredProofs/Applied/DateDomain/Separation.lean#L19). A reader satisfying the standalone contract on those commitments induces a competing opening. The [conditional separation](CredProofs/Applied/DateDomain/Extension.lean#L33) combines this observation with S9. Its positive side requires the authentication relation to exclude wraparound.
+
+The [logged experiment](CredProofs/Applied/DateDomain/Logged.lean#L33) uses the successful-row policy instead. It retains the full projected wallet law and uses S11. [First-coordinate agreement](CredProofs/Applied/DateDomain/Support.lean) gives a separate opening result. This experiment supplies no common replay oracle and makes no concrete credential claim.
+
+## 8. Does held PS privacy actually use BBS?
 
 Start with [the two held-history proofs](CredProofs/Applied/HeldReuse.lean#L23), then inspect [the transfer](CredProofs/Applied/TaggedReuse.lean#L53) and [the dependency exclusions](Audit/Reuse.lean#L8). The public PS simulation preserves previous replies across failures. One held credential is drawn before the session. Only the auxiliary BBS comparison begins with an empty table. The audit requires the BBS privacy argument, partial projection and the local PS reconstruction, and excludes nine named direct-PS prefixes. Reachability alone is not a proof of runtime information flow.

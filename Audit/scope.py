@@ -50,12 +50,13 @@ for line in scan.read_text().splitlines():
         total = tuple(map(int, a[1:]))
     elif line:
         raise ValueError("unexpected scanner output " + line[:120])
-check(total == (422, 7385, 7466) and total[:2] == (len(modules), len(decl)), "scan totals")
+check(total == (454, 8007, 8096) and total[:2] == (len(modules), len(decl)), "scan totals")
 files = {str(f.with_suffix("")).replace("/", ".") for f in Path("CredProofs").rglob("*.lean")}
 files.add("CredProofs")
 manifest = rows("Modules")
-check(len(manifest) == len(modules) == 422, "module inventory")
-check(Counter(x["origin"] for x in manifest) == {"P0":411, "P1":10, "P0+import":1}, "file counts")
+check(len(manifest) == len(modules) == 454, "module inventory")
+check(Counter(x["origin"] for x in manifest) == {"P0":411, "P1":10, "P0+import":1,
+       "Study1":15, "Study2":16, "Inclusion":1}, "file counts")
 kept = {x["module"] for x in manifest}
 check(modules == files == kept, "loaded modules, source files and inventory differ")
 previous = rows("Previous/Modules")
@@ -67,19 +68,31 @@ for r in previous:
 prior = {r["module"]:r["scoped_sha256"] for r in previous if r["status"] != "absent"}
 route = {str(Path(x.split()[1]).with_suffix("")).replace("/","."):bytes.fromhex(x.split()[0]).hex(":")
          for x in Path("Evidence/RouteInputs.sha256").read_text().splitlines()}
-check(kept == prior.keys() | route.keys() and not prior.keys() & route.keys(), "not the disjoint union")
+baseline = prior | route
+added = {r["to_module"]:r for r in rows("StudySources")}
+extra = "CredProofs.Applied.Extension.Opening"
+appended = set(added) | {extra}
+check(len(added) == 31 and not appended & baseline.keys() and not prior.keys() & route.keys()
+      and kept == baseline.keys() | appended, "not the disjoint union")
+sources = {m:r["before_sha256"] for m,r in added.items()} | {extra:"-"}
 imports = {}
 for r in manifest:
     m = r["module"]
     f = source(m)
     code = f.read_bytes()
     check(digest(code) == r["integrated_sha256"], m)
-    check(r["origin"] == ("P0+import" if m == "CredProofs" else "P0" if m in prior else "P1"), m)
+    origin = ("P0+import" if m == "CredProofs" else "P0" if m in prior else "P1" if m in route
+              else "Inclusion" if m == extra else "Study" + added[m]["from_module"][1])
+    check(r["origin"] == origin, m)
     if m == "CredProofs":
-        extra = b"import CredProofs.Applied.OverlapReuse\n"
-        check(code.endswith(extra), "root extension")
-        code = code[:-len(extra)]
-    check(digest(code) == r["source_sha256"] == (prior | route)[m], "source pin " + m)
+        suffix = (b"import CredProofs.Applied.OverlapReuse\nimport CredProofs.Results.ReplayExtension\n"
+                  b"import CredProofs.Results.DateDomain\n")
+        check(code.endswith(suffix), "root extension")
+        code = code[:-len(suffix)]
+    if m in appended:
+        check(sources[m] == r["source_sha256"], "study pin " + m)
+    else:
+        check(digest(code) == r["source_sha256"] == baseline[m], "source pin " + m)
     imports[m] = set()
     for dep in re.findall(r"^import\s+(\S+)", f.read_text(), re.M):
         check(dep in kept or dep.startswith(("Mathlib.", "VCVio.")), dep)
@@ -89,11 +102,16 @@ check(closure("CredProofs", imports) == kept, "missing default import")
 check(all(closure(m, imports) <= prior.keys() for m in prior if m != "CredProofs"), "back-edge to P1")
 check(closure("CredProofs.Applied.OverlapReuse", imports) - prior.keys() == route.keys(), "orphan P1 module")
 check(len(closure("CredProofs.Applied.OverlapReuse", imports)) == 144, "standalone import scope")
+for group, root in (("P1.", "ReplayExtension"), ("P2.", "DateDomain")):
+    wanted = {m for m,x in added.items() if x["from_module"].startswith(group)}
+    if group == "P1.":
+        wanted.add(extra)
+    check(closure("CredProofs.Results." + root, imports) & appended == wanted, root + " study imports")
 check(all(v[0] != "CredProofs" for v in decl.values()), "top level must be import-only")
 expected = [(n, *decl[n][:4]) for n in sorted(decl)]
 check(expected == [(x["name"], x["module"], x["kind"], int(x["start"]), int(x["end"]))
                    for x in rows("ScopeDeclarations")], "declaration inventory")
-check(sum(v[1] == "thm" for v in decl.values()) == 2899, "theorem inventory")
+check(sum(v[1] == "thm" for v in decl.values()) == 3153, "theorem inventory")
 for r in rows("ScopeDeclarations"):
     check(digest(" ".join(decl[r["name"]][4]).encode()) == r["typed_edges_sha256"], r["name"])
 check([(n,*decl[n][:4]) for n in sorted(decl) if decl[n][0] in prior] ==
@@ -121,7 +139,7 @@ def validate(n, links):
 
 
 roots = {r["name"]: r for r in rows("Roots")}
-check(len(roots) == 486 and sum(r["kind"] == "thm" for r in roots.values()) == 314, "root counts")
+check(len(roots) == 855 and sum(r["kind"] == "thm" for r in roots.values()) == 465, "root counts")
 prior_roots = rows("Previous/Roots")
 check(len(prior_roots) == 443 and sum(x["kind"] == "thm" for x in prior_roots) == 292 and
       all(roots.get(x["name"]) == x for x in prior_roots), "P0 graph drift")
@@ -198,4 +216,4 @@ for r in links:
         check(Path(path).read_text().splitlines()[int(line)-1].strip(), path)
     else:
         pin(r["reference"], r["scoped"])
-print("SCOPE PASS 422 modules, 7385 declarations, 486 graphs including 443 P0, 5 rejected injections, 20 cells, 413 historical links")
+print("SCOPE PASS 454 modules, 8007 declarations, 855 graphs including 443 P0, 5 rejected injections, 20 cells, 413 historical links")

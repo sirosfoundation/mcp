@@ -1,0 +1,5 @@
+source	commit	role
+baseline	9c20b1475a1837d05e8c7ae41acc3bfb7e997624	Scientific parent
+P1	038c1fa5eb67f8e0b6e8776387160c14e6eac26b	Shared logical oracle
+P2	c7606230cde870ec31d2b744e617008276f415bc	Independent public setup
+paper	30f33404888e2a0e7955e7ac02edb19fcbc63f82	Earlier manuscript occurrence map

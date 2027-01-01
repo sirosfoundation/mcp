@@ -158,7 +158,6 @@ audit	data	_private.Audit.Sanity.Native.0.CredProofs.Schemes.Wallet.one.match_3.
 audit	data	_private.Audit.Sanity.PairTest.0.CredProofs.Model.Replay.find.match_1.splitter	propext
 audit	data	_private.Audit.Sanity.PairTest.0.CredProofs.Model.Replay.find.match_1.splitter._sparseCasesOn_2	propext
 audit	data	_private.Audit.Sanity.Support.0.Sanity.Syntax.checkForm	Classical.choice Quot.sound propext
-audit	thm	CredProofs.Model.Installation.coreInput.eq_1	-
 audit	thm	CredProofs.Schemes.Pseudonym.valid.eq_1	propext
 audit	thm	CredProofs.Schemes.Source.supports.eq_1	Classical.choice Quot.sound propext
 audit	thm	CredProofs.Schemes.Wallet.success.eq_1	-
@@ -335,6 +334,19 @@ library	data	CredProofs.Applied.SignedEntries.limits	Classical.choice Quot.sound
 library	data	CredProofs.Applied.SignedEntries.publicBound	Classical.choice Quot.sound propext
 library	data	CredProofs.Applied.SignedEntries.rule	Classical.choice Quot.sound propext
 library	data	CredProofs.Applied.TaggedReuse.comparison	Classical.choice Quot.sound propext
+library	data	CredProofs.BirthWindow.Show	propext
+library	data	CredProofs.BirthWindow.addr	Classical.choice Quot.sound propext
+library	data	CredProofs.BirthWindow.conflict	Classical.choice Quot.sound propext
+library	data	CredProofs.BirthWindow.earlier	Classical.choice Quot.sound propext
+library	data	CredProofs.BirthWindow.forget	propext
+library	data	CredProofs.BirthWindow.full	Classical.choice Quot.sound propext
+library	data	CredProofs.BirthWindow.index	propext
+library	data	CredProofs.BirthWindow.index.match_1	-
+library	data	CredProofs.BirthWindow.issuedConclusion	Classical.choice Quot.sound propext
+library	data	CredProofs.BirthWindow.issuedOpening	Classical.choice Quot.sound propext
+library	data	CredProofs.BirthWindow.matchesDate	Classical.choice Quot.sound propext
+library	data	CredProofs.BirthWindow.openEstimate	Classical.choice Quot.sound propext
+library	data	CredProofs.BirthWindow.result	Classical.choice Quot.sound propext
 library	data	CredProofs.CR10Review.free	propext
 library	data	CredProofs.Client	-
 library	data	CredProofs.Client._f	-
@@ -342,6 +354,157 @@ library	data	CredProofs.Client._sunfold	-
 library	data	CredProofs.Client._unsafe_rec	-
 library	data	CredProofs.Client.match_1	-
 library	data	CredProofs.Cost	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Address	-
+library	data	CredProofs.DateDomain.Bases	-
+library	data	CredProofs.DateDomain.Bases._sizeOf_1	-
+library	data	CredProofs.DateDomain.Bases._sizeOf_inst	-
+library	data	CredProofs.DateDomain.Bases.casesOn	-
+library	data	CredProofs.DateDomain.Bases.fresh	-
+library	data	CredProofs.DateDomain.Bases.mk	-
+library	data	CredProofs.DateDomain.Bases.mk._flat_ctor	-
+library	data	CredProofs.DateDomain.Bases.mk.noConfusion	-
+library	data	CredProofs.DateDomain.Bases.noConfusion	-
+library	data	CredProofs.DateDomain.Bases.noConfusionType	-
+library	data	CredProofs.DateDomain.Bases.rec	-
+library	data	CredProofs.DateDomain.Bases.recOn	-
+library	data	CredProofs.DateDomain.Bases.setup	-
+library	data	CredProofs.DateDomain.Plan	Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.Tape	Quot.sound propext
+library	data	CredProofs.DateDomain.Plan._sizeOf_1	Quot.sound propext
+library	data	CredProofs.DateDomain.Plan._sizeOf_inst	Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.alternative	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.bases	Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.c	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.casesOn	Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.d	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.deadlineInputs	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.decode	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.decode.match_1	-
+library	data	CredProofs.DateDomain.Plan.delta	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.exception	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.extra	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.f	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.index	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.large	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.limit	Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.localPair	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.mk	Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.mk._flat_ctor	Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.mk.noConfusion	Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.ms	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.noConfusion	Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.noConfusionType	Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.pairs	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.partner	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.points	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.rec	Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.recOn	Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.request	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.slot	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.small	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.span	Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.submit	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.take	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.tape	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Plan.values	propext
+library	data	CredProofs.DateDomain.Provider	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Classes	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Classes._sizeOf_1	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Classes._sizeOf_inst	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Classes.admitted	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Classes.casesOn	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Classes.core	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Classes.mate	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Classes.mk	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Classes.mk._flat_ctor	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Classes.mk.noConfusion	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Classes.noConfusion	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Classes.noConfusionType	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Classes.rec	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Classes.recOn	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Core	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Domain	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.KeptTape	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Mate	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Policy	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Raw	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Return	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.Trace	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider._sizeOf_1	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider._sizeOf_inst	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.auth	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.base	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.binding	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.casesOn	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.closed	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.core	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.dispute	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.earlier	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.extended	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.firstAgreement	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.guardMiss	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.guarded	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.inspect	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.key	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.left	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.logOK	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.matchesFirst	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.mismatch	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.mk	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.mk._flat_ctor	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.mk.noConfusion	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.newClient	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.noConfusion	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.noConfusionType	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.old	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.oldClient	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.out	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.plus	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.projected	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.qualified	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.rec	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.recOn	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.recover	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.reductions	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.report	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.report.match_1	-
+library	data	CredProofs.DateDomain.Provider.retained	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.reveal	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.right	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.saved	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.submitWrap	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.supply	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.tape	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.trace	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.walletOpen	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Provider.witness	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Window	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.Proof	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.Seed	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.Tape	Quot.sound propext
+library	data	CredProofs.DateDomain.Window._sizeOf_1	Quot.sound propext
+library	data	CredProofs.DateDomain.Window._sizeOf_inst	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.casesOn	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.check	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Window.coins	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.compatible	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Window.hi	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.mk	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.mk._flat_ctor	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.mk.noConfusion	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.n	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.noConfusion	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.noConfusionType	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.play	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Window.read	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Window.rec	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.recOn	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.send	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.Window.setup	Quot.sound propext
+library	data	CredProofs.DateDomain.Window.word	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.com	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.ped	Classical.choice Quot.sound propext
+library	data	CredProofs.DateDomain.report	propext
 library	data	CredProofs.Law	-
 library	data	CredProofs.Lemmas.Probability.Events.fee	Classical.choice Quot.sound propext
 library	data	CredProofs.Lemmas.Probability.OptionalProjection.part	Classical.choice Quot.sound propext
@@ -1903,6 +2066,93 @@ library	data	CredProofs.Primitives.System.recOn	-
 library	data	CredProofs.Primitives.System.setup	-
 library	data	CredProofs.Primitives.System.simulated	-
 library	data	CredProofs.Primitives.Table	-
+library	data	CredProofs.ReplayApplications.adapt	Classical.choice Quot.sound propext
+library	data	CredProofs.ReplayApplications.program	propext
+library	data	CredProofs.ReplayExtension.Attaches	-
+library	data	CredProofs.ReplayExtension.Example.A	-
+library	data	CredProofs.ReplayExtension.Example.X	propext
+library	data	CredProofs.ReplayExtension.Example.Y	-
+library	data	CredProofs.ReplayExtension.Example.added	propext
+library	data	CredProofs.ReplayExtension.Example.conflict	propext
+library	data	CredProofs.ReplayExtension.Example.d	-
+library	data	CredProofs.ReplayExtension.Example.f	propext
+library	data	CredProofs.ReplayExtension.Example.fixed	-
+library	data	CredProofs.ReplayExtension.Example.fullReader	propext
+library	data	CredProofs.ReplayExtension.Example.g	-
+library	data	CredProofs.ReplayExtension.Example.good	propext
+library	data	CredProofs.ReplayExtension.Example.init	-
+library	data	CredProofs.ReplayExtension.Example.link	-
+library	data	CredProofs.ReplayExtension.Example.logGate	-
+library	data	CredProofs.ReplayExtension.Example.newMiss	propext
+library	data	CredProofs.ReplayExtension.Example.o	-
+library	data	CredProofs.ReplayExtension.Example.oldMiss	-
+library	data	CredProofs.ReplayExtension.Example.priorReader	-
+library	data	CredProofs.ReplayExtension.Example.sh	-
+library	data	CredProofs.ReplayExtension.Example.x	propext
+library	data	CredProofs.ReplayExtension.Example.zero	-
+library	data	CredProofs.ReplayExtension.Program	-
+library	data	CredProofs.ReplayExtension.Program._sizeOf_1	-
+library	data	CredProofs.ReplayExtension.Program._sizeOf_inst	-
+library	data	CredProofs.ReplayExtension.Program.casesOn	-
+library	data	CredProofs.ReplayExtension.Program.coins	-
+library	data	CredProofs.ReplayExtension.Program.mk	-
+library	data	CredProofs.ReplayExtension.Program.mk._flat_ctor	-
+library	data	CredProofs.ReplayExtension.Program.mk.noConfusion	-
+library	data	CredProofs.ReplayExtension.Program.noConfusion	-
+library	data	CredProofs.ReplayExtension.Program.noConfusionType	-
+library	data	CredProofs.ReplayExtension.Program.query	-
+library	data	CredProofs.ReplayExtension.Program.rec	-
+library	data	CredProofs.ReplayExtension.Program.recOn	-
+library	data	CredProofs.ReplayExtension.Program.send	-
+library	data	CredProofs.ReplayExtension.Protocol	-
+library	data	CredProofs.ReplayExtension.Protocol._sizeOf_1	-
+library	data	CredProofs.ReplayExtension.Protocol._sizeOf_inst	-
+library	data	CredProofs.ReplayExtension.Protocol.casesOn	-
+library	data	CredProofs.ReplayExtension.Protocol.check	-
+library	data	CredProofs.ReplayExtension.Protocol.compatible	-
+library	data	CredProofs.ReplayExtension.Protocol.explains	-
+library	data	CredProofs.ReplayExtension.Protocol.extract	-
+library	data	CredProofs.ReplayExtension.Protocol.issued	-
+library	data	CredProofs.ReplayExtension.Protocol.key	-
+library	data	CredProofs.ReplayExtension.Protocol.mandatory	-
+library	data	CredProofs.ReplayExtension.Protocol.mk	-
+library	data	CredProofs.ReplayExtension.Protocol.mk._flat_ctor	-
+library	data	CredProofs.ReplayExtension.Protocol.mk.noConfusion	-
+library	data	CredProofs.ReplayExtension.Protocol.noConfusion	-
+library	data	CredProofs.ReplayExtension.Protocol.noConfusionType	-
+library	data	CredProofs.ReplayExtension.Protocol.rec	-
+library	data	CredProofs.ReplayExtension.Protocol.recOn	-
+library	data	CredProofs.ReplayExtension.Protocol.session	-
+library	data	CredProofs.ReplayExtension.Retains	-
+library	data	CredProofs.ReplayExtension.Retains.casesOn	-
+library	data	CredProofs.ReplayExtension.Retains.mk	-
+library	data	CredProofs.ReplayExtension.Retains.mk._flat_ctor	-
+library	data	CredProofs.ReplayExtension.Retains.rec	-
+library	data	CredProofs.ReplayExtension.Retains.recOn	-
+library	data	CredProofs.ReplayExtension.assemble	-
+library	data	CredProofs.ReplayExtension.beside	-
+library	data	CredProofs.ReplayExtension.checkStep	-
+library	data	CredProofs.ReplayExtension.clash	-
+library	data	CredProofs.ReplayExtension.compute	-
+library	data	CredProofs.ReplayExtension.cut	-
+library	data	CredProofs.ReplayExtension.earlier	-
+library	data	CredProofs.ReplayExtension.failure	-
+library	data	CredProofs.ReplayExtension.game	-
+library	data	CredProofs.ReplayExtension.logged	-
+library	data	CredProofs.ReplayExtension.lost	-
+library	data	CredProofs.ReplayExtension.nextPacket	-
+library	data	CredProofs.ReplayExtension.originalBad	-
+library	data	CredProofs.ReplayExtension.peers	-
+library	data	CredProofs.ReplayExtension.price	Classical.choice Quot.sound propext
+library	data	CredProofs.ReplayExtension.project	-
+library	data	CredProofs.ReplayExtension.projectedBad	-
+library	data	CredProofs.ReplayExtension.prover.match_1_1	-
+library	data	CredProofs.ReplayExtension.reader	-
+library	data	CredProofs.ReplayExtension.related	-
+library	data	CredProofs.ReplayExtension.result	-
+library	data	CredProofs.ReplayExtension.retained	-
+library	data	CredProofs.ReplayExtension.score	-
+library	data	CredProofs.ReplayExtension.trim	-
 library	data	CredProofs.ReviewDomain.W	propext
 library	data	CredProofs.ReviewDomain.X	propext
 library	data	CredProofs.ReviewDomain.input	propext
@@ -4119,6 +4369,7 @@ library	data	_private.CredProofs.Applied.BudgetedDate.0.CredProofs.Applied.Budge
 library	data	_private.CredProofs.Applied.BudgetedDate.0.CredProofs.Applied.BudgetedDate.termPub	-
 library	data	_private.CredProofs.Applied.BudgetedDate.0.CredProofs.Applied.BudgetedDate.termSh	-
 library	data	_private.CredProofs.Applied.BudgetedDate.0.CredProofs.Applied.BudgetedDate.termSrc	-
+library	data	_private.CredProofs.Applied.DateDomain.Deadline.0.CredProofs.DateDomain.Plan.decode.match_1.splitter	-
 library	data	_private.CredProofs.Applied.DateEntries.0.CredProofs.Applied.DateEntries._aux_CredProofs_Applied_DateEntries___macroRules__private_CredProofs_Applied_DateEntries_0_CredProofs_Applied_DateEntries_termCollected_1	-
 library	data	_private.CredProofs.Applied.DateEntries.0.CredProofs.Applied.DateEntries._aux_CredProofs_Applied_DateEntries___macroRules__private_CredProofs_Applied_DateEntries_0_CredProofs_Applied_DateEntries_termF_1	-
 library	data	_private.CredProofs.Applied.DateEntries.0.CredProofs.Applied.DateEntries._aux_CredProofs_Applied_DateEntries___unexpand_CredProofs_Security_Concrete_Collected_complete_1	-
@@ -4139,6 +4390,95 @@ library	data	_private.CredProofs.Applied.EntryCost.0.CredProofs.Applied.EntryCos
 library	data	_private.CredProofs.Applied.EntryCost.0.CredProofs.Applied.EntryCost.termE	-
 library	data	_private.CredProofs.Applied.EntryCost.0.CredProofs.Applied.EntryCost.termG	-
 library	data	_private.CredProofs.Applied.EntryCost.0.CredProofs.Applied.EntryCost.termOrd	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termAddr_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termDateG_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termExtG_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termGame2_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termGame3_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termLink_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termLost_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termNew_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termOldRead_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termOld_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termOracleA_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termPriorPort_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termRead3_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termRule_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termStart_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___macroRules__private_CredProofs_Applied_Extension_Applications_0_CredProofs_ReplayApplications_termTr_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___unexpand_CredProofs_Security_Concrete_AnswerPacket_Packet_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___unexpand_CredProofs_Security_Concrete_ReplayKit_oracle_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___unexpand_CredProofs_Security_Concrete_Triad_Query_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications._aux_CredProofs_Applied_Extension_Applications___unexpand_CredProofs_Security_Concrete_Triad_Submitted_1	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termAddr	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termDateG	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termExtG	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termGame2	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termGame3	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termLink	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termLost	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termNew	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termOld	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termOldRead	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termOracleA	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termPriorPort	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termRead3	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termRule	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termStart	-
+library	data	_private.CredProofs.Applied.Extension.Applications.0.CredProofs.ReplayApplications.termTr	-
+library	data	_private.CredProofs.Applied.Extension.Opening.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_Opening___macroRules__private_CredProofs_Applied_Extension_Opening_0_CredProofs_BirthWindow_termGame3_1	-
+library	data	_private.CredProofs.Applied.Extension.Opening.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_Opening___macroRules__private_CredProofs_Applied_Extension_Opening_0_CredProofs_BirthWindow_termLink_1	-
+library	data	_private.CredProofs.Applied.Extension.Opening.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_Opening___macroRules__private_CredProofs_Applied_Extension_Opening_0_CredProofs_BirthWindow_termOracleA_1	-
+library	data	_private.CredProofs.Applied.Extension.Opening.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_Opening___macroRules__private_CredProofs_Applied_Extension_Opening_0_CredProofs_BirthWindow_termRule_1	-
+library	data	_private.CredProofs.Applied.Extension.Opening.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_Opening___macroRules__private_CredProofs_Applied_Extension_Opening_0_CredProofs_BirthWindow_termStart_1	-
+library	data	_private.CredProofs.Applied.Extension.Opening.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_Opening___macroRules__private_CredProofs_Applied_Extension_Opening_0_CredProofs_BirthWindow_termTr_1	-
+library	data	_private.CredProofs.Applied.Extension.Opening.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_Opening___unexpand_CredProofs_Security_Concrete_ReplayKit_oracle_1	-
+library	data	_private.CredProofs.Applied.Extension.Opening.0.CredProofs.BirthWindow.termGame3	-
+library	data	_private.CredProofs.Applied.Extension.Opening.0.CredProofs.BirthWindow.termLink	-
+library	data	_private.CredProofs.Applied.Extension.Opening.0.CredProofs.BirthWindow.termOracleA	-
+library	data	_private.CredProofs.Applied.Extension.Opening.0.CredProofs.BirthWindow.termRule	-
+library	data	_private.CredProofs.Applied.Extension.Opening.0.CredProofs.BirthWindow.termStart	-
+library	data	_private.CredProofs.Applied.Extension.Opening.0.CredProofs.BirthWindow.termTr	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___macroRules__private_CredProofs_Applied_Extension_TwoDates_0_CredProofs_BirthWindow_termAddr_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___macroRules__private_CredProofs_Applied_Extension_TwoDates_0_CredProofs_BirthWindow_termGame2_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___macroRules__private_CredProofs_Applied_Extension_TwoDates_0_CredProofs_BirthWindow_termGame3_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___macroRules__private_CredProofs_Applied_Extension_TwoDates_0_CredProofs_BirthWindow_termLink_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___macroRules__private_CredProofs_Applied_Extension_TwoDates_0_CredProofs_BirthWindow_termOldRead_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___macroRules__private_CredProofs_Applied_Extension_TwoDates_0_CredProofs_BirthWindow_termOld_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___macroRules__private_CredProofs_Applied_Extension_TwoDates_0_CredProofs_BirthWindow_termOracleA_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___macroRules__private_CredProofs_Applied_Extension_TwoDates_0_CredProofs_BirthWindow_termOut_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___macroRules__private_CredProofs_Applied_Extension_TwoDates_0_CredProofs_BirthWindow_termPriorPort_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___macroRules__private_CredProofs_Applied_Extension_TwoDates_0_CredProofs_BirthWindow_termRead3_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___macroRules__private_CredProofs_Applied_Extension_TwoDates_0_CredProofs_BirthWindow_termRule_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___macroRules__private_CredProofs_Applied_Extension_TwoDates_0_CredProofs_BirthWindow_termStart_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___macroRules__private_CredProofs_Applied_Extension_TwoDates_0_CredProofs_BirthWindow_termTr_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___unexpand_CredProofs_Security_Concrete_AnswerPacket_Packet_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___unexpand_CredProofs_Security_Concrete_ReplayKit_oracle_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_TwoDates___unexpand_CredProofs_Security_Concrete_Triad_Query_1	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow.termAddr	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow.termGame2	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow.termGame3	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow.termLink	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow.termOld	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow.termOldRead	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow.termOracleA	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow.termOut	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow.termPriorPort	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow.termRead3	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow.termRule	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow.termStart	-
+library	data	_private.CredProofs.Applied.Extension.TwoDates.0.CredProofs.BirthWindow.termTr	-
+library	data	_private.CredProofs.Applied.Extension.Window.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_Window___macroRules__private_CredProofs_Applied_Extension_Window_0_CredProofs_BirthWindow_termAddr_1	-
+library	data	_private.CredProofs.Applied.Extension.Window.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_Window___macroRules__private_CredProofs_Applied_Extension_Window_0_CredProofs_BirthWindow_termNew_1	-
+library	data	_private.CredProofs.Applied.Extension.Window.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_Window___macroRules__private_CredProofs_Applied_Extension_Window_0_CredProofs_BirthWindow_termOld_1	-
+library	data	_private.CredProofs.Applied.Extension.Window.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_Window___macroRules__private_CredProofs_Applied_Extension_Window_0_CredProofs_BirthWindow_termOut_1	-
+library	data	_private.CredProofs.Applied.Extension.Window.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_Window___unexpand_CredProofs_BirthWindow_Show_1	-
+library	data	_private.CredProofs.Applied.Extension.Window.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_Window___unexpand_CredProofs_Security_Concrete_AnswerPacket_Packet_1	-
+library	data	_private.CredProofs.Applied.Extension.Window.0.CredProofs.BirthWindow._aux_CredProofs_Applied_Extension_Window___unexpand_CredProofs_Security_Concrete_Triad_Query_1	-
+library	data	_private.CredProofs.Applied.Extension.Window.0.CredProofs.BirthWindow.termAddr	-
+library	data	_private.CredProofs.Applied.Extension.Window.0.CredProofs.BirthWindow.termNew	-
+library	data	_private.CredProofs.Applied.Extension.Window.0.CredProofs.BirthWindow.termOld	-
+library	data	_private.CredProofs.Applied.Extension.Window.0.CredProofs.BirthWindow.termOut	-
 library	data	_private.CredProofs.Applied.FullKeyed.0.CredProofs.Applied.FullKeyed._aux_CredProofs_Applied_FullKeyed___macroRules__private_CredProofs_Applied_FullKeyed_0_CredProofs_Applied_FullKeyed_termNym₀_1	-
 library	data	_private.CredProofs.Applied.FullKeyed.0.CredProofs.Applied.FullKeyed._aux_CredProofs_Applied_FullKeyed___macroRules__private_CredProofs_Applied_FullKeyed_0_CredProofs_Applied_FullKeyed_termPart₃_1	-
 library	data	_private.CredProofs.Applied.FullKeyed.0.CredProofs.Applied.FullKeyed._aux_CredProofs_Applied_FullKeyed___macroRules__private_CredProofs_Applied_FullKeyed_0_CredProofs_Applied_FullKeyed_termPk₀_1	-
@@ -4746,6 +5086,33 @@ library	data	_private.CredProofs.Theory.Append.Regression.0.CredProofs.interact.
 library	data	_private.CredProofs.Theory.Append.Wallet.0.CredProofs.interact.match_1.splitter	-
 library	data	_private.CredProofs.Theory.Attribution.CR10LogCheck.0.CredProofs.interact.match_1.splitter	-
 library	data	_private.CredProofs.Theory.Oracle.Contact.0.CredProofs.Primitives.Oracle.step.match_1.splitter	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Compare.0.CredProofs.ReplayExtension._aux_CredProofs_Theory_Oracle_Extension_Compare___macroRules__private_CredProofs_Theory_Oracle_Extension_Compare_0_CredProofs_ReplayExtension_termBig_1	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Compare.0.CredProofs.ReplayExtension._aux_CredProofs_Theory_Oracle_Extension_Compare___macroRules__private_CredProofs_Theory_Oracle_Extension_Compare_0_CredProofs_ReplayExtension_termSmall_1	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Compare.0.CredProofs.ReplayExtension.termBig	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Compare.0.CredProofs.ReplayExtension.termSmall	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Law.0.CredProofs.ReplayExtension._aux_CredProofs_Theory_Oracle_Extension_Law___macroRules__private_CredProofs_Theory_Oracle_Extension_Law_0_CredProofs_ReplayExtension_termBig_1	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Law.0.CredProofs.ReplayExtension._aux_CredProofs_Theory_Oracle_Extension_Law___macroRules__private_CredProofs_Theory_Oracle_Extension_Law_0_CredProofs_ReplayExtension_termSmall_1	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Law.0.CredProofs.ReplayExtension.termBig	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Law.0.CredProofs.ReplayExtension.termSmall	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Profile.0.CredProofs.ReplayExtension._aux_CredProofs_Theory_Oracle_Extension_Profile___macroRules__private_CredProofs_Theory_Oracle_Extension_Profile_0_CredProofs_ReplayExtension_termG_1	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Profile.0.CredProofs.ReplayExtension.termG	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Resources.0.CredProofs.ReplayExtension._aux_CredProofs_Theory_Oracle_Extension_Resources___macroRules__private_CredProofs_Theory_Oracle_Extension_Resources_0_CredProofs_ReplayExtension_termBig_1	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Resources.0.CredProofs.ReplayExtension._aux_CredProofs_Theory_Oracle_Extension_Resources___macroRules__private_CredProofs_Theory_Oracle_Extension_Resources_0_CredProofs_ReplayExtension_termSmall_1	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Resources.0.CredProofs.ReplayExtension.termBig	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Resources.0.CredProofs.ReplayExtension.termSmall	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Run.0.CredProofs.ReplayExtension._aux_CredProofs_Theory_Oracle_Extension_Run___macroRules__private_CredProofs_Theory_Oracle_Extension_Run_0_CredProofs_ReplayExtension_termBig_1	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Run.0.CredProofs.ReplayExtension._aux_CredProofs_Theory_Oracle_Extension_Run___macroRules__private_CredProofs_Theory_Oracle_Extension_Run_0_CredProofs_ReplayExtension_termSmall_1	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Run.0.CredProofs.ReplayExtension.prover.match_1_1.splitter	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Run.0.CredProofs.ReplayExtension.termBig	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Run.0.CredProofs.ReplayExtension.termSmall	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Search.0.CredProofs.ReplayExtension._aux_CredProofs_Theory_Oracle_Extension_Search___macroRules__private_CredProofs_Theory_Oracle_Extension_Search_0_CredProofs_ReplayExtension_termBig_1	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Search.0.CredProofs.ReplayExtension._aux_CredProofs_Theory_Oracle_Extension_Search___macroRules__private_CredProofs_Theory_Oracle_Extension_Search_0_CredProofs_ReplayExtension_termSmall_1	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Search.0.CredProofs.ReplayExtension.termBig	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Search.0.CredProofs.ReplayExtension.termSmall	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Transfer.0.CredProofs.ReplayExtension._aux_CredProofs_Theory_Oracle_Extension_Transfer___macroRules__private_CredProofs_Theory_Oracle_Extension_Transfer_0_CredProofs_ReplayExtension_termBig_1	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Transfer.0.CredProofs.ReplayExtension._aux_CredProofs_Theory_Oracle_Extension_Transfer___macroRules__private_CredProofs_Theory_Oracle_Extension_Transfer_0_CredProofs_ReplayExtension_termSmall_1	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Transfer.0.CredProofs.ReplayExtension.termBig	-
+library	data	_private.CredProofs.Theory.Oracle.Extension.Transfer.0.CredProofs.ReplayExtension.termSmall	-
 library	data	_private.CredProofs.Theory.Oracle.Tape.0.CredProofs.Theory.Oracle.Tape.tick.match_1.splitter	-
 library	data	_private.CredProofs.Theory.Trees.Agree.0.CredProofs.Model.Trees.Socket.leafOK.match_1.splitter	-
 library	data	_private.CredProofs.Theory.Trees.Averages.0.CredProofs.Model.Trees.Star.accRun.match_1.splitter	-
@@ -4932,10 +5299,161 @@ library	thm	CredProofs.Applied.TaggedReuse.taggedWith	Classical.choice Quot.soun
 library	thm	CredProofs.Applied.TwoWallets.averaged	Classical.choice Quot.sound propext
 library	thm	CredProofs.Applied.TwoWallets.example_pair	Classical.choice Quot.sound propext
 library	thm	CredProofs.Applied.TwoWallets.fixed	Classical.choice Quot.sound propext
+library	thm	CredProofs.BirthWindow.addr._proof_1	propext
+library	thm	CredProofs.BirthWindow.applyEarlier	Classical.choice Quot.sound propext
+library	thm	CredProofs.BirthWindow.attaches	Classical.choice Quot.sound propext
+library	thm	CredProofs.BirthWindow.bbs	Classical.choice Quot.sound propext
+library	thm	CredProofs.BirthWindow.bbsOpening	Classical.choice Quot.sound propext
+library	thm	CredProofs.BirthWindow.forgetMembership	Classical.choice Quot.sound propext
+library	thm	CredProofs.BirthWindow.full._proof_1	propext
+library	thm	CredProofs.BirthWindow.full._proof_2	propext
+library	thm	CredProofs.BirthWindow.inRange	Classical.choice Quot.sound propext
+library	thm	CredProofs.BirthWindow.inRange._proof_1_1	Quot.sound propext
+library	thm	CredProofs.BirthWindow.inRange._proof_1_2	Quot.sound propext
+library	thm	CredProofs.BirthWindow.inRange._proof_1_3	Quot.sound propext
+library	thm	CredProofs.BirthWindow.inRange._proof_1_4	Quot.sound propext
+library	thm	CredProofs.BirthWindow.included	Classical.choice Quot.sound propext
+library	thm	CredProofs.BirthWindow.issued	Classical.choice Quot.sound propext
+library	thm	CredProofs.BirthWindow.ps	Classical.choice Quot.sound propext
+library	thm	CredProofs.BirthWindow.psOpening	Classical.choice Quot.sound propext
+library	thm	CredProofs.BirthWindow.reconcile	Classical.choice Quot.sound propext
+library	thm	CredProofs.BirthWindow.result._proof_1	propext
+library	thm	CredProofs.BirthWindow.retains	Classical.choice Quot.sound propext
+library	thm	CredProofs.BirthWindow.strict	-
+library	thm	CredProofs.BirthWindow.tags	Classical.choice Quot.sound propext
+library	thm	CredProofs.BirthWindow.window	Classical.choice Quot.sound propext
+library	thm	CredProofs.BirthWindow.window._proof_1_1	Quot.sound propext
+library	thm	CredProofs.BirthWindow.window._proof_1_2	Quot.sound propext
 library	thm	CredProofs.CR10Review.earlierAccepts	Classical.choice Quot.sound propext
 library	thm	CredProofs.CR10Review.earlierRejects	propext
 library	thm	CredProofs.CR10Review.loggedWithPriorBound	Classical.choice Quot.sound propext
 library	thm	CredProofs.CR10Review.unrestrictedSeparation	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Bases.mk.inj	-
+library	thm	CredProofs.DateDomain.Bases.mk.injEq	propext
+library	thm	CredProofs.DateDomain.Bases.mk.sizeOf_spec	-
+library	thm	CredProofs.DateDomain.Plan.d._proof_1	propext
+library	thm	CredProofs.DateDomain.Plan.deadline	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Plan.deadlineBound	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Plan.deadlineRead	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Plan.delta._proof_1	propext
+library	thm	CredProofs.DateDomain.Plan.extra.eq_1	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Plan.f._proof_1	propext
+library	thm	CredProofs.DateDomain.Plan.form	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Plan.index._proof_1	propext
+library	thm	CredProofs.DateDomain.Plan.known	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Plan.mk.inj	Quot.sound propext
+library	thm	CredProofs.DateDomain.Plan.mk.injEq	Quot.sound propext
+library	thm	CredProofs.DateDomain.Plan.mk.sizeOf_spec	Quot.sound propext
+library	thm	CredProofs.DateDomain.Plan.partner._proof_1	propext
+library	thm	CredProofs.DateDomain.Plan.request._proof_1	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Plan.safe	Quot.sound propext
+library	thm	CredProofs.DateDomain.Plan.selection	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Plan.strict	Quot.sound propext
+library	thm	CredProofs.DateDomain.Plan.submit._proof_1	propext
+library	thm	CredProofs.DateDomain.Plan.submit._proof_2	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Plan.take_ok	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.Classes.mk.inj	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.Classes.mk.injEq	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.Classes.mk.sizeOf_spec	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.KeptTape._proof_1	propext
+library	thm	CredProofs.DateDomain.Provider.Policy._proof_1	propext
+library	thm	CredProofs.DateDomain.Provider.agree	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.always	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.binding.eq_1	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.bindingLaw	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.box	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.box._proof_1_1	Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.byAuth	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.contrast	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.dispute.eq_1	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.enlargedBound	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.excluded	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.guardedAt	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.inTime	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.inspect.eq_1	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.issuance	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.knowledge	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.later	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.loggedAddition	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.loggedBound	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.loggedDomain	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.loggedDomain._simp_1_2	Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.loggedDomain._simp_1_3	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.marginals	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.matchesFirst._proof_1	propext
+library	thm	CredProofs.DateDomain.Provider.mismatchOrFailure	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.mk.inj	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.mk.injEq	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.mk.sizeOf_spec	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.newClient._proof_1	propext
+library	thm	CredProofs.DateDomain.Provider.notPairFailure	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.notPairFailure._simp_1_1	Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.notPairFailure._simp_1_2	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.priorAlways	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.recover.eq_1	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.recoverBound	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.refused	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.respondsAtWrap	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.restricts	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.retainedBound	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.sameProjection	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.signedBox	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.signedBox._proof_1_1	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.stepOK	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.stepOK._simp_1_3	Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.stepOK._simp_1_4	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.supply._proof_1	propext
+library	thm	CredProofs.DateDomain.Provider.supportBound	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.survives	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.testsOrder	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.throughSigning	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.trace.eq_1	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.traceMap	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.trialLaw	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Provider.viaSupport	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.accepts	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.comparison	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.extracted	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.fits	Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.honest_pair	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.inRange	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.inRange._simp_1_1	-
+library	thm	CredProofs.DateDomain.Window.inRange._simp_1_2	Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.mk.inj	Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.mk.injEq	Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.mk.sizeOf_spec	Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.nonzero	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.nonzero._proof_1_1	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.nonzero._proof_1_2	Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.pos	Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.read.congr_simp	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.responds	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.size	Quot.sound propext
+library	thm	CredProofs.DateDomain.Window.small	Quot.sound propext
+library	thm	CredProofs.DateDomain.backward	Quot.sound propext
+library	thm	CredProofs.DateDomain.complete	Quot.sound propext
+library	thm	CredProofs.DateDomain.difference	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.lower	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.lower._simp_1_3	Quot.sound propext
+library	thm	CredProofs.DateDomain.lower._simp_1_4	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.oneCoordinate	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.ped.eq_1	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.pointwise	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.pointwise._proof_1_1	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.pointwise._proof_1_2	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.rectangle	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.rectangle._proof_1_1	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.rectangle._proof_1_2	Quot.sound propext
+library	thm	CredProofs.DateDomain.rectangle._proof_1_3	Quot.sound propext
+library	thm	CredProofs.DateDomain.report.eq_1	propext
+library	thm	CredProofs.DateDomain.sound	Quot.sound propext
+library	thm	CredProofs.DateDomain.sound._proof_1_1	Quot.sound propext
+library	thm	CredProofs.DateDomain.square	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.square._proof_1_1	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.wrapped	Classical.choice Quot.sound propext
+library	thm	CredProofs.DateDomain.wrapped._proof_1_1	Quot.sound propext
+library	thm	CredProofs.DateDomain.wrapped._proof_1_2	Quot.sound propext
+library	thm	CredProofs.DateDomain.wrapped._proof_1_3	Classical.choice Quot.sound propext
 library	thm	CredProofs.Lemmas.Probability.Bind.factor	Classical.choice Quot.sound propext
 library	thm	CredProofs.Lemmas.Probability.Bind.factor._simp_1_1	propext
 library	thm	CredProofs.Lemmas.Probability.Bind.prob_bind_le	Classical.choice Quot.sound propext
@@ -5192,6 +5710,7 @@ library	thm	CredProofs.Model.Installation.Witness.mk.sizeOf_spec	-
 library	thm	CredProofs.Model.Installation.atTape.eq_1	propext
 library	thm	CredProofs.Model.Installation.bindingClient.eq_1	Classical.choice Quot.sound propext
 library	thm	CredProofs.Model.Installation.comparisons.eq_1	-
+library	thm	CredProofs.Model.Installation.coreInput.eq_1	-
 library	thm	CredProofs.Model.Installation.coreTape.eq_1	propext
 library	thm	CredProofs.Model.Installation.dummy.eq_1	propext
 library	thm	CredProofs.Model.Installation.familyTape.eq_1	-
@@ -5687,6 +6206,103 @@ library	thm	CredProofs.Proved.Th.ordered	Classical.choice Quot.sound propext
 library	thm	CredProofs.Proved.Th.replay	Classical.choice Quot.sound propext
 library	thm	CredProofs.Proved.Th.reuse	Classical.choice Quot.sound propext
 library	thm	CredProofs.Proved.cases	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayApplications.attaches	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayApplications.bbs	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayApplications.issued	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayApplications.logged	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayApplications.measures	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayApplications.opening	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayApplications.ps	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayApplications.retains	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayApplications.sharp	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayApplications.viaGeneric	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.accepts	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.amounts	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.another	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.another._simp_1_1	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.atX	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.atY	propext
+library	thm	CredProofs.ReplayExtension.Example.c3	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.changed	propext
+library	thm	CredProofs.ReplayExtension.Example.checked	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.d.eq_1	-
+library	thm	CredProofs.ReplayExtension.Example.early	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.early._simp_1_1	propext
+library	thm	CredProofs.ReplayExtension.Example.empty	-
+library	thm	CredProofs.ReplayExtension.Example.f._proof_1	propext
+library	thm	CredProofs.ReplayExtension.Example.facts	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.facts._simp_1_2	Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.facts._simp_1_3	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.finite	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.first	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.first._simp_1_1	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.half	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.half._simp_1_3	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.layout	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.locX	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.locY	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.logGate.eq_1	-
+library	thm	CredProofs.ReplayExtension.Example.oldZero	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.oldZero._simp_1_3	Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.oldZero._simp_1_4	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.order	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.order._simp_1_2	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.prior	propext
+library	thm	CredProofs.ReplayExtension.Example.projection	propext
+library	thm	CredProofs.ReplayExtension.Example.same	propext
+library	thm	CredProofs.ReplayExtension.Example.sh.eq_1	-
+library	thm	CredProofs.ReplayExtension.Example.strict	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.unequal	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Example.uniform	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.Program.mk.inj	-
+library	thm	CredProofs.ReplayExtension.Program.mk.injEq	propext
+library	thm	CredProofs.ReplayExtension.Program.mk.sizeOf_spec	-
+library	thm	CredProofs.ReplayExtension.Protocol.mk.inj	-
+library	thm	CredProofs.ReplayExtension.Protocol.mk.injEq	propext
+library	thm	CredProofs.ReplayExtension.Protocol.mk.sizeOf_spec	-
+library	thm	CredProofs.ReplayExtension.Retains.key	-
+library	thm	CredProofs.ReplayExtension.Retains.nonce	-
+library	thm	CredProofs.ReplayExtension.Retains.ok	-
+library	thm	CredProofs.ReplayExtension.Retains.start	-
+library	thm	CredProofs.ReplayExtension.Retains.test	-
+library	thm	CredProofs.ReplayExtension.accepts	Quot.sound
+library	thm	CredProofs.ReplayExtension.all	Quot.sound propext
+library	thm	CredProofs.ReplayExtension.assemble.eq_1	-
+library	thm	CredProofs.ReplayExtension.atBudget	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.checkStep.eq_1	-
+library	thm	CredProofs.ReplayExtension.checked	Quot.sound
+library	thm	CredProofs.ReplayExtension.comparison	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.countedLaw	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.countedReplies	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.cut.eq_1	-
+library	thm	CredProofs.ReplayExtension.draws	Quot.sound propext
+library	thm	CredProofs.ReplayExtension.earlierMiss	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.empty	-
+library	thm	CredProofs.ReplayExtension.filled	propext
+library	thm	CredProofs.ReplayExtension.filled._simp_1_2	propext
+library	thm	CredProofs.ReplayExtension.finish	Quot.sound propext
+library	thm	CredProofs.ReplayExtension.loggedTransfer	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.matchAt	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.means	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.nextPacket.eq_1	-
+library	thm	CredProofs.ReplayExtension.one	Quot.sound propext
+library	thm	CredProofs.ReplayExtension.openingTransfer	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.peerLaw	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.peers.eq_1	-
+library	thm	CredProofs.ReplayExtension.picked	Quot.sound propext
+library	thm	CredProofs.ReplayExtension.positions	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.prefixLaw	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.priced	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.project.eq_1	-
+library	thm	CredProofs.ReplayExtension.promote	Quot.sound propext
+library	thm	CredProofs.ReplayExtension.prover	Quot.sound propext
+library	thm	CredProofs.ReplayExtension.replies_prefix	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.resources	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.run	Quot.sound propext
+library	thm	CredProofs.ReplayExtension.samePart	-
+library	thm	CredProofs.ReplayExtension.searches	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.transfer	Classical.choice Quot.sound propext
+library	thm	CredProofs.ReplayExtension.update	Quot.sound propext
 library	thm	CredProofs.ReviewDomain.member._proof_1	propext
 library	thm	CredProofs.ReviewDomain.member.eq_1	propext
 library	thm	CredProofs.ReviewDomain.off_domain	Classical.choice Quot.sound propext
@@ -7568,7 +8184,10 @@ library	thm	CredProofs.possible.eq_1	-
 library	thm	CredProofs.probability.eq_1	Classical.choice Quot.sound propext
 library	thm	CredProofs.sameLaw.eq_1	Classical.choice Quot.sound propext
 library	thm	CredProofs.succeeds.eq_1	-
+library	thm	ProbComp.sampleIID.eq_1	propext
 library	thm	Rewinding.ResetPolicy.eagerTable.congr_simp	Classical.choice Quot.sound propext
+library	thm	_private.CredProofs.Applied.DateDomain.Deadline.0.CredProofs.DateDomain.Plan.decode.match_1.eq_1	-
+library	thm	_private.CredProofs.Applied.DateDomain.Deadline.0.CredProofs.DateDomain.Plan.decode.match_1.eq_2	-
 library	thm	_private.CredProofs.Applied.PsClear.0.CredProofs.Applied.PsClear.at_zero	Classical.choice Quot.sound propext
 library	thm	_private.CredProofs.Applied.RouteRun.0.CredProofs.Applied.Route.prover.match_1_1.eq_1	-
 library	thm	_private.CredProofs.Applied.RouteRun.0.CredProofs.Applied.Route.prover.match_1_1.eq_2	-
@@ -7625,6 +8244,8 @@ library	thm	_private.CredProofs.Theory.Composition.Completeness.0.CredProofs.The
 library	thm	_private.CredProofs.Theory.Composition.Completeness.0.CredProofs.Theory.Composition.Completeness.initial	Classical.choice Quot.sound propext
 library	thm	_private.CredProofs.Theory.Oracle.Contact.0.CredProofs.Primitives.Oracle.step.match_1.eq_1	-
 library	thm	_private.CredProofs.Theory.Oracle.Contact.0.CredProofs.Primitives.Oracle.step.match_1.eq_2	-
+library	thm	_private.CredProofs.Theory.Oracle.Extension.Run.0.CredProofs.ReplayExtension.prover.match_1_1.eq_1	-
+library	thm	_private.CredProofs.Theory.Oracle.Extension.Run.0.CredProofs.ReplayExtension.prover.match_1_1.eq_2	-
 library	thm	_private.CredProofs.Theory.Oracle.Tape.0.CredProofs.Theory.Oracle.Tape.tick.match_1.eq_1	-
 library	thm	_private.CredProofs.Theory.Oracle.Tape.0.CredProofs.Theory.Oracle.Tape.tick.match_1.eq_2	-
 library	thm	_private.CredProofs.Theory.Trees.Agree.0.CredProofs.Model.Trees.Socket.leafOK.match_1.eq_1	-

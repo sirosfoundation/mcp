@@ -1,0 +1,24 @@
+root	rejected_mutation
+CredProofs.DateDomain.square	missing proof path
+CredProofs.DateDomain.Provider.testsOrder	missing proof path
+CredProofs.DateDomain.Provider.notPairFailure	missing proof path
+CredProofs.DateDomain.Provider.notPairFailure	forbidden path
+CredProofs.DateDomain.Provider.restricts	missing proof path
+CredProofs.DateDomain.Provider.inTime	missing proof path
+CredProofs.DateDomain.Provider.later	missing proof path
+CredProofs.DateDomain.Provider.mismatchOrFailure	missing proof path
+CredProofs.DateDomain.Plan.deadline	missing proof path
+CredProofs.DateDomain.Plan.deadline	forbidden path
+CredProofs.DateDomain.Provider.recoverBound	missing proof path
+CredProofs.DateDomain.Provider.recoverBound	forbidden path
+CredProofs.DateDomain.Provider.knowledge	missing proof path
+CredProofs.DateDomain.Provider.knowledge	forbidden path
+CredProofs.DateDomain.Provider.excluded	missing proof path
+CredProofs.DateDomain.Provider.excluded	forbidden path
+CredProofs.DateDomain.Provider.contrast	direct proof call
+CredProofs.DateDomain.Provider.contrast	forbidden path
+CredProofs.DateDomain.Provider.loggedAddition	direct proof call
+CredProofs.DateDomain.Provider.loggedAddition	forbidden path
+CredProofs.DateDomain.Provider.viaSupport	missing proof path
+CredProofs.DateDomain.Provider.viaSupport	forbidden path
+CredProofs.DateDomain.oneCoordinate	missing proof path

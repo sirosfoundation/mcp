@@ -7,11 +7,11 @@ export tool="$(lean --print-prefix)/bin/leanchecker"
 export LEAN_NUM_THREADS=1
 export out=.lake/review
 mkdir -p "$out/replay"
-test "$(grep -c '^import CredProofs\.' CredProofs.lean)" = 4
+test "$(grep -c '^import CredProofs\.' CredProofs.lean)" = 6
 if grep -vE '^import CredProofs\.[A-Za-z.]+$' CredProofs.lean; then exit 1; fi
 find CredProofs Audit -name '*.lean' | LC_ALL=C sort | sed 's/\.lean$//; s|/|.|g' > "$out/modules"
-test "$(grep -c '^CredProofs\.' "$out/modules")" = 421
-test "$(grep -c '^Audit\.' "$out/modules")" = 32
+test "$(grep -c '^CredProofs\.' "$out/modules")" = 453
+test "$(grep -c '^Audit\.' "$out/modules")" = 33
 jobs=${REPLAY_JOBS:-4}
 [[ $jobs =~ ^[1-9][0-9]*$ ]] || exit 2
 individual() {
@@ -35,4 +35,4 @@ fresh Audit.Release combined & audits=$!
 rc=0
 for p in "$pid" "$lib" "$audits"; do wait "$p" || rc=1; done
 test "$rc" = 0
-echo "REPLAY COVERAGE PASS 421 library submodules, 32 audit modules, two fresh roots"
+echo "REPLAY COVERAGE PASS 453 library submodules, 33 audit modules, two fresh roots"
